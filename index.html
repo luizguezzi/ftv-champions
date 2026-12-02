@@ -4317,7 +4317,8 @@ const CAR = (() => {
   }
   // parceiro da temporada: o mesmo da anterior (se ainda está na categoria); na 1ª, o convite recebido; senão o atleta livre mais parecido com você
   // os melhores atletas da categoria só aceitam fazer dupla com quem tem fama (K6)
-  function famaMinParceiro(S, C, a) { const g = C.mundo.filter(x => x.cat === C.cat).sort((x, y) => ovr(S, y) - ovr(S, x) || (x.id < y.id ? -1 : 1)), r = g.findIndex(x => x.id === a.id); return r < 0 ? 0 : r < 2 ? FAMA_NIV[2].min : r < 5 ? FAMA_NIV[1].min : 0; } // 2 melhores: fama de Destaque; do 3º ao 5º: Conhecido
+  const convidou = (C, id) => C.ano === 1 && (C.msgs || []).some(m => m.conviteDe === id); // quem convidou você na 1ª temporada aceita a dupla sem exigir fama
+  function famaMinParceiro(S, C, a) { if (convidou(C, a.id)) return 0; const g = C.mundo.filter(x => x.cat === C.cat).sort((x, y) => ovr(S, y) - ovr(S, x) || (x.id < y.id ? -1 : 1)), r = g.findIndex(x => x.id === a.id); return r < 0 ? 0 : r < 2 ? FAMA_NIV[2].min : r < 5 ? FAMA_NIV[1].min : 0; } // 2 melhores: fama de Destaque; do 3º ao 5º: Conhecido
   function escolherParceiro(S, C) {
     const grupo0 = C.mundo.filter(a => a.cat === C.cat), liv = grupo0.filter(a => !S || famaMinParceiro(S, C, a) <= famaDe(C)), grupo = liv.length ? liv : grupo0;
     if (C.par && grupo0.some(a => a.id === C.par)) return C.par;

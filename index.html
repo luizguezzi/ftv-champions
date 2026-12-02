@@ -8221,6 +8221,10 @@ document.addEventListener('click', e => {
 // música desde o primeiro toque nos menus — o navegador só libera som depois de um toque
 { const first = () => { try { AUD.init(); if (AC && AC.state === 'suspended') AC.resume(); } catch (e) {} if (MUS.level() > 0) MUS.start(); if (AC && AC.state === 'running') for (const t of ['pointerup', 'touchend', 'keydown']) document.removeEventListener(t, first, true); };
   for (const t of ['pointerup', 'touchend', 'keydown']) document.addEventListener(t, first, true); }
+/* v50: o som volta ao retornar de outro app (no iPhone o áudio fica 'interrupted'/'suspended' ao sair e só volta com retomada explícita ou um toque) */
+{ const volta = () => { try { if (AC && AC.state !== 'running' && AC.state !== 'closed') { const p = AC.resume(); if (p && p.then) p.then(() => { if (MUS.level() > 0 && !MUS.timer) MUS.start(); }).catch(() => {}); } } catch (e) {} };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) volta(); }); addEventListener('pageshow', volta); addEventListener('focus', volta);
+  for (const t of ['pointerup', 'touchend', 'keydown']) document.addEventListener(t, volta, true); }
 function sfx(f = 180, d = 0.07, v = 0.25, type = 'triangle') { if (AUD.ok()) AUD.tone(f, d, v, type); } // compatibilidade (contagem, telas)
 /* vibração (Etapa 7) — funciona em Android; o Safari do iPhone não permite vibrar pela web */
 const VIB = { ok: typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function', go(p) { if (opts.vib === '1' && this.ok) try { navigator.vibrate(p); } catch (e) {} } };
@@ -9331,7 +9335,7 @@ window.FTV.ballShot = id => { setBallColor(id); const sc = new THREE.Scene(); sc
 window.FTV.portrait = id => portrait(id, true);
 window.FTV.aud = { AUD, MUS, opts, ac: () => AC };
 window.FTV.amb = AMB; window.FTV.ban = BAN; window.FTV.crowd = CROWD;
-window.FTV.carJogar = carJogar; window.FTV.carRacha = carRacha;
+window.FTV.carJogar = carJogar; window.FTV.carRacha = carRacha; window.FTV.audioState = () => (AC ? AC.state : null); window.FTV.audioSuspend = () => (AC ? AC.suspend() : null);
 window.FTV.circ = { abandonar: circAbandonar, nova: circNova, jogar: circJogar, T: () => PROFILE.circ, last: () => circLast };
 window.FTV.joy = () => ({ x: joy.x, y: joy.y, id: joy.id, hold: holdT });
 function frame(now) {

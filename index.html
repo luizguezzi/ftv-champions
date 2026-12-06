@@ -187,9 +187,9 @@ body:has(.ov.show) :is(#shkHud,.hud,.pill,#feed,#toast,#btns,#joyHint,#ctl,#menu
  #toast{top:24%}#toast b{font-size:30px}#toast span{font-size:13px}
  #feed{top:calc(max(4px,env(safe-area-inset-top)) + 4px);left:max(8px,env(safe-area-inset-left))}#feed div{font-size:11px;padding:2px 7px}#feed div:nth-child(n+3){display:none}
  #menuBtn{width:36px;height:36px;font-size:15px;right:max(8px,env(safe-area-inset-right));top:max(4px,env(safe-area-inset-top))}
- #btns{gap:8px;right:max(10px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom))}
- #bT{width:70px;height:70px;font-size:16px}#bS,#bP{width:52px;height:52px;font-size:13px}
- #bB{width:62px;height:62px;font-size:12px;right:max(96px,calc(env(safe-area-inset-right) + 96px));bottom:max(92px,calc(env(safe-area-inset-bottom) + 92px))}
+ #btns{gap:16px;right:max(12px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom))} /* v55: botões maiores e mais afastados (pedido do Luiz) */
+ #bT{width:84px;height:84px;font-size:18px}#bS,#bP{width:64px;height:64px;font-size:14px}
+ #bB{width:62px;height:62px;font-size:12px;right:max(104px,calc(env(safe-area-inset-right) + 104px));bottom:max(166px,calc(env(safe-area-inset-bottom) + 166px))}
  body.capDone #btns small,body.capDone #bB small,body.capDone #joyHint{display:none}
  #btns small,#bB small{font-size:8.5px}
  #joyHint{font-size:10.5px;padding:2px 7px;left:max(8px,env(safe-area-inset-left))}
@@ -688,9 +688,9 @@ const SIM = (() => {
     { id: 'aprendiz', nome: 'Aprendiz', cor: '#8a8f99', desc: 'Conhecendo os fundamentos. Adversários previsíveis e com muitos erros.', defK: 1.0, pingoDef: 0.3 /* v52: defesa por categoria (gradual) */, react: 1.6, read: 1.6, pos: 0.7, exec: 1.6, tech: 0.1, serveSmart: 0.1, servePow: [0.15, 0.4], aim: 2.2, smart: 0.25, variety: 0.2, sharkProb: 0, shark: false, sharkPow: 0, coord: 0, adapt: 0, leave: 0.5, blkMark: 0, blkRead: 0 },
     { id: 'iniciante', nome: 'Iniciante', cor: '#2fa65c', desc: 'Já conhece os comandos. Recepção mais firme, ainda erra bastante.', defK: 0.8, pingoDef: 0.75 /* v52: defesa por categoria (gradual) */, react: 1.3, read: 1.3, pos: 0.42, exec: 1.28, tech: 0.065, serveSmart: 0.35, servePow: [0.2, 0.55], aim: 1.5, smart: 0.45, variety: 0.5, sharkProb: 0, shark: false, sharkPow: 0, coord: 0.3, adapt: 0, leave: 0.75, blkMark: 0.03, blkRead: 0.3 },
     { id: 'intermediario', nome: 'Intermediário', cor: '#2c7be8', desc: 'Três toques consistentes, saque direcionado e busca dos espaços.', defK: 0.7, pingoDef: 1.05 /* v52: defesa por categoria (gradual) */, react: 1.05, read: 1.05, pos: 0.15, exec: 1.05, tech: 0.04, serveSmart: 0.7, servePow: [0.25, 0.8], aim: 1.0, smart: 0.75, variety: 1.0, sharkProb: 0, shark: false, sharkPow: 0, coord: 0.6, adapt: 0.15, leave: 1.0, blkMark: 0.08, blkRead: 0.55 },
-    { id: 'amador', nome: 'Amador', cor: '#8e4ad6', desc: 'Jogadores experientes. Shark aparece — ainda sem muita força.', defK: 0.55, pingoDef: 1.2, sharkVel: 0.75, sharkDef: 2.6 /* v52: defesa por categoria (gradual) */, react: 1.0, read: 1.0, pos: 0.14, exec: 0.95, tech: 0.035, serveSmart: 0.8, servePow: [0.3, 0.85], aim: 0.8, smart: 0.85, variety: 1.2, sharkProb: 0.25, shark: true, sharkPow: 0.62, coord: 0.8, adapt: 0.2, leave: 1.0, blkMark: 0.15, blkRead: 0.7 },
-    { id: 'qualify', nome: 'Qualify', cor: '#d9822b', desc: 'Seletiva para o profissional. Decisões inteligentes e shark mais forte.', defK: 0.45, pingoDef: 1.3, sharkVel: 0.78, sharkDef: 2.0 /* v52: defesa por categoria (gradual) */, react: 0.93, read: 0.92, pos: 0.1, exec: 0.86, tech: 0.025, serveSmart: 0.9, servePow: [0.35, 0.9], aim: 0.6, smart: 0.92, variety: 1.35, sharkProb: 0.45, shark: true, sharkPow: 0.8, coord: 0.9, adapt: 0.4, leave: 1.0, blkMark: 0.25, blkRead: 0.85 },
-    { id: 'profissional', nome: 'Profissional', cor: '#e0b11b', desc: 'Nível máximo: leitura, precisão e shark na potência total. Erra pouco — mas erra.', defK: 0.35, pingoDef: 0.7, sharkVel: 0.8, sharkDef: 1.3 /* v52: defesa por categoria (gradual) */, react: 0.85, read: 0.82, pos: 0.06, exec: 0.78, tech: 0.015, serveSmart: 0.95, servePow: [0.4, 0.95], aim: 0.45, smart: 0.97, variety: 1.5, sharkProb: 0.7, shark: true, sharkPow: 1.0, coord: 1.0, adapt: 0.6, leave: 1.0, blkMark: 0.35, blkRead: 1.0 },
+    { id: 'amador', nome: 'Amador', cor: '#8e4ad6', desc: 'Jogadores experientes. Shark aparece — ainda sem muita força.', defK: 0.63, pingoDef: 1.15, sharkVel: 0.75, sharkDef: 2.6 /* v52: defesa por categoria (gradual) */, react: 1.0, read: 1.0, pos: 0.14, exec: 0.95, tech: 0.035, serveSmart: 0.8, servePow: [0.3, 0.85], aim: 0.8, smart: 0.85, variety: 1.2, sharkProb: 0.25, shark: true, sharkPow: 0.62, coord: 0.8, adapt: 0.2, leave: 1.0, blkMark: 0.15, blkRead: 0.7 },
+    { id: 'qualify', nome: 'Qualify', cor: '#d9822b', desc: 'Seletiva para o profissional. Decisões inteligentes e shark mais forte.', defK: 0.55, pingoDef: 1.4, sharkVel: 0.78, sharkDef: 2.0 /* v52: defesa por categoria (gradual) */, react: 0.93, read: 0.92, pos: 0.1, exec: 0.86, tech: 0.025, serveSmart: 0.9, servePow: [0.35, 0.9], aim: 0.6, smart: 0.92, variety: 1.35, sharkProb: 0.45, shark: true, sharkPow: 0.8, coord: 0.9, adapt: 0.4, leave: 1.0, blkMark: 0.25, blkRead: 0.85 },
+    { id: 'profissional', nome: 'Profissional', cor: '#e0b11b', desc: 'Nível máximo: leitura, precisão e shark na potência total. Erra pouco — mas erra.', defK: 0.6, pingoDef: 1.3, sharkVel: 0.8, sharkDef: 1.3 /* v52: defesa por categoria (gradual) */, react: 0.85, read: 0.82, pos: 0.06, exec: 0.82, tech: 0.015, serveSmart: 0.95, servePow: [0.4, 0.95], aim: 0.45, smart: 0.97, variety: 1.5, sharkProb: 0.7, shark: true, sharkPow: 1.0, coord: 1.0, adapt: 0.6, leave: 1.0, blkMark: 0.35, blkRead: 1.0 },
   ];
   // perfil do PARCEIRO do usuário: fixo (não muda com a categoria, não é enfraquecido)
   const PARTNER_AI = { react: 1.0, read: 1.0, pos: 0, exec: 1.0, tech: 0, serveSmart: 1.0, servePow: [0.25, 0.8], aim: 1.0, smart: 1.0, variety: 1.0, sharkProb: 0.8, coord: 0.6, adapt: 0, leave: 1.0, blkMark: 0.15, blkRead: 0.8 }; // = comportamento da versão anterior
@@ -2365,7 +2365,7 @@ const CAM = (() => {
     return { x: (vx * rx + vz * rz) / (zc * th * aspect), y: (vx * upx + vy * upy + vz * upz) / (zc * th) };
   }
   let BTN = false; // celular: botões no canto inferior direito — nada essencial atrás deles
-  const inSafe = q => !!q && Math.abs(q.x) <= FIT.safeX && q.y <= FIT.safeTop && q.y >= FIT.safeBot && !(BTN && q.x > 0.58 && q.y < -0.28);
+  const inSafe = q => !!q && Math.abs(q.x) <= FIT.safeX && q.y <= FIT.safeTop && q.y >= FIT.safeBot && !(BTN && q.x > 0.55 && q.y < -0.2);
   function fitMul(pos0, look, fov, aspect, hard, soft) {
     const at = m => { const h = 1 + (m - 1) * FIT.hK, v = 1 + (m - 1) * FIT.vK; return { x: look.x + (pos0.x - look.x) * h, y: look.y + (pos0.y - look.y) * v, z: look.z + (pos0.z - look.z) * h }; }; // sobe mais do que recua: ângulo de transmissão, atletas maiores
     const ok = (m, pts) => { const p = at(m); return pts.every(q => inSafe(proj(p, look, fov, aspect, q))); };
@@ -3671,6 +3671,7 @@ const PROG = (() => {
     }
     if (P.circ != null) { const CI = typeof CIRC !== 'undefined' ? CIRC : require('./circ.js'); if (!CI.valida(S, P.circ)) delete P.circ; } // C6: temporada corrompida é descartada (o resto do perfil fica)
     if (P.circTrof != null && (typeof P.circTrof !== 'object' || Array.isArray(P.circTrof))) delete P.circTrof;
+    if (P.hall != null) { if (!Array.isArray(P.hall)) delete P.hall; else P.hall = P.hall.filter(h => h && typeof h === 'object' && typeof h.nome === 'string' && Number.isFinite(h.pts)).slice(-30); } // K7: Hall da Fama
     if (P.car != null) { const CA = typeof CAR !== 'undefined' ? CAR : require('./carreira.js'); P.car = CA.atualiza(S, P.car); if (!CA.valida(S, P.car)) delete P.car; } // K1: carreira corrompida é descartada (o resto do perfil fica)
     if (!isOwned(P, P.sel.me)) P.sel.me = 'nando';
     if (!isOwned(P, P.sel.par) || P.sel.par === P.sel.me) P.sel.par = FREE.find(i => i !== P.sel.me);
@@ -4221,6 +4222,8 @@ const CAR = (() => {
       if (C.quim != null && (typeof C.quim !== 'object' || typeof C.quim.id !== 'string' || !Number.isInteger(C.quim.v) || C.quim.v < 0 || C.quim.v > QUIM.max)) return false;
       if (C.fim != null && (typeof C.fim !== 'object' || !Number.isInteger(C.fim.ano))) return false;
       if (!tempOk(C, C.temp)) return false;
+      if (!mundOk(C, C.mund)) return false;
+      if (C.leg != null && (typeof C.leg !== 'object' || ['temp', 'etapas', 'titulos', 'finais', 'melhorCat', 'subidas', 'mundPart', 'mundTit', 'famaMax'].some(k => !Number.isInteger(C.leg[k]) || C.leg[k] < 0))) return false;
       return true;
     } catch (_) { return false; }
   }
@@ -4345,6 +4348,7 @@ const CAR = (() => {
   function extras(C) {
     const L = [atletaJogo(C)];
     for (const a of C.mundo) if (!a.real) L.push({ id: a.id, nome: a.nome, pe: a.pe, lado: a.lado, perfil: (estById(a.estilo) || { nome: '' }).nome, cor: a.cor, s: { ...a.s }, look: { ...a.look }, carreira: true });
+    if (C.mund && Array.isArray(C.mund.atl)) for (const a of C.mund.atl) L.push({ id: a.id, nome: a.nome, pe: a.pe, lado: a.lado, perfil: (estById(a.estilo) || { nome: '' }).nome, cor: a.cor, s: { ...a.s }, look: { ...a.look }, carreira: true, pais: a.pais });
     return L;
   }
   // parceiro da temporada: o mesmo da anterior (se ainda está na categoria); na 1ª, o convite recebido; senão o atleta livre mais parecido com você
@@ -4385,7 +4389,7 @@ const CAR = (() => {
     return { v: 1, num: C.ano, cat: C.cat, me: 'eu', par, seed: sementeTemp(C), duplas: D, pts, etapa: 0, hist: [], cur: null, fim: false, sobra: P.sobra };
   }
   function abrirTemporada(S, C) { // muta C
-    if (C.fim) return { ok: false, err: 'Carreira encerrada.' }; if (C.temp) return { ok: false, err: 'Já há uma temporada aberta.' };
+    if (C.fim) return { ok: false, err: 'Carreira encerrada.' }; if (C.temp) return { ok: false, err: 'Já há uma temporada aberta.' }; if (C.mund) return { ok: false, err: 'Primeiro jogue (ou recuse) o Mundial.' };
     const T = novaTemporada(S, C); C.temp = T; C.par = T.par; if (!C.quim || C.quim.id !== C.par) C.quim = { id: C.par, v: 0 }; C.treino = { int: 0, usadas: 0 };
     return { ok: true, T };
   }
@@ -4402,6 +4406,7 @@ const CAR = (() => {
     ganhaFama(C, FAMA.etapa[h.minha] || 0); if (h.minha === 'campeao') patSoma(C, 'titulos'); if (h.minha === 'campeao' || h.minha === 'vice' || h.minha === 'semi') patSoma(C, 'semis');
     if (h.minha === 'campeao') criaEntrevista(C, 'titulo'); else if (h.minha === 'vice') criaEntrevista(C, 'final');
     C.treino = { int: ((C.treino && C.treino.int) || 0) + 1, usadas: 0 }; somaQuim(C, QUIM.etapa); C.cond = Math.min(COND.max, condDe(C) + COND.etapa);
+    { const L = leg(C); L.etapas++; if (h.minha === 'campeao') L.titulos++; if (h.minha === 'campeao' || h.minha === 'vice') L.finais++; L.famaMax = Math.max(L.famaMax, famaDe(C)); }
     C.hist = (C.hist || []).concat([{ t: 'etapa', ano: C.ano, e: h.e, col: h.minha, xp }]).slice(-60);
     if (!T.fim) msg(C, ORG, 'trofeu', `${E.nome}: ${NOME_COL[h.minha]}`, `Sua dupla fez ${h.pts} pontos no ranking. Seus 4 treinos foram renovados para a próxima etapa (${CI().ETAPAS[T.etapa].nome}).`);
     return { h, xp, niveis };
@@ -4495,6 +4500,7 @@ const CAR = (() => {
     const resumo = { ok: true, ano: C.ano, pos, pts: eu.pts, catAntes, cat: cat1, subiu: ci > ci0, desceu: ci < ci0, idade: e.idade, idadeAntes: idade0, perdas, sharkLiberado, aposentados: aposentados.length,
       parceiro: parceiro ? parceiro.nome : null, parceiroAntes: parAntes ? parAntes.nome : null, parceiroStatus: saiu ? 'saiu' : aposentou ? 'aposentou' : parceiro ? 'renova' : 'nenhum', quim: quimAntes, fama: famaDe(C), famaTemp, pat: patRes, rival: C.rival ? { nome: (rivalAtleta(C) || {}).nome, v: C.rival.v, d: C.rival.d } : null, aposentaObrigatorio: e.idade >= APOSENTA.obrigatoria, podeAposentar: e.idade >= APOSENTA.opcional };
     C.hist = (C.hist || []).concat([{ t: 'temporada', ano: C.ano, cat: catAntes, pos, pts: eu.pts, sobe: resumo.subiu, desce: resumo.desceu }]).slice(-60);
+    { const L = leg(C); L.temp++; if (resumo.subiu) L.subidas++; L.melhorCat = Math.max(L.melhorCat, ci); L.famaMax = Math.max(L.famaMax, famaDe(C)); }
     C.ano++; C.temp = null; C.treino = { int: 0, usadas: 0 }; C.cond = COND.max; // entre temporadas o corpo descansa
     const nCat = k => ({ aprendiz: 'Aprendiz', iniciante: 'Iniciante', intermediario: 'Intermediário', amador: 'Amador', qualify: 'Qualify', profissional: 'Profissional' }[k]);
     msg(C, DIRETOR, 'doc', `Temporada ${resumo.ano} encerrada`, `Você terminou em ${pos}º no ranking do ${nCat(catAntes)} com ${eu.pts} pontos. ${resumo.subiu ? `Parabéns: sua dupla subiu para o ${nCat(cat1)}!` : resumo.desceu ? `Sua dupla desceu para o ${nCat(cat1)}. Dá para voltar na próxima.` : ci0 === CATS.length - 1 && pos <= 2 ? 'Você segue no topo: o convite para o Circuito Mundial vem em breve.' : `Sua dupla continua no ${nCat(cat1)}.`}`);
@@ -4505,10 +4511,11 @@ const CAR = (() => {
     if (sharkLiberado) msg(C, TREINADOR, 'apito', 'Shark liberado!', 'Você chegou ao Amador: o Shark e o Bloqueio estão liberados e o seu Shark já está em 60. Agora é treinar para evoluir.');
     if (Object.keys(perdas).length) msg(C, TREINADOR, 'apito', 'O corpo sente o tempo', `Aos ${e.idade} anos, a parte física começa a cair (${Object.entries(perdas).map(([k, n]) => `${ATTRS.find(a => a.k === k).n} −${n}`).join(', ')}). A técnica continua.`);
     if (resumo.aposentaObrigatorio) { C.fim = { ano: resumo.ano, motivo: 'idade' }; msg(C, DIRETOR, 'doc', 'Fim de carreira', `Aos ${e.idade} anos, você se aposenta dos torneios. Foi uma grande carreira!`); }
-    else if (resumo.podeAposentar) msg(C, DIRETOR, 'doc', 'Aposentadoria opcional', `Você tem ${e.idade} anos. Se quiser, pode se aposentar em Ajustes; aos ${APOSENTA.obrigatoria} é obrigatório.`);
+    if (!C.fim && catAntes === 'profissional' && pos <= 2) { C.mund = criaMundial(S, C); resumo.mundial = true; msg(C, MUND.nome, 'trofeu', 'Convite para o Mundial!', `Sua dupla terminou em ${pos}º no Profissional e foi convidada para o ${MUND.nome}, em ${MUND.sede}: 8 duplas, as melhores do mundo. Jogue pela Agenda antes de começar a próxima temporada.`); }
+    if (resumo.aposentaObrigatorio) {} else if (resumo.podeAposentar) msg(C, DIRETOR, 'doc', 'Aposentadoria opcional', `Você tem ${e.idade} anos. Se quiser, pode se aposentar em Ajustes; aos ${APOSENTA.obrigatoria} é obrigatório.`);
     return resumo;
   }
-  function aposentar(C) { if (!C.eu || C.eu.idade < APOSENTA.opcional) return { ok: false, err: `A aposentadoria opcional começa aos ${APOSENTA.opcional} anos.` }; C.fim = { ano: C.ano - 1, motivo: 'escolha' }; C.temp = null; return { ok: true }; }
+  function aposentar(C) { if (!C.eu || C.eu.idade < APOSENTA.opcional) return { ok: false, err: `A aposentadoria opcional começa aos ${APOSENTA.opcional} anos.` }; C.fim = { ano: C.ano - 1, motivo: 'escolha' }; C.temp = null; C.mund = null; return { ok: true }; }
   // temporada salva está inteira? (perfil importado ou corrompido não pode travar as telas)
   function tempOk(C, T) {
     if (T == null) return true;
@@ -4574,8 +4581,65 @@ const CAR = (() => {
   }
   // meta do patrocínio cumprida na virada de temporada?
   function patCumprida(C, pos) { const p = C.pat && C.pat.ano === C.ano && patById(C.pat.id); if (!p) return null; const ok = p.tipo === 'top' ? pos <= p.alvo : (patProg(C, p) >= p.alvo); return { p, ok }; }
+
+  /* ===== K7 (06/12/2026) — Circuito Mundial, legado e Hall da Fama ===== */
+  // Mundial (FTV World Tour, fictício): as 2 melhores duplas do Profissional são convidadas; torneio único de 8 duplas em mata-mata
+  // (quartas e semi em set único, final em melhor de 3) contra duplas internacionais (Over 84–90), jogado entre as temporadas.
+  const MUND = { faixa: [84, 90], xp: { campeao: 150, vice: 100, semi: 60, quartas: 30 }, fama: { campeao: 80, vice: 50, semi: 30, quartas: 15 }, fc: { campeao: 700, vice: 420, semi: 240, quartas: 120 }, sede: 'Itacaré (BA)', nome: 'Mundial FTV World Tour' };
+  const INTL = [['Tiago', 'Ferreira', 'Portugal'], ['Mateo', 'Rossi', 'Itália'], ['Lucas', 'Moreau', 'França'], ['Diego', 'Salazar', 'Paraguai'], ['Kai', 'Nakamura', 'Japão'], ['Jonas', 'Becker', 'Alemanha'],
+    ['Andrés', 'Pineda', 'Colômbia'], ['Nico', 'Alvarez', 'Argentina'], ['Sam', 'Walker', 'Estados Unidos'], ['Yusuf', 'Kaya', 'Turquia'], ['Pablo', 'Herrera', 'Espanha'], ['Liam', 'Byrne', 'Irlanda'],
+    ['Omar', 'Haddad', 'Emirados Árabes'], ['Felipe', 'Duarte', 'Uruguai'], ['Rui', 'Tavares', 'Portugal'], ['Marco', 'Bianchi', 'Itália'], ['Ivan', 'Petrov', 'Bulgária'], ['Hugo', 'Lambert', 'França']];
+  function criaMundial(S, C) {
+    const r = rngOf(sementeTemp(C) + 91), lista = INTL.slice(), atl = [];
+    for (let i = 0; i < 14; i++) {
+      const [n, sb, pais] = lista.splice(Math.floor(r() * lista.length), 1)[0], estilo = pick(r, ['atacante', 'atacante', 'levantador', 'defensor', 'completo']);
+      const s0 = atributosGerados(r, 'profissional', estilo), [lo, hi] = MUND.faixa, alvo = lo + Math.round(r() * (hi - lo)); let o = overall(s0), g = 0;
+      while (o !== alvo && g++ < 40) { const d = o < alvo ? 1 : -1; for (const k of KEYS) if (k !== 'shark' && k !== 'blk') s0[k] = clampN(s0[k] + d, 15, 97); o = overall(s0); }
+      if (estilo === 'atacante' || estilo === 'completo') s0.shark = Math.max(s0.shark, 70);
+      atl.push({ id: `w${i + 1}`, nome: `${n} ${sb}`, pais, idade: 22 + Math.floor(r() * 10), estilo, pe: r() < 0.75 ? 'D' : 'E', lado: i % 2 ? 'E' : 'D', cor: pick(r, LOOK.corAtleta), look: lookAleatorio(r), s: s0 });
+    }
+    if (!C.par) { const p = escolherParceiro(S, C); C.par = p; C.quim = { id: p, v: 0 }; }
+    const D = [{ id: 'eu', a: 'eu', b: C.par, eu: true }]; for (let i = 0; i < 7; i++) D.push({ id: `m${i + 1}`, a: atl[2 * i].id, b: atl[2 * i + 1].id });
+    const pts = {}; for (const d of D) pts[d.id] = 0;
+    return { v: 1, mundial: true, ano: C.ano, num: C.ano, cat: 'profissional', me: 'eu', par: C.par, seed: sementeTemp(C) + 5, duplas: D, pts, etapa: CI().ETAPAS.length - 1, hist: [], cur: null, fim: false, atl };
+  }
+  function mundOk(C, M) {
+    if (M == null) return true;
+    try {
+      if (typeof M !== 'object' || !M.mundial || !Array.isArray(M.atl) || M.atl.length !== 14 || !Array.isArray(M.duplas) || M.duplas.length !== 8 || !M.pts) return false;
+      const ids = new Set(M.atl.map(a => a.id)); if (M.atl.some(a => !a || typeof a.nome !== 'string' || !a.s || KEYS.some(k => !Number.isFinite(a.s[k])))) return false;
+      if (M.duplas.some(d => !d || typeof M.pts[d.id] !== 'number' || (d.eu ? d.a !== 'eu' || !C.mundo.some(a => a.id === d.b) : !ids.has(d.a) || !ids.has(d.b)))) return false;
+      const n = CI().ETAPAS.length; if (!(M.etapa === n - 1 || M.etapa === n) || (M.etapa === n) !== !!M.fim) return false;
+      if (M.cur) { const dd = new Set(M.duplas.map(d => d.id)); if (!Array.isArray(M.cur.jogos) || M.cur.jogos.some(j => !dd.has(j.a) || !dd.has(j.b))) return false; }
+      return true;
+    } catch (_) { return false; }
+  }
+  function recusarMundial(C) { if (!C.mund) return { ok: false, err: 'Não há convite para o Mundial.' }; C.mund = null; msg(C, MUND.nome, 'trofeu', 'Convite recusado', 'Tudo bem! O convite fica para quando você voltar ao topo do Profissional.'); return { ok: true }; }
+  const LEG0 = () => ({ temp: 0, etapas: 0, titulos: 0, finais: 0, melhorCat: 0, subidas: 0, mundPart: 0, mundTit: 0, mundMelhor: null, famaMax: 0 });
+  const leg = C => { if (!C.leg) { const L = LEG0(); for (const h of C.hist || []) { if (h.t === 'etapa') { L.etapas++; if (h.col === 'campeao') L.titulos++; if (h.col === 'campeao' || h.col === 'vice') L.finais++; } if (h.t === 'temporada') { L.temp++; L.melhorCat = Math.max(L.melhorCat, catIdx(h.cat)); if (h.sobe) L.subidas++; } } L.melhorCat = Math.max(L.melhorCat, catIdx(C.cat)); L.famaMax = famaDe(C); C.leg = L; } return C.leg; };
+  const ORDEM_COL = { campeao: 1, vice: 2, semi: 3, quartas: 4 };
+  function fecharMundial(C) { // muta C; devolve o resumo (FuteCoins são pagas por quem chama, com MUND.fc)
+    const M = C.mund; if (!M || !M.cur || !M.cur.fim) return null;
+    const h = CI().fecharEtapa(M), col = h.minha, L = leg(C);
+    const xp = MUND.xp[col] || 0, niveis = ganharXP(C, xp); ganhaFama(C, MUND.fama[col] || 0); L.famaMax = Math.max(L.famaMax, famaDe(C));
+    L.mundPart++; if (col === 'campeao') L.mundTit++; if (!L.mundMelhor || ORDEM_COL[col] < ORDEM_COL[L.mundMelhor]) L.mundMelhor = col;
+    const camp = M.duplas.find(d => d.id === h.campeao), nomeCamp = camp && camp.eu ? 'a sua dupla' : camp ? `${(M.atl.find(a => a.id === camp.a) || {}).nome} e ${(M.atl.find(a => a.id === camp.b) || {}).nome}` : '';
+    C.hist = (C.hist || []).concat([{ t: 'mundial', ano: M.ano, col, xp }]).slice(-60); somaQuim(C, QUIM.etapa);
+    msg(C, MUND.nome, 'trofeu', col === 'campeao' ? 'CAMPEÕES DO MUNDO!' : `Mundial: ${NOME_COL[col]}`, col === 'campeao' ? 'Vocês venceram o Mundial FTV World Tour! Seu nome está na história do futevôlei.' : `Sua dupla terminou na fase de ${NOME_COL[col]}. Campeões: ${nomeCamp}.`);
+    if (col === 'campeao') criaEntrevista(C, 'titulo');
+    C.mund = null; C.cond = Math.min(COND.max, condDe(C) + COND.etapa);
+    return { col, xp, niveis, fc: MUND.fc[col] || 0, fama: MUND.fama[col] || 0 };
+  }
+  // pontos de legado (para ordenar o Hall da Fama)
+  const pontosLegado = L => L.titulos * 10 + L.finais * 3 + L.subidas * 15 + L.melhorCat * 20 + L.mundPart * 25 + L.mundTit * 100 + Math.round(L.famaMax / 20);
+  function legado(S, C) { // resumo para o Hall da Fama (só quando a carreira terminou)
+    const L = leg(C), e = C.eu;
+    return { id: `c${C.seed}`, nome: e.nome, apelido: e.apelido || '', idade: e.idade, anos: C.fim ? C.fim.ano : C.ano - 1, motivo: C.fim ? C.fim.motivo : null, estilo: (estById(e.estilo) || { nome: '' }).nome,
+      melhorCat: CATS[L.melhorCat], titulos: L.titulos, finais: L.finais, subidas: L.subidas, mundPart: L.mundPart, mundTit: L.mundTit, mundMelhor: L.mundMelhor, fama: L.famaMax, over: overall(e.s), nivel: e.nivel, pts: pontosLegado(L),
+      look: { ...e.vis, ...(e.look || {}) }, cor: e.cor || null };
+  }
   const naoLidas = C => (C && C.msgs ? C.msgs.filter(m => !m.lida).length : 0);
-  return { FAMA_NIV, FAMA, famaDe, famaNivel, famaFator, ganhaFama, PATS, patById, patProg, assinarPatrocinio, bermudasLiberadas, rivalAtleta, registrarConfronto, ENTR, ENTR_EFEITO, criaEntrevista, responderEntrevista, famaMinParceiro, COND, condDe, condPen, descansar, podeRacha, rachaAdversarios, registrarRacha, QUIM, quimDe, quimBonus, candidatos, trocarParceiro, extras, escolherParceiro, novaTemporada, abrirTemporada, registrarJogo, fecharEtapa, fecharTemporada, aposentar, tempOk, envelhecerAtleta, PERDA, APOSENTA, envelhecer, XP_NIVEL, xpNivel, NIVEL_MAX, PTS_NIVEL, TREINOS_INTERVALO, custo, XP, xpPartida, TREINOS, treinoById, treinoLiberado, XP_ACADEMIA, BONUS_PCT, xpTreino, intensidade, treinosRestantes, ganharXP, registrarTreino, custoPlano, aplicarPlano, atletaJogo, V, VIS, TRAVADOS, SHARK_LIB, travado, atualiza, visOk, ATTRS, KEYS, ESTILOS, estById, TETO, LOOK, CIDADES, CATS, POR_CAT, FAIXA, overall, inicial, potencial, rascunho, criarAtleta, gerarMundo, nova, valida, statsDe, naoLidas, nomeOk, lookOk };
+  return { MUND, criaMundial, mundOk, recusarMundial, fecharMundial, legado, leg, pontosLegado, FAMA_NIV, FAMA, famaDe, famaNivel, famaFator, ganhaFama, PATS, patById, patProg, assinarPatrocinio, bermudasLiberadas, rivalAtleta, registrarConfronto, ENTR, ENTR_EFEITO, criaEntrevista, responderEntrevista, famaMinParceiro, COND, condDe, condPen, descansar, podeRacha, rachaAdversarios, registrarRacha, QUIM, quimDe, quimBonus, candidatos, trocarParceiro, extras, escolherParceiro, novaTemporada, abrirTemporada, registrarJogo, fecharEtapa, fecharTemporada, aposentar, tempOk, envelhecerAtleta, PERDA, APOSENTA, envelhecer, XP_NIVEL, xpNivel, NIVEL_MAX, PTS_NIVEL, TREINOS_INTERVALO, custo, XP, xpPartida, TREINOS, treinoById, treinoLiberado, XP_ACADEMIA, BONUS_PCT, xpTreino, intensidade, treinosRestantes, ganharXP, registrarTreino, custoPlano, aplicarPlano, atletaJogo, V, VIS, TRAVADOS, SHARK_LIB, travado, atualiza, visOk, ATTRS, KEYS, ESTILOS, estById, TETO, LOOK, CIDADES, CATS, POR_CAT, FAIXA, overall, inicial, potencial, rascunho, criarAtleta, gerarMundo, nova, valida, statsDe, naoLidas, nomeOk, lookOk };
 })();
 
 </script>
@@ -8506,7 +8570,7 @@ function showEnd(w) {
   const bl = blkLine(G.stats.blk.team[0]); if (bl) $('endS').textContent += ' · Sua dupla — ' + bl;
   $('endR').innerHTML = rewardsHtml(lastMatchResult);
   const ci = !!G.circ; $('again').textContent = ci ? (G.circ.car ? 'Continuar na Carreira' : 'Continuar no Circuito') : 'Jogar de novo';
-  if (ci && circLast) { const L = circLast, T = G.circ.car ? (PROFILE.car && PROFILE.car.temp) : PROFILE.circ, nx = T && CIRC.proximoJogoMeu(T);
+  if (ci && circLast) { const L = circLast, T = G.circ.car ? (PROFILE.car && (G.circ.mund ? PROFILE.car.mund : PROFILE.car.temp)) : PROFILE.circ, nx = T && CIRC.proximoJogoMeu(T);
     const na = { 'Quartas de final': 'nas quartas de final', Semifinal: 'na semifinal', Final: 'na final' }[L.rodada] || 'no jogo';
     $('endT').textContent = L.venceu ? (L.col === 1 ? 'Campeões da etapa! 🏆' : `Vitória ${na}!`) : L.col === 2 ? 'Vice-campeões da etapa 🥈' : `Eliminados ${na}`;
     $('endS').textContent += nx ? ` · Próximo: ${nx.rodada.toLowerCase()} contra ${CIRC.nomeDupla(S, nx.adv)}` : ' · Etapa encerrada — toque em Continuar ' + (G.circ.car ? 'na Carreira' : 'no Circuito') + ' para receber o prêmio';
@@ -8538,11 +8602,12 @@ function circEnd(venceu, wo) { // resultado entra na chave; os outros jogos da r
 /* ---------- Carreira (K3): as partidas da temporada usam o mesmo motor do Circuito ---------- */
 function carSaveC(C2) { const P = JSON.parse(JSON.stringify(PROFILE)); P.car = C2; return commitProfile(P); }
 function carJogar() { // próximo jogo da sua dupla na temporada da carreira
-  const C = JSON.parse(JSON.stringify(PROFILE.car)); if (!C || !C.temp || C.temp.fim) return false;
-  const T = C.temp; if (!T.cur) CIRC.iniciarEtapa(S, T, circRng());
+  const C = JSON.parse(JSON.stringify(PROFILE.car)); if (!C) return false; const mund = !!C.mund; // K7: o Mundial é jogado antes da próxima temporada
+  if (!mund && (!C.temp || C.temp.fim)) return false;
+  const T = mund ? C.mund : C.temp; S.setExtra(CAR.extras(C)); if (!T.cur) CIRC.iniciarEtapa(S, T, circRng());
   const m = CIRC.proximoJogoMeu(T); carSaveC(C); if (!m) return false;
   S.setExtra(CAR.extras(C)); paused = false;
-  startGame({ ids: ['eu', T.par, m.adv.a, m.adv.b], cat: T.cat, sets: m.sets, circ: { e: T.cur.e, rodada: m.rodada, adv: m.adv.id, car: true } }); return true;
+  startGame({ ids: ['eu', T.par, m.adv.a, m.adv.b], cat: T.cat, sets: m.sets, circ: { e: T.cur.e, rodada: mund ? `Mundial · ${m.rodada}` : m.rodada, adv: m.adv.id, car: true, mund } }); return true;
 }
 function carRacha() { // jogo extra da semana: você e o parceiro contra 2 atletas da categoria (sem chave)
   const C = JSON.parse(JSON.stringify(PROFILE.car)), p = CAR.podeRacha(C); if (!p.ok) { toast('Racha', p.err); return false; }
@@ -8559,7 +8624,7 @@ function carRachaEnd(venceu, wo) {
 }
 function carEnd(venceu, wo) {
   if (G.circ && G.circ.racha) return carRachaEnd(venceu, wo);
-  const C = JSON.parse(JSON.stringify(PROFILE.car)), T = C && C.temp; if (!T || !T.cur) return;
+  const C = JSON.parse(JSON.stringify(PROFILE.car)), T = C && (G.circ.mund ? C.mund : C.temp); if (!T || !T.cur) return;
   const placar = wo ? Array.from({ length: G.rules.setsToWin }, () => [0, 18]) : G.setHist && G.setHist.length ? G.setHist : [G.rules.score.slice()];
   CIRC.registrarMeu(S, T, venceu, placar, circRng(), wo);
   const pts = wo ? 0 : placar.reduce((x, p) => x + p[0], 0), dAdv = CIRC.dupla(T, G.circ.adv), xr = wo ? { xp: 0, niveis: 0 } : CAR.registrarJogo(C, { S, venceu, pontos: pts, adv: dAdv ? [dAdv.a, dAdv.b] : [] });
@@ -8665,6 +8730,7 @@ window.FTV.rinfo = () => ({ calls: renderer.info.render.calls, tris: renderer.in
 window.FTV.blkStats = () => JSON.parse(JSON.stringify(blkStats));
 window.FTV.blockInfo = () => (G ? S.blockInfo(G) : null); // MISSÃO 05: diagnóstico do bloqueio (somente leitura)
 window.FTV._g = () => G; // testes automatizados
+window.FTV._car = () => ({ S, CAR }); // testes automatizados (K7)
 window.FTV.spawnBird = p => DIVE_BIRD.spawn(p);
 window.FTV.refWhistle = (side = 0) => triggerRefWhistle(1.5, side);
 
@@ -9924,7 +9990,7 @@ function renderCirc() {
     [{ t: 'Sim, encerrar temporada', fn: () => { circAbandonar(); circCatSel = T.cat; circTab = 'chave'; renderCirc(); renderCircCard(); paused = true; } }, { t: 'Voltar', ghost: true, fn: () => { paused = true; } }]);
 }
 function circChaveHtml(T) {
-  const E = CIRC.ETAPAS[T.etapa], cur = T.cur;
+  const E = T.mundial ? { nome: CAR.MUND.nome, praia: CAR.MUND.sede, hora: 'noite' } : CIRC.ETAPAS[T.etapa], cur = T.cur;
   const head = `<p class="cNote" style="margin:0 0 8px"><b>${E.nome}</b> · ${E.praia} · ${HORA_NOME[E.hora]}${E.dobro ? ' · <b style="color:#ffd23f">pontos em dobro</b>' : ''}</p>`;
   if (!cur) { // etapa ainda não começou: mostra quem entra e o botão de começar
     return head + `<p class="cNote">8 duplas, mata-mata: quartas e semifinal em set único até 18; final em melhor de 3 (18/18/15). As cabeças de chave saem do ranking.</p><button class="go cPlay" id="circPlay">Começar a etapa</button>`;
@@ -10137,7 +10203,7 @@ const CAR_ICON = { trofeu: '🏆', apito: '📣', msg: '💬', doc: '📄' };
 const CAR_APPS = [
   { id: 'msgs', n: 'Mensagens', ic: '💬', bg: '#2fbf71' }, { id: 'perfil', n: 'Perfil', ic: '🏐', bg: '#2c7be8' }, { id: 'ranking', n: 'Atletas', ic: '👥', bg: '#e0b11b' },
   { id: 'agenda', n: 'Agenda', ic: '📅', bg: '#e0562a' }, { id: 'visual', n: 'Visual', ic: '✂️', bg: '#8e4ad6' }, { id: 'treino', n: 'Treino', ic: '💪', bg: '#3a3f46' },
-  { id: 'rede', n: 'Rede social', ic: '📸', bg: '#d23a6e' }, { id: 'ajustes', n: 'Ajustes', ic: '⚙️', bg: '#55606a' },
+  { id: 'rede', n: 'Rede social', ic: '📸', bg: '#d23a6e' }, { id: 'hall', n: 'Hall da Fama', ic: '🏛️', bg: '#b8862b' }, { id: 'ajustes', n: 'Ajustes', ic: '⚙️', bg: '#55606a' },
 ];
 function carPhone() {
   const C = PROFILE.car, e = C.eu, n = CAR.naoLidas(C), now = new Date();
@@ -10158,6 +10224,7 @@ function carPhone() {
       <p class="phS">Os 16 atletas de cada categoria. O número é o <b>Over</b> do atleta (a média das habilidades, de 0 a 99) — não é pontuação.</p><table class="rkT"><tr class="h"><td>#</td><td>Atleta</td><td>Idade</td><td>Over</td></tr>${L.map((a, i) => `<tr class="${a.eu ? 'eu' : ''}"><td>${i + 1}</td><td>${esc(a.nome)}</td><td>${a.idade} a</td><td>${a.o}</td></tr>`).join('')}</table><p class="phS">O ranking de verdade é por <b>dupla</b> (os 2 nomes, ex.: "Lukinha & Bruno"), com pontos ganhos nas etapas. Veja o ranking de duplas da temporada na <b>Agenda</b>.</p>`; }
     else if (carApp === 'agenda') inner = carAgendaHtml(C);
     else if (carApp === 'rede') inner = carRedeHtml(C);
+    else if (carApp === 'hall') inner = carHallHtml(C);
     else if (carApp === 'ajustes') inner = `<p>Carreira criada em ${new Date(C.criado).toLocaleDateString('pt-BR')}.</p>${!C.fim && e.idade >= CAR.APOSENTA.opcional ? `<button class="go ghost" id="carApo" style="width:100%;margin-top:8px;font-size:18px">${carApo ? 'Toque de novo para se APOSENTAR' : 'Aposentar-se (opcional)'}</button><p class="phS">A aposentadoria é obrigatória aos ${CAR.APOSENTA.obrigatoria} anos.</p>` : ''}<button class="go ghost" id="carDel" style="width:100%;margin-top:8px;font-size:18px">${carDel ? 'Toque de novo para APAGAR de vez' : 'Apagar carreira'}</button><p class="phS">Apagar remove o atleta e o mundo da carreira. Moedas, atletas comprados e o resto do perfil não mudam.</p>`;
     scr = `<div class="phH"><button id="carHome">‹ Início</button><b>${esc(A ? A.n : '')}</b></div>${inner}`;
   }
@@ -10183,7 +10250,9 @@ function carPhone() {
   if ($('tpAbrir')) $('tpAbrir').onclick = carAbrirTemp;
   if ($('circPlay')) $('circPlay').onclick = carAcao;
   if ($('tpFim')) $('tpFim').onclick = carFecharTemp;
-  if ($('carApo')) $('carApo').onclick = () => { if (!carApo) { carApo = true; carPhone(); return; } carApo = false; const C2 = JSON.parse(JSON.stringify(PROFILE.car)); if (CAR.aposentar(C2).ok) { carSave(P => { P.car = C2; }); toast('Aposentadoria', 'Foi uma grande carreira!'); } carPhone(); };
+  if ($('mdFim')) $('mdFim').onclick = carFecharMundial;
+  if ($('mdRec')) $('mdRec').onclick = () => { if (!carMdRec) { carMdRec = true; carPhone(); return; } carMdRec = false; const C2 = JSON.parse(JSON.stringify(PROFILE.car)); if (CAR.recusarMundial(C2).ok) { carSave(P => { P.car = C2; }); toast('Mundial', 'Convite recusado'); } carPhone(); };
+  if ($('carApo')) $('carApo').onclick = () => { if (!carApo) { carApo = true; carPhone(); return; } carApo = false; const C2 = JSON.parse(JSON.stringify(PROFILE.car)); if (CAR.aposentar(C2).ok) { carSave(P => { P.car = C2; carHallAdd(P, C2); }); toast('Aposentadoria', 'Seu nome entrou no Hall da Fama!'); } carPhone(); };
   if ($('carDel')) $('carDel').onclick = () => { if (!carDel) { carDel = true; carPhone(); return; } carDel = false; carApp = null; carSave(P => { delete P.car; }); carPvStop(); toast('Carreira apagada', 'Você pode criar outro atleta quando quiser'); renderCar(); };
 }
 $('mCar').onclick = () => openMenu('secCar');
@@ -10236,7 +10305,8 @@ function carTrainSummary() {
 /* ===== K3 (01/12/2026) — temporadas da carreira: Agenda com chave, calendário e ranking de duplas ===== */
 function carAgendaHtml(C) {
   const T = C.temp, e = C.eu, nc = carCatNome(C.cat);
-  if (C.fim) return `<b>Carreira encerrada</b><div class="bubble">${esc(e.nome)} se aposentou ${C.fim.motivo === 'idade' ? `aos ${e.idade} anos (limite da carreira)` : 'por escolha'} depois de ${C.fim.ano} temporada${C.fim.ano > 1 ? 's' : ''}. Última categoria: ${esc(nc)}.</div><p class="phS">Moedas e atletas comprados continuam seus. Você pode apagar a carreira em Ajustes e criar outro atleta.</p>`;
+  if (C.mund && !C.fim) return carMundHtml(C);
+  if (C.fim) return carLegadoHtml(C) + `<b>Carreira encerrada</b><div class="bubble">${esc(e.nome)} se aposentou ${C.fim.motivo === 'idade' ? `aos ${e.idade} anos (limite da carreira)` : 'por escolha'} depois de ${C.fim.ano} temporada${C.fim.ano > 1 ? 's' : ''}. Última categoria: ${esc(nc)}.</div><p class="phS">Moedas e atletas comprados continuam seus. Você pode apagar a carreira em Ajustes e criar outro atleta.</p>`;
   if (!T) { const L = CAR.candidatos(S, C), par = L.find(x => x.atual), q = CAR.quimDe(C);
     const cal = `<div class="cCal">${CIRC.ETAPAS.map((E, i) => `<div class="et"><span style="font-size:22px">${E.dobro ? '🏆' : '🏖️'}</span><span><b>${i + 1}. ${esc(E.nome)}</b><br><small>${esc(E.praia)} · ${HORA_NOME[E.hora]}${E.dobro ? ' · pontos em dobro' : ''}</small></span></div>`).join('')}</div>`;
     const lista = `<div class="msgL">${L.map(x => `<button class="msgI ${x.atual ? 'nv' : ''}" data-par="${x.id}"><span class="av">${x.bloqueado ? '🔒' : x.atual ? '🤝' : '🏐'}</span><span><b>${esc(x.nome)}${x.atual ? ' · seu parceiro' : x.convite ? ' · convidou você' : ''}</b><span>${x.idade} anos · ${esc(x.estilo)} · Over ${x.over}${x.atual ? ` · química ${x.quim}/${CAR.QUIM.max}` : ''}${x.bloqueado ? ` · exige fama ${x.famaMin}` : ''}</span></span></button>`).join('')}</div>`;
@@ -10256,7 +10326,8 @@ function carAbrirTemp() {
   S.setExtra(CAR.extras(C2)); carSave(P => { P.car = C2; }); carTab = 'chave'; toast(`Temporada ${C2.ano} aberta`, `Sua dupla: ${dNome(C2.temp, 'eu')}`); carPhone();
 }
 function carAcao() { // botão da chave: joga o próximo jogo ou fecha a etapa
-  const C = PROFILE.car, T = C && C.temp; if (!T) return;
+  const C = PROFILE.car; if (C && C.mund) { if (C.mund.cur && C.mund.cur.fim) return carFecharMundial(); return carJogar(); }
+  const T = C && C.temp; if (!T) return;
   if (T.cur && T.cur.fim) return carFecharEtapa();
   carJogar();
 }
@@ -10274,7 +10345,7 @@ function carFecharTemp() {
   S.setExtra(CAR.extras(C2)); carTab = 'chave';
   let P = JSON.parse(JSON.stringify(PROFILE)), fc = 0;
   if (r.pat && r.pat.ok && progAllowed()) { fc = PROG.circPremio(r.catAntes, r.pat.base); PROG.grantOnce(P, `carP:${C2.seed}-${r.ano}`, fc, `Patrocínio ${r.pat.nome}: meta cumprida`, Date.now()); }
-  P.car = C2; if (!commitProfile(P)) return; renderCarCard();
+  P.car = C2; if (C2.fim) carHallAdd(P, C2); if (!commitProfile(P)) return; renderCarCard();
   const nc = carCatNome, perd = Object.entries(r.perdas).map(([k, n]) => `${esc(CAR.ATTRS.find(a => a.k === k).n)} −${n}`).join(', ');
   showCard(`<p class="lead" style="margin:0">Temporada ${r.ano} encerrada</p><h1>${r.subiu ? 'Subiram de categoria! ⬆️' : r.desceu ? 'Desceram de categoria ⬇️' : 'Mesma categoria'}</h1><p>Você terminou em <b>${r.pos}º</b> com ${r.pts} pontos no ${esc(nc(r.catAntes))}.</p><p>${r.subiu || r.desceu ? `Nova categoria: <b>${esc(nc(r.cat))}</b>` : `Continua no <b>${esc(nc(r.cat))}</b>`}</p>${r.parceiroStatus === 'renova' ? `<p>🤝 Parceiro: <b>${esc(r.parceiro)}</b> (química ${r.quim}) — a parceria continua; se quiser trocar, é na Agenda.</p>` : r.parceiroStatus === 'saiu' ? `<p>🤝 <b>${esc(r.parceiroAntes)}</b> pediu para sair depois dos resultados ruins. Escolha um novo parceiro na Agenda.</p>` : r.parceiroStatus === 'aposentou' ? `<p>🤝 <b>${esc(r.parceiroAntes)}</b> se aposentou. Escolha um novo parceiro na Agenda.</p>` : ''}<p>Idade: ${r.idadeAntes} → <b>${r.idade}</b>${perd ? `<br><small>O corpo sente o tempo: ${perd}.</small>` : ''}</p>${r.sharkLiberado ? '<p>🦈 <b>Shark e Bloqueio liberados!</b></p>' : ''}${r.aposentaObrigatorio ? '<p><b>Aposentadoria obrigatória:</b> fim de carreira.</p>' : r.podeAposentar ? '<p><small>Você já pode se aposentar em Ajustes.</small></p>' : ''}${r.pat ? `<p>📣 <b>${esc(r.pat.nome)}</b>: ${r.pat.ok ? `meta cumprida! +${fc} FC${r.pat.primeira ? ' e bermuda da marca liberada no visual' : ''}` : `meta (${esc(r.pat.meta)}) não cumprida`}</p>` : ''}<p>Fama <b>${r.fama}</b> (+${r.famaTemp} da temporada)${r.rival ? ` · Rival: ${esc(r.rival.nome)} (${r.rival.v}×${r.rival.d})` : ''}</p><p class="note">${r.aposentados} atleta(s) do circuito se aposentaram e jovens entraram no Aprendiz.</p>`, [{ t: 'Continuar', fn: () => { carApp = 'agenda'; openMenu('secCar'); } }]);
 }
@@ -10290,6 +10361,37 @@ function carRedeHtml(C) {
     : `<p class="phS">${C.temp ? 'Os contratos são assinados entre as temporadas.' : 'Escolha um patrocinador para a próxima temporada (um por vez).'}</p><div class="msgL">${CAR.PATS.map(p => { const lib = f >= p.fama, tem = (C.unl || []).includes(p.id); return `<button class="msgI" data-pat="${p.id}" ${lib && !C.temp ? '' : 'disabled'}><span class="av" style="background:${p.cor}">${lib ? '📣' : '🔒'}</span><span><b>${esc(p.n)}${tem ? ' ✓' : ''}</b><span>${esc(p.meta)} · ${PROG.circPremio(C.cat, p.base)} FC${lib ? '' : ` · exige fama ${p.fama}`}</span></span></button>`; }).join('')}</div>`;
   const R = C.rival && CAR.rivalAtleta(C), riv = R ? `<div class="ptsBox"><b>⚔️ Rival: ${esc(R.nome)}</b><br>${R.idade} anos · ${esc(carCatNome(R.cat))} · Over ${CAR.overall(CAR.statsDe(S, R))}<br>Confrontos: você <b>${C.rival.v}</b> × <b>${C.rival.d}</b> ele<br><small>Vencer o rival dá +${CAR.FAMA.rival} de fama e +${CAR.FAMA.rivalXP} XP.</small></div>` : '<p class="phS">Ainda sem rival: ele aparece depois da sua primeira derrota para uma dupla da sua categoria.</p>';
   return fama + ent + `<b style="font-size:15px">Patrocínio</b>` + pat + `<b style="font-size:15px">Rival</b>` + riv;
+}
+
+/* ===== K7 (06/12/2026) — Mundial, legado e Hall da Fama ===== */
+let carMdRec = false;
+const COL_TXT = { campeao: 'Campeão', vice: 'Vice', semi: 'Semifinal', quartas: 'Quartas' };
+function carMundHtml(C) {
+  const M = C.mund, MU = CAR.MUND;
+  const top = `<b>🌎 ${esc(MU.nome)}</b><p class="phS">Convite para as 2 melhores duplas do Profissional. 8 duplas — você contra as melhores do mundo (Over ${MU.faixa[0]}–${MU.faixa[1]}) — em ${esc(MU.sede)}. Quartas e semifinal em set único até 18; final em melhor de 3.</p>
+    <div class="ptsBox">Prêmios: campeão ${PROG.circPremio('profissional', MU.fc.campeao)} FC · +${MU.fama.campeao} fama · +${MU.xp.campeao} XP<br><small>Vice ${PROG.circPremio('profissional', MU.fc.vice)} FC · semifinal ${PROG.circPremio('profissional', MU.fc.semi)} FC · quartas ${PROG.circPremio('profissional', MU.fc.quartas)} FC</small></div>`;
+  const fim = M.cur && M.cur.fim ? `<button class="go cPlay top" id="mdFim" style="width:100%;margin:6px 0">Encerrar o Mundial · ${esc(COL_TXT[{ 1: 'campeao', 2: 'vice', 3: 'semi', 5: 'quartas' }[CIRC.colocacao(M, 'eu')]] || '')}</button>` : '';
+  const rec = !M.cur ? `<button class="go ghost" id="mdRec" style="width:100%;margin-top:8px;font-size:15px">${carMdRec ? 'Toque de novo para recusar o convite' : 'Recusar o convite'}</button>` : '';
+  return top + fim + circChaveHtml(M) + rec;
+}
+function carFecharMundial() {
+  const C2 = JSON.parse(JSON.stringify(PROFILE.car)), ano = C2.mund && C2.mund.ano, r = CAR.fecharMundial(C2); if (!r) return;
+  const P = JSON.parse(JSON.stringify(PROFILE)); let fc = 0;
+  if (progAllowed() && r.fc) { fc = PROG.circPremio('profissional', r.fc); PROG.grantOnce(P, `carM:${C2.seed}-${ano}`, fc, `Mundial: ${COL_TXT[r.col]}`, Date.now()); }
+  P.car = C2; if (!commitProfile(P)) return; S.setExtra(CAR.extras(C2)); renderCarCard();
+  showCard(`<p class="lead" style="margin:0">${esc(CAR.MUND.nome)}</p><h1>${r.col === 'campeao' ? 'CAMPEÕES DO MUNDO! 🏆' : COL_TXT[r.col]}</h1><p>+${r.xp} XP${r.niveis ? ` · nível ${C2.eu.nivel}!` : ''} · +${r.fama} fama${fc ? ` · +${fc} FC` : ''}</p><p class="note">Agora é começar a próxima temporada pela Agenda.</p>`, [{ t: 'Continuar', fn: () => { paused = false; carPhone(); } }]);
+}
+function carHallAdd(P, C) { // grava a ficha da carreira encerrada no Hall da Fama (fica mesmo se a carreira for apagada)
+  try { const h = CAR.legado(S, C); P.hall = (Array.isArray(P.hall) ? P.hall : []).filter(x => x && x.id !== h.id).concat([{ ...h, t: Date.now() }]).slice(-30); } catch (_) {}
+}
+function carLegHtml(h, atual) {
+  return `<div class="ptsBox"><b>${atual ? '⭐ ' : '🏛️ '}${esc(h.nome)}</b> · ${esc(h.estilo)} · ${h.pts} pts de legado<br><small>${h.anos} temporada${h.anos === 1 ? '' : 's'} · melhor categoria: ${esc(carCatNome(h.melhorCat))} · ${h.titulos} etapa${h.titulos === 1 ? '' : 's'} vencida${h.titulos === 1 ? '' : 's'} · ${h.finais} finais · ${h.subidas} acesso${h.subidas === 1 ? '' : 's'}<br>Mundial: ${h.mundPart ? `${h.mundPart} participaç${h.mundPart === 1 ? 'ão' : 'ões'} · ${h.mundTit} título${h.mundTit === 1 ? '' : 's'}${h.mundMelhor && !h.mundTit ? ` · melhor: ${COL_TXT[h.mundMelhor].toLowerCase()}` : ''}` : 'não disputou'} · fama máxima ${h.fama} · Over final ${h.over}</small></div>`;
+}
+function carLegadoHtml(C) { return `<b>Legado</b>${carLegHtml(CAR.legado(S, C), true)}<p class="phS">Essa carreira está no Hall da Fama (app 🏛️).</p>`; }
+function carHallHtml(C) {
+  const L = (Array.isArray(PROFILE.hall) ? PROFILE.hall : []).slice().sort((a, b) => b.pts - a.pts);
+  const cur = C && !C.fim ? `<b style="font-size:14px">Sua carreira até agora</b>${carLegHtml(CAR.legado(S, C), true)}` : '';
+  return `<p class="phS">As carreiras encerradas ficam aqui para sempre, mesmo se você apagar o atleta e começar outro. Ordem: pontos de legado (títulos, acessos, categoria máxima, Mundiais e fama).</p>${cur}<b style="font-size:14px">Hall da Fama</b>${L.length ? L.map(h => carLegHtml(h, false)).join('') : '<p class="phS">Ainda vazio: quando um atleta se aposentar, ele entra aqui.</p>'}`;
 }
 
 /* ---------- 2 Câmeras Broadcast de TV com 2 Cinegrafistas SkinnedMesh PBR operando pan/tilt/foco ao vivo ---------- */

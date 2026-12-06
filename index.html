@@ -2351,6 +2351,27 @@ const CAM = (() => {
     portraitBack: 1.35, portraitUp: 1.25, portraitFov: 12,
     fadeTime: 0.35,
   };
+  // v52: enquadramento garantido — a câmera se afasta (sobe e recua pelo mesmo raio) até que os pontos essenciais caibam na tela
+  // (atleta, parceiro, bola, sacador) e, se possível, a própria metade da quadra. Depende da proporção da tela (celular deitado é muito largo e baixo).
+  const FIT = { hK: 0.45, vK: 1.7, safeX: 0.86, safeTop: 0.78, safeBot: -0.70, maxMul: 2.6, softMul: 1.9, step: 0.04, tauUp: 0.22, tauDown: 0.8 };
+  function proj(pos, look, fovDeg, aspect, p) { // NDC (x,y) de um ponto do mundo; null se estiver atrás da câmera
+    let fx = look.x - pos.x, fy = look.y - pos.y, fz = look.z - pos.z; const fl = Math.hypot(fx, fy, fz) || 1; fx /= fl; fy /= fl; fz /= fl;
+    let rx = -fz, rz = fx; const rl = Math.hypot(rx, rz) || 1; rx /= rl; rz /= rl;
+    const upx = -fy * rz, upy = rz * fx - rx * fz, upz = rx * fy; // up' = r × f
+    const vx = p.x - pos.x, vy = p.y - pos.y, vz = p.z - pos.z;
+    const zc = vx * fx + vy * fy + vz * fz; if (zc < 0.2) return null;
+    const th = Math.tan(fovDeg * Math.PI / 360);
+    return { x: (vx * rx + vz * rz) / (zc * th * aspect), y: (vx * upx + vy * upy + vz * upz) / (zc * th) };
+  }
+  let BTN = false; // celular: botões no canto inferior direito — nada essencial atrás deles
+  const inSafe = q => !!q && Math.abs(q.x) <= FIT.safeX && q.y <= FIT.safeTop && q.y >= FIT.safeBot && !(BTN && q.x > 0.58 && q.y < -0.28);
+  function fitMul(pos0, look, fov, aspect, hard, soft) {
+    const at = m => { const h = 1 + (m - 1) * FIT.hK, v = 1 + (m - 1) * FIT.vK; return { x: look.x + (pos0.x - look.x) * h, y: look.y + (pos0.y - look.y) * v, z: look.z + (pos0.z - look.z) * h }; }; // sobe mais do que recua: ângulo de transmissão, atletas maiores
+    const ok = (m, pts) => { const p = at(m); return pts.every(q => inSafe(proj(p, look, fov, aspect, q))); };
+    let mh = FIT.maxMul; for (let m = 1; m <= FIT.maxMul + 1e-6; m += FIT.step) if (ok(m, hard)) { mh = m; break; }
+    if (soft && soft.length) for (let m = mh; m <= FIT.softMul + 1e-6; m += FIT.step) if (ok(m, hard.concat(soft))) return m;
+    return mh;
+  }
   const SETTINGS_DEFAULT = { mode: 'padrao', dist: 1, alt: 1, autoZoom: true, ballTrack: true };
   const LIMITS = { dist: [0.7, 1.4], alt: [0.7, 1.4] };
 
@@ -2513,6 +2534,16 @@ const CAM = (() => {
       c.zoom += (c.zoomT - c.zoom) * k(dt, COMMON.tauZoom);
       out = desired(c, P, s, inpS);
       // limites: altura mínima, sempre do próprio lado e atrás do atleta, dentro da arena
+      { // v52: enquadramento garantido
+        BTN = !!inp.touchUI; const sdc = c.side, hard = [], soft = [];
+        hard.push({ x: ath.x, y: 1.0, z: ath.z });
+        for (const m of inp.mates || []) if (m && isNum(m.x) && isNum(m.z)) hard.push({ x: m.x, y: 1.0, z: m.z });
+        const bb = inp.ball; if (bb && isNum(bb.x) && isNum(bb.y) && inp.state === 'rally') hard.push({ x: bb.x, y: Math.min(bb.y, 7.5), z: bb.z });
+        if (s.mode !== 'proxima') { const L = inp.L, W = inp.W; soft.push({ x: 0, y: 0, z: W }, { x: 0, y: 0, z: -W }, { x: sdc * L * 0.6, y: 0, z: W }, { x: sdc * L * 0.6, y: 0, z: -W }); /* rede inteira e laterais até o meio do fundo */ }
+        const mt = fitMul(out.pos, out.look, out.fov, inp.aspect, hard, soft);
+        c.fit = c.fit == null ? mt : c.fit + (mt - c.fit) * k(dt, mt > c.fit ? FIT.tauUp : FIT.tauDown);
+        const hf = 1 + (c.fit - 1) * FIT.hK, vf = 1 + (c.fit - 1) * FIT.vK; out.pos.x = out.look.x + (out.pos.x - out.look.x) * hf; out.pos.y = out.look.y + (out.pos.y - out.look.y) * vf; out.pos.z = out.look.z + (out.pos.z - out.look.z) * hf;
+      }
       out.pos.y = Math.max(COMMON.minHeight, out.pos.y);
       if ((out.pos.x - c.anchor.x) * c.side < COMMON.minBehind) out.pos.x = c.anchor.x + c.side * COMMON.minBehind;
       out.pos.x = clamp(out.pos.x, -inp.L - COMMON.arenaX, inp.L + COMMON.arenaX);
@@ -2523,11 +2554,11 @@ const CAM = (() => {
       c.fov += (out.fov - c.fov) * k(dt, COMMON.tauFov);
       c.pos.y = Math.max(COMMON.minHeight, c.pos.y);
     }
-    c.dbg = { mode, zoom: c.zoom, zoomT: c.zoomT, crane: c.crane, lead: Math.hypot(c.lead.x, c.lead.z), anchor: c.anchor, fade: c.fade, side: c.side };
+    c.dbg = { fit: c.fit, mode, zoom: c.zoom, zoomT: c.zoomT, crane: c.crane, lead: Math.hypot(c.lead.x, c.lead.z), anchor: c.anchor, fade: c.fade, side: c.side };
     return c;
   }
 
-  return { MODES, ORDER, COMMON, SETTINGS_DEFAULT, LIMITS, sanitize, create, update };
+  return { FIT, proj, inSafe, MODES, ORDER, COMMON, SETTINGS_DEFAULT, LIMITS, sanitize, create, update };
 })();
 
 </script>
@@ -8570,7 +8601,7 @@ $('camReset').onclick = () => { camSettings = CAM.sanitize({ mode: camSettings.m
 let camSettings = CAM.sanitize(null);
 try { camSettings = CAM.sanitize(JSON.parse(localStorage.getItem('ftv-cam') || 'null')); } catch (e) {}
 let camState = CAM.create();
-const camInp = { sd: -1, L: 8, W: 4, athlete: null, ball: null, state: 'menu', oppAttacking: false, aspect: 16 / 9, humanServing: false, bvx: 0, servePrep: 0 };
+const camInp = { touchUI: IS_TOUCH0, mates: [], sd: -1, L: 8, W: 4, athlete: null, ball: null, state: 'menu', oppAttacking: false, aspect: 16 / 9, humanServing: false, bvx: 0, servePrep: 0 };
 const athInp = { x: 0, z: 0, vx: 0, vz: 0, jy: 0 };
 const fadeEl = $('fade');
 function saveCam() { try { localStorage.setItem('ftv-cam', JSON.stringify(camSettings)); } catch (e) {} }
@@ -8588,11 +8619,12 @@ function updateCamera(dt) {
     const hm = models[G.players.indexOf(human)], rp = hm && hm.root.position; // posição interpolada que está na tela
     athInp.x = rp ? rp.x : human.x; athInp.z = rp ? rp.z : human.z; athInp.vx = human.vx; athInp.vz = human.vz; athInp.jy = human.jy;
     if (ballMesh) { camBall.x = ballMesh.position.x; camBall.y = ballMesh.position.y; camBall.z = ballMesh.position.z; camInp.ball = camBall; }
+    camInp.mates.length = 0; for (let i = 0; i < G.players.length; i++) { const q = G.players[i]; if (q === human || q.team !== human.team || q.parked) continue; const mm = models[i], mp = mm && mm.root.position; camInp.mates.push({ x: mp ? mp.x : q.x, z: mp ? mp.z : q.z }); } // v52: parceiro sempre enquadrado
     camInp.athlete = athInp; camInp.oppAttacking = G.touch.team === 1 && G.touch.count === 2 && G.state === 'rally';
     camInp.humanServing = !!(G.state === 'serving' && G.serve && G.serve.server === human);
     camInp.bvx = G.ball ? (G.ball.vx || 0) : 0;
     camInp.servePrep = (camInp.humanServing && !G.serve.charging && !G.serve.kick && !G.serve.lab) ? Math.max(0, 1 - G.serve.t / 2.35) : 0;
-  } else { camInp.athlete = null; camInp.ball = null; camInp.state = 'menu'; camInp.humanServing = false; camInp.bvx = 0; camInp.servePrep = 0; }
+  } else { camInp.mates.length = 0; camInp.athlete = null; camInp.ball = null; camInp.state = 'menu'; camInp.humanServing = false; camInp.bvx = 0; camInp.servePrep = 0; }
   CAM.update(camState, camSettings, camInp, dt);
   camera.position.set(camState.pos.x, camState.pos.y, camState.pos.z);
   camera.lookAt(camState.look.x, camState.look.y, camState.look.z);

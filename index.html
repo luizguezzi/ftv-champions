@@ -6525,11 +6525,12 @@ function patchClothMotion(mat, clothU, isShorts) {
 }
 
 // aquece levemente as sombras da pele (subsurface scatter sutil sob sol de praia)
+const SKIN_TAN = [0.95, 0.87, 0.79]; // v57: bronzeado de sol aplicado a todos os tons de pele (rosto e corpo)
 function patchSkinSSS(mat) {
   mat.onBeforeCompile = sh => {
     sh.fragmentShader = sh.fragmentShader.replace(
       '#include <lights_fragment_end>',
-      '#include <lights_fragment_end>\n reflectedLight.indirectDiffuse += vec3(0.055, 0.017, 0.007) * diffuseColor.rgb;'
+      '#include <lights_fragment_end>\n reflectedLight.indirectDiffuse *= 0.74; reflectedLight.indirectDiffuse += vec3(0.055, 0.017, 0.007) * diffuseColor.rgb;' // v57: menos luz ambiente na pele = volume (lado da sombra aparece)
     );
   };
   return mat;
@@ -6569,9 +6570,10 @@ function aBodySkinMat(hex, skinned) {
     ATH_MAT[tk] = tex;
   }
   const m = new THREE.MeshPhysicalMaterial({
-    map: tex, roughness: 0.38, metalness: 0.0, clearcoat: 0.22, clearcoatRoughness: 0.40,
-    bumpMap: ATH_TEX.skinBump, bumpScale: 0.0020, envMapIntensity: 0.78, skinning: !!skinned,
+    map: tex, roughness: 0.55, metalness: 0.0, clearcoat: 0.06, clearcoatRoughness: 0.6, // v57: pele fosca e natural (antes brilhava como plástico)
+    bumpMap: ATH_TEX.skinBump, bumpScale: 0.0032, envMapIntensity: 0.6, skinning: !!skinned,
   });
+  m.color.setRGB(SKIN_TAN[0], SKIN_TAN[1], SKIN_TAN[2]); // leve bronzeado de praia
   return (ATH_MAT[k] = patchSkinSSS(m));
 }
 function aHairMat(hex, skin) {
@@ -7050,9 +7052,10 @@ function aFaceMat(L0) {
   const map = new THREE.CanvasTexture(c); map.encoding = THREE.sRGBEncoding; map.anisotropy = IS_PHONE ? 1 : 4;
   const bump = new THREE.CanvasTexture(bc);
   const m = new THREE.MeshPhysicalMaterial({
-    map, bumpMap: bump, bumpScale: 0.003, roughness: 0.44, metalness: 0.0,
-    clearcoat: 0.14, clearcoatRoughness: 0.48, envMapIntensity: 0.7,
+    map, bumpMap: bump, bumpScale: 0.0045, roughness: 0.53, metalness: 0.0, // v57: pele menos plástica (mais fosca, poros um pouco mais marcados)
+    clearcoat: 0.05, clearcoatRoughness: 0.6, envMapIntensity: 0.62,
   });
+  m.color.setRGB(SKIN_TAN[0], SKIN_TAN[1], SKIN_TAN[2]);
   return (ATH_MAT[k] = patchSkinSSS(m));
 }
 
@@ -7145,15 +7148,15 @@ function aMesh(g, m, sh) { const x = new THREE.Mesh(g, m); if (sh) { x.castShado
 
 // 1) MALHA CONTÍNUA DE PELE DO CORPO TODO (pescoço atlético + deltoide largo + braços esculpidos + mãos esguias de 5 dedos + pernas e panturrilhas definidas + pés de 5 dedos)
 function buildSkinnedSkinGeo(bw) {
-  return aGeo(`skSkin6_${bw}`, () => {
+  return aGeo(`skSkin7_${bw}`, () => {
     const parts = [];
     // Pescoço atlético esculpido e trapézio contínuo (mistura suave torso=1 → head=2)
     parts.push(skinLoft([
       { y: 1.54, rx: 0.142 * bw, rz: 0.090, oz: -0.004, b0: 1, b1: 1, w0: 1.0 },
-      { y: 1.585, rx: 0.072, rz: 0.066, oz: -0.004, b0: 1, b1: 2, w0: 0.85 },
-      { y: 1.622, rx: 0.053, rz: 0.054, oz: -0.001, b0: 1, b1: 2, w0: 0.56 },
-      { y: 1.662, rx: 0.048, rz: 0.050, oz: 0.002, b0: 1, b1: 2, w0: 0.22 },
-      { y: 1.716, rx: 0.046, rz: 0.048, oz: 0.004, b0: 2, b1: 2, w0: 1.0 },
+      { y: 1.585, rx: 0.0850, rz: 0.0779, oz: -0.004, b0: 1, b1: 2, w0: 0.85 },
+      { y: 1.622, rx: 0.0625, rz: 0.0637, oz: -0.001, b0: 1, b1: 2, w0: 0.56 },
+      { y: 1.662, rx: 0.0566, rz: 0.0590, oz: 0.002, b0: 1, b1: 2, w0: 0.22 },
+      { y: 1.716, rx: 0.0543, rz: 0.0566, oz: 0.004, b0: 2, b1: 2, w0: 1.0 },
     ], 22));
 
     // BRAÇOS ATLÉTICOS ESCULPIDOS (L: sx=+1, ossos 3,4,5 | R: sx=-1, ossos 6,7,8) — deltoide arredondado, bíceps/tríceps fortes, antebraço seco e mão atlética esguia (estilo foto de referência!)
@@ -7162,23 +7165,23 @@ function buildSkinnedSkinGeo(bw) {
       parts.push(skinLoft([
         // punho atlético limpo encaixado na palma
         { y: 0.938, ox: shX, rx: 0.015, rz: 0.028, b0: bWr, b1: bWr, w0: 1.0, sx },
-        { y: 0.955, ox: shX, rx: 0.027 * bw, rz: 0.038 * bw, b0: bWr, b1: bEl, w0: 0.88, sx },
-        { y: 0.985, ox: shX, rx: 0.031 * bw, rz: 0.036 * bw, b0: bWr, b1: bEl, w0: 0.55, sx, bulgeO: 0.05 }, // ulna/rádio
-        { y: 1.032, ox: shX, rx: 0.038 * bw, rz: 0.040 * bw, oz: 0.001, b0: bEl, b1: bWr, w0: 0.88, sx, bulgeO: 0.07 },
-        { y: 1.095, ox: shX, rx: 0.046 * bw, rz: 0.047 * bw, oz: 0.002, b0: bEl, b1: bEl, w0: 1.0, sx, bulgeO: 0.11 },
-        { y: 1.158, ox: shX, rx: 0.051 * bw, rz: 0.053 * bw, oz: 0.004, b0: bEl, b1: bEl, w0: 1.0, sx, bulgeO: 0.14, bulgeF: 0.08 }, // braquiorradial marcado
+        { y: 0.955, ox: shX, rx: 0.0289 * bw, rz: 0.0407 * bw, b0: bWr, b1: bEl, w0: 0.88, sx },
+        { y: 0.985, ox: shX, rx: 0.0332 * bw, rz: 0.0385 * bw, b0: bWr, b1: bEl, w0: 0.55, sx, bulgeO: 0.05 }, // ulna/rádio
+        { y: 1.032, ox: shX, rx: 0.0407 * bw, rz: 0.0428 * bw, oz: 0.001, b0: bEl, b1: bWr, w0: 0.88, sx, bulgeO: 0.07 },
+        { y: 1.095, ox: shX, rx: 0.0492 * bw, rz: 0.0503 * bw, oz: 0.002, b0: bEl, b1: bEl, w0: 1.0, sx, bulgeO: 0.11 },
+        { y: 1.158, ox: shX, rx: 0.0546 * bw, rz: 0.0567 * bw, oz: 0.004, b0: bEl, b1: bEl, w0: 1.0, sx, bulgeO: 0.14, bulgeF: 0.08 }, // braquiorradial marcado
         // cotovelo anatômico suave
-        { y: 1.196, ox: shX, rx: 0.046 * bw, rz: 0.048 * bw, oz: 0.001, b0: bEl, b1: bSh, w0: 0.78, sx, bulgeB: 0.09 },
-        { y: 1.220, ox: shX, rx: 0.045 * bw, rz: 0.048 * bw, oz: -0.001, b0: bEl, b1: bSh, w0: 0.50, sx, bulgeB: 0.12 },
-        { y: 1.248, ox: shX, rx: 0.049 * bw, rz: 0.053 * bw, oz: 0.002, b0: bSh, b1: bEl, w0: 0.80, sx },
+        { y: 1.196, ox: shX, rx: 0.0492 * bw, rz: 0.0514 * bw, oz: 0.001, b0: bEl, b1: bSh, w0: 0.78, sx, bulgeB: 0.09 },
+        { y: 1.220, ox: shX, rx: 0.0491 * bw, rz: 0.0523 * bw, oz: -0.001, b0: bEl, b1: bSh, w0: 0.50, sx, bulgeB: 0.12 },
+        { y: 1.248, ox: shX, rx: 0.0534 * bw, rz: 0.0578 * bw, oz: 0.002, b0: bSh, b1: bEl, w0: 0.80, sx },
         // bíceps e tríceps bem definidos (silhueta musculosa igual foto)
-        { y: 1.322, ox: shX - sx * 0.002 * bw, rx: 0.057 * bw, rz: 0.062 * bw, oz: 0.005, b0: bSh, b1: bSh, w0: 1.0, sx, bulgeF: 0.16, bulgeB: 0.13 },
-        { y: 1.402, ox: shX - sx * 0.004 * bw, rx: 0.062 * bw, rz: 0.066 * bw, oz: 0.003, b0: bSh, b1: bSh, w0: 1.0, sx, bulgeO: 0.14, bulgeF: 0.11, bulgeB: 0.11 },
+        { y: 1.322, ox: shX - sx * 0.002 * bw, rx: 0.0621 * bw, rz: 0.0676 * bw, oz: 0.005, b0: bSh, b1: bSh, w0: 1.0, sx, bulgeF: 0.16, bulgeB: 0.13 },
+        { y: 1.402, ox: shX - sx * 0.004 * bw, rx: 0.0676 * bw, rz: 0.0719 * bw, oz: 0.003, b0: bSh, b1: bSh, w0: 1.0, sx, bulgeO: 0.14, bulgeF: 0.11, bulgeB: 0.11 },
         // deltoide arredondado e largo (cap de ombro atlético)
-        { y: 1.478, ox: shX - sx * 0.012 * bw, rx: 0.072 * bw, rz: 0.073 * bw, oz: 0.001, b0: bSh, b1: 1, w0: 0.86, sx, bulgeO: 0.18 },
-        { y: 1.530, ox: shX - sx * 0.030 * bw, rx: 0.066 * bw, rz: 0.066 * bw, oz: -0.001, b0: bSh, b1: 1, w0: 0.58, sx, bulgeO: 0.11 },
-        { y: 1.568, ox: shX - sx * 0.056 * bw, rx: 0.045 * bw, rz: 0.047 * bw, oz: -0.003, b0: 1, b1: bSh, w0: 0.78, sx },
-        { y: 1.582, ox: shX - sx * 0.076 * bw, rx: 0.002, rz: 0.002, oz: -0.004, b0: 1, b1: 1, w0: 1.0, sx },
+        { y: 1.478, ox: shX - sx * 0.012 * bw, rx: 0.0749 * bw, rz: 0.0759 * bw, oz: 0.001, b0: bSh, b1: 1, w0: 0.86, sx, bulgeO: 0.18 },
+        { y: 1.530, ox: shX - sx * 0.030 * bw, rx: 0.0686 * bw, rz: 0.0686 * bw, oz: -0.001, b0: bSh, b1: 1, w0: 0.58, sx, bulgeO: 0.11 },
+        { y: 1.568, ox: shX - sx * 0.056 * bw, rx: 0.0468 * bw, rz: 0.0489 * bw, oz: -0.003, b0: 1, b1: bSh, w0: 0.78, sx },
+        { y: 1.582, ox: shX - sx * 0.076 * bw, rx: 0.0021, rz: 0.0021, oz: -0.004, b0: 1, b1: 1, w0: 1.0, sx },
       ], 22));
 
       // MÃO ATLÉTICA ESCULPIDA (palma esguia plana como lâmina atlética, sem cone, com polegar natural e 4 dedos alinhados bem proporcionados)
@@ -7212,24 +7215,24 @@ function buildSkinnedSkinGeo(bw) {
       const hx = sx * 0.09;
       parts.push(skinLoft([
         // tornozelo seco e maléolos definidos
-        { y: 0.005, ox: hx, rx: 0.034, rz: 0.042, oz: -0.006, b0: bFt, b1: bKn, w0: 0.65, sx },
-        { y: 0.042, ox: hx, rx: 0.035, rz: 0.041, oz: -0.008, b0: bKn, b1: bFt, w0: 0.72, sx, bulgeO: 0.08, bulgeI: 0.08 },
-        { y: 0.112, ox: hx, rx: 0.035, rz: 0.040, oz: -0.007, b0: bKn, b1: bKn, w0: 1.0, sx }, // tendão de Aquiles fino e atlético
+        { y: 0.005, ox: hx, rx: 0.0354, rz: 0.0437, oz: -0.006, b0: bFt, b1: bKn, w0: 0.65, sx },
+        { y: 0.042, ox: hx, rx: 0.0364, rz: 0.0426, oz: -0.008, b0: bKn, b1: bFt, w0: 0.72, sx, bulgeO: 0.08, bulgeI: 0.08 },
+        { y: 0.112, ox: hx, rx: 0.0385, rz: 0.0440, oz: -0.007, b0: bKn, b1: bKn, w0: 1.0, sx }, // tendão de Aquiles fino e atlético
         // panturrilha de atleta (gastrocnêmio bem marcado atrás + tíbia seca na frente!)
-        { y: 0.208, ox: hx, rx: 0.050 * bw, rz: 0.057 * bw, oz: -0.013, b0: bKn, b1: bKn, w0: 1.0, sx, bulgeB: 0.20, bulgeO: 0.08 },
-        { y: 0.300, ox: hx, rx: 0.060 * bw, rz: 0.068 * bw, oz: -0.015, b0: bKn, b1: bKn, w0: 1.0, sx, bulgeB: 0.26, bulgeO: 0.09, bulgeI: 0.08, pinF: 0.05 },
-        { y: 0.378, ox: hx, rx: 0.054 * bw, rz: 0.057 * bw, oz: -0.004, b0: bKn, b1: bKn, w0: 1.0, sx, bulgeB: 0.09 },
+        { y: 0.208, ox: hx, rx: 0.0550 * bw, rz: 0.0627 * bw, oz: -0.013, b0: bKn, b1: bKn, w0: 1.0, sx, bulgeB: 0.20, bulgeO: 0.08 },
+        { y: 0.300, ox: hx, rx: 0.0660 * bw, rz: 0.0748 * bw, oz: -0.015, b0: bKn, b1: bKn, w0: 1.0, sx, bulgeB: 0.26, bulgeO: 0.09, bulgeI: 0.08, pinF: 0.05 },
+        { y: 0.378, ox: hx, rx: 0.0594 * bw, rz: 0.0627 * bw, oz: -0.004, b0: bKn, b1: bKn, w0: 1.0, sx, bulgeB: 0.09 },
         // joelho seco com patela esculpida
-        { y: 0.415, ox: hx, rx: 0.052 * bw, rz: 0.055 * bw, oz: 0.003, b0: bKn, b1: bHip, w0: 0.78, sx, bulgeF: 0.13 },
-        { y: 0.442, ox: hx, rx: 0.053 * bw, rz: 0.057 * bw, oz: 0.006, b0: bKn, b1: bHip, w0: 0.50, sx, bulgeF: 0.17, pinB: 0.09 },
-        { y: 0.474, ox: hx, rx: 0.058 * bw, rz: 0.062 * bw, oz: 0.007, b0: bHip, b1: bKn, w0: 0.80, sx, bulgeF: 0.12, bulgeI: 0.11 },
+        { y: 0.415, ox: hx, rx: 0.0562 * bw, rz: 0.0594 * bw, oz: 0.003, b0: bKn, b1: bHip, w0: 0.78, sx, bulgeF: 0.13 },
+        { y: 0.442, ox: hx, rx: 0.0572 * bw, rz: 0.0616 * bw, oz: 0.006, b0: bKn, b1: bHip, w0: 0.50, sx, bulgeF: 0.17, pinB: 0.09 },
+        { y: 0.474, ox: hx, rx: 0.0626 * bw, rz: 0.0670 * bw, oz: 0.007, b0: bHip, b1: bKn, w0: 0.80, sx, bulgeF: 0.12, bulgeI: 0.11 },
         // coxa inferior visível + parte superior recolhida com folga limpa dentro da bermuda (zero pele vazando pela bermuda em qualquer pose!)
-        { y: 0.525, ox: hx, rx: 0.064 * bw, rz: 0.068 * bw, oz: 0.005, b0: bHip, b1: bHip, w0: 1.0, sx, bulgeF: 0.08, bulgeO: 0.07 },
-        { y: 0.562, ox: hx, rx: 0.066 * bw, rz: 0.069 * bw, oz: 0.003, b0: bHip, b1: bHip, w0: 1.0, sx, bulgeO: 0.05 },
-        { y: 0.676, ox: hx, rx: 0.070 * bw, rz: 0.072 * bw, oz: 0.001, b0: bHip, b1: bHip, w0: 1.0, sx },
-        { y: 0.785, ox: hx, rx: 0.070 * bw, rz: 0.072 * bw, oz: -0.002, b0: bHip, b1: 0, w0: 0.78, sx },
-        { y: 0.870, ox: hx, rx: 0.058 * bw, rz: 0.060 * bw, oz: -0.004, b0: 0, b1: bHip, w0: 0.65, sx },
-        { y: 0.895, ox: hx, rx: 0.002, rz: 0.002, b0: 0, b1: 0, w0: 1.0, sx },
+        { y: 0.525, ox: hx, rx: 0.0730 * bw, rz: 0.0775 * bw, oz: 0.005, b0: bHip, b1: bHip, w0: 1.0, sx, bulgeF: 0.08, bulgeO: 0.07 },
+        { y: 0.562, ox: hx, rx: 0.0752 * bw, rz: 0.0787 * bw, oz: 0.003, b0: bHip, b1: bHip, w0: 1.0, sx, bulgeO: 0.05 },
+        { y: 0.676, ox: hx, rx: 0.0798 * bw, rz: 0.0821 * bw, oz: 0.001, b0: bHip, b1: bHip, w0: 1.0, sx },
+        { y: 0.785, ox: hx, rx: 0.0798 * bw, rz: 0.0821 * bw, oz: -0.002, b0: bHip, b1: 0, w0: 0.78, sx },
+        { y: 0.870, ox: hx, rx: 0.0609 * bw, rz: 0.0630 * bw, oz: -0.004, b0: 0, b1: bHip, w0: 0.65, sx },
+        { y: 0.895, ox: hx, rx: 0.0021, rz: 0.0021, b0: 0, b1: 0, w0: 1.0, sx },
       ], 22));
 
       // PÉ DESCALÇO ANATÔMICO DE 5 DEDOS (sola exata em y = -0.045 para contato perfeito com a areia!)
@@ -7306,11 +7309,11 @@ function buildSkinnedShortsGeo(bw) {
     for (const [sx, bHip] of [[1, 9], [-1, 12]]) {
       const hx = sx * 0.09;
       parts.push(skinLoft([
-        { y: 0.545, ox: hx, rx: 0.085 * bw, rz: 0.089 * bw, oz: 0.004, b0: bHip, b1: bHip, w0: 1.0, sx },
-        { y: 0.585, ox: hx, rx: 0.089 * bw, rz: 0.093 * bw, oz: 0.004, b0: bHip, b1: bHip, w0: 1.0, sx },
-        { y: 0.680, ox: hx, rx: 0.094 * bw, rz: 0.097 * bw, oz: 0.002, b0: bHip, b1: bHip, w0: 1.0, sx, bulgeO: 0.04 },
-        { y: 0.785, ox: hx, rx: 0.097 * bw, rz: 0.099 * bw, oz: -0.002, b0: bHip, b1: 0, w0: 0.78, sx, bulgeB: 0.05 },
-        { y: 0.870, ox: hx, rx: 0.094 * bw, rz: 0.096 * bw, oz: -0.005, b0: 0, b1: bHip, w0: 0.65, sx },
+        { y: 0.545, ox: hx, rx: 0.0910 * bw, rz: 0.0952 * bw, oz: 0.004, b0: bHip, b1: bHip, w0: 1.0, sx },
+        { y: 0.585, ox: hx, rx: 0.0952 * bw, rz: 0.0995 * bw, oz: 0.004, b0: bHip, b1: bHip, w0: 1.0, sx },
+        { y: 0.680, ox: hx, rx: 0.1006 * bw, rz: 0.1038 * bw, oz: 0.002, b0: bHip, b1: bHip, w0: 1.0, sx, bulgeO: 0.04 },
+        { y: 0.785, ox: hx, rx: 0.1038 * bw, rz: 0.1059 * bw, oz: -0.002, b0: bHip, b1: 0, w0: 0.78, sx, bulgeB: 0.05 },
+        { y: 0.870, ox: hx, rx: 0.1006 * bw, rz: 0.1027 * bw, oz: -0.005, b0: 0, b1: bHip, w0: 0.65, sx },
         { y: 0.916, ox: hx, rx: 0.062 * bw, rz: 0.066 * bw, oz: -0.006, b0: 0, b1: 0, w0: 1.0, sx },
         { y: 0.928, ox: hx, rx: 0.002, rz: 0.002, oz: -0.006, b0: 0, b1: 0, w0: 1.0, sx },
       ], 22, { v0: 0.0, v1: 0.495, seamSide: true }));

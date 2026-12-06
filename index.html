@@ -1474,7 +1474,7 @@ const SIM = (() => {
     if (!p._shank || g.state !== 'rally') return; p._shank = false;
     const b = g.ball, sd = side(g, p.team), out = Math.abs(b.z) > 0.3 * CFG.W ? sgn(b.z) : (Math.random() < 0.5 ? -1 : 1), a = rnd(0.35, 1.1);
     const sp = rnd(5.5, 8.5); b.vx = sd * Math.cos(a) * sp * rnd(0.2, 0.7); b.vz = out * Math.sin(a) * sp + out * 1.5; b.vy = rnd(1.5, 3.2); b.spin = 0;
-    emit(g, { type: 'msg', text: 'Recepção espirrou!', small: true }); refreshPred(g);
+    emit(g, { type: 'msg', text: p._pf && p._pf.espirra ? `Pé fraco: a bola espirrou! (${p.nome.split(' ')[0]})` : 'Recepção espirrou!', small: true }); refreshPred(g);
   }
 
   const baseH = type => (type === 'shark' ? 2.35 : 1.85);
@@ -1484,11 +1484,22 @@ const SIM = (() => {
     p.jumping = true; p.jumpType = type; p.jvy = Math.sqrt(2 * G * p.jmax); p.anim = type === 'shark' ? 'sharkPrep' : 'jump'; p.animT = 0;
   }
 
+  /* Pé fraco (pedido do Luiz, 06/12/2026): bola de pé (chapa/carrinho) aberta para o lado da perna ruim sai pior e pode espirrar.
+     Estrelas de 1 a 5 pela recepção do atleta (melhora com a evolução). Bola no meio do corpo: o atleta usa o pé bom. */
+  const PF = { centro: 0.18, perdaQ: [0.34, 0.25, 0.17, 0.1, 0.05], espirra: [0.16, 0.1, 0.06, 0.03, 0.012] };
+  const pfEstrelas = s => (s.rec < 50 ? 1 : s.rec < 62 ? 2 : s.rec < 74 ? 3 : s.rec < 86 ? 4 : 5);
+  function pernaDoToque(g, p) { // mesma convenção da animação (lat ≤ 0 = perna direita), com o corpo virado para a rede
+    const b = g.ball, yaw = Math.atan2(-side(g, p.team), 0), lat = (b.x - p.x) * Math.cos(yaw) - (b.z - p.z) * Math.sin(yaw), boa = (p.pe || 'D') === 'E' ? 'l' : 'r';
+    if (Math.abs(lat) < PF.centro) return { perna: boa, fraco: false, lat };
+    const perna = lat <= 0 ? 'r' : 'l'; return { perna, fraco: perna !== boa, lat };
+  }
   function doTouch(g, p, kind, q, atkType, part) {
-    p._tech = false;
+    p._tech = false; p._pf = null;
+    if ((part === 'chapa' || part === 'carrinho') && !g.training) { const pf = pernaDoToque(g, p); p._pf = pf;
+      if (pf.fraco) { const st = pfEstrelas(p.s), i = st - 1; q *= 1 - PF.perdaQ[i] * (0.6 + 0.4 * Math.min(1, Math.abs(pf.lat) / 0.7)); pf.st = st; if (kind !== 'attack' && Math.random() < PF.espirra[i]) pf.espirra = true; } }
     if (!p.human) q *= prof(g, p).tq || 1; // técnica da categoria (domínio, controle do contato) — só a IA; o jogador nunca é piorado
     if (!p.human && Math.random() < prof(g, p).tech) { q *= rnd(0.3, 0.6); p._tech = true; } // erro técnico plausível
-    p._shank = false;
+    p._shank = !!(p._pf && p._pf.espirra); // pé fraco: a bola pode espirrar (vale para todos, inclusive você)
     if (kind === 'recepcao' && g.serveInfo) { /* recepção do saque: saque forte e perto das linhas pode espirrar (só a IA; o jogador nunca é piorado) */
       const si = g.serveInfo; g.serveInfo = null;
       if (si.team !== p.team && !p.human && !g.training) {
@@ -1526,7 +1537,7 @@ const SIM = (() => {
     }
     if (kind === 'attack') { p.anim = atkType === 'shark' ? 'shark' : atkType === 'pingo' ? 'pingo' : part; attackBall(g, p, atkType, q); }
     else passBall(g, p, q, kind);
-    emit(g, { type: 'touch', who: p.nome, part, kind, q, count: g.touch.count, human: p.human, team: p.team, d: Math.hypot(g.ball.x - p.x, g.ball.z - p.z), tech: !!p._tech, def: defCls, why: p._why || null }); p._why = null;
+    emit(g, { type: 'touch', perna: p._pf ? p._pf.perna : null, peFraco: !!(p._pf && p._pf.fraco), who: p.nome, part, kind, q, count: g.touch.count, human: p.human, team: p.team, d: Math.hypot(g.ball.x - p.x, g.ball.z - p.z), tech: !!p._tech, def: defCls, why: p._why || null }); p._why = null;
     refreshPred(g);
     g.recv[p.team] = g.touch.count < 3 ? partner(g, p) : null;
     g.recv[1 - p.team] = null;
@@ -2325,7 +2336,7 @@ const SIM = (() => {
     g.rules.serveTeam = p.team; g.rules.serverSlot = p.slot; setupServe(g);
   }
 
-  return { P2, CIRC_ATH, CIRC_DUPLAS, athById, setExtra, EXTRA, E5, SHK, shkCap, MOVE_H, TOQ, TOQ_H, LEVE, E3, ATQ, COL, aimPreview, atkMode, createGame, step, press, ROSTER, CFG, canShark, overall, Rules, predict, R, DT,
+  return { PF, pfEstrelas, pernaDoToque, P2, CIRC_ATH, CIRC_DUPLAS, athById, setExtra, EXTRA, E5, SHK, shkCap, MOVE_H, TOQ, TOQ_H, LEVE, E3, ATQ, COL, aimPreview, atkMode, createGame, step, press, ROSTER, CFG, canShark, overall, Rules, predict, R, DT,
     SERVE_KICK, trainingInit, park, placeAt, launch, trainingServe, BLK, blockOk, blockAvail, blockInfo, blkLeg, blkLegAt, blkFootTop, blkParams, _t: { startBlock, sharkThreat, chooseIntent }, assignSides, ladoZ, TAT, TAT_KEYS, tatZero, formSpots, assignRoles, oppOrigin, ROLE_NAME, blkCoverSpot, mkForm, setOptions, setSpot, zonesFor, originOf, classifyLanding, consClass, blkPeakT, blkZero, BLK_KEYS, sharkContactEst, CATEGORIES, PARTNER_AI, catById, sharkOk, side: (g, t) => side(g, t), hitH: (p, t) => hitH(p, t), assistInfo, WIN, stepBall };
 })();
 
@@ -2960,7 +2971,7 @@ const ANIM = (() => {
       const part = e.part === 'pé' ? 'chapa' : e.part;
       const kind = e.def ? 'defesa' : e.kind === 'attack' ? 'ataque' : e.kind;
       const prev = A.prep && A.prep.part === part ? A.prep : null;
-      const c = { part, kind, h: b.y, side: prev ? prev.side : (lat <= 0 ? 'r' : 'l'), em: (e.def === 'emergencial' || e.def === 'salva') || (e.q != null && e.q < 0.35) || (e.d || 0) > 0.95,
+      const c = { part, kind, h: b.y, side: e.perna || (prev ? prev.side : (lat <= 0 ? 'r' : 'l')), // pé fraco: a física decide a perna do toque de pé em: (e.def === 'emergencial' || e.def === 'salva') || (e.q != null && e.q < 0.35) || (e.d || 0) > 0.95,
         moving: Math.hypot(p.vx || 0, p.vz || 0) > 2.2, type: A.atkType, soft: A.atkSoft };
       c.v = variantOf(part, kind, c); c.amp = (c.em ? 1.05 : 1) * (0.9 + 0.1 * C.org);
       A.contact = c; A.ct = 0; A.prep = null; A.nContacts = (A.nContacts || 0) + 1; A.lastContact = { part, t: g.t };
@@ -8909,6 +8920,7 @@ function indicatorEvent(e) {
   if (e.type === 'touch' && e.human) {
     lastHumanTouchT = G.t;
     if (manual && G.t - lateFlag < 0.05) showFb('MUITO TARDE!', 'tempo');
+    else if (!inDrill && e.peFraco && e.kind !== 'attack') showFb('PÉ FRACO · ' + (e.q > 0.6 ? 'BOM TOQUE' : `TOQUE ${qLabel(e.q).toUpperCase()}`), 'fb'); // pé fraco: o jogador vê por que o toque saiu pior
     else if (!inDrill) showFb(manual ? (e.q > 0.85 ? 'CONTATO PERFEITO!' : e.q > 0.6 ? 'BOM TOQUE' : `TOQUE ${qLabel(e.q).toUpperCase()}`) + (e.q <= 0.85 && e.why ? ` · ${WHY[e.why]}` : ` · ${String(e.part).toUpperCase()}`) : `✓ ${String(e.part).toUpperCase()}`, 'fb');
     else if (manual && e.kind !== 'attack' && e.q > 0.85) showFb('CONTATO PERFEITO!', 'fb');
   }
@@ -10266,6 +10278,7 @@ function carPerfilHtml(C) {
   const need = CAR.xpNivel(e.nivel), maxed = e.nivel >= CAR.NIVEL_MAX, prox = need - e.xp;
   return `<b style="font-size:18px">${esc(e.nome)}</b>${e.apelido ? ` "${esc(e.apelido)}"` : ''}<div class="phS">${esc(e.cidade)} · ${e.idade} anos · nº ${e.look.num} · ${esc(CAR.estById(e.estilo).nome)} · ${e.pe === 'D' ? 'destro' : 'canhoto'} · lado ${e.lado === 'D' ? 'direito' : 'esquerdo'}</div>
     <div class="phS">Condição física <b>${CAR.condDe(C)}%</b>${CAR.condPen(C) ? ` (cansaço −${CAR.condPen(C)} em velocidade, impulsão e força)` : ''}</div><div class="xpb"><span>Nível <b>${e.nivel}</b></span><span class="tr"><i class="vl" style="width:${maxed ? 100 : Math.round(e.xp / need * 100)}%"></i></span><span>${maxed ? 'máximo' : `${e.xp}/${need} XP`}</span></div>
+    <div class="phS">Pé fraco (${e.pe === 'E' ? 'direito' : 'esquerdo'}) <b style="color:#ffd23f">${'★'.repeat(S.pfEstrelas(sim))}${'☆'.repeat(5 - S.pfEstrelas(sim))}</b> · melhora com a Recepção (bola aberta para o pé ruim sai pior e pode espirrar)</div>
     <div class="phS">Over <b>${CAR.overall(sim)}</b> (máximo ${CAR.overall(e.pot)}) · ${maxed ? `nível máximo (${CAR.NIVEL_MAX})` : `faltam ${prox} XP para o nível ${e.nivel + 1} (+${CAR.PTS_NIVEL} pontos)`}</div>
     ${e.pts ? `<div class="ptsBox">Pontos para distribuir: <b>${e.pts - gasto}</b>${gasto ? ` <span class="phS">(usando ${gasto})</span>` : ''}<br><small>Cada +1 custa 1 ponto. Cada nível pede mais XP que o anterior (nível máximo ${CAR.NIVEL_MAX}).</small></div>` : ''}
     ${rows}${gasto ? '<div class="carNav"><button class="go ghost" id="plNo">Desfazer</button><button class="go" id="plOk">Confirmar evolução</button></div>' : ''}`;

@@ -479,6 +479,7 @@ body{font-variant-numeric:tabular-nums}
       <div class="opt"><label>Toque (partidas e treinos)</label><div class="seg" data-k="assist"><button data-v="1" class="on">Assistido</button><button data-v="L">Leve</button><button data-v="0">Manual</button></div><p class="note" style="margin-top:4px">Assistido: o jogo ajusta a posição e o tempo do toque. Leve: só ajusta bem de perto. Manual: tudo por sua conta. A carreira é sempre manual.</p></div>
       <div class="opt"><label>Mostrar FPS</label><div class="seg" data-k="fps"><button data-v="0" class="on">Não</button><button data-v="1">Sim</button></div></div>
       <div class="opt"><label>Diagnóstico de desempenho <small style="opacity:.7">(mede 1 minuto da próxima partida e mostra um relatório)</small></label><button class="go ghost" id="diagGo" style="font-size:15px;min-height:40px">Medir na próxima partida</button></div>
+      <div class="opt"><label>Teste automático de nitidez <small style="opacity:.7">(1,5 min, sem jogar: os 4 atletas jogam sozinhos; deixe o celular deitado)</small></label><button class="go ghost" id="nitGo" style="font-size:15px;min-height:40px">Começar o teste de nitidez</button></div>
       <div class="opt"><label>Som</label><div class="seg" data-k="som"><button data-v="0">Desligado</button><button data-v="1">Baixo</button><button data-v="2" class="on">Médio</button><button data-v="3">Alto</button></div></div>
       <div class="opt"><label>Bola</label><div class="seg" data-k="bola"><button data-v="amarela" class="on">Amarela</button><button data-v="branca">Branca</button><button data-v="rosa">Rosa</button></div></div>
       <div class="opt"><label>Música</label><div class="seg" data-k="mus"><button data-v="0">Desligada</button><button data-v="1" class="on">Só nos menus</button><button data-v="2">Menus e partida</button></div></div>
@@ -9142,20 +9143,20 @@ function handleEvents() {
 /* ---------- Jogo ---------- */
 let models = [];
 function startGame(ov) { // ov (Circuito): { ids, cat, sets, circ }
-  if (DIAG.armado) setTimeout(diagStart, 0); // diagnóstico de desempenho pedido nas Configurações
+  if (DIAG.armado || (ov && ov.demo && DIAG.nit)) setTimeout(diagStart, 0); // diagnóstico de desempenho pedido nas Configurações
   CELEB = null;
   if (IS_PHONE) { let seen = false; try { seen = localStorage.getItem('ftv-cap') === '1'; } catch (_) {}
     if (seen) document.body.classList.add('capDone'); else { document.body.classList.remove('capDone'); setTimeout(() => { document.body.classList.add('capDone'); try { localStorage.setItem('ftv-cap', '1'); } catch (_) {} }, 30000); } } // legendas dos botões só na primeira partida no celular
   if (appMode === 'match' && G && G.state !== 'end') recordMatch(true);
   endSession(); persStop();
   appMode = 'match'; document.body.classList.remove('drill');
-  if (ov && !(ov.circ && ov.circ.car)) pick = [ov.ids[0], ov.ids[1]]; // carreira: atletas gerados ('eu' e do mundo) não entram na seleção da dupla
+  if (ov && ov.ids && !(ov.circ && ov.circ.car)) pick = [ov.ids[0], ov.ids[1]]; // carreira: atletas gerados ('eu' e do mundo) não entram na seleção da dupla
   else if (!pick.every(id => PROG.isOwned(PROFILE, id)) || pick[0] === pick[1]) pick = [PROFILE.sel.me, PROFILE.sel.par]; // partida normal: só atletas adquiridos
   if (!ov) setSel(pick);
   try { localStorage.setItem('ftv-opts', JSON.stringify({ opts, pick })); } catch (e) {}
   const rest = S.ROSTER.map(a => a.id).filter(id => !pick.includes(id)).sort(() => Math.random() - 0.5); // adversários: qualquer atleta, inclusive os da loja
-  G = S.createGame({ ids: ov ? ov.ids : [pick[0], pick[1], rest[0], rest[1]], human: 0, assist: opts.assist !== '0', leve: opts.assist === 'L', setsToWin: ov ? ov.sets : +opts.mode, setTarget: ov && ov.target ? ov.target : 0, court: opts.court, cat: ov ? ov.cat : opts.cat, marc: opts.marc || 'auto' });
-  G.circ = ov ? ov.circ : null; G.setHist = [];
+  G = S.createGame({ ids: ov && ov.ids ? ov.ids : [pick[0], pick[1], rest[0], rest[1]], human: ov && ov.demo ? -1 : 0, assist: opts.assist !== '0', leve: opts.assist === 'L', setsToWin: ov ? ov.sets : +opts.mode, setTarget: ov && ov.target ? ov.target : 0, court: opts.court, cat: ov ? ov.cat : opts.cat, marc: opts.marc || 'auto' });
+  G.circ = ov && ov.circ ? ov.circ : null; G.setHist = []; G.demo = !!(ov && ov.demo); // demo: os 4 atletas no automático (teste de nitidez)
   CROWD.fama(G.circ && G.circ.car && PROFILE.car ? CAR.famaFator(PROFILE.car) : 1); // carreira: arquibancada mais cheia com a fama
   { const E = G.circ && CIRC.ETAPAS[G.circ.e]; AMB.set(E ? E.hora : 'tarde'); BAN.draw(E ? (E.dobro ? `${E.nome} · ${E.praia}` : E.nome) : null); } // C5: horário e faixas da etapa
   matchCounted = false; lastMatchResult = null; matchTotalPts = 0; mpKey = ''; DIVE_BIRD.reset(); refAnim.whistleT = 0; refAnim.prevState = '';
@@ -9224,7 +9225,7 @@ function renderCats() {
 }
 $('cats').addEventListener('click', e => { const b = e.target.closest('.cat'); if (!b) return; opts.cat = b.dataset.id; try { localStorage.setItem('ftv-opts', JSON.stringify({ opts, pick })); } catch (x) {} renderCats(); });
 function recordMatch(abandoned) {
-  if (!G || appMode !== 'match' || matchCounted || !G.cat) return;
+  if (!G || appMode !== 'match' || matchCounted || !G.cat || G.demo) return; // demo do teste não conta partida nem dá moedas
   const r = G.rules, played = r.score[0] + r.score[1] + r.sets[0] + r.sets[1];
   if (abandoned && !played) return;
   matchCounted = true;
@@ -10146,7 +10147,7 @@ window.FTV.joy = () => ({ x: joy.x, y: joy.y, id: joy.id, hold: holdT });
    Mede ~60 s de partida real em 5 fases (o jogo muda de propósito por alguns segundos) e mostra um relatório para print:
    FPS, tempo de quadro (médio, 95%, pior), engasgos, custo de cada parte no processador e desenho (chamadas, triângulos).
    O processador é medido direto; a parte da placa de vídeo é estimada pelo tempo que sobra no quadro (o Safari não mede a GPU). */
-const DIAG = { armado: false, on: false, fase: -1, t: 0, dados: [], base: null };
+const DIAG = { armado: false, on: false, fase: -1, t: 0, dados: [], base: null, k: 1, fases: null };
 const DIAG_FASES = [
   { id: 'aquece', n: 'Aquecimento', dur: 5, conta: false },
   // v72 (2ª rodada): tudo em nitidez 2× (onde caiu para 46 FPS na 1ª rodada) tirando UMA parte por vez, para achar o que pesa
@@ -10159,13 +10160,14 @@ const DIAG_FASES = [
   { id: 'base2', n: 'Completo 2× (de novo)', dur: 9 },
 ];
 function diagBadge(txt) { let b = $('diagB'); if (!b) { b = document.createElement('div'); b.id = 'diagB'; b.style.cssText = 'position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:60;background:rgba(10,18,28,.82);color:#5ef0c8;font:600 12px system-ui;padding:4px 10px;border-radius:10px;pointer-events:none'; document.body.appendChild(b); } b.style.display = txt ? 'block' : 'none'; if (txt) b.textContent = txt; }
-function diagAplica(id) {
-  const B = DIAG.base; // volta ao normal e aplica a fase
+function diagAplica(F) {
+  const id = F.id, B = DIAG.base; // volta ao normal e aplica a fase
   if (opts.gfx !== B.gfx) { opts.gfx = B.gfx; applyGfx(true); }
   CROWD.vis(true); GFX.pr = B.pr; renderer.setPixelRatio(B.pr); resize();
   const dpr = window.devicePixelRatio || 1, vis = (arr, b) => arr.forEach(o => o && (o.visible = b));
   vis(models.map(m => m.root), true); vis([sea, sand, SKYR.sky, SKYR.clouds, SKYR.sunS, SKYR.sunGlow], true); vis(CROWD_ARQ, true);
-  if (id !== 'aquece' && id !== 'normal') { renderer.setPixelRatio(Math.min(2, dpr)); resize(); } // 2ª rodada: tudo em 2×
+  if (F.pr) { renderer.setPixelRatio(Math.min(F.pr, dpr)); resize(); } else if (id !== 'aquece' && id !== 'normal') { renderer.setPixelRatio(Math.min(2, dpr)); resize(); } // 2ª rodada: tudo em 2×
+  if (F.sem === 'areia') vis([sand], false); if (F.sem === 'mar') vis([sea], false); if (F.sem === 'ceu') vis([SKYR.sky, SKYR.clouds, SKYR.sunS, SKYR.sunGlow], false); if (F.sem === 'arq') { vis(CROWD_ARQ, false); CROWD.vis(false); } if (F.sem === 'atl') vis(models.map(m => m.root), false);
   if (id === 'semAtletas') vis(models.map(m => m.root), false);
   if (id === 'semMar') vis([sea], false);
   if (id === 'semAreia') vis([sand], false);
@@ -10176,23 +10178,42 @@ function diagAplica(id) {
   if (id === 'res3') { renderer.setPixelRatio(Math.min(3, dpr)); resize(); }
   if (id === 'alto') { opts.gfx = 'alto'; applyGfx(true); renderer.setPixelRatio(Math.min(2, dpr)); resize(); }
 }
+/* v74 — TESTE AUTOMÁTICO DE NITIDEZ (sem jogar): partida de demonstração com os 4 atletas no automático.
+   Para enxergar além do teto de 60 FPS, cada quadro é desenhado 2 vezes (k = 2): o custo de UM desenho = tempo do quadro ÷ 2. */
+const NIT_FASES = [
+  { id: 'aquece', n: 'Aquecimento', dur: 5, conta: false, pr: 2 },
+  { id: 'b2', n: '2× completo', dur: 9, pr: 2 },
+  { id: 'sAreia', n: '2× sem areia', dur: 7, pr: 2, sem: 'areia' },
+  { id: 'sMar', n: '2× sem mar', dur: 7, pr: 2, sem: 'mar' },
+  { id: 'sCeu', n: '2× sem céu', dur: 7, pr: 2, sem: 'ceu' },
+  { id: 'sArq', n: '2× sem arquibancada', dur: 7, pr: 2, sem: 'arq' },
+  { id: 'sAtl', n: '2× sem atletas', dur: 7, pr: 2, sem: 'atl' },
+  { id: 'b175', n: '1,75× completo', dur: 7, pr: 1.75 },
+  { id: 'b15', n: '1,5× completo', dur: 7, pr: 1.5 },
+  { id: 'b2b', n: '2× completo (de novo)', dur: 9, pr: 2 },
+];
+function nitStart() {
+  DIAG.nit = true; DIAG.fases = NIT_FASES; DIAG.k = 2;
+  startGame({ demo: true, sets: 3, cat: opts.cat || 'profissional' }); // diagStart é chamado pelo startGame
+}
 function diagStart() {
-  DIAG.armado = false; DIAG.on = true; DIAG.fase = 0; DIAG.t = 0; DIAG.dados = DIAG_FASES.map(() => ({ dts: [], cpu: {}, n: 0, calls: 0, tris: 0 }));
+  if (!DIAG.nit) { DIAG.fases = DIAG_FASES; DIAG.k = 1; }
+  DIAG.armado = false; DIAG.on = true; DIAG.fase = 0; DIAG.t = 0; DIAG.dados = DIAG.fases.map(() => ({ dts: [], cpu: {}, n: 0, calls: 0, tris: 0 }));
   DIAG.base = { gfx: opts.gfx, pr: GFX.pr, nivel: GFX.level };
   PROF = { frames: null, cur: null, t0: performance.now() };
-  diagAplica('aquece'); diagBadge('Diagnóstico: ' + DIAG_FASES[0].n + '… jogue normalmente');
+  diagAplica(DIAG.fases[0]); diagBadge(DIAG.nit ? 'Teste de nitidez: deixe o celular deitado, sem tocar (1,5 min)' : 'Diagnóstico: ' + DIAG.fases[0].n + '… jogue normalmente');
 }
 function diagFrame(dt) {
   if (!G || paused || G.state === 'end' || document.querySelector('.ov.show') || document.hidden) return; // só conta jogo de verdade
-  const F = DIAG_FASES[DIAG.fase], D = DIAG.dados[DIAG.fase], ms = Math.min(1000, DIAG.raw || dt * 1000); DIAG.t += ms / 1000; // tempo real do quadro (sem o limite de 0,1 s da física)
+  const F = DIAG.fases[DIAG.fase], D = DIAG.dados[DIAG.fase], ms = Math.min(1000, DIAG.raw || dt * 1000); DIAG.t += ms / 1000; // tempo real do quadro (sem o limite de 0,1 s da física)
   if (F.conta !== false && DIAG.t > 1.5) { // os primeiros 1,5 s de cada fase são descartados (troca de configuração)
     D.dts.push(ms); D.n++;
     const c = PROF && PROF.cur; if (c) for (const k of ['sim', 'anim', 'hev', 'hud', 'markers', 'cam', 'render']) if (c[k] != null) D.cpu[k] = (D.cpu[k] || 0) + c[k];
     D.calls += renderer.info.render.calls; D.tris += renderer.info.render.triangles;
   }
-  const resta = Math.ceil(DIAG_FASES.slice(DIAG.fase).reduce((a, f) => a + f.dur, 0) - DIAG.t);
-  diagBadge(`Diagnóstico ${DIAG.fase + 1}/${DIAG_FASES.length}: ${F.n} · ${resta}s`);
-  if (DIAG.t >= F.dur) { DIAG.fase++; DIAG.t = 0; if (DIAG.fase >= DIAG_FASES.length) return diagFim(); diagAplica(DIAG_FASES[DIAG.fase].id); }
+  const resta = Math.ceil(DIAG.fases.slice(DIAG.fase).reduce((a, f) => a + f.dur, 0) - DIAG.t);
+  diagBadge(`${DIAG.nit ? 'Teste de nitidez (não toque)' : 'Diagnóstico'} ${DIAG.fase + 1}/${DIAG.fases.length}: ${F.n} · ${resta}s`);
+  if (DIAG.t >= F.dur) { DIAG.fase++; DIAG.t = 0; if (DIAG.fase >= DIAG.fases.length) return DIAG.nit ? nitFim() : diagFim(); diagAplica(DIAG.fases[DIAG.fase]); }
 }
 function diagStats(D) {
   const a = D.dts.slice().sort((x, y) => x - y), n = a.length; if (!n) return null;
@@ -10201,9 +10222,30 @@ function diagStats(D) {
   const cpuT = Object.values(cpu).reduce((x, y) => x + y, 0);
   return { n, fps: 1000 / med, med, p95: p(0.95), p99: p(0.99), max: a[n - 1], eng: a.filter(x => x > 25).length / n * 100, eng2: a.filter(x => x > 40).length, cpu, cpuT, gpu: Math.max(0, med - cpuT), calls: D.calls / n, tris: D.tris / n };
 }
+function nitFim() {
+  DIAG.on = false; DIAG.nit = false; DIAG.k = 1; diagBadge(''); diagAplica({ id: 'normal' }); PROF = window.__FTV_PROF ? { frames: [], cur: null, t0: 0 } : null;
+  const R = NIT_FASES.map((f, i) => ({ f, s: diagStats(DIAG.dados[i]) })).filter(x => x.f.conta !== false && x.s);
+  const um = s => s.med / 2; // custo de 1 desenho (o quadro tem 2)
+  const b = R.filter(x => x.f.id === 'b2' || x.f.id === 'b2b').map(x => um(x.s)), base = b.length ? b.reduce((a, c) => a + c, 0) / b.length : 0;
+  const f1 = x => x.toFixed(1), parte = { areia: 'areia', mar: 'mar', ceu: 'céu', arq: 'arquibancada e torcida', atl: 'atletas' };
+  const custos = R.filter(x => x.f.sem).map(x => ({ n: parte[x.f.sem], c: Math.max(0, base - um(x.s)) })).sort((a, c) => c.c - a.c);
+  const r175 = R.find(x => x.f.id === 'b175'), r15 = R.find(x => x.f.id === 'b15');
+  const veredito = base <= 14.5 ? '2× cabe nos 60 FPS com folga.' : base <= 16.4 ? '2× cabe, mas no limite: precisa de uma economia pequena.' : `2× passa do limite em ${f1(base - 16.4)} ms: precisa economizar nas partes mais caras.`;
+  const txt = ['FTV — teste de nitidez ' + new Date().toLocaleString('pt-BR'), `${screen.width}×${screen.height} · dpr ${window.devicePixelRatio}`, `Custo de 1 desenho a 2×: ${f1(base)} ms (limite para 60 FPS: 16,7 ms) · 1,75×: ${r175 ? f1(um(r175.s)) : '?'} ms · 1,5×: ${r15 ? f1(um(r15.s)) : '?'} ms`, 'Partes (ms a 2×): ' + custos.map(c => `${c.n} ${f1(c.c)}`).join(' · '), veredito, ...R.map(({ f, s }) => `${f.n}: ${f1(um(s))} ms por desenho (quadro ${f1(s.med)} ms)`)].join('\n');
+  try { localStorage.setItem('ftv-nit', txt); } catch (_) {}
+  const cor = base <= 14.5 ? '#1fa86a' : base <= 16.4 ? '#e0a11b' : '#e0562a';
+  showCard(`<h1 style="font-size:22px;margin:0 0 6px">Teste de nitidez pronto</h1>
+    <p style="margin:0 0 8px;font-size:16px">Custo de cada imagem a <b>2×</b>: <b style="color:${cor}">${f1(base)} ms</b> <small>(para 60 FPS precisa caber em 16,7 ms)</small><br>1,75×: <b>${r175 ? f1(um(r175.s)) : '?'} ms</b> · 1,5×: <b>${r15 ? f1(um(r15.s)) : '?'} ms</b></p>
+    <p style="margin:0 0 8px;font-size:16px;color:${cor}"><b>${esc(veredito)}</b></p>
+    <p class="note" style="margin:0">O que mais pesa a 2×: ${custos.map(c => `${esc(c.n)} ${f1(c.c)} ms`).join(' · ')}</p>
+    <p class="lead" style="margin:8px 0 0;font-size:15px">Tire um print desta tela e mande para o Claude.</p>`,
+    [{ t: 'Copiar relatório', fn: () => { try { navigator.clipboard.writeText(txt); toast('Teste de nitidez', 'Relatório copiado'); } catch (_) {} exitToMenu(); } }, { t: 'Voltar ao menu', ghost: true, fn: () => exitToMenu() }]);
+}
+window.FTV.nit = () => ({ on: DIAG.on && DIAG.nit !== false, fase: DIAG.fase, ultimo: localStorage.getItem('ftv-nit') });
+window.FTV.nitStart = () => nitStart();
 function diagFim() {
-  DIAG.on = false; diagBadge(''); diagAplica('normal'); PROF = window.__FTV_PROF ? { frames: [], cur: null, t0: 0 } : null;
-  const R = DIAG_FASES.map((f, i) => ({ f, s: diagStats(DIAG.dados[i]) })).filter(x => x.f.conta !== false && x.s);
+  DIAG.on = false; diagBadge(''); diagAplica({ id: 'normal' }); PROF = window.__FTV_PROF ? { frames: [], cur: null, t0: 0 } : null;
+  const R = DIAG.fases.map((f, i) => ({ f, s: diagStats(DIAG.dados[i]) })).filter(x => x.f.conta !== false && x.s);
   let gl = ''; try { const ctx = renderer.getContext(), ext = ctx.getExtension('WEBGL_debug_renderer_info'); gl = ext ? ctx.getParameter(ext.UNMASKED_RENDERER_WEBGL) : ctx.getParameter(ctx.RENDERER); } catch (_) {}
   const disp = `${screen.width}×${screen.height} · dpr ${window.devicePixelRatio} · tela do jogo ${renderer.domElement.width}×${renderer.domElement.height} · nível ${DIAG.base.nivel} · ${gl}`;
   const f1 = x => x.toFixed(1), N = R.find(x => x.f.id === 'normal') || R.find(x => x.f.id === 'base');
@@ -10320,7 +10362,7 @@ function frame(now) {
   ENV.t += dt; for (const f of ENV.mats) f(ENV.t); SANDP.update(dt * (SLOW.t > 0 ? SLOW.k : 1)); DIVE_BIRD.update(dt); // mar, vento nas palmeiras, areia levantando e gaivota dando rasante!
   pfS('cam'); updateCamera(dt); if (SLOW.shake > 0) { SLOW.shake -= dt; const a_ = SLOW.shake * 0.12; camera.position.x += (Math.random() - 0.5) * a_; camera.position.y += (Math.random() - 0.5) * a_; } /* tremidinha no impacto do shark */ if (cdBlock) introCamera(); labCamera();
   if (!LAB.on) updBallArrow(); pfE('cam');
-  pfS('render'); renderer.render(scene, camera); pfE('render');
+  pfS('render'); renderer.render(scene, camera); if (DIAG.on && DIAG.k > 1) for (let i = 1; i < DIAG.k; i++) renderer.render(scene, camera); pfE('render');
   if (DIAG.on) diagFrame(dt);
 }
 /* ===== MISSÃO 08B — menu, Meu Elenco, Loja, Personalização, Estatísticas, Configurações e salvamento =====
@@ -11533,6 +11575,7 @@ function cnFim() {
 }
 
 if ($('diagGo')) $('diagGo').onclick = () => { window.FTV.diagArmar(); toast('Diagnóstico armado', 'Comece uma partida e jogue normalmente por 1 minuto. O gráfico muda de propósito por alguns segundos.'); };
+if ($('nitGo')) $('nitGo').onclick = () => window.FTV.nitStart();
 
 /* ---------- 2 Câmeras Broadcast de TV com 2 Cinegrafistas SkinnedMesh PBR operando pan/tilt/foco ao vivo ---------- */
 function initBroadcastCrew() {

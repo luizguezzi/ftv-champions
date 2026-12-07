@@ -6848,7 +6848,7 @@ function aShortsMat(shortsHex, accHex, num, skinned) {
 
 // rosto humano 512x512 procedural (albedo + bump + roughness) alinhado pixel-a-pixel com sculptProHeadGeo (u=0.5 → x=256 frente)
 function aFaceMat(L0) {
-  const k = `face9_${L0.skin}_${L0.eye}_${L0.brow}_${L0.hair}_${L0.beard}_${L0.hairStyle}`;
+  const k = `face10_${L0.skin}_${L0.eye}_${L0.brow}_${L0.hair}_${L0.beard}_${L0.hairStyle}`;
   if (ATH_MAT[k]) return ATH_MAT[k];
   const W = 512, H = 512;
   const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
@@ -7334,9 +7334,9 @@ function buildSkinnedShortsGeo(bw) {
 }
 
 // 4) CABEÇA HUMANA ANATOMICAMENTE ESCULPIDA (48×36) — proporção adulta realista (~1:7.5 igual atleta da foto!)
-const HEAD_R = [0.097, 0.118, 0.108];
+const HEAD_R = [0.085, 0.12, 0.104]; // v60: cabeça com largura humana (antes 19 cm de largura = rosto de bola)
 function sculptProHeadGeo() {
-  return aGeo('proHead7', () => {
+  return aGeo('proHead8', () => {
     const cols = 48, rows = 36, pos = [], uvs = [], idx = [];
     const gauss = (a, b, s) => { const d = (a - b) / s; return Math.exp(-d * d); };
     for (let i = 0; i <= rows; i++) {
@@ -7358,6 +7358,11 @@ function sculptProHeadGeo() {
         if (aph > 0.85 && aph < 1.55 && th > 0.9 && th < 1.7) rx *= 0.955;
 
         let x = sp * st * rx, y = ct * ry, z = cp * st * rz;
+        // v60: rosto harmonizado — frente mais plana (testa, olhos, boca), maçãs largas, mandíbula longa e angular, crânio alto atrás
+        if (cp > 0) { const fz = gauss(th, 0.56 * Math.PI, 0.2 * Math.PI) * Math.pow(cp, 1.6); z *= 1 - 0.11 * fz; }
+        if (th > 0.52 * Math.PI) { const tj = Math.min(1, (th - 0.52 * Math.PI) / (0.42 * Math.PI)); y -= tj * 0.012; if (cp > -0.3) x *= 1 + 0.06 * gauss(aph, 1.0, 0.45) * Math.sin(tj * Math.PI); }
+        x *= 1 + 0.05 * gauss(th, 0.53 * Math.PI, 0.07 * Math.PI) * gauss(aph, 0.95, 0.4); // zigomático
+        if (th < 0.3 * Math.PI && cp < 0) z *= 1.03;
 
         // escultura facial 3D em +Z (exatamente nas mesmas coordenadas (th, ph) da pintura aFaceMat!)
         if (cp > 0.15) {
@@ -7418,7 +7423,7 @@ function sculptProHeadGeo() {
         euv.setXY(k, sx > 0 ? 0.61 : 0.39, 0.44); // (01/12) antes caía em cima da costeleta pintada (x 0,32/0,68) e a orelha ficava preta
       }
       ear.computeVertexNormals();
-      parts.push({ g: ear, m: mtx(sx * 0.094, 0.106, -0.005, 0.05, -sx * 0.26, -sx * 0.1) });
+      parts.push({ g: ear, m: mtx(sx * (HEAD_R[0] - 0.002), 0.098, -0.008, 0.05, -sx * 0.26, -sx * 0.1) });
     }
     return mergeGeos(parts);
   });
@@ -7441,7 +7446,7 @@ function hairCap(o) {
     if (lump) t += lump * k * Math.sin(ph * 9 + th * 13) * Math.sin(th * 17 - ph * 5);
     for (const b of bumps) { const dph = Math.atan2(Math.sin(ph - b.ph), Math.cos(ph - b.ph)), d2 = ((th - b.th) ** 2 + (dph * Math.sin(Math.max(0.25, th))) ** 2) / (b.w * b.w); t += b.h * Math.exp(-d2) * k; }
     if (rg) { const x = Math.sin(th) * Math.sin(ph); t += rg.h * Math.exp(-((x / rg.w) ** 2)) * (1 - sstep(1.0, 2.0, th)) * (1 + 0.06 * Math.sin(th * 20)) * sstep(0.02, 0.3, th + 0.3 * Math.max(0, Math.cos(ph))); }
-    t = o.fade ? (th > lim ? -0.07 * Math.min(1, (th - lim) / 0.1) : Math.max(t, 0.045)) : (th > lim ? -0.07 * Math.min(1, (th - lim) / 0.1) : t) - 0.012 * (1 - k); // degradê: a casca fina fica por cima da pele (sem buracos)
+    t = o.fade ? (th > lim ? -0.22 * Math.min(1, (th - lim) / 0.1) : Math.max(t, 0.045)) : (th > lim ? -0.22 * Math.min(1, (th - lim) / 0.1) : t) - 0.012 * (1 - k); // v60: abaixo da linha do cabelo a casca fica bem dentro da cabeça (rosto mais plano não a deixa aparecer) // degradê: a casca fina fica por cima da pele (sem buracos)
     P.setXYZ(i, v.x * HEAD_R[0] * (1 + t * bulk[0]) * 1.015, v.y * HEAD_R[1] * (1 + t * bulk[1]) * 1.015, v.z * HEAD_R[2] * (1 + t * bulk[2]) * 1.015);
     W[i] = (o.fade || 0) * sstep(0.9, 1.75, th); // degradê: o fio vai ficando mais claro (pele aparece) nas laterais e na nuca
   }
@@ -7529,13 +7534,13 @@ function hairLockGeo(len, wid, thk, bend) {
   });
 }
 
-function bandGeo(st) { return aGeo('faixa5_' + st, () => {
+function bandGeo(st) { return aGeo('faixa6_' + st, () => {
   const N = 48, W = 0.16, rows = [[-W, 0.002], [W, 0.002], [W, 0.009], [-W, 0.009]], pos = [], idx = [];
   for (let i = 0; i <= N; i++) { const ph = i / N * Math.PI * 2, c = Math.cos(ph), tb = 0.98 + 0.62 * (1 - c) / 2;
     for (const [dt, off] of rows) { const th = tb + dt, v = new THREE.Vector3(Math.sin(th) * Math.sin(ph), Math.cos(th), Math.sin(th) * Math.cos(ph)); pos.push(...hairSurf(v, st, off)); } }
   for (let i = 0; i < N; i++) for (let r = 0; r < 4; r++) { const a = i * 4 + r, b = i * 4 + (r + 1) % 4, c2 = a + 4, d = b + 4; idx.push(a, c2, b, b, c2, d); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; }); }
-function boneGeo(st) { return aGeo('bone5_' + st, () => {
+function boneGeo(st) { return aGeo('bone6_' + st, () => {
   const g = new THREE.SphereGeometry(1, 30, 14, 0, Math.PI * 2, 0, 1.45), A = g.attributes.position, v = new THREE.Vector3();
   for (let i = 0; i < A.count; i++) { v.fromBufferAttribute(A, i).normalize(); const th = Math.acos(v.y), ph = Math.atan2(v.x, v.z), tb = 1.12 + 0.3 * (1 - Math.cos(ph)) / 2;
     const w = Math.min(th, tb) / Math.max(1e-3, th), th2 = th * w, u = new THREE.Vector3(Math.sin(th2) * Math.sin(ph), Math.cos(th2), Math.sin(th2) * Math.cos(ph));
@@ -7544,17 +7549,17 @@ function boneGeo(st) { return aGeo('bone5_' + st, () => {
   const fr = hairSurf(new THREE.Vector3(0, Math.cos(1.12), Math.sin(1.12)), st, 0.012), br = new THREE.CylinderGeometry(0.086, 0.086, 0.007, 24, 1, false, -Math.PI / 2, Math.PI); br.scale(1.15, 1, 0.96); br.rotateX(0.18); br.translate(0, fr[1] - 0.004, fr[2] - 0.012);
   const bt = new THREE.SphereGeometry(0.012, 8, 6); const tp = hairSurf(new THREE.Vector3(0, 1, 0), st, 0.012); bt.translate(0, tp[1] * (st === 'afro' ? 0.85 : 1), 0);
   return mergeGeos([{ g, m: new THREE.Matrix4() }, { g: br, m: new THREE.Matrix4() }, { g: bt, m: new THREE.Matrix4() }]); }); }
-function oculosFrameGeo() { return aGeo('oculosF6', () => {
+function oculosFrameGeo() { return aGeo('oculosF7', () => {
   const L = [];
   for (const sx of [-1, 1]) {
-    const rim = new THREE.TorusGeometry(0.022, 0.0031, 7, 22); rim.scale(1.2, 0.78, 1); L.push({ g: rim, m: mtx(sx * 0.036, 0.120, 0.114, 0, sx * 0.2, 0) });
-    const arm = new THREE.BoxGeometry(0.0042, 0.0055, 0.116); L.push({ g: arm, m: mtx(sx * 0.093, 0.124, 0.058, 0.04, sx * 0.12, 0) });
+    const rim = new THREE.TorusGeometry(0.022, 0.0031, 7, 22); rim.scale(1.2, 0.78, 1); L.push({ g: rim, m: mtx(sx * 0.034, 0.120, 0.108, 0, sx * 0.2, 0) });
+    const arm = new THREE.BoxGeometry(0.0042, 0.0055, 0.116); L.push({ g: arm, m: mtx(sx * 0.083, 0.124, 0.056, 0.04, sx * 0.1, 0) });
   }
-  const br = new THREE.CylinderGeometry(0.0030, 0.0030, 0.023, 6); br.rotateZ(Math.PI / 2); L.push({ g: br, m: mtx(0, 0.126, 0.119) });
+  const br = new THREE.CylinderGeometry(0.0030, 0.0030, 0.023, 6); br.rotateZ(Math.PI / 2); L.push({ g: br, m: mtx(0, 0.126, 0.113) });
   return mergeGeos(L); }); }
-function oculosLensGeo() { return aGeo('oculosL6', () => {
+function oculosLensGeo() { return aGeo('oculosL7', () => {
   const L = [], lens = () => { const g = new THREE.CylinderGeometry(0.0215, 0.0215, 0.005, 20); g.rotateX(Math.PI / 2); g.scale(1.18, 0.77, 1); return g; };
-  for (const sx of [-1, 1]) L.push({ g: lens(), m: mtx(sx * 0.036, 0.120, 0.113, 0, sx * 0.2, 0) });
+  for (const sx of [-1, 1]) L.push({ g: lens(), m: mtx(sx * 0.034, 0.120, 0.107, 0, sx * 0.2, 0) });
   return mergeGeos(L); }); }
 
 function mergeParts(list) {
@@ -7613,11 +7618,33 @@ function spikeLockGeo(len, wid, thk, bend) {
     g = g.toNonIndexed(); g.computeVertexNormals(); return g; // normais por face: visual facetado como na referência
   });
 }
+// v60: estilos com mechas: frente (fr) e resto — direção de varrida, quanto levanta, comprimento e largura
+const LOCKS = {
+  curto: { yMin: 0.12, fr: [-0.75, 0.6, 0.1], bk: [0.45, 0.62, -0.28], liftF: 0.3, liftTop: 0.68, lift: 0.48, lenF: 0.065, lenTop: 0.062, len: 0.05, jit: 0.026, wid: 0.034 },
+  texturizado: { yMin: 0.1, fr: [0.5, 0.85, 0.1], bk: [-0.3, 0.7, -0.3], liftF: 0.6, liftTop: 0.85, lift: 0.5, lenF: 0.06, lenTop: 0.065, len: 0.048, jit: 0.03, wid: 0.03 },
+  degrade: { yMin: 0.5, fr: [-0.6, 0.8, 0.1], bk: [0.2, 0.6, -0.6], liftF: 0.35, liftTop: 0.55, lift: 0.3, lenF: 0.045, lenTop: 0.045, len: 0.035, jit: 0.015, wid: 0.03 },
+  slick: { yMin: 0.25, fr: [0, 0.15, -1], bk: [0, 0.05, -1], liftF: 0.12, liftTop: 0.15, lift: 0.1, lenF: 0.075, lenTop: 0.07, len: 0.06, jit: 0.015, wid: 0.04 },
+  pompadour: { yMin: 0.3, fr: [0, 0.9, -0.2], bk: [0, 0.2, -1], liftF: 0.9, liftTop: 0.3, lift: 0.15, lenF: 0.08, lenTop: 0.07, len: 0.055, jit: 0.015, wid: 0.038 },
+  mullet: { yMin: 0.2, fr: [-0.7, 0.6, 0.1], bk: [0.3, 0.5, -0.6], liftF: 0.3, liftTop: 0.6, lift: 0.4, lenF: 0.06, lenTop: 0.058, len: 0.05, jit: 0.022, wid: 0.032 },
+};
+function addLocks(H_, O, PR, hasBone, rnd) {
+  const Xb = new THREE.Vector3(), Yb = new THREE.Vector3(), Zb = new THREE.Vector3(), Mb = new THREE.Matrix4(), Eb = new THREE.Euler();
+  hairDirs(120, PR.hl, 0.22).forEach((v, idx) => {
+    if (v.y < O.yMin || (hasBone && underBone(v))) return;
+    const fr = v.z > 0.42, sv = new THREE.Vector3(...(fr ? O.fr : O.bk)), top = v.y > 0.62;
+    const tg = sv.clone().sub(v.clone().multiplyScalar(sv.dot(v))); if (tg.lengthSq() < 1e-6) tg.set(1, 0, 0); tg.normalize(); if (tg.y < 0.12) { tg.y = 0.12; tg.normalize(); } // nunca desce sobre o rosto
+    Yb.copy(tg).add(v.clone().multiplyScalar(fr ? O.liftF : top ? O.liftTop : O.lift)).normalize();
+    const sw = new THREE.Vector3(sv.x >= 0 ? 1 : -1, 0, fr ? 0.2 : -0.6); Xb.copy(sw).sub(Yb.clone().multiplyScalar(sw.dot(Yb))); if (Xb.lengthSq() < 1e-6) Xb.set(1, 0, 0); Xb.normalize(); Zb.crossVectors(Xb, Yb);
+    Mb.makeBasis(Xb, Yb, Zb); Eb.setFromRotationMatrix(Mb);
+    const L = (fr ? O.lenF : top ? O.lenTop : O.len) + rnd(idx, O.jit), W = O.wid + rnd(idx + 7, 0.012);
+    H_.push({ g: spikeLockGeo(Math.round(L * 1000) / 1000, Math.round(W * 1000) / 1000, 0.014, 0.008), p: hDir([v.x, v.y, v.z], 0.02), r: [Eb.x, Eb.y, Eb.z] });
+  });
+}
 function buildHairGeo(hs, beard, hasBone) {
-  const key = ['h13', hs, beard, hasBone ? 'b' : ''].join('_');
+  const key = ['h17', hs, beard, hasBone ? 'b' : ''].join('_');
   if (HEAD_GEO[key]) return HEAD_GEO[key];
   const H_ = [], HC = HEAD_C, Z = [0, 0, 0], PR = HAIR_P[hs] || HAIR_P.curto;
-  const shell = (nm, o) => H_.push({ g: aGeo('hc8_' + nm, () => hairCap(o)), p: HC });
+  const shell = (nm, o) => H_.push({ g: aGeo('hc10_' + nm, () => hairCap(o)), p: HC });
   const surfP = (d, add) => hDir(d, add);
   const curt = o => H_.push({ g: hairCurtain(o), p: Z });
   const rnd = (i, m) => ((i * 9301 + 49297) % 233280) / 233280 * m;
@@ -7643,18 +7670,9 @@ function buildHairGeo(hs, beard, hasBone) {
       const b = hairSurf(v, 'dreads', -0.004), p0 = [HC[0] + b[0], HC[1] + b[1], HC[2] + b[2]], L = 0.15 + rnd(idx, 0.07), ox = v.x * 0.045, oz = v.z * 0.045;
       H_.push({ g: hairTube([p0, [p0[0] + ox * 0.9, p0[1] + 0.018, p0[2] + oz * 0.9], [p0[0] + ox * 1.5, p0[1] - L * 0.35, p0[2] + oz * 1.5], [p0[0] + ox * 1.5, p0[1] - L, p0[2] + oz * 1.4]], 0.0095, 0.0055, 8, 6), p: Z });
     });
-  } else if (hs === 'curto') { // v59: mechas grossas, espetadas e jogadas para o lado (referência do Luiz), sobre uma base fina
-    shell('curto', PR);
-    const up = new THREE.Vector3(0, 1, 0), Xb = new THREE.Vector3(), Yb = new THREE.Vector3(), Zb = new THREE.Vector3(), Mb = new THREE.Matrix4(), Eb = new THREE.Euler();
-    hairDirs(120, PR.hl, 0.22).forEach((v, idx) => {
-      if (v.y < 0.12 || (hasBone && underBone(v))) return;
-      const fr = v.z > 0.42, sv = fr ? new THREE.Vector3(-0.45, 0.35, 0.75) : new THREE.Vector3(0.45, 0.62, -0.28);
-      const tg = sv.clone().sub(v.clone().multiplyScalar(sv.dot(v))).normalize(); Yb.copy(tg).add(v.clone().multiplyScalar(fr ? 0.3 : v.y > 0.62 ? 0.68 : 0.48)).normalize(); // deitada sobre o couro, levantando um pouco
-      const sw = new THREE.Vector3(fr ? -1 : 1, 0, fr ? 0.2 : -0.6); Xb.copy(sw).sub(Yb.clone().multiplyScalar(sw.dot(Yb))).normalize(); Zb.crossVectors(Xb, Yb);
-      Mb.makeBasis(Xb, Yb, Zb); Eb.setFromRotationMatrix(Mb);
-      const L = (fr ? 0.065 : v.y > 0.62 ? 0.062 : 0.05) + rnd(idx, 0.026), W = 0.034 + rnd(idx + 7, 0.012); // v59: mais volume no alto da cabeça
-      H_.push({ g: spikeLockGeo(Math.round(L * 1000) / 1000, Math.round(W * 1000) / 1000, 0.014, fr ? -0.01 : 0.008), p: hDir([v.x, v.y, v.z], 0.02), r: [Eb.x, Eb.y, Eb.z] });
-    });
+  } else if (LOCKS[hs]) { // v59/v60: mechas grossas facetadas (referência do Luiz) sobre uma base fina — curto, texturizado, degradê, slick, pompadour, mullet
+    shell(hs, PR); addLocks(H_, LOCKS[hs], PR, hasBone, rnd);
+    if (hs === 'mullet' && !hasBone) curt({ ph0: Math.PI - 1.15, ph1: Math.PI + 1.15, n: 36, rows: 7, th: 1.7, T: 0.09, len: 0.13, flare: 0.07, wave: 0.02, wf: 9, edge: f => 0.7 + 0.3 * Math.abs(Math.sin(f * 30)) });
   } else if (hs === 'moicano') {
     shell('moi', PR);
   } else {

@@ -4805,9 +4805,9 @@ const CAR = (() => {
      Eventos da semana (gastam 1 ação, entre as etapas). Inscrição e prêmios em FuteCoins: quem chama cobra/paga (PROG); aqui só a regra.
      Valores são estimativas calibradas por simulação (test_econ_faseB.js). Lendas e torneios têm nomes fictícios. */
   const EV = {
-    open: { n: 'Torneio aberto', insc: 1, premio: { campeao: 4, vice: 1.5 }, fama: { campeao: 8, vice: 3 }, xp: 0.8, alvo: 15, les: 1 },
+    open: { n: 'Torneio aberto', cada: 2, insc: 1, premio: { campeao: 4, vice: 1.5 }, fama: { campeao: 8, vice: 3 }, xp: 0.8, alvo: 15, les: 1 },
     rei: { n: 'Rei da Praia', insc: 2, premio: { 1: 8, 2: 3 }, /* v68: era 6×/2× (teste de economia: prejuízo para jogador médio) */ fama: { 1: 15, 2: 5 }, xp: 0.6, alvo: 10, les: 0.5, desde: 3 },
-    clin: { insc: 2.5, xp: 25, bonus: 3 },
+    clin: { insc: 2, xp: 25, bonus: 3 }, // v69: 2,5× → 2× (simulação: a evolução quase não muda; o que acelera é o XP, mantido em 25)
   };
   const OPENS = ['Open Praia Brava', 'Open Joaquina', 'Open Ipanema', 'Open Itapuã', 'Open Ponta Negra', 'Open Jericoacoara'];
   const LENDAS = [ // fictícias
@@ -4827,7 +4827,7 @@ const CAR = (() => {
     if (treinosRestantes(C) <= 0) return { ok: false, err: 'As ações da semana acabaram.' };
     if (k !== 'clin' && condDe(C) < COND.min) return { ok: false, err: 'Você está exausto: descanse antes.' };
     if (k !== 'clin' && fora(C)) return { ok: false, err: 'Lesionado: sem torneio até se recuperar.' };
-    if (k === 'open' && C.openInt && C.openInt.ano === C.ano && C.openInt.int === intAtual(C)) return { ok: false, err: 'Um torneio aberto por semana.' };
+    if (k === 'open' && C.openInt && C.openInt.ano === C.ano && intAtual(C) - C.openInt.int < EV.open.cada) return { ok: false, err: intAtual(C) === C.openInt.int ? 'O próximo torneio aberto é daqui a 2 semanas.' : 'O próximo torneio aberto é na semana que vem.' }; // v69: a cada 2 semanas (decisão do Luiz)
     if (k === 'rei' && C.temp.etapa < EV.rei.desde) return { ok: false, err: `O Rei da Praia abre depois da ${EV.rei.desde}ª etapa.` };
     if (k === 'rei' && C.reiAno === C.ano) return { ok: false, err: 'O Rei da Praia é uma vez por temporada.' };
     if (k === 'clin' && C.clin && C.clin.ano === C.ano && C.clin.int === intAtual(C)) return { ok: false, err: 'Uma clínica por semana.' };
@@ -10879,7 +10879,7 @@ function carEventosHtml(C) {
     return `<div class="ptsBox" style="border-color:#ffd23f"><b>🏆 ${esc(nome)} em andamento</b><br>Próximo: ${esc(g.rodada)} · ${esc(dNomeIds(g.ids))}${tab}</div><button class="go cPlay" data-tr="evjogar" style="width:100%;margin:4px 0">Jogar ${esc(g.rodada.split(' · ').pop().toLowerCase())}</button><button class="go ghost" data-tr="evdesist" style="width:100%;margin:0 0 8px;font-size:14px">${carEvDes ? 'Toque de novo para desistir' : 'Desistir do evento'}</button>`; }
   const btn = (k, ic, tit, sub) => { const p = CAR.podeEvento(C, k), pr = CAR.precoEv(C, k), dis = !p.ok || (sal != null && sal < pr);
     return `<button class="msgI wr" data-tr="${k}" ${dis ? 'disabled' : ''}><span class="av">${ic}</span><span><b>${esc(tit)} · ${fcTxt(pr)}</b><span>${esc(sub)}${!p.ok ? ` · ${esc(p.err)}` : sal != null && sal < pr ? ' · saldo insuficiente' : ''}</span></span></button>`; };
-  const op = btn('open', '🎟️', 'Torneio aberto', `Semifinal e final (set único até ${CAR.EV.open.alvo}) com seu parceiro; a final pode ser contra uma dupla da categoria de cima. Campeão ${fcTxt(CAR.premioEv(C, 'open', 'campeao'))} e +${CAR.EV.open.fama.campeao} fama; vice ${fcTxt(CAR.premioEv(C, 'open', 'vice'))} · gasta 1 ação`);
+  const op = btn('open', '🎟️', 'Torneio aberto', `Semifinal e final (set único até ${CAR.EV.open.alvo}) com seu parceiro; a final pode ser contra uma dupla da categoria de cima. Campeão ${fcTxt(CAR.premioEv(C, 'open', 'campeao'))} e +${CAR.EV.open.fama.campeao} fama; vice ${fcTxt(CAR.premioEv(C, 'open', 'vice'))} · um a cada 2 semanas · gasta 1 ação`);
   const rei = btn('rei', '👑', 'Desafio Rei da Praia', `Você e 3 dos melhores da categoria: 3 jogos até ${CAR.EV.rei.alvo}, trocando de parceiro a cada jogo; ganha quem somar mais vitórias (desempate pelo saldo). Rei ${fcTxt(CAR.premioEv(C, 'rei', 1))} e +${CAR.EV.rei.fama[1]} fama; 2º ${fcTxt(CAR.premioEv(C, 'rei', 2))} · 1 vez por temporada`);
   const cb = CAR.clinBonus(C), pc = CAR.podeEvento(C, 'clin'), prc = CAR.precoEv(C, 'clin');
   const cl = CAR.lendasLiberadas(C).map(l => `<button class="msgI wr" data-tr="clin:${l.id}" ${!pc.ok || (sal != null && sal < prc) ? 'disabled' : ''}><span class="av">🎓</span><span><b>${esc(l.n)} · ${esc(l.tema)}</b><span>${fcTxt(prc)} · +${CAR.EV.clin.xp} XP e +${CAR.EV.clin.bonus} em ${esc(CAR.ATTRS.find(a => a.k === l.attr).n)} só na próxima etapa · gasta 1 ação</span></span></button>`).join('');

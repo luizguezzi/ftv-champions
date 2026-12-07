@@ -42,6 +42,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d5e7a;font:16px/1.45
 #serveUI .fill{height:100%;width:100%;transform:scaleX(0);transform-origin:left center;background:linear-gradient(90deg,#ffd23f,#ff6a2a)}
 /* controles de toque */
 body.fluSemHud .hud,body.fluSemHud .pill,body.fluSemHud #feed,body.fluSemHud #btns,body.fluSemHud #menuBtn,body.fluSemHud #fpsEl,body.fluSemHud #ctl,body.fluSemHud #joyHint,body.fluSemHud #joyBase,body.fluSemHud #bB,body.fluSemHud #shkHud{display:none!important}body.fluSemSombra *{box-shadow:none!important;text-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body:not(.dev) .devOnly{display:none!important}body:not(.dev) .dock{grid-template-columns:repeat(4,1fr)}
+#btns button{opacity:.8}#btns button:active,#btns button.on{opacity:1} /* v81: botões um pouco transparentes: dá para ver a linha e o atleta embaixo */
 #joy{position:fixed;left:0;bottom:0;width:45vw;height:60vh;z-index:4;touch-action:none}
 #joyBase{position:fixed;width:120px;height:120px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(16,32,43,.25);display:none;pointer-events:none;z-index:4}
 #joyKnob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.8)}
@@ -435,7 +437,7 @@ body{font-variant-numeric:tabular-nums}
           <button id="mLoja"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8zM9 8V6a3 3 0 0 1 6 0v2"/></svg><span>Loja</span></button>
           <button id="mPers"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3l-5 3 2 5 3-1v11h8V10l3 1 2-5-5-3a4 4 0 0 1-8 0z"/></svg><span>Visual</span></button>
           <button id="mStats"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span>Estatísticas</span></button>
-          <button id="mLab"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3M7 15h10"/></svg><span>Laboratório</span></button>
+          <button id="mLab" class="devOnly"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3M7 15h10"/></svg><span>Laboratório</span></button>
         </div>
       </div>
     </div>
@@ -478,21 +480,31 @@ body{font-variant-numeric:tabular-nums}
     <div class="opts">
       <div class="opt"><label>Gráficos</label><div class="seg" data-k="gfx"><button data-v="auto" class="on">Automático</button><button data-v="leve">Leve</button><button data-v="alto">Alto</button></div></div>
       <div class="opt"><label>Toque (partidas e treinos)</label><div class="seg" data-k="assist"><button data-v="1" class="on">Assistido</button><button data-v="L">Leve</button><button data-v="0">Manual</button></div><p class="note" style="margin-top:4px">Assistido: o jogo ajusta a posição e o tempo do toque. Leve: só ajusta bem de perto. Manual: tudo por sua conta. A carreira é sempre manual.</p></div>
-      <div class="opt"><label>Mostrar FPS</label><div class="seg" data-k="fps"><button data-v="0" class="on">Não</button><button data-v="1">Sim</button></div></div>
-      <div class="opt"><label>Diagnóstico de desempenho <small style="opacity:.7">(mede 1 minuto da próxima partida e mostra um relatório)</small></label><button class="go ghost" id="diagGo" style="font-size:15px;min-height:40px">Medir na próxima partida</button></div>
-      <div class="opt"><label>Teste de fluidez LONGO <small style="opacity:.7">(3 min, sem jogar: esquenta o celular e depois mede o que pesa; bateria acima de 30%, sem gravar a tela)</small></label><button class="go ghost" id="flu2Go" style="font-size:15px;min-height:40px">Começar o teste longo</button></div>
-      <div class="opt"><label>Teste automático de fluidez <small style="opacity:.7">(1 min, sem jogar: os 4 atletas jogam sozinhos; deixe o celular deitado e não grave a tela)</small></label><button class="go ghost" id="fluGo" style="font-size:15px;min-height:40px">Começar o teste de fluidez</button></div>
-      <div class="opt"><label>Teste automático de nitidez <small style="opacity:.7">(1,5 min, sem jogar: os 4 atletas jogam sozinhos; deixe o celular deitado)</small></label><button class="go ghost" id="nitGo" style="font-size:15px;min-height:40px">Começar o teste de nitidez</button></div>
       <div class="opt"><label>Som</label><div class="seg" data-k="som"><button data-v="0">Desligado</button><button data-v="1">Baixo</button><button data-v="2" class="on">Médio</button><button data-v="3">Alto</button></div></div>
       <div class="opt"><label>Bola</label><div class="seg" data-k="bola"><button data-v="amarela" class="on">Amarela</button><button data-v="branca">Branca</button><button data-v="rosa">Rosa</button></div></div>
       <div class="opt"><label>Música</label><div class="seg" data-k="mus"><button data-v="0">Desligada</button><button data-v="1" class="on">Só nos menus</button><button data-v="2">Menus e partida</button></div></div>
       <div class="opt"><label>Vibração <small style="opacity:.7">(Android; o iPhone não permite pela web)</small></label><div class="seg" data-k="vib"><button data-v="1" class="on">Sim</button><button data-v="0">Não</button></div></div>
       <div class="opt"><label>Câmera lenta no shark <small style="opacity:.7">(desacelera o jogo por um instante)</small></label><div class="seg" data-k="slowmo"><button data-v="1">Sim</button><button data-v="0" class="on">Não</button></div></div>
     </div>
+    <div id="devBox" style="display:none">
+    <h2>Modo desenvolvedor</h2>
+    <p class="note">Só aparece para quem ligou o modo (7 toques na versão, no fim desta tela).</p>
+    <div class="opts">
+      <div class="opt"><label>Mostrar FPS</label><div class="seg" data-k="fps"><button data-v="0" class="on">Não</button><button data-v="1">Sim</button></div></div>
+      <div class="opt"><label>Diagnóstico de desempenho <small style="opacity:.7">(mede 1 minuto da próxima partida e mostra um relatório)</small></label><button class="go ghost" id="diagGo" style="font-size:15px;min-height:40px">Medir na próxima partida</button></div>
+      <div class="opt"><label>Teste de fluidez LONGO <small style="opacity:.7">(3 min, sem jogar: esquenta o celular e depois mede o que pesa; bateria acima de 30%, sem gravar a tela)</small></label><button class="go ghost" id="flu2Go" style="font-size:15px;min-height:40px">Começar o teste longo</button></div>
+      <div class="opt"><label>Teste automático de fluidez <small style="opacity:.7">(1 min, sem jogar: os 4 atletas jogam sozinhos; deixe o celular deitado e não grave a tela)</small></label><button class="go ghost" id="fluGo" style="font-size:15px;min-height:40px">Começar o teste de fluidez</button></div>
+      <div class="opt"><label>Teste automático de nitidez <small style="opacity:.7">(1,5 min, sem jogar: os 4 atletas jogam sozinhos; deixe o celular deitado)</small></label><button class="go ghost" id="nitGo" style="font-size:15px;min-height:40px">Começar o teste de nitidez</button></div>
+      <div class="opt"><label>Laboratório de movimentos</label><button class="go ghost" id="devLab" style="font-size:15px;min-height:40px">Abrir o laboratório</button></div>
+      <div class="opt"><label>FuteCoins de teste</label><button class="go ghost" id="devCoins" style="font-size:15px;min-height:40px">+1.000 FuteCoins</button></div>
+      <div class="opt"><label>Sair do modo desenvolvedor <small style="opacity:.7">(esconde tudo isto e desliga o contador de FPS)</small></label><button class="go ghost" id="devOff" style="font-size:15px;min-height:40px">Desligar</button></div>
+    </div>
+    </div>
     <h2>Progresso</h2>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v81</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -9104,7 +9116,8 @@ function readInput() {
 /* ---------- HUD ---------- */
 const toastEl = $('toast'); let toastT = 0;
 function toast(a, b) { toastEl.className = ''; toastEl.querySelector('b').textContent = a; toastEl.querySelector('span').textContent = b || ''; toastEl.style.opacity = 1; toastT = 1.8; }
-function feed(t) { const d = document.createElement('div'); d.textContent = t; $('feed').prepend(d); while ($('feed').children.length > 4) $('feed').lastChild.remove(); setTimeout(() => d.remove(), 3300); }
+function feedFit() { const f = $('feed'), b = document.querySelector('.hud .board'); if (!f || !b) return; const fl = f.getBoundingClientRect().left, bl = b.getBoundingClientRect().left; f.style.maxWidth = bl > fl + 120 ? Math.min(300, bl - fl - 10) + 'px' : ''; } // v81: o aviso da jogada não encosta mais no placar
+function feed(t) { feedFit(); const d = document.createElement('div'); d.textContent = t; $('feed').prepend(d); while ($('feed').children.length > 4) $('feed').lastChild.remove(); setTimeout(() => d.remove(), 3300); }
 let atkFb = null;
 const WHY = { cedo: 'APERTOU CEDO', tarde: 'BOLA BAIXA', longe: 'LONGE DA BOLA' };
 const qLabel = q => (q > 0.85 ? 'perfeita' : q > 0.68 ? 'boa' : q > 0.48 ? 'regular' : 'ruim');
@@ -9482,6 +9495,7 @@ window.FTV.blkStats = () => JSON.parse(JSON.stringify(blkStats));
 window.FTV.blockInfo = () => (G ? S.blockInfo(G) : null); // MISSÃO 05: diagnóstico do bloqueio (somente leitura)
 window.FTV._g = () => G; // testes automatizados
 window.FTV._sc = () => ({ scene, renderer, GFX, camera });
+window.FTV._feed = t => feed(t);
 window.FTV._sand = { sand, sandMat, sandMatLeve, U: SAND_LEVE_U, sync: () => sandLeveSync(), phys: () => athPhysSync() }; // v79: inventário da cena (testes)
 window.FTV._car = () => ({ S, CAR }); // testes automatizados (K7)
 window.FTV.spawnBird = p => DIVE_BIRD.spawn(p);
@@ -11720,6 +11734,31 @@ if ($('diagGo')) $('diagGo').onclick = () => { window.FTV.diagArmar(); toast('Di
 if ($('nitGo')) $('nitGo').onclick = () => window.FTV.nitStart();
 if ($('fluGo')) $('fluGo').onclick = () => window.FTV.fluStart();
 if ($('flu2Go')) $('flu2Go').onclick = () => window.FTV.flu2Start();
+/* v81 — MODO DESENVOLVEDOR escondido (decisão do Luiz: um jogo só). Liga com 7 toques na versão (fim das Configurações). */
+const DEV = { on: (() => { try { return localStorage.getItem('ftv-dev') === '1'; } catch (_) { return false; } })(), n: 0, t: 0 };
+function devApply() {
+  document.body.classList.toggle('dev', DEV.on); const b = $('devBox'); if (b) b.style.display = DEV.on ? '' : 'none';
+  if (!DEV.on && opts.fps === '1') { // fora do modo, o contador de FPS some
+    opts.fps = '0'; document.querySelectorAll('.seg[data-k="fps"] button').forEach(x => x.classList.toggle('on', x.dataset.v === '0'));
+    try { const sv = JSON.parse(localStorage.getItem('ftv-opts') || '{}'); sv.opts = { ...(sv.opts || {}), fps: '0' }; localStorage.setItem('ftv-opts', JSON.stringify(sv)); } catch (_) {}
+    const f = $('fpsEl'); if (f) f.style.display = 'none';
+  }
+}
+function devSet(on) { DEV.on = !!on; try { localStorage.setItem('ftv-dev', DEV.on ? '1' : '0'); } catch (_) {} devApply(); }
+if ($('verTag')) $('verTag').onclick = () => {
+  const now = Date.now(); DEV.n = now - DEV.t < 1500 ? DEV.n + 1 : 1; DEV.t = now;
+  if (DEV.on) { if (DEV.n === 1) toast('Modo desenvolvedor', 'Já está ligado'); return; }
+  if (DEV.n >= 7) { DEV.n = 0; devSet(true); toast('Modo desenvolvedor', 'Ligado'); }
+  else if (DEV.n >= 4) toast('Modo desenvolvedor', `Faltam ${7 - DEV.n} toques`);
+};
+if ($('devOff')) $('devOff').onclick = () => { devSet(false); toast('Modo desenvolvedor', 'Desligado'); };
+if ($('devLab')) $('devLab').onclick = () => { const b = $('mLab'); if (b) b.click(); };
+if ($('devCoins')) $('devCoins').onclick = () => {
+  const P = JSON.parse(JSON.stringify(PROFILE)); PROG.grantOnce(P, 'dev:' + Date.now(), 1000, 'Modo desenvolvedor: moedas de teste', Date.now());
+  if (commitProfile(P)) toast('FuteCoins', '+1.000 (teste)');
+};
+devApply();
+window.FTV.dev = () => ({ on: DEV.on });
 
 /* ---------- 2 Câmeras Broadcast de TV com 2 Cinegrafistas SkinnedMesh PBR operando pan/tilt/foco ao vivo ---------- */
 function initBroadcastCrew() {

@@ -11337,7 +11337,7 @@ function carEditor() {
     if (carStep === 0) { const t = CAR.criarAtleta(D); const e = t.ok ? [] : t.err.filter(x => /Nome|Apelido|cidade/i.test(x)); if (e.length) { toast('Confira a identidade', e[0]); return; } }
     if (carStep < 3) { carStep++; renderCar(); return; }
     const r = CAR.nova(S, D); if (!r.ok) { carErr = r.err; carEditor(); return; }
-    HIST.ev(r.car, 'criada'); carSave(P => { P.car = r.car; }); carDraft = null; carApp = PROFILE.prefs.carTour ? 'msgs' : null; carAppArg = null; carPvStop(); toast('Carreira criada!', 'Você tem mensagens novas no celular'); renderCar(); // v90b: na 1ª carreira, o celular abre no início para o tour
+    HIST.ev(r.car, 'criada'); carSave(P => { P.car = r.car; }); carDraft = null; carApp = PROFILE.prefs.carTour || AUTOMATED ? 'msgs' : null; carAppArg = null; carPvStop(); toast('Carreira criada!', 'Você tem mensagens novas no celular'); renderCar(); // v90b: na 1ª carreira, o celular abre no início para o tour
   };
 }
 function carBars(s, p, lock) { // lock: Shark e Bloqueio travados até o Amador

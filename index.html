@@ -7491,7 +7491,7 @@ function braidParts(pts, r, n, out) { const g = aSph(r, r * 1.25, r, 8, 6); for 
 const HL_D = { f: 0.96, s: 1.36, b: 2.02 };
 const HAIR_P = {
   careca: { T: 0.004 }, raspado: { T: 0.025, hl: { f: 0.94, s: 1.36, b: 1.98 } },
-  curto: { T: 0.05, taper: 0.45, fade: 0.6, hl: { f: 0.86, s: 1.45, b: 2.1 }, lump: 0.012 }, // v58: menos capacete (mais fino, degradê leve, volume irregular) degrade: { T: 0.085, taper: 0.8, fade: 1, hl: { f: 0.98, s: 1.85, b: 2.6 }, lump: 0.008 },
+  curto: { T: 0.1, taper: 0.4, fade: 0.5, hl: { f: 0.86, s: 1.45, b: 2.1 }, lump: 0.014 }, // v58: menos capacete (mais fino, degradê leve, volume irregular) degrade: { T: 0.085, taper: 0.8, fade: 1, hl: { f: 0.98, s: 1.85, b: 2.6 }, lump: 0.008 },
   texturizado: { T: 0.11, taper: 0.3, hl: { f: 1.06, s: 1.4, b: 2.0 }, lump: 0.028 },
   slick: { T: 0.095, taper: 0.8, fade: 1, hl: { f: 0.92, s: 1.85, b: 2.6 }, bumps: [{ th: 0.5, ph: 0, w: 0.55, h: 0.07 }] },
   pompadour: { T: 0.095, taper: 0.8, fade: 1, hl: { f: 0.98, s: 1.85, b: 2.6 }, bumps: [{ th: 0.6, ph: 0, w: 0.46, h: 0.27 }, { th: 0.3, ph: 0, w: 0.5, h: 0.06 }], lump: 0.006 },
@@ -7619,32 +7619,33 @@ function spikeLockGeo(len, wid, thk, bend) {
   });
 }
 // v60: estilos com mechas: frente (fr) e resto — direção de varrida, quanto levanta, comprimento e largura
-const LOCKS = {
-  curto: { yMin: 0.12, fr: [-0.75, 0.6, 0.1], bk: [0.45, 0.62, -0.28], liftF: 0.3, liftTop: 0.68, lift: 0.48, lenF: 0.065, lenTop: 0.062, len: 0.05, jit: 0.026, wid: 0.034 },
-  texturizado: { yMin: 0.1, fr: [0.5, 0.85, 0.1], bk: [-0.3, 0.7, -0.3], liftF: 0.6, liftTop: 0.85, lift: 0.5, lenF: 0.06, lenTop: 0.065, len: 0.048, jit: 0.03, wid: 0.03 },
-  degrade: { yMin: 0.5, fr: [-0.6, 0.8, 0.1], bk: [0.2, 0.6, -0.6], liftF: 0.35, liftTop: 0.55, lift: 0.3, lenF: 0.045, lenTop: 0.045, len: 0.035, jit: 0.015, wid: 0.03 },
-  slick: { yMin: 0.25, fr: [0, 0.15, -1], bk: [0, 0.05, -1], liftF: 0.12, liftTop: 0.15, lift: 0.1, lenF: 0.075, lenTop: 0.07, len: 0.06, jit: 0.015, wid: 0.04 },
-  pompadour: { yMin: 0.3, fr: [0, 0.9, -0.2], bk: [0, 0.2, -1], liftF: 0.9, liftTop: 0.3, lift: 0.15, lenF: 0.08, lenTop: 0.07, len: 0.055, jit: 0.015, wid: 0.038 },
-  mullet: { yMin: 0.2, fr: [-0.7, 0.6, 0.1], bk: [0.3, 0.5, -0.6], liftF: 0.3, liftTop: 0.6, lift: 0.4, lenF: 0.06, lenTop: 0.058, len: 0.05, jit: 0.022, wid: 0.032 },
+const LOCKS = { // v61: mechas nascem DENTRO da massa de cabelo e deitam penteadas na mesma direção; só a ponta levanta
+  curto: { yMin: 0.0, fr: [0.55, 0.75, -0.35], bk: [0.35, 0.35, -0.85], liftF: 0.22, liftTop: 0.2, lift: 0.1, lenF: 0.07, lenTop: 0.07, len: 0.06, jit: 0.02, wid: 0.042 },
+  texturizado: { yMin: 0.0, fr: [0.2, 0.9, -0.4], bk: [0.1, 0.5, -0.85], liftF: 0.3, liftTop: 0.26, lift: 0.12, lenF: 0.065, lenTop: 0.065, len: 0.055, jit: 0.022, wid: 0.04 },
+  degrade: { yMin: 0.45, fr: [0.4, 0.8, -0.4], bk: [0.2, 0.4, -0.9], liftF: 0.18, liftTop: 0.16, lift: 0.08, lenF: 0.05, lenTop: 0.05, len: 0.045, jit: 0.012, wid: 0.04 },
+  slick: { yMin: 0.2, fr: [0, 0.25, -1], bk: [0, 0.05, -1], liftF: 0.08, liftTop: 0.06, lift: 0.04, lenF: 0.085, lenTop: 0.08, len: 0.07, jit: 0.012, wid: 0.048 },
+  pompadour: { yMin: 0.25, fr: [0, 0.85, -0.5], bk: [0, 0.2, -1], liftF: 0.4, liftTop: 0.12, lift: 0.06, lenF: 0.08, lenTop: 0.075, len: 0.065, jit: 0.012, wid: 0.046 },
+  mullet: { yMin: 0.1, fr: [0.5, 0.7, -0.4], bk: [0.3, 0.3, -0.9], liftF: 0.2, liftTop: 0.18, lift: 0.08, lenF: 0.065, lenTop: 0.065, len: 0.06, jit: 0.02, wid: 0.042 },
 };
-function addLocks(H_, O, PR, hasBone, rnd) {
+function addLocks(H_, O, PR, hasBone, rnd, hs) {
   const Xb = new THREE.Vector3(), Yb = new THREE.Vector3(), Zb = new THREE.Vector3(), Mb = new THREE.Matrix4(), Eb = new THREE.Euler();
-  hairDirs(120, PR.hl, 0.22).forEach((v, idx) => {
+  hairDirs(150, PR.hl, 0.3).forEach((v, idx) => {
     if (v.y < O.yMin || (hasBone && underBone(v))) return;
-    const fr = v.z > 0.42, sv = new THREE.Vector3(...(fr ? O.fr : O.bk)), top = v.y > 0.62;
-    const tg = sv.clone().sub(v.clone().multiplyScalar(sv.dot(v))); if (tg.lengthSq() < 1e-6) tg.set(1, 0, 0); tg.normalize(); if (tg.y < 0.12) { tg.y = 0.12; tg.normalize(); } // nunca desce sobre o rosto
+    const fr = v.z > 0.5 && v.y > 0.35, top = v.y > 0.62, sv = new THREE.Vector3(...(fr ? O.fr : O.bk));
+    const tg = sv.clone().sub(v.clone().multiplyScalar(sv.dot(v))); if (tg.lengthSq() < 1e-6) tg.set(0, 0, -1); tg.normalize(); if (tg.y < 0 && v.z > 0.2) { tg.y = 0; tg.normalize(); }
     Yb.copy(tg).add(v.clone().multiplyScalar(fr ? O.liftF : top ? O.liftTop : O.lift)).normalize();
-    const sw = new THREE.Vector3(sv.x >= 0 ? 1 : -1, 0, fr ? 0.2 : -0.6); Xb.copy(sw).sub(Yb.clone().multiplyScalar(sw.dot(Yb))); if (Xb.lengthSq() < 1e-6) Xb.set(1, 0, 0); Xb.normalize(); Zb.crossVectors(Xb, Yb);
+    Xb.copy(v).cross(Yb).normalize(); Zb.crossVectors(Xb, Yb); // a face larga da mecha fica deitada sobre a cabeça
     Mb.makeBasis(Xb, Yb, Zb); Eb.setFromRotationMatrix(Mb);
-    const L = (fr ? O.lenF : top ? O.lenTop : O.len) + rnd(idx, O.jit), W = O.wid + rnd(idx + 7, 0.012);
-    H_.push({ g: spikeLockGeo(Math.round(L * 1000) / 1000, Math.round(W * 1000) / 1000, 0.014, 0.008), p: hDir([v.x, v.y, v.z], 0.02), r: [Eb.x, Eb.y, Eb.z] });
+    const L = (fr ? O.lenF : top ? O.lenTop : O.len) + rnd(idx, O.jit), W = O.wid + rnd(idx + 7, 0.01);
+    const root = hairSurf(v, hs, -0.016); // raiz dentro da massa de cabelo
+    H_.push({ g: spikeLockGeo(Math.round(L * 1000) / 1000, Math.round(W * 1000) / 1000, 0.016, 0.006), p: [HEAD_C[0] + root[0], HEAD_C[1] + root[1], HEAD_C[2] + root[2]], r: [Eb.x, Eb.y, Eb.z] });
   });
 }
 function buildHairGeo(hs, beard, hasBone) {
-  const key = ['h17', hs, beard, hasBone ? 'b' : ''].join('_');
+  const key = ['h18', hs, beard, hasBone ? 'b' : ''].join('_');
   if (HEAD_GEO[key]) return HEAD_GEO[key];
   const H_ = [], HC = HEAD_C, Z = [0, 0, 0], PR = HAIR_P[hs] || HAIR_P.curto;
-  const shell = (nm, o) => H_.push({ g: aGeo('hc10_' + nm, () => hairCap(o)), p: HC });
+  const shell = (nm, o) => H_.push({ g: aGeo('hc11_' + nm, () => hairCap(o)), p: HC });
   const surfP = (d, add) => hDir(d, add);
   const curt = o => H_.push({ g: hairCurtain(o), p: Z });
   const rnd = (i, m) => ((i * 9301 + 49297) % 233280) / 233280 * m;
@@ -7671,7 +7672,7 @@ function buildHairGeo(hs, beard, hasBone) {
       H_.push({ g: hairTube([p0, [p0[0] + ox * 0.9, p0[1] + 0.018, p0[2] + oz * 0.9], [p0[0] + ox * 1.5, p0[1] - L * 0.35, p0[2] + oz * 1.5], [p0[0] + ox * 1.5, p0[1] - L, p0[2] + oz * 1.4]], 0.0095, 0.0055, 8, 6), p: Z });
     });
   } else if (LOCKS[hs]) { // v59/v60: mechas grossas facetadas (referência do Luiz) sobre uma base fina — curto, texturizado, degradê, slick, pompadour, mullet
-    shell(hs, PR); addLocks(H_, LOCKS[hs], PR, hasBone, rnd);
+    shell(hs, PR); addLocks(H_, LOCKS[hs], PR, hasBone, rnd, hs);
     if (hs === 'mullet' && !hasBone) curt({ ph0: Math.PI - 1.15, ph1: Math.PI + 1.15, n: 36, rows: 7, th: 1.7, T: 0.09, len: 0.13, flare: 0.07, wave: 0.02, wf: 9, edge: f => 0.7 + 0.3 * Math.abs(Math.sin(f * 30)) });
   } else if (hs === 'moicano') {
     shell('moi', PR);

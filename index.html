@@ -4274,6 +4274,7 @@ const CAR = (() => {
   }
   // registra um treino concluído (muta C). Recusa se acabaram os treinos do intervalo.
   function registrarTreino(C, { tipo, pct }) {
+    if (C.fim) return { ok: false, err: 'Carreira encerrada.' }; // revisão: atleta aposentado não treina
     const T = treinoById(tipo); if (!T) return { ok: false, err: 'Treino desconhecido.' };
     if (!treinoLiberado(C, T)) return { ok: false, err: `${T.n} é liberado no ${T.desde === 'amador' ? 'Amador' : T.desde === 'intermediario' ? 'Intermediário' : 'Iniciante'}.` };
     if (treinosRestantes(C) <= 0) return { ok: false, err: 'Os treinos deste intervalo acabaram. Agora é jogar a próxima etapa.' };
@@ -9700,7 +9701,7 @@ function matchSummary(abandoned) {
   const r = G.rules, b = (G.stats.blk.ath || {})[G.players[0].r.id] || {};
   MT.hum.blk = { tent: b.tent || 0, validos: b.validos || 0, pontos: b.pontos || 0 };
   return { id: MT.id, humano: !!(G.players[0] && G.players[0].human) && progAllowed(), abandoned: !!abandoned, cat: G.cat.id, mode: r.setsToWin, court: opts.court, marc: opts.marc || 'auto',
-    me: G.players[0].r.id, par: G.players[1].r.id, opp: [G.players[2].r.id, G.players[3].r.id], win: r.sets[0] > r.sets[1], sets: [...r.sets], pts: G.matchPts ? [...G.matchPts] : [0, 0], dur: Math.round(G.t || 0), hum: MT.hum, tat: { ...G.tat.team[0] } };
+    me: G.circ && G.circ.car ? 'carreira' : G.players[0].r.id, par: G.circ && G.circ.car ? 'carreira_par' : G.players[1].r.id, opp: G.circ && G.circ.car ? ['carreira_adv', 'carreira_adv'] : [G.players[2].r.id, G.players[3].r.id], /* revisão: partidas da carreira não gravam códigos internos (eu, k12) nas estatísticas */ win: r.sets[0] > r.sets[1], sets: [...r.sets], pts: G.matchPts ? [...G.matchPts] : [0, 0], dur: Math.round(G.t || 0), hum: MT.hum, tat: { ...G.tat.team[0] } };
 }
 function progMatch(abandoned) {
   if (!MT || !progAllowed()) return;
@@ -9973,7 +9974,8 @@ let stTab = 'geral';
 $('stTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; stTab = b.dataset.v; renderStats(); });
 const pc = (a, b) => (b ? Math.round(a / b * 100) + '%' : '—');
 function tbl(head, rows) { return `<div class="scroll"><table class="cst">${'<tr>' + head.map(h => `<th>${h}</th>`).join('') + '</tr>'}${rows.map(r => '<tr>' + r.map(c => `<td>${c}</td>`).join('') + '</tr>').join('')}</table></div>`; }
-const nm = id => { const a = S.ROSTER.find(x => x.id === id); return a ? esc(a.nome) : esc(id); };
+const NM_CAR = { carreira: 'Seu atleta (Carreira)', carreira_par: 'Parceiro (Carreira)', carreira_adv: 'Adversário (Carreira)' };
+const nm = id => { if (NM_CAR[id]) return NM_CAR[id]; const a = S.ROSTER.find(x => x.id === id) || (S.athById && S.athById(id)); return a ? esc(a.nome) : /^(eu|k\d+|w\d+)$/.test(id) ? 'Atleta da Carreira' : esc(id); };
 function renderStats() {
   $('stTabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === stTab));
   const st = PROFILE.stats, H = st.hum, T = st.tat;

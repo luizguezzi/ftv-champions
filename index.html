@@ -5434,12 +5434,15 @@ function applyGfx(force) {
   const ms = 2048; if (sun.shadow.mapSize.x !== ms) { sun.shadow.mapSize.set(ms, ms); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
   scene.traverse(o => { if (o.userData.decoShadow) o.castShadow = lv !== 'leve'; if (stChg && o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => (m.needsUpdate = true)); });
 }
-function gfxAdapt(dt) {
-  if (opts.gfx === 'alto' || !G || paused || DIAG.on) return; // durante o diagnóstico a resolução fica parada em cada fase
-  if (fpsAvg < 48) { GFX.lowT += dt; GFX.highT = 0; } else if (fpsAvg > 57) { GFX.highT += dt; GFX.lowT = 0; } else { GFX.lowT = GFX.highT = 0; }
-  if (GFX.probe) { GFX.probe.t += dt; if (GFX.probe.t > 3) { if (fpsAvg < GFX.probe.fps + 4) { GFX.pr = GFX.probe.pr; renderer.setPixelRatio(GFX.pr); resize(); GFX.noGain = true; } GFX.probe = null; } return; }
-  if (!GFX.noGain && GFX.lowT > 1.5 && GFX.pr > GFX.prMin + 0.01) { GFX.probe = { t: 0, fps: fpsAvg, pr: GFX.pr }; GFX.pr = Math.max(GFX.prMin, GFX.pr - 0.25); renderer.setPixelRatio(GFX.pr); resize(); GFX.lowT = 0; }
-  if (GFX.highT > 5 && GFX.pr < GFX.cap - 0.01) { GFX.pr = Math.min(GFX.cap, GFX.pr + 0.25); renderer.setPixelRatio(GFX.pr); resize(); GFX.highT = 0; }
+function gfxAdapt(dt) { // v80: o teste longo no iPhone mostrou que, com o celular quente, baixar a resolução ajuda (2× 21 ms → 1,5× 17 ms)
+  if (opts.gfx === 'alto' || !G || paused || DIAG.on) return; // durante os testes a resolução fica parada em cada fase
+  if (fpsAvg < 54) { GFX.lowT += dt; GFX.highT = 0; } else if (fpsAvg > 58.5) { GFX.highT += dt; GFX.lowT = 0; } else { GFX.lowT = GFX.highT = 0; }
+  GFX.sinceUp = (GFX.sinceUp == null ? 1e9 : GFX.sinceUp) + dt; if (!GFX.upWait) GFX.upWait = 10;
+  if (GFX.lowT > 2 && GFX.pr > GFX.prMin + 0.01) { // ficou abaixo de ~54 FPS por 2 s: desce 0,25 (mínimo 1,5×)
+    if (GFX.sinceUp < 25) GFX.upWait = Math.min(240, GFX.upWait * 2); // acabou de subir e caiu de novo: espera mais antes de tentar subir (evita ficar oscilando)
+    GFX.pr = Math.max(GFX.prMin, GFX.pr - 0.25); renderer.setPixelRatio(GFX.pr); resize(); GFX.lowT = GFX.highT = 0;
+  }
+  if (GFX.highT > GFX.upWait && GFX.pr < GFX.cap - 0.01) { GFX.pr = Math.min(GFX.cap, GFX.pr + 0.25); renderer.setPixelRatio(GFX.pr); resize(); GFX.highT = 0; GFX.sinceUp = 0; }
 }
 
 /* ---------- Ambiente PBR (areia esculpida, mar, palmeiras, morros do Rio, arena profissional de futevôlei) ---------- */
@@ -5620,6 +5623,45 @@ const sand = (() => {
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
   const m = new THREE.Mesh(g, sandMat); m.receiveShadow = true; scene.add(m); return m;
 })();
+
+/* v80 (F3 parte 2) — AREIA LEVE para o celular. O teste longo no iPhone 15 Pro (quente) mostrou a areia como a parte mais cara
+   (−4,6 ms). A areia PBR faz por pixel: reflexo do ambiente, rugosidade, normal com derivadas e 3 luzes físicas.
+   Esta versão mantém a mesma textura, o mesmo relevo (normal map), as mesmas manchas da quadra e as mesmas luzes do cenário,
+   mas calcula a luz difusa direto (a areia é quase fosca: o brilho especular era mínimo). */
+const SAND_LEVE_U = { uNrm: { value: SAND_PBR.normalMap }, uNs: { value: 2.35 }, uSunD: { value: new THREE.Vector3() }, uSunC: { value: new THREE.Color() }, uRimD: { value: new THREE.Vector3() }, uRimC: { value: new THREE.Color() }, uHemS: { value: new THREE.Color() }, uHemG: { value: new THREE.Color() }, uEnvA: { value: new THREE.Color(0.30, 0.31, 0.33) } };
+const sandMatLeve = new THREE.MeshBasicMaterial({ map: SAND_PBR.map, vertexColors: true });
+sandMatLeve.onBeforeCompile = sh => {
+  Object.assign(sh.uniforms, SAND_LEVE_U);
+  sh.vertexShader = 'varying vec3 vSandW; varying vec3 vSandN;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n vSandW = (modelMatrix * vec4(transformed, 1.0)).xyz; vSandN = normalize(mat3(modelMatrix) * normal);');
+  sh.fragmentShader = 'varying vec3 vSandW; varying vec3 vSandN; uniform sampler2D uNrm; uniform float uNs; uniform vec3 uSunD, uSunC, uRimD, uRimC, uHemS, uHemG, uEnvA;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+    float sMacro = sin(vSandW.x * 0.38 + sin(vSandW.z * 0.26) * 1.4) * 0.5 + cos(vSandW.x * 0.72 - vSandW.z * 0.64) * 0.5;
+    float sPatch = sin(vSandW.x * 1.55 + vSandW.z * 1.25) * cos(vSandW.x * 1.05 - vSandW.z * 1.85);
+    float sChurn = sin(vSandW.x * 3.1 - vSandW.z * 2.7 + sin(vSandW.x * 1.4) * 1.6) * cos(vSandW.x * 2.3 + vSandW.z * 3.4);
+    float inCourt = smoothstep(10.8, 7.2, abs(vSandW.x)) * smoothstep(6.2, 3.6, abs(vSandW.z));
+    float netWear = exp(-pow(vSandW.x * 0.52, 2.0)) * smoothstep(4.6, 2.6, abs(vSandW.z));
+    float baseWear = exp(-pow((abs(vSandW.x) - 7.5) * 0.80, 2.0)) * smoothstep(4.6, 2.6, abs(vSandW.z));
+    float tint = 1.0 + sMacro * 0.058 + sPatch * (0.044 + inCourt * 0.036) + sChurn * (0.022 + inCourt * 0.024) - (netWear * 0.052 + baseWear * 0.036);
+    diffuseColor.rgb *= vec3(tint, tint * (1.0 - netWear * 0.015), tint * (1.0 - netWear * 0.028));`)
+    .replace('vec3 outgoingLight = reflectedLight.indirectDiffuse;', `vec3 tn = texture2D(uNrm, vUv).xyz * 2.0 - 1.0; tn.xy *= uNs;
+    vec3 N0 = normalize(vSandN); vec3 T = normalize(vec3(1.0, 0.0, 0.0) - N0 * N0.x); vec3 B = cross(N0, T);
+    vec3 n = normalize(T * tn.x + B * tn.y + N0 * tn.z);
+    vec3 lit = mix(uHemG, uHemS, n.y * 0.5 + 0.5) + uSunC * max(dot(n, uSunD), 0.0) + uRimC * max(dot(n, uRimD), 0.0) + uEnvA;
+    vec3 outgoingLight = diffuseColor.rgb * lit;`);
+};
+sandMatLeve.customProgramCacheKey = () => 'sandLeve_v80';
+function sandLeveSync() { // luzes do cenário (mudam com o horário da partida) → uniformes da areia leve
+  const U = SAND_LEVE_U;
+  U.uSunD.value.copy(sun.position).sub(sun.target.position).normalize(); U.uSunC.value.copy(sun.color).multiplyScalar(sun.intensity);
+  U.uRimD.value.copy(rimLight.position).sub(rimLight.target.position).normalize(); U.uRimC.value.copy(rimLight.color).multiplyScalar(rimLight.intensity);
+  U.uHemS.value.copy(hemi.color).multiplyScalar(hemi.intensity); U.uHemG.value.copy(hemi.groundColor).multiplyScalar(hemi.intensity);
+}
+(GFX.cbs = GFX.cbs || []).push(lv => { sand.material = lv === 'leve' ? sandMatLeve : sandMat; });
+function athPhysSync() { // v80: no celular, pele e rosto dos atletas sem a camada "clearcoat" (brilho de verniz quase invisível: 0,05) — custa um 2º cálculo de luz por pixel
+  let MATS; try { MATS = ATH_MAT; } catch (_) { return; } const leve = GFX.level === 'leve'; // ATH_MAT ainda não existe no 1º applyGfx
+  for (const m of Object.values(MATS)) { if (!m || !m.isMeshPhysicalMaterial || !m.defines) continue; const tem = 'PHYSICAL' in m.defines; if (leve && tem && m.clearcoat < 0.2) { delete m.defines.PHYSICAL; m.needsUpdate = true; } else if (!leve && !tem) { m.defines.PHYSICAL = ''; m.needsUpdate = true; } }
+}
+GFX.cbs.push(() => athPhysSync());
+if (GFX.level) sand.material = GFX.level === 'leve' ? sandMatLeve : sandMat;
 
 // mar estilo Caribe: água cristalina azul-turquesa luminosa → esmeralda → safira profunda, ondas 3D suaves em movimento e espuma rendada na arrebentação
 const sea = (() => {
@@ -9169,7 +9211,7 @@ function startGame(ov) { // ov (Circuito): { ids, cat, sets, circ }
   const nm = (a, b) => innerWidth < 600 ? `${a.nome[0]}. / ${b.nome[0]}.` : `${a.nome.split(' ')[0]} / ${b.nome.split(' ')[0]}`;
   $('nA').textContent = nm(G.players[0], G.players[1]); $('nB').textContent = nm(G.players[2], G.players[3]);
   models.forEach(m => scene.remove(m.root));
-  models = G.players.map((p, i) => { const m = makeAthlete(teamColor(p.team), p.r.cor, 0, ATH_LOOK[p.r.id] || p.r.look, teamVis(p)); scene.add(m.root); return m; });
+  models = G.players.map((p, i) => { const m = makeAthlete(teamColor(p.team), p.r.cor, 0, ATH_LOOK[p.r.id] || p.r.look, teamVis(p)); scene.add(m.root); return m; }); athPhysSync();
   buildCourt(S.CFG.L, S.CFG.W);
   camState = CAM.create(); // enquadra a nova partida sem atravessar a arena
   warmUp(); HUDC.key = ''; serveShown = null; shkKey = ''; $('shkHud').classList.remove('on');
@@ -9439,7 +9481,8 @@ window.FTV.rinfo = () => ({ calls: renderer.info.render.calls, tris: renderer.in
 window.FTV.blkStats = () => JSON.parse(JSON.stringify(blkStats));
 window.FTV.blockInfo = () => (G ? S.blockInfo(G) : null); // MISSÃO 05: diagnóstico do bloqueio (somente leitura)
 window.FTV._g = () => G; // testes automatizados
-window.FTV._sc = () => ({ scene, renderer, GFX, camera }); // v79: inventário da cena (testes)
+window.FTV._sc = () => ({ scene, renderer, GFX, camera });
+window.FTV._sand = { sand, sandMat, sandMatLeve, U: SAND_LEVE_U, sync: () => sandLeveSync(), phys: () => athPhysSync() }; // v79: inventário da cena (testes)
 window.FTV._car = () => ({ S, CAR }); // testes automatizados (K7)
 window.FTV.spawnBird = p => DIVE_BIRD.spawn(p);
 window.FTV.refWhistle = (side = 0) => triggerRefWhistle(1.5, side);
@@ -9710,7 +9753,7 @@ function buildDrillGame(ids, assist, court, leve) {
   G = S.createGame({ ids, human: 0, assist, leve: !!leve, setsToWin: 1, court });
   human = G.players[0];
   models.forEach(m => scene.remove(m.root));
-  models = G.players.map((p, i) => { const m = makeAthlete(teamColor(p.team), p.r.cor, 0, ATH_LOOK[p.r.id] || p.r.look, teamVis(p)); scene.add(m.root); return m; });
+  models = G.players.map((p, i) => { const m = makeAthlete(teamColor(p.team), p.r.cor, 0, ATH_LOOK[p.r.id] || p.r.look, teamVis(p)); scene.add(m.root); return m; }); athPhysSync();
   buildCourt(S.CFG.L, S.CFG.W); camState = CAM.create(); warmUp(); HUDC.key = ''; serveShown = null; shkKey = ''; $('shkHud').classList.remove('on');
   document.body.classList.add('drill');
   $('menu').classList.remove('show'); $('endOv').classList.remove('show');
@@ -10460,6 +10503,7 @@ function frame(now) {
   ENV.t += dt; for (const f of ENV.mats) f(ENV.t); SANDP.update(dt * (SLOW.t > 0 ? SLOW.k : 1)); DIVE_BIRD.update(dt); // mar, vento nas palmeiras, areia levantando e gaivota dando rasante!
   pfS('cam'); updateCamera(dt); if (SLOW.shake > 0) { SLOW.shake -= dt; const a_ = SLOW.shake * 0.12; camera.position.x += (Math.random() - 0.5) * a_; camera.position.y += (Math.random() - 0.5) * a_; } /* tremidinha no impacto do shark */ if (cdBlock) introCamera(); labCamera();
   if (!LAB.on) updBallArrow(); pfE('cam');
+  if (sand.material === sandMatLeve) sandLeveSync();
   pfS('render'); renderer.render(scene, camera); if (DIAG.on && DIAG.k > 1) for (let i = 1; i < DIAG.k; i++) renderer.render(scene, camera); pfE('render');
   if (DIAG.on) diagFrame(dt);
 }

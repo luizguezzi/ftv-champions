@@ -3528,6 +3528,13 @@ const DRILLS = (() => {
     { id: 't10', drill: 'jog', titulo: 'Jogada completa', assist: true, req: 2, ind: ['sua','traj','anel','parte','tempo','feedback'] },
     { id: 't11', drill: 'blk', titulo: 'Bloqueio de shark (avançado · opcional)', opcional: true, assist: true, ind: ['sua', 'traj', 'tempo', 'feedback'], extra: 'Lição opcional: não é necessária para concluir o tutorial. Você joga com o Davi Rocha (Bloqueio de Shark 70).', indTxt: 'BLOQUEIO POSSÍVEL aparece em cima do seu atleta quando dá para bloquear. PREPARE-SE (azul) avisa que o atacante vai saltar; BLOQUEIE AGORA (verde) é o momento de apertar. Depois aparece o resultado: BLOQUEIO PERFEITO, SHARK BLOQUEADO, BOLA AMORTECIDA, MUITO CEDO, MUITO TARDE ou FORA DE ALCANCE.' },
   ];
+  /* v83 — PRIMEIROS PASSOS (obrigatório na conta nova, pedido do Luiz: "básico mesmo"): 4 lições curtas, toque assistido, 2 acertos cada */
+  const INICIO = [
+    { id: 'i1', drill: 'mov', titulo: 'Andar pela quadra', assist: true, req: 2, ind: [], extra: 'Arraste o dedo no lado esquerdo da tela (no PC: WASD ou setas) para levar o atleta até o alvo azul.' },
+    { id: 'i2', drill: 'rec', titulo: 'Receber a bola', assist: true, req: 2, ind: ['sua', 'traj', 'anel', 'feedback'], extra: 'Vá até o ANEL AMARELO. Quando estiver no lugar certo ele fica verde e o toque sai sozinho.' },
+    { id: 'i3', drill: 'atq', titulo: 'Mandar para o outro lado', assist: true, req: 2, ind: ['sua', 'traj', 'anel', 'parte', 'feedback'], extra: 'No 3º toque é a hora de atacar: fique no anel e a bola vai para a quadra deles. Tente acertar o alvo laranja.' },
+    { id: 'i4', drill: 'saque', titulo: 'Sacar', assist: true, req: 2, ind: ['feedback'], extra: 'Segure TOQUE (no PC: J ou Espaço) para encher a força e solte. A direção escolhe para onde vai.' },
+  ];
   const TUTORIAL_ATHLETES = ['davi', 'juca'];
 
   /* ---------- sessão ---------- */
@@ -3618,7 +3625,7 @@ const DRILLS = (() => {
   }
 
   const TUTORIAL_BASIC = () => TUTORIAL.filter(s => !s.opcional);
-  return { CONFIG, INT, CMD, D, ORDER, TUTORIAL, TUTORIAL_BASIC, TUTORIAL_ATHLETES, createSession, update, next, summary, stop, classify, attackTargets: G => attackTargets(G), geo };
+  return { CONFIG, INT, CMD, D, ORDER, TUTORIAL, TUTORIAL_BASIC, INICIO, TUTORIAL_ATHLETES, createSession, update, next, summary, stop, classify, attackTargets: G => attackTargets(G), geo };
 })();
 
 </script>
@@ -9806,25 +9813,36 @@ function beginSession(drillId, o) {
 function restOf(ids) { return S.ROSTER.map(a => a.id).filter(id => !ids.includes(id)); }
 // tutorial
 function startTutorialBadge() { $('catBadge').textContent = ''; }
-function startTutorial(i) {
+function startTutorial(i, inicio) {
   startTutorialBadge();
-  const st = DRILLS.TUTORIAL[i]; if (!st) return;
-  appMode = 'tutorial'; tutState.cur = i; saveProfile(PROFILE);
+  const st = (inicio ? DRILLS.INICIO : DRILLS.TUTORIAL)[i]; if (!st) return;
+  appMode = 'tutorial'; if (!inicio) { tutState.cur = i; saveProfile(PROFILE); }
   const ids = [...DRILLS.TUTORIAL_ATHLETES, ...restOf(DRILLS.TUTORIAL_ATHLETES).slice(0, 2)];
   buildDrillGame(ids, st.assist, '16x8');
   const d = DRILLS.D[st.drill], req = st.req || DRILLS.CONFIG.tutorialReq;
-  drillInfo = { mode: 'tutorial', i, st, d, req };
+  drillInfo = { mode: 'tutorial', i, st, d, req, inicio: !!inicio };
+  if (inicio) return showCard(`<p class="lead" style="margin:0">Primeiros passos · ${i + 1} de ${DRILLS.INICIO.length}</p><h1>${esc(st.titulo)}</h1><p>${esc(st.extra || d.desc)}</p><p class="note">Faça ${req} acertos para seguir.</p>`,
+    [{ t: 'Começar', fn: () => beginSession(st.drill, { intensity: 'basico', req }) }]);
   showCard(`<p class="lead" style="margin:0">${st.opcional ? 'Lição avançada · opcional' : `Etapa ${i + 1} de ${DRILLS.TUTORIAL_BASIC().length}`}</p><h1>${esc(st.titulo)}</h1><p>${esc(d.desc)}</p>${st.extra ? `<p><b>${esc(st.extra)}</b></p>` : ''}${st.indTxt ? `<p class="indtip">${esc(st.indTxt)}</p>` : ''}<div class="cmd">${cmdText(d)}</div><p><b>Objetivo:</b> ${esc(d.objetivo)} — ${req} acertos.</p>`,
     [{ t: 'Começar', fn: () => beginSession(st.drill, { intensity: 'basico', req }) }, { t: 'Pular etapa', ghost: true, fn: () => tutNext(false) }, { t: 'Sair do tutorial', ghost: true, fn: () => exitToMenu('secTut') }]);
 }
 function tutNext(completed) {
   const i = drillInfo.i;
+  if (drillInfo.inicio) { if (i + 1 < DRILLS.INICIO.length) return startTutorial(i + 1, true); return inicioFim(); }
   if (completed) { const s = DRILLS.summary(session); tutState.done[drillInfo.st.id] = { acertos: s.acertos, tentativas: s.tentativas }; }
   const nx = DRILLS.TUTORIAL[i + 1], fim = !nx || nx.opcional || drillInfo.st.opcional; // a lição avançada é opcional: o básico termina antes dela
   if (!drillInfo.st.opcional) tutState.cur = fim ? i : i + 1; saveProfile(PROFILE);
   if (fim) return tutFinal();
   startTutorial(i + 1);
 }
+function inicioFim() { // v83: terminou os primeiros passos — libera o jogo
+  endSession(); paused = true;
+  const P = JSON.parse(JSON.stringify(PROFILE)); P.prefs.inicioOk = true; P.prefs.tutOferecido = true; commitProfile(P);
+  showCard(`<h1>Pronto, você já sabe o básico!</h1><p class="lead">Andar, receber, atacar e sacar. O resto você aprende jogando.</p><p>Quando quiser, o <b>tutorial completo</b> (no menu) ensina levantamento, pingo, shark e defesa, e vale ${PROG.ECON.tutorial} FuteCoins na primeira conclusão.</p>`,
+    [{ t: 'Ir para o jogo', fn: () => exitToMenu('home') }, { t: 'Fazer o tutorial completo', ghost: true, fn: () => startTutorial(Math.min(tutState.cur, DRILLS.TUTORIAL.length - 1)) }]);
+}
+window.FTV.startInicio = () => startTutorial(0, true);
+window.FTV._tut = { next: c => tutNext(c), info: () => drillInfo && { i: drillInfo.i, inicio: drillInfo.inicio, id: drillInfo.st && drillInfo.st.id } };
 function tutFinal() {
   endSession();
   const tutRes = progTutorial();
@@ -9904,6 +9922,7 @@ function openPause() {
   const btn = [];
   if (appMode === 'match' && G.circ) { $('pauseSub').textContent = `${G.circ.car ? 'Carreira' : 'Circuito'} · ${G.circ.rodada}`; btn.push(['Continuar', resumeGame], ['Desistir do jogo (W.O.)', () => { $('pauseOv').classList.remove('show'); showCard(`<h1>Desistir do jogo?</h1><p class="lead">${G.circ.racha ? 'No racha, sair no meio do jogo não conta nada (nem XP nem cansaço).' : `${G.circ.car ? 'Na Carreira' : 'No Circuito'}, sair no meio do jogo conta como <b>derrota por W.O.</b>: a dupla adversária avança na chave.`}</p><p>Para só dar uma parada, deixe o jogo pausado e toque em Continuar quando voltar.</p>`, [{ t: 'Sim, desistir (W.O.)', fn: circWO }, { t: 'Voltar ao jogo', ghost: true, fn: resumeGame }]); }]); } // C6: no Circuito não dá para sair e repetir o jogo
   else if (appMode === 'match') { $('pauseSub').textContent = 'Partida em andamento'; btn.push(['Continuar', resumeGame], ['Nova partida', () => { $('pauseOv').classList.remove('show'); openMenu('secPlay'); }], ['Menu principal', () => exitToMenu('home')]); }
+  else if (appMode === 'tutorial' && drillInfo.inicio) { $('pauseSub').textContent = `Primeiros passos · ${drillInfo.st.titulo}`; btn.push(['Continuar', resumeGame], ['Repetir lição', () => { $('pauseOv').classList.remove('show'); startTutorial(drillInfo.i, true); }]); }
   else if (appMode === 'tutorial') { $('pauseSub').textContent = `Tutorial · ${drillInfo.st.titulo}`; btn.push(['Continuar', resumeGame], ['Repetir etapa', () => { $('pauseOv').classList.remove('show'); startTutorial(drillInfo.i); }], ['Pular etapa', () => { $('pauseOv').classList.remove('show'); tutNext(false); }], ['Sair do tutorial', () => exitToMenu('secTut')]); }
   else { $('pauseSub').textContent = `Treinamento · ${drillInfo.d.nome}`; btn.push(['Continuar', resumeGame], ['Repetir exercício', () => { $('pauseOv').classList.remove('show'); startTraining(drillInfo.id); }], ...(session && session.attempts ? [['Encerrar e ver resultado', () => { $('pauseOv').classList.remove('show'); trainSummary(); }]] : []), ['Outro exercício', () => exitToMenu('secTrain')], ['Menu principal', () => exitToMenu('home')]); }
   btn.push(['Como jogar', () => openHelp()]);
@@ -9919,7 +9938,7 @@ $('nextBall').onclick = () => { if (session) DRILLS.next(session); };
 
 function updDrillHud() {
   if (!session || !drillInfo) return;
-  const s = session, title = drillInfo.mode === 'tutorial' ? `Etapa ${drillInfo.i + 1}: ${drillInfo.st.titulo}` : `${drillInfo.d.nome} · ${s.I.nome}`;
+  const s = session, title = drillInfo.mode === 'tutorial' ? (drillInfo.inicio ? `Primeiros passos ${drillInfo.i + 1}/${DRILLS.INICIO.length}: ${drillInfo.st.titulo}` : `Etapa ${drillInfo.i + 1}: ${drillInfo.st.titulo}`) : `${drillInfo.d.nome} · ${s.I.nome}`;
   $('dhTitle').textContent = title;
   $('dhStats').textContent = drillInfo.mode === 'tutorial' ? `Acertos ${s.hits}/${drillInfo.req} · tentativas ${s.attempts}` : drillInfo.d.free ? `Acertos ${s.hits} · tentativas ${s.attempts}` : `Acertos ${s.hits} · tentativa ${Math.min(s.attempts + (s.phase === 'active' ? 1 : 0), s.total)}/${s.total}`;
 }
@@ -9939,10 +9958,11 @@ function drillFrame(dt) {
   updDrillHud();
 }
 function stepDone() {
-  const s = DRILLS.summary(session), nx_ = DRILLS.TUTORIAL[drillInfo.i + 1], last_ = !nx_ || nx_.opcional || drillInfo.st.opcional;
+  const s = DRILLS.summary(session), L_ = drillInfo.inicio ? DRILLS.INICIO : DRILLS.TUTORIAL, nx_ = L_[drillInfo.i + 1], last_ = !nx_ || nx_.opcional || drillInfo.st.opcional;
   paused = true;
   showCard(`<h1>Etapa concluída!</h1><p class="lead">${esc(drillInfo.st.titulo)} — ${s.acertos} acertos em ${s.tentativas} tentativas</p><span class="cls">${esc(DRILLS.classify(s.pct))}</span>`,
-    [{ t: last_ ? 'Ver avaliação final' : 'Próxima etapa', fn: () => tutNext(true) }, { t: 'Repetir etapa', ghost: true, fn: () => { tutState.done[drillInfo.st.id] = { acertos: s.acertos, tentativas: s.tentativas }; sv('ftv-tut', tutState); startTutorial(drillInfo.i); } }]);
+    drillInfo.inicio ? [{ t: last_ ? 'Concluir' : 'Próxima lição', fn: () => tutNext(true) }, { t: 'Repetir', ghost: true, fn: () => startTutorial(drillInfo.i, true) }]
+    : [{ t: last_ ? 'Ver avaliação final' : 'Próxima etapa', fn: () => tutNext(true) }, { t: 'Repetir etapa', ghost: true, fn: () => { tutState.done[drillInfo.st.id] = { acertos: s.acertos, tentativas: s.tentativas }; sv('ftv-tut', tutState); startTutorial(drillInfo.i); } }]);
 }
 // alvos na areia
 const tgtGeo = { ring: new THREE.RingGeometry(0.9, 1, 48), disc: new THREE.CircleGeometry(1, 48) };
@@ -10824,6 +10844,7 @@ function showLogin() {
   if (has) { $('lInfo').innerHTML = lgInfo(); $('lHello').textContent = `Bem-vindo de volta, ${PROFILE.nome}!`; const hu = portrait(PROFILE.sel.me); $('lAv').innerHTML = hu ? `<img src="${hu}" alt="">` : ''; $('lWhere2').textContent = whereText(); }
   else { $('lAth').innerHTML = PROG.FREE.map(id => `<button data-id="${id}" class="${id === lAthSel ? 'on' : ''}">${avatarHtml(id)}${esc(S.ROSTER.find(a => a.id === id).nome.split(' ')[0])}</button>`).join(''); $('lWhere').textContent = whereText(); }
   $('login').classList.add('show'); requestAnimationFrame(lgHero);
+  try { AUD.init(); if (AC && AC.state === 'suspended') AC.resume(); if (MUS.level() > 0) MUS.start(); } catch (_) {} // v83: música do menu já na entrada (o navegador só libera o som no 1º toque na tela)
 }
 $('lAth').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; lAthSel = b.dataset.id; showLogin(); });
 $('lCreate').onclick = () => {
@@ -10833,9 +10854,20 @@ $('lCreate').onclick = () => {
   P.sel = { me: lAthSel, par: lAthSel === 'juca' ? 'nando' : 'juca' };
   if (!commitProfile(P)) return;
   pick = [PROFILE.sel.me, PROFILE.sel.par]; $('login').classList.remove('show'); lgStop(); openMenu('home');
-  offerTutorial(true);
+  if (!inicioCheck(true)) offerTutorial(true);
 };
-$('lEnter').onclick = () => { $('login').classList.remove('show'); lgStop(); openMenu('home'); };
+function precisaInicio() { // v83: conta nova sem nenhuma partida e sem o tutorial → primeiros passos obrigatórios
+  if (AUTOMATED || PROFILE.prefs.inicioOk) return false;
+  const jogou = (PROFILE.stats && PROFILE.stats.jogos) || 0, tut = DRILLS.TUTORIAL_BASIC().some(x => tutState.done[x.id]);
+  return !jogou && !tut && !PROFILE.car;
+}
+function inicioCheck(primeira) {
+  if (!precisaInicio()) return false;
+  showCard(`<h1>${primeira ? `Bem-vindo, ${esc(PROFILE.nome)}!` : 'Falta pouco!'}</h1><p class="lead">Antes de jogar, 4 lições rapidinhas: andar, receber, atacar e sacar.</p><p>Leva uns 2 minutos e o toque é assistido.</p>`,
+    [{ t: primeira ? 'Vamos lá' : 'Continuar', fn: () => window.FTV.startInicio() }]);
+  return true;
+}
+$('lEnter').onclick = () => { $('login').classList.remove('show'); lgStop(); openMenu('home'); inicioCheck(false); };
 $('lImport').onclick = () => $('cfgFile').click();
 function offerTutorial(first) { // primeira vez: aprender jogando antes da partida
   const B = DRILLS.TUTORIAL_BASIC(), n = B.filter(x => tutState.done[x.id]).length;
@@ -11027,6 +11059,9 @@ window.FTV.progDebug = { give: n => { const P = JSON.parse(JSON.stringify(PROFIL
   ff: sec => { if (!window.__FTV_PROG_TEST || !G) return null; for (let i = 0; i < sec * 120 && G && G.state !== 'end'; i++) { S.step(G); for (const e of G.events) evq.push(e); G.events.length = 0; if (i % 60 === 0 || G.state === 'end') handleEvents(); } handleEvents(); return G ? { state: G.state, score: [...G.rules.score], sets: [...G.rules.sets] } : null; } };
 setTimeout(connectAccount, 0);
 updCoins(); updSaveState(); renderHomeDupla();
+/* v83: o ícone da tela de início do iPhone volta onde estava (o app fica na memória). Se ficou mais de 20 min fora e está nos menus, mostra a entrada de novo */
+{ let fora = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) { fora = Date.now(); return; }
+  if (!AUTOMATED && fora && Date.now() - fora > 20 * 60 * 1000 && !$('login').classList.contains('show') && (!window.FTV._g() || window.FTV.state().appMode === 'menu') && !document.querySelector('#cardOv.show,#pauseOv.show')) showLogin(); }); }
 if (!AUTOMATED) showLogin(); else if (!PROFILE.nome) { PROFILE.nome = 'Robô de teste'; }
 
 /* ---------- Modo Circuito (C3): telas — cartão na tela inicial, temporada, chave, calendário, ranking ---------- */

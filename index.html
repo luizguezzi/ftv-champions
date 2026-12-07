@@ -478,6 +478,7 @@ body{font-variant-numeric:tabular-nums}
       <div class="opt"><label>Gráficos</label><div class="seg" data-k="gfx"><button data-v="auto" class="on">Automático</button><button data-v="leve">Leve</button><button data-v="alto">Alto</button></div></div>
       <div class="opt"><label>Toque (partidas e treinos)</label><div class="seg" data-k="assist"><button data-v="1" class="on">Assistido</button><button data-v="L">Leve</button><button data-v="0">Manual</button></div><p class="note" style="margin-top:4px">Assistido: o jogo ajusta a posição e o tempo do toque. Leve: só ajusta bem de perto. Manual: tudo por sua conta. A carreira é sempre manual.</p></div>
       <div class="opt"><label>Mostrar FPS</label><div class="seg" data-k="fps"><button data-v="0" class="on">Não</button><button data-v="1">Sim</button></div></div>
+      <div class="opt"><label>Diagnóstico de desempenho <small style="opacity:.7">(mede 1 minuto da próxima partida e mostra um relatório)</small></label><button class="go ghost" id="diagGo" style="font-size:15px;min-height:40px">Medir na próxima partida</button></div>
       <div class="opt"><label>Som</label><div class="seg" data-k="som"><button data-v="0">Desligado</button><button data-v="1">Baixo</button><button data-v="2" class="on">Médio</button><button data-v="3">Alto</button></div></div>
       <div class="opt"><label>Bola</label><div class="seg" data-k="bola"><button data-v="amarela" class="on">Amarela</button><button data-v="branca">Branca</button><button data-v="rosa">Rosa</button></div></div>
       <div class="opt"><label>Música</label><div class="seg" data-k="mus"><button data-v="0">Desligada</button><button data-v="1" class="on">Só nos menus</button><button data-v="2">Menus e partida</button></div></div>
@@ -5429,7 +5430,7 @@ function applyGfx(force) {
   scene.traverse(o => { if (o.userData.decoShadow) o.castShadow = lv !== 'leve'; if (stChg && o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => (m.needsUpdate = true)); });
 }
 function gfxAdapt(dt) {
-  if (opts.gfx === 'alto' || !G || paused) return;
+  if (opts.gfx === 'alto' || !G || paused || DIAG.on) return; // durante o diagnóstico a resolução fica parada em cada fase
   if (fpsAvg < 48) { GFX.lowT += dt; GFX.highT = 0; } else if (fpsAvg > 57) { GFX.highT += dt; GFX.lowT = 0; } else { GFX.lowT = GFX.highT = 0; }
   if (GFX.probe) { GFX.probe.t += dt; if (GFX.probe.t > 3) { if (fpsAvg < GFX.probe.fps + 4) { GFX.pr = GFX.probe.pr; renderer.setPixelRatio(GFX.pr); resize(); GFX.noGain = true; } GFX.probe = null; } return; }
   if (!GFX.noGain && GFX.lowT > 1.5 && GFX.pr > GFX.prMin + 0.01) { GFX.probe = { t: 0, fps: fpsAvg, pr: GFX.pr }; GFX.pr = Math.max(GFX.prMin, GFX.pr - 0.25); renderer.setPixelRatio(GFX.pr); resize(); GFX.lowT = 0; }
@@ -6125,7 +6126,7 @@ const BAN = {};
 
 /* ---------- Arena profissional: arquibancadas multi-nível, tendas brancas tensionadas (estilo Rio), placar LED, câmeras de TV, bandeiras e torcida PBR ---------- */
 const CROWD = (() => {
-  if (!VIS4.publico) return { cheer() {}, set() {}, fama() {} };
+  if (!VIS4.publico) return { cheer() {}, set() {}, fama() {}, vis() {} };
   const U = { uT: { value: 0 }, uCheer: { value: 0 } };
   let sd = 21; const rr = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
   const stands = [], metals = [], tents = [], seats = []; // seats: [x, y, z, yaw]
@@ -6435,7 +6436,7 @@ const CROWD = (() => {
   let famaF = 1; // lotação pela fama (carreira); 1 = cheio
   const lvl = lv => { const n = Math.max(8, Math.round((lv === 'leve' ? N * 0.45 : N) * famaF)); ims.forEach(m => (m.count = n)); };
   (GFX.cbs = GFX.cbs || []).push(lvl); lvl(GFX.level);
-  return { fama(f) { famaF = f == null ? 1 : f; lvl(GFX.level); }, cheer(k) { U.uCheer.value = Math.max(U.uCheer.value, k == null ? 1 : k); }, n: N, count: () => ims[0].count };
+  return { vis(b) { ims.forEach(m => (m.visible = b)); }, fama(f) { famaF = f == null ? 1 : f; lvl(GFX.level); }, cheer(k) { U.uCheer.value = Math.max(U.uCheer.value, k == null ? 1 : k); }, n: N, count: () => ims[0].count };
 })();
 
 /* ---------- C5: horário de cada etapa + pôr do sol dinâmico real sobre o oceano das Maldivas ---------- */
@@ -9139,6 +9140,7 @@ function handleEvents() {
 /* ---------- Jogo ---------- */
 let models = [];
 function startGame(ov) { // ov (Circuito): { ids, cat, sets, circ }
+  if (DIAG.armado) setTimeout(diagStart, 0); // diagnóstico de desempenho pedido nas Configurações
   CELEB = null;
   if (IS_PHONE) { let seen = false; try { seen = localStorage.getItem('ftv-cap') === '1'; } catch (_) {}
     if (seen) document.body.classList.add('capDone'); else { document.body.classList.remove('capDone'); setTimeout(() => { document.body.classList.add('capDone'); try { localStorage.setItem('ftv-cap', '1'); } catch (_) {} }, 30000); } } // legendas dos botões só na primeira partida no celular
@@ -10124,7 +10126,7 @@ function updBallArrow() { // bola fora do enquadramento: seta discreta na borda 
   ballArrow.style.display = 'block'; ballArrow.style.transform = `translate(${sx.toFixed(0)}px,${sy.toFixed(0)}px) translate(-50%,-50%) rotate(${ang.toFixed(2)}rad)`;
 }
 /* Etapa 1 — perfilador interno (só liga com window.__FTV_PROF; custo zero no jogo normal) */
-const PROF = window.__FTV_PROF ? { frames: [], cur: null, t0: 0 } : null;
+let PROF = window.__FTV_PROF ? { frames: [], cur: null, t0: 0 } : null;
 const pfS = k => { if (PROF && PROF.cur) PROF.cur[k] = (PROF.cur[k] || 0) - performance.now(); };
 const pfE = k => { if (PROF && PROF.cur) PROF.cur[k] += performance.now(); };
 window.FTV.prof = () => PROF && PROF.frames.splice(0);
@@ -10137,10 +10139,78 @@ window.FTV.amb = AMB; window.FTV.ban = BAN; window.FTV.crowd = CROWD;
 window.FTV.carJogar = carJogar; window.FTV.carEvento = carEvento; window.FTV.carRacha = carRacha; window.FTV.audioState = () => (AC ? AC.state : null); window.FTV.audioSuspend = () => (AC ? AC.suspend() : null);
 window.FTV.circ = { abandonar: circAbandonar, nova: circNova, jogar: circJogar, T: () => PROFILE.circ, last: () => circLast };
 window.FTV.joy = () => ({ x: joy.x, y: joy.y, id: joy.id, hold: holdT });
+
+/* ===== FLUIDEZ F1 (07/12/2026) — diagnóstico de desempenho no aparelho do Luiz (iPhone 15 Pro) =====
+   Mede ~60 s de partida real em 5 fases (o jogo muda de propósito por alguns segundos) e mostra um relatório para print:
+   FPS, tempo de quadro (médio, 95%, pior), engasgos, custo de cada parte no processador e desenho (chamadas, triângulos).
+   O processador é medido direto; a parte da placa de vídeo é estimada pelo tempo que sobra no quadro (o Safari não mede a GPU). */
+const DIAG = { armado: false, on: false, fase: -1, t: 0, dados: [], base: null };
+const DIAG_FASES = [
+  { id: 'aquece', n: 'Aquecimento', dur: 5, conta: false },
+  { id: 'normal', n: 'Hoje', dur: 15 },
+  { id: 'semTorcida', n: 'Sem torcida', dur: 10 },
+  { id: 'res2', n: 'Nítido 2×', dur: 10 },
+  { id: 'res3', n: 'Nítido 3×', dur: 10 },
+  { id: 'alto', n: 'Alto (sombra+torcida, 2×)', dur: 10 },
+];
+function diagBadge(txt) { let b = $('diagB'); if (!b) { b = document.createElement('div'); b.id = 'diagB'; b.style.cssText = 'position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:60;background:rgba(10,18,28,.82);color:#5ef0c8;font:600 12px system-ui;padding:4px 10px;border-radius:10px;pointer-events:none'; document.body.appendChild(b); } b.style.display = txt ? 'block' : 'none'; if (txt) b.textContent = txt; }
+function diagAplica(id) {
+  const B = DIAG.base; // volta ao normal e aplica a fase
+  if (opts.gfx !== B.gfx) { opts.gfx = B.gfx; applyGfx(true); }
+  CROWD.vis(true); GFX.pr = B.pr; renderer.setPixelRatio(B.pr); resize();
+  const dpr = window.devicePixelRatio || 1;
+  if (id === 'semTorcida') CROWD.vis(false);
+  if (id === 'res2') { renderer.setPixelRatio(Math.min(2, dpr)); resize(); }
+  if (id === 'res3') { renderer.setPixelRatio(Math.min(3, dpr)); resize(); }
+  if (id === 'alto') { opts.gfx = 'alto'; applyGfx(true); renderer.setPixelRatio(Math.min(2, dpr)); resize(); }
+}
+function diagStart() {
+  DIAG.armado = false; DIAG.on = true; DIAG.fase = 0; DIAG.t = 0; DIAG.dados = DIAG_FASES.map(() => ({ dts: [], cpu: {}, n: 0, calls: 0, tris: 0 }));
+  DIAG.base = { gfx: opts.gfx, pr: GFX.pr, nivel: GFX.level };
+  PROF = { frames: null, cur: null, t0: performance.now() };
+  diagAplica('aquece'); diagBadge('Diagnóstico: ' + DIAG_FASES[0].n + '… jogue normalmente');
+}
+function diagFrame(dt) {
+  if (!G || paused || G.state === 'end' || document.querySelector('.ov.show') || document.hidden) return; // só conta jogo de verdade
+  const F = DIAG_FASES[DIAG.fase], D = DIAG.dados[DIAG.fase], ms = Math.min(1000, DIAG.raw || dt * 1000); DIAG.t += ms / 1000; // tempo real do quadro (sem o limite de 0,1 s da física)
+  if (F.conta !== false && DIAG.t > 1.5) { // os primeiros 1,5 s de cada fase são descartados (troca de configuração)
+    D.dts.push(ms); D.n++;
+    const c = PROF && PROF.cur; if (c) for (const k of ['sim', 'anim', 'hev', 'hud', 'markers', 'cam', 'render']) if (c[k] != null) D.cpu[k] = (D.cpu[k] || 0) + c[k];
+    D.calls += renderer.info.render.calls; D.tris += renderer.info.render.triangles;
+  }
+  const resta = Math.ceil(DIAG_FASES.slice(DIAG.fase).reduce((a, f) => a + f.dur, 0) - DIAG.t);
+  diagBadge(`Diagnóstico ${DIAG.fase + 1}/${DIAG_FASES.length}: ${F.n} · ${resta}s`);
+  if (DIAG.t >= F.dur) { DIAG.fase++; DIAG.t = 0; if (DIAG.fase >= DIAG_FASES.length) return diagFim(); diagAplica(DIAG_FASES[DIAG.fase].id); }
+}
+function diagStats(D) {
+  const a = D.dts.slice().sort((x, y) => x - y), n = a.length; if (!n) return null;
+  const soma = a.reduce((x, y) => x + y, 0), med = soma / n, p = q => a[Math.min(n - 1, Math.floor(q * n))];
+  const cpu = {}; for (const [k, v] of Object.entries(D.cpu)) cpu[k] = v / n;
+  const cpuT = Object.values(cpu).reduce((x, y) => x + y, 0);
+  return { n, fps: 1000 / med, med, p95: p(0.95), p99: p(0.99), max: a[n - 1], eng: a.filter(x => x > 25).length / n * 100, eng2: a.filter(x => x > 40).length, cpu, cpuT, gpu: Math.max(0, med - cpuT), calls: D.calls / n, tris: D.tris / n };
+}
+function diagFim() {
+  DIAG.on = false; diagBadge(''); diagAplica('normal'); PROF = window.__FTV_PROF ? { frames: [], cur: null, t0: 0 } : null;
+  const R = DIAG_FASES.map((f, i) => ({ f, s: diagStats(DIAG.dados[i]) })).filter(x => x.f.conta !== false && x.s);
+  let gl = ''; try { const ctx = renderer.getContext(), ext = ctx.getExtension('WEBGL_debug_renderer_info'); gl = ext ? ctx.getParameter(ext.UNMASKED_RENDERER_WEBGL) : ctx.getParameter(ctx.RENDERER); } catch (_) {}
+  const disp = `${screen.width}×${screen.height} · dpr ${window.devicePixelRatio} · tela do jogo ${renderer.domElement.width}×${renderer.domElement.height} · nível ${DIAG.base.nivel} · ${gl}`;
+  const f1 = x => x.toFixed(1), N = R.find(x => x.f.id === 'normal');
+  const linhas = R.map(({ f, s }) => `<tr><td>${esc(f.n)}</td><td><b>${Math.round(s.fps)}</b></td><td>${f1(s.med)}</td><td>${f1(s.p95)}</td><td>${Math.round(s.max)}</td><td>${f1(s.eng)}%</td><td>${f1(s.cpuT)}</td><td>${f1(s.gpu)}</td></tr>`).join('');
+  const partes = N ? Object.entries(N.s.cpu).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${{ sim: 'física', anim: 'animação dos atletas', hev: 'eventos', hud: 'placar/HUD', markers: 'marcadores', cam: 'câmera', render: 'envio do desenho' }[k] || k} ${f1(v)} ms`).join(' · ') : '';
+  const txt = ['FTV — diagnóstico de desempenho ' + new Date().toLocaleString('pt-BR'), disp, 'Fase | FPS | ms médio | ms 95% | pior ms | engasgos >25ms | CPU ms | resto (GPU/espera) ms | chamadas | triângulos',
+    ...R.map(({ f, s }) => `${f.n} | ${Math.round(s.fps)} | ${f1(s.med)} | ${f1(s.p95)} | ${Math.round(s.max)} | ${f1(s.eng)}% | ${f1(s.cpuT)} | ${f1(s.gpu)} | ${Math.round(s.calls)} | ${Math.round(s.tris / 1000)}k`), 'Processador (fase normal): ' + partes].join('\n');
+  try { localStorage.setItem('ftv-diag', txt); } catch (_) {}
+  showCard(`<h1 style="font-size:22px;margin:0 0 6px">Diagnóstico pronto</h1><p class="note" style="margin:0 0 6px">${esc(disp)}</p>
+    <div style="overflow-x:auto"><table class="rkT" style="font-size:12px;white-space:nowrap"><tr class="h"><td>Fase</td><td>FPS</td><td>ms</td><td>95%</td><td>pior</td><td>engasgo</td><td>CPU</td><td>GPU*</td></tr>${linhas}</table></div>
+    <p class="note" style="margin:6px 0 0">Processador (hoje): ${esc(partes)}${N ? ` · desenho: ${Math.round(N.s.calls)} chamadas, ${Math.round(N.s.tris / 1000)} mil triângulos` : ''}<br>*GPU = tempo que sobra no quadro (estimativa). Engasgo = quadro acima de 25 ms.</p><p class="lead" style="margin:8px 0 0;font-size:15px">Tire um print desta tela e mande para o Claude.</p>`,
+    [{ t: 'Copiar relatório', fn: () => { try { navigator.clipboard.writeText(txt); toast('Diagnóstico', 'Relatório copiado'); } catch (_) {} paused = false; } }, { t: 'Continuar o jogo', ghost: true, fn: () => { paused = false; } }]);
+}
+window.FTV.diag = () => ({ on: DIAG.on, fase: DIAG.fase, armado: DIAG.armado, ultimo: localStorage.getItem('ftv-diag') });
+window.FTV.diagArmar = () => { DIAG.armado = true; };
 function frame(now) {
-  if (PROF) { if (PROF.cur) { PROF.cur.total = performance.now() - PROF.t0; if (G && !paused) PROF.frames.push(PROF.cur); } PROF.t0 = performance.now(); PROF.cur = { steps: 0 }; }
+  if (PROF) { if (PROF.cur) { PROF.cur.total = performance.now() - PROF.t0; if (G && !paused && PROF.frames) PROF.frames.push(PROF.cur); } PROF.t0 = performance.now(); PROF.cur = { steps: 0 }; }
   requestAnimationFrame(frame);
-  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  const rawMs = now - last; DIAG.raw = rawMs; const dt = Math.min(0.1, rawMs / 1000); last = now;
   if (dt > 0) fpsAvg += (1 / dt - fpsAvg) * 0.05;
   if (dt > 0 && dt < 1) fpsWorst = Math.max(fpsWorst, dt * 1000); // pior quadro da janela (mostrado no contador de FPS)
   if (MUS.g && (FX.mt = (FX.mt || 0) + dt) > 0.4) { FX.mt = 0; MUS.update(); } // música acompanha menu × partida
@@ -10237,6 +10307,7 @@ function frame(now) {
   pfS('cam'); updateCamera(dt); if (SLOW.shake > 0) { SLOW.shake -= dt; const a_ = SLOW.shake * 0.12; camera.position.x += (Math.random() - 0.5) * a_; camera.position.y += (Math.random() - 0.5) * a_; } /* tremidinha no impacto do shark */ if (cdBlock) introCamera(); labCamera();
   if (!LAB.on) updBallArrow(); pfE('cam');
   pfS('render'); renderer.render(scene, camera); pfE('render');
+  if (DIAG.on) diagFrame(dt);
 }
 /* ===== MISSÃO 08B — menu, Meu Elenco, Loja, Personalização, Estatísticas, Configurações e salvamento =====
    Inserido dentro do bloco do render.js (usa pick, opts, PROFILE, makeAthlete…). Nada aqui toca na física. */
@@ -11446,6 +11517,8 @@ function cnFim() {
   if (HIST.pendentes(PROFILE.car)) return carCena();
   cnStop(); carPhone();
 }
+
+if ($('diagGo')) $('diagGo').onclick = () => { window.FTV.diagArmar(); toast('Diagnóstico armado', 'Comece uma partida e jogue normalmente por 1 minuto. O gráfico muda de propósito por alguns segundos.'); };
 
 /* ---------- 2 Câmeras Broadcast de TV com 2 Cinegrafistas SkinnedMesh PBR operando pan/tilt/foco ao vivo ---------- */
 function initBroadcastCrew() {

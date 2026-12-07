@@ -10686,16 +10686,30 @@ function studioLights(sc) {
   const f = new THREE.DirectionalLight(0xffe6cc, 0.38); f.position.set(-2.0, 1.2, 1.8); sc.add(f);
   const r = new THREE.DirectionalLight(0xbce0ff, 0.72); r.position.set(-1.5, 2.2, -2.5); sc.add(r);
 }
-function portrait(id, big, V) {
-  const key = id + (big ? ':g' : '') + (V ? ':' + JSON.stringify(V) : '');
+/* v84 (etapa B) — atletas com pose natural nos menus (antes: em pé, braços retos, "manequim") */
+function athPose(m, kind) {
+  m.torso.rotation.set(0.02, 0.06, 0); m.head.rotation.set(-0.03, -0.12, 0);
+  m.ra.rotation.set(0.06, 0, -0.17); m.re.rotation.set(-0.3, 0, 0); m.la.rotation.set(0.06, 0, 0.17); m.le.rotation.set(-0.3, 0, 0);
+  m.lh.rotation.set(0, 0, 0.06); m.rh.rotation.set(0, 0, -0.03); m.lk.rotation.x = 0.09; m.rk.rotation.x = 0.02; m.body.position.x = -0.015; // peso numa perna
+  let ball = null;
+  if (kind === 'bolaD' || kind === 'bolaE') {
+    const d = kind === 'bolaD', S_ = d ? 1 : -1, sh = d ? m.ra : m.la, el = d ? m.re : m.le, wr = d ? m.rw : m.lw;
+    sh.rotation.set(-0.06, 0.3 * S_, -0.2 * S_); el.rotation.set(-1.3, 0, 0);
+    try { ball = new THREE.Mesh(ballGeo(), ballMesh.material); ball.position.set(0, -0.13, 0.1); wr.add(ball); } catch (_) {}
+  }
+  return ball;
+}
+function poseShadow(sc) { try { const sh = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.62), new THREE.MeshBasicMaterial({ map: cnBlob(), transparent: true, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.y = 0.004; sc.add(sh); } catch (_) {} }
+function portrait(id, big, V, pose) {
+  const key = id + (big ? ':g' + (pose || '') : '') + (V ? ':' + JSON.stringify(V) : '');
   if (PORTRAIT[key]) return PORTRAIT[key];
   try {
     const size = big ? 360 : 128;
     if (!pRen) { pRen = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); pRen.outputEncoding = THREE.sRGBEncoding; pRen.toneMapping = THREE.ACESFilmicToneMapping; pRen.toneMappingExposure = 1.08; }
-    pRen.setPixelRatio(1); pRen.setSize(size, big ? size * 1.35 : size, false);
+    pRen.setPixelRatio(big ? 2 : 1); pRen.setSize(size, big ? size * 1.35 : size, false); // v84: corpo inteiro em resolução dobrada (nítido no iPhone)
     const sc = new THREE.Scene(); studioLights(sc);
     const a = S.athById(id), m = makeAthlete(hex(V ? V.camisa : PROFILE.visual.camisa), a.cor, 0, ATH_LOOK[id], visFor(id, V)); sc.add(m.root);
-    m.la.rotation.z = 0.12; m.ra.rotation.z = -0.12;
+    if (big) { athPose(m, pose || 'relax'); poseShadow(sc); const rw = new THREE.DirectionalLight(0xffc58a, 0.7); rw.position.set(-2.2, 2.0, -2.2); sc.add(rw); } else { m.la.rotation.z = 0.12; m.ra.rotation.z = -0.12; }
     const cam = new THREE.PerspectiveCamera(big ? 30 : 24, big ? 1 / 1.35 : 1, 0.1, 20);
     if (big) { cam.position.set(1.2, 1.25, 3.6); cam.lookAt(0, 0.95, 0); } else { cam.position.set(0.2, 1.7, 0.95); cam.lookAt(0, 1.66, 0); } // v29.5: rosto inteiro com folga em cima (não corta a cabeça)
     pRen.render(sc, cam);
@@ -10758,7 +10772,7 @@ function renderHomeDupla() { // v17: tela inicial — perfil, dupla em destaque 
   $('playDupla').textContent = `${a.nome.split(' ')[0]} & ${b.nome.split(' ')[0]}`;
   const c = S.catById(opts.cat); $('hCat').textContent = c ? `${c.nome} · ${opts.mode === '2' ? 'oficial' : 'set único'}` : '';
   $('hName').textContent = PROFILE.nome || 'Jogador';
-  const u1 = portrait(pick[0], true), u2 = portrait(pick[1], true), hu = portrait(pick[0]);
+  const u1 = portrait(pick[0], true), u2 = portrait(pick[1], true, null, 'bolaE'), hu = portrait(pick[0]);
   $('hDuo').innerHTML = u1 && u2 ? `<img src="${u1}" alt=""><img src="${u2}" alt="">` : '';
   $('hAv').innerHTML = hu ? `<img src="${hu}" alt="">` : esc((PROFILE.nome || 'J')[0].toUpperCase());
   updTutProg();
@@ -10812,8 +10826,8 @@ function lgTam() {
   const cv = LG_PV.cv, w = cv.clientWidth || 300, h = cv.clientHeight || 400; if (w === LG_PV.w && h === LG_PV.h) return; LG_PV.w = w; LG_PV.h = h;
   LG_PV.ren.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); LG_PV.ren.setSize(w, h, false);
   const cam = LG_PV.cam, asp = w / h; cam.aspect = asp;
-  const vis = 2.12, dist = vis / 2 / Math.tan(cam.fov * Math.PI / 360) / Math.min(1, asp / 0.55); // corpo inteiro com folga, em qualquer formato
-  cam.position.set(0.05, 0.78, dist); cam.lookAt(0, 0.93, 0); cam.updateProjectionMatrix();
+  const vis = 2.75, dist = vis / 2 / Math.tan(cam.fov * Math.PI / 360) / Math.min(1, asp / 0.55); // v84: atleta menor (pedido do Luiz: gigante polui a tela)
+  cam.position.set(0.05, 1.0, dist); cam.lookAt(0, 1.3, 0); cam.updateProjectionMatrix();
 }
 function lgPose(m, t) { // parado, confiante: respira, troca o peso de perna, olha em volta; bola presa na mão direita
   const s = Math.sin, br = s(t * 1.6), sw = s(t * 0.45);
@@ -11166,7 +11180,7 @@ function renderCircSetup(B, T) { // nova temporada: categoria livre, sua dupla a
   const prev = T && T.fim ? (() => { const R = CIRC.ranking(T), me = R.find(r => r.eu), c = S.catById(T.cat);
     return `<div class="cDupla" style="display:block"><b>Temporada ${T.num} (${esc(c.nome)}) encerrada.</b> Campeã: <b>${esc(dNome(T, R[0].id))}</b> · você terminou em <b>${me.pos}º</b> com ${me.pts} pontos.</div>`; })() : '';
   circCatSel = circCatSel || (T && T.cat) || opts.cat;
-  const a = S.athById(PROFILE.sel.me), b = S.athById(PROFILE.sel.par), u1 = portrait(a.id, true), u2 = portrait(b.id, true);
+  const a = S.athById(PROFILE.sel.me), b = S.athById(PROFILE.sel.par), u1 = portrait(a.id, true, null, 'bolaD'), u2 = portrait(b.id, true);
   B.innerHTML = `<div class="cSetup">${prev}<h3 style="margin:4px 0 6px;font:800 22px 'Barlow Condensed',sans-serif">Nova temporada</h3>
     <p class="cNote" style="margin:0 0 8px">${CIRC.NOME}: 6 etapas pelas praias, mata-mata de 8 duplas, ranking da temporada e Grande Final em dobro. Escolha a categoria:</p>
     <div class="cats" id="circCats">${S.CATEGORIES.map((c, i) => `<button class="cat ${c.id === circCatSel ? 'on' : ''}" data-id="${c.id}" style="--c:${c.cor}"><span class="emb">${i + 1}</span><b>${esc(c.nome)}</b></button>`).join('')}</div>
@@ -11189,7 +11203,7 @@ function carSubText() {
 function renderCarCard() { const el = $('carSub'); if (el) el.textContent = carSubText(); }
 function carSave(mut) { const P = JSON.parse(JSON.stringify(PROFILE)); mut(P); saveProfile(P); }
 // prévia 3D: o MESMO montador dos atletas do jogo (makeAthlete). Remonta só quando a aparência muda; girar só redesenha.
-function carPvStop() { if (CAR_PV.ren) { CAR_PV.ren.dispose(); try { CAR_PV.ren.forceContextLoss(); } catch (_) {} } Object.assign(CAR_PV, { ren: null, sc: null, cam: null, m: null, key: '', cv: null }); }
+function carPvStop() { if (CAR_PV.ren) { CAR_PV.ren.dispose(); try { CAR_PV.ren.forceContextLoss(); } catch (_) {} } Object.assign(CAR_PV, { ren: null, sc: null, cam: null, m: null, key: '', cv: null, sh: false }); }
 function carPreview(cv, A, view) {
   if (!cv) return;
   try {
@@ -11201,9 +11215,9 @@ function carPreview(cv, A, view) {
     if (key !== CAR_PV.key) {
       if (CAR_PV.m) CAR_PV.sc.remove(CAR_PV.m.root);
       const v = A.vis, m = makeAthlete(A.cor, A.cor, 0, A.look, { modelo: v.modelo, bermuda: hex(v.bermuda), accCor: hex(v.accCor), acc: v.acc });
-      m.la.rotation.z = 0.15; m.ra.rotation.z = -0.15; CAR_PV.sc.add(m.root); CAR_PV.m = m; CAR_PV.key = key;
+      athPose(m, 'relax'); if (!CAR_PV.sh) { poseShadow(CAR_PV.sc); const rw = new THREE.DirectionalLight(0xffc58a, 0.7); rw.position.set(-2.2, 2.0, -2.2); CAR_PV.sc.add(rw); CAR_PV.sh = true; } CAR_PV.sc.add(m.root); CAR_PV.m = m; CAR_PV.key = key; // v84: pose natural
     }
-    CAR_PV.m.root.rotation.y = carRot;
+    CAR_PV.m.root.rotation.y = carRot; CAR_PV.m.head.rotation.y = view === 'rosto' ? 0 : -0.12;
     const c = CAR_PV.cam;
     if (view === 'rosto') { c.fov = 26; c.position.set(0, 1.74, 1.5); c.lookAt(0, 1.71, 0); } else { c.fov = 30; c.position.set(0, 1.2, 3.9); c.lookAt(0, 1.0, 0); }
     c.updateProjectionMatrix(); CAR_PV.ren.render(CAR_PV.sc, c);

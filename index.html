@@ -3061,7 +3061,18 @@ const ANIM = (() => {
     P = plant({ x: p.x, jy: p.jy, z: p.z }, P, A.yaw || 0); if (err != null) P._ikErr = err;
     A.prevP = P; return P;
   }
-  return { BLEND, update, face, noteAttack, point, ik, reach, plant, KEYS, zero, mirror, mix, nextContact, partOf, CAT, T, poses: { chapa, peito, coxa, cab, shark, landing, airCab } };
+  /* Fase C (07/12/2026): comemorações da carreira, só estética. t em segundos; devolve uma pose completa (mesmas convenções acima). */
+  function celeb(id, t) {
+    const P = zero(), s = Math.sin, up = -2.85;
+    if (id === 'ceu') { P.lax = P.rax = up; P.laz = 0.3; P.raz = -0.3; P.le = P.re = -0.15; P.hx = -0.7; P.tx = -0.18; P.lift = 0.02 * Math.max(0, s(t * 5)); }
+    else if (id === 'peito') { const b = Math.max(0, s(t * 9)); P.rax = -1.25; P.raz = 0.55; P.re = -1.9 + 0.35 * b; P.lax = -0.4; P.laz = 1.15; P.le = -0.5; P.tx = 0.05 - 0.12 * b; P.hx = -0.25; }
+    else if (id === 'aviao') { P.laz = 1.5; P.raz = -1.5; P.lax = P.rax = -0.15; P.tx = 0.28; P.tz = 0.38 * s(t * 2.4); P.ty = 0.5 * s(t * 1.2); P.lhx = -0.5 * s(t * 9); P.rhx = 0.5 * s(t * 9); P.lk = 0.4 + 0.3 * Math.max(0, s(t * 9)); P.rk = 0.4 + 0.3 * Math.max(0, -s(t * 9)); P.crouch = 0.08; }
+    else if (id === 'danca') { const w = s(t * 8); P.pz = 0.18 * w; P.tz = -0.12 * w; P.lax = -1.5 + 0.9 * w; P.rax = -1.5 - 0.9 * w; P.laz = 0.4; P.raz = -0.4; P.le = P.re = -1.1; P.lk = 0.35 + 0.25 * Math.max(0, w); P.rk = 0.35 + 0.25 * Math.max(0, -w); P.crouch = 0.06 + 0.05 * Math.abs(w); P.hy = 0.25 * w; }
+    else if (id === 'joelho') { P.lk = P.rk = 1.55; P.lhx = P.rhx = 0.05; P.lfx = P.rfx = 0.6; P.crouch = 0.78; P.tx = -0.28; P.lax = P.rax = -2.6; P.laz = 0.55; P.raz = -0.55; P.le = P.re = -0.25; P.hx = -0.6; }
+    else { const j = Math.max(0, s(t * 6)); P.rax = up + 0.25 * s(t * 12); P.raz = -0.15; P.re = -0.35; P.lax = -0.3; P.laz = 0.2; P.le = -0.6; P.lift = 0.14 * j; P.lk = P.rk = 0.25 * (1 - j); P.hx = -0.35; } // 'punho'
+    return P;
+  }
+  return { celeb, BLEND, update, face, noteAttack, point, ik, reach, plant, KEYS, zero, mirror, mix, nextContact, partOf, CAT, T, poses: { chapa, peito, coxa, cab, shark, landing, airCab } };
 })();
 
 </script>
@@ -4061,7 +4072,11 @@ const CAR = (() => {
   const BERMUDA_BASE = ['#1f2a3a', '#f4f4f4', '#3a3f46', '#123d7a', '#5a1d1d', '#0f4d3a'], BERMUDA_PAT = ['#f2c230', '#7a2a8c', '#18a88a', '#e0562a', '#2b7de9', '#0f0f12'];
   const VIS = { modelo: ['camiseta', 'regata'], bermuda: BERMUDA_BASE.concat(BERMUDA_PAT),
     accCor: ['#f4f4f4', '#222222', '#e0562a', '#f2b322', '#1f5fbf', '#1fa86a'], acc: ['faixa', 'bone', 'munh', 'oculos'] };
-  const visOk = v => !!v && VIS.modelo.includes(v.modelo) && VIS.bermuda.includes(v.bermuda) && VIS.accCor.includes(v.accCor) && !!v.acc && typeof v.acc === 'object'
+  // Fase C (07/12/2026): coleção de estilo comprável com FuteCoins (só estética). Cores fora das listas do mundo: ninguém mais usa.
+  const CAMISAS_EST = [{ c: 0xc9a227, n: 'Dourada' }, { c: 0xaeb4bb, n: 'Prata' }, { c: 0x6e1a2c, n: 'Vinho' }, { c: 0xd9c49a, n: 'Areia' }, { c: 0x34383e, n: 'Grafite' }, { c: 0xc6e81f, n: 'Limão neon' }];
+  const BERMUDAS_EST = [{ c: '#c9a227', n: 'Dourada' }, { c: '#aeb4bb', n: 'Prata' }, { c: '#ff5fa2', n: 'Rosa choque' }, { c: '#d6ff3a', n: 'Neon' }, { c: '#cdb98c', n: 'Areia' }, { c: '#6b4a2b', n: 'Café' }];
+  const BERMUDA_EST = BERMUDAS_EST.map(b => b.c);
+  const visOk = v => !!v && VIS.modelo.includes(v.modelo) && (VIS.bermuda.includes(v.bermuda) || BERMUDA_EST.includes(v.bermuda)) && VIS.accCor.includes(v.accCor) && !!v.acc && typeof v.acc === 'object'
     && Object.entries(v.acc).every(([k, b]) => VIS.acc.includes(k) && typeof b === 'boolean') && !(v.acc.faixa && v.acc.bone);
   const CIDADES = ['Florianópolis', 'Balneário Camboriú', 'Itajaí', 'Porto Alegre', 'Santos', 'Rio de Janeiro', 'Niterói', 'Vitória', 'Salvador',
     'Aracaju', 'Maceió', 'Recife', 'João Pessoa', 'Natal', 'Fortaleza', 'São Luís', 'Belém', 'Brasília', 'São Paulo', 'Belo Horizonte'];
@@ -4089,7 +4104,7 @@ const CAR = (() => {
     if (!estById(R.estilo)) err.push('Escolha o estilo de jogo.');
     if (!['D', 'E'].includes(R.pe)) err.push('Escolha o pé dominante.');
     if (!['D', 'E'].includes(R.lado)) err.push('Escolha o lado da quadra.');
-    if (!LOOK.corAtleta.includes(R.cor)) err.push('Cor do atleta inválida.');
+    if (!LOOK.corAtleta.includes(R.cor) && !CAMISAS_EST.some(x => x.c === R.cor)) err.push('Cor do atleta inválida.');
     const look = R.look && { ...R.look, build: Math.round(Number(R.look.build) * 100) / 100, num: Number(R.look.num) };
     if (!lookOk(look)) err.push('Aparência inválida.');
     const vis = R.vis ? { modelo: R.vis.modelo, bermuda: R.vis.bermuda, accCor: R.vis.accCor, acc: { ...(R.vis.acc || {}) } } : null;
@@ -4214,7 +4229,7 @@ const CAR = (() => {
     try {
       if (!C || typeof C !== 'object' || C.v !== V || !Number.isInteger(C.seed) || !CATS.includes(C.cat) || !Number.isInteger(C.ano) || C.ano < 1) return false;
       const e = C.eu; if (!e || e.id !== 'eu' || !nomeOk(e.nome) || (e.apelido && !nomeOk(e.apelido)) || !estById(e.estilo) || !['D', 'E'].includes(e.pe) || !['D', 'E'].includes(e.lado)) return false;
-      if (!lookOk(e.look) || !visOk(e.vis) || !LOOK.corAtleta.includes(e.cor) || !Number.isInteger(e.idade) || e.idade < 18 || e.idade > 36) return false;
+      if (!lookOk(e.look) || !visOk(e.vis) || !(LOOK.corAtleta.includes(e.cor) || (CAMISAS_EST.some(x => x.c === e.cor) && temItem(C, 'cam:' + e.cor))) || !Number.isInteger(e.idade) || e.idade < 18 || e.idade > 36) return false;
       const pot = potencial(e.estilo);
       for (const k of KEYS) { const v = e.s && e.s[k], p = e.pot && e.pot[k]; if (!Number.isFinite(v) || !Number.isFinite(p) || v < 0 || p !== pot[k] || v > p) return false; }
       for (const k of ['xp', 'nivel', 'pts']) if (!Number.isInteger(e[k]) || e[k] < 0) return false;
@@ -4238,7 +4253,8 @@ const CAR = (() => {
       if (C.pat != null && (typeof C.pat !== 'object' || !patById(C.pat.id) || !Number.isInteger(C.pat.ano) || ['vit', 'semis', 'titulos', 'rachas'].some(k => !Number.isInteger(C.pat[k]) || C.pat[k] < 0))) return false;
       if (C.rival != null && (typeof C.rival !== 'object' || typeof C.rival.id !== 'string' || !Number.isInteger(C.rival.v) || !Number.isInteger(C.rival.d) || !C.mundo.some(a => a.id === C.rival.id))) return false;
       if (C.entr != null && (typeof C.entr !== 'object' || typeof C.entr.id !== 'string' || !ENTR[C.entr.ctx])) return false;
-      if (!bermudasLiberadas(C).includes(e.vis.bermuda)) return false;
+      if (!bermudasDisp(C).includes(e.vis.bermuda)) return false;
+      if (!faseCOk(C)) return false;
       if (C.cond != null && (!Number.isInteger(C.cond) || C.cond < 0 || C.cond > COND.max)) return false;
       if (C.quim != null && (typeof C.quim !== 'object' || typeof C.quim.id !== 'string' || !Number.isInteger(C.quim.v) || C.quim.v < 0 || C.quim.v > QUIM.max)) return false;
       if (C.fim != null && (typeof C.fim !== 'object' || !Number.isInteger(C.fim.ano))) return false;
@@ -4660,7 +4676,7 @@ const CAR = (() => {
   function legado(S, C) { // resumo para o Hall da Fama (só quando a carreira terminou)
     const L = leg(C), e = C.eu;
     return { id: `c${C.seed}`, nome: e.nome, apelido: e.apelido || '', idade: e.idade, anos: C.fim ? C.fim.ano : C.ano - 1, motivo: C.fim ? C.fim.motivo : null, estilo: (estById(e.estilo) || { nome: '' }).nome,
-      melhorCat: CATS[L.melhorCat], titulos: L.titulos, reis: L.reis || 0, opens: L.opens || 0, finais: L.finais, subidas: L.subidas, mundPart: L.mundPart, mundTit: L.mundTit, mundMelhor: L.mundMelhor, fama: L.famaMax, over: overall(e.s), nivel: e.nivel, pts: pontosLegado(L),
+      melhorCat: CATS[L.melhorCat], casa: CASAS[estDe(C).casa].n, titulos: L.titulos, reis: L.reis || 0, opens: L.opens || 0, finais: L.finais, subidas: L.subidas, mundPart: L.mundPart, mundTit: L.mundTit, mundMelhor: L.mundMelhor, fama: L.famaMax, over: overall(e.s), nivel: e.nivel, pts: pontosLegado(L),
       look: { ...e.vis, ...(e.look || {}) }, cor: e.cor || null };
   }
 
@@ -4894,8 +4910,54 @@ const CAR = (() => {
     if (C.reiAno != null && !Number.isInteger(C.reiAno)) return false;
     return true;
   }
+  /* ===== FASE C (07/12/2026, autorizada pelo Luiz) — visual e estilo de vida: uniformes, comemorações e casa. SÓ ESTÉTICA =====
+     Nada aqui muda atributo, XP, condição ou resultado. Preços fixos (estimativa), pagos em FuteCoins por quem chama (PROG.gastar). */
+  const COMEMORACOES = [
+    { id: 'punho', n: 'Punho cerrado', p: 0 }, { id: 'ceu', n: 'Apontar para o céu', p: 250 }, { id: 'peito', n: 'Bater no peito', p: 250 },
+    { id: 'aviao', n: 'Aviãozinho', p: 400 }, { id: 'danca', n: 'Dancinha', p: 400 }, { id: 'joelho', n: 'De joelhos na areia', p: 600 },
+  ];
+  const CASAS = [
+    { n: 'Quarto alugado', p: 0, d: 'Divide o aluguel com mais dois atletas. Dá para dormir, e é isso.' },
+    { n: 'Kitnet', p: 400, d: 'Seu primeiro canto: cama, fogão de duas bocas e a bola no canto.' },
+    { n: 'Apartamento', p: 1200, d: 'Dois quartos, sacada e vista para o prédio da frente.' },
+    { n: 'Casa com quintal', p: 2500, d: 'Quintal com areia para treinar o toque e churrasqueira para a galera.' },
+    { n: 'Casa na praia', p: 5000, d: 'Acorda, abre a porta e já está na areia. Vida de atleta de praia.' },
+    { n: 'Mansão pé na areia', p: 10000, d: 'Quadra particular na frente de casa e troféus na parede. Lenda.' },
+  ];
+  const PRECO_CAMISA = 300, PRECO_BERMUDA = 200;
+  const estDe = C => C.est || { itens: [], casa: 0, com: 'punho' };
+  const temItem = (C, k) => estDe(C).itens.includes(k);
+  const bermudasDisp = C => bermudasLiberadas(C).concat(BERMUDA_EST.filter(c => temItem(C, 'ber:' + c)));
+  const camisasDisp = C => LOOK.corAtleta.concat(CAMISAS_EST.filter(x => temItem(C, 'cam:' + x.c)).map(x => x.c));
+  const comById = id => COMEMORACOES.find(x => x.id === id) || null;
+  const comemoracao = C => { const id = estDe(C).com; return comById(id) && (id === 'punho' || temItem(C, 'com:' + id)) ? id : 'punho'; };
+  function itemLoja(k) { // 'cam:<cor>' | 'ber:<cor>' | 'com:<id>' | 'casa'
+    const [t, v] = String(k).split(/:(.*)/s);
+    if (t === 'cam') { const x = CAMISAS_EST.find(y => String(y.c) === v); return x ? { k: 'cam:' + x.c, n: `Camisa ${x.n}`, p: PRECO_CAMISA } : null; }
+    if (t === 'ber') { const x = BERMUDAS_EST.find(y => y.c === v); return x ? { k: 'ber:' + x.c, n: `Bermuda ${x.n}`, p: PRECO_BERMUDA } : null; }
+    if (t === 'com') { const x = comById(v); return x && x.p ? { k: 'com:' + x.id, n: `Comemoração: ${x.n}`, p: x.p } : null; }
+    return null;
+  }
+  function comprarEstilo(C, k, saldo) { // muta C; devolve o custo para quem chama cobrar
+    const E = JSON.parse(JSON.stringify(estDe(C)));
+    if (k === 'casa') { const nx = CASAS[E.casa + 1]; if (!nx) return { ok: false, err: 'Você já tem a melhor casa.' }; if (nx.p > sem(saldo)) return { ok: false, err: `Saldo insuficiente: ${nx.n} custa ${nx.p} FC.`, custo: nx.p };
+      E.casa++; C.est = E; C.hist = (C.hist || []).concat([{ t: 'casa', n: E.casa, ano: C.ano }]).slice(-60);
+      if (E.casa === 4) msg(C, 'Imobiliária Maré Alta', 'doc', 'Chaves da casa na praia!', 'Parabéns: a casa na praia é sua. Pé na areia de manhã cedo.');
+      return { ok: true, custo: nx.p, nome: nx.n, casa: E.casa }; }
+    const I = itemLoja(k); if (!I) return { ok: false, err: 'Item desconhecido.' };
+    if (E.itens.includes(I.k)) return { ok: false, err: 'Você já tem esse item.' };
+    if (I.p > sem(saldo)) return { ok: false, err: `Saldo insuficiente: ${I.n} custa ${I.p} FC.`, custo: I.p };
+    E.itens.push(I.k); C.est = E; return { ok: true, custo: I.p, nome: I.n };
+  }
+  function usarComemoracao(C, id) { const x = comById(id); if (!x) return { ok: false, err: 'Comemoração desconhecida.' }; if (id !== 'punho' && !temItem(C, 'com:' + id)) return { ok: false, err: 'Compre essa comemoração primeiro.' }; C.est = { ...estDe(C), com: id }; return { ok: true, nome: x.n }; }
+  function faseCOk(C) {
+    if (C.est == null) return true; const E = C.est;
+    if (typeof E !== 'object' || !Array.isArray(E.itens) || new Set(E.itens).size !== E.itens.length || E.itens.some(k => !itemLoja(k))) return false;
+    if (!Number.isInteger(E.casa) || E.casa < 0 || E.casa >= CASAS.length || !comById(E.com)) return false;
+    return true;
+  }
   const naoLidas = C => (C && C.msgs ? C.msgs.filter(m => !m.lida).length : 0);
-  return { EV, OPENS, LENDAS, precoEv, premioEv, podeEvento, inscrever, jogoEvento, reiClassif, registrarEvento, desistirEvento, lendasLiberadas, clinica, clinBonus, faseBOk, VIAGENS, VIAGEM_BASE, VIAGEM_FINAL, EQUIPE, EQ_PRECO, EQ_EF, LES, NOME_LES, eqById, temEq, eqXP, bonusPct, descansoVal, etapaVal, precoEquipe, podeContratar, contratar, precoViagem, viajou, precisaViajar, viajar, fora, lesPen, chanceLesao, rolarLesao, precoTrat, tratar, abandonarEtapa, ficarFora, faseAOk, MUND, criaMundial, mundOk, recusarMundial, fecharMundial, legado, leg, pontosLegado, FAMA_NIV, FAMA, famaDe, famaNivel, famaFator, ganhaFama, PATS, patById, patProg, assinarPatrocinio, bermudasLiberadas, rivalAtleta, registrarConfronto, ENTR, ENTR_EFEITO, criaEntrevista, responderEntrevista, famaMinParceiro, COND, condDe, condPen, descansar, podeRacha, rachaAdversarios, registrarRacha, QUIM, quimDe, quimBonus, candidatos, trocarParceiro, extras, escolherParceiro, novaTemporada, abrirTemporada, registrarJogo, fecharEtapa, fecharTemporada, aposentar, tempOk, envelhecerAtleta, PERDA, APOSENTA, envelhecer, XP_NIVEL, xpNivel, NIVEL_MAX, PTS_NIVEL, TREINOS_INTERVALO, custo, XP, xpPartida, TREINOS, treinoById, treinoLiberado, XP_ACADEMIA, BONUS_PCT, xpTreino, intensidade, treinosRestantes, ganharXP, registrarTreino, custoPlano, aplicarPlano, atletaJogo, V, VIS, TRAVADOS, SHARK_LIB, travado, atualiza, visOk, ATTRS, KEYS, ESTILOS, estById, TETO, LOOK, CIDADES, CATS, POR_CAT, FAIXA, overall, inicial, potencial, rascunho, criarAtleta, gerarMundo, nova, valida, statsDe, naoLidas, nomeOk, lookOk };
+  return { CAMISAS_EST, BERMUDAS_EST, COMEMORACOES, CASAS, PRECO_CAMISA, PRECO_BERMUDA, estDe, temItem, bermudasDisp, camisasDisp, comemoracao, itemLoja, comprarEstilo, usarComemoracao, faseCOk, EV, OPENS, LENDAS, precoEv, premioEv, podeEvento, inscrever, jogoEvento, reiClassif, registrarEvento, desistirEvento, lendasLiberadas, clinica, clinBonus, faseBOk, VIAGENS, VIAGEM_BASE, VIAGEM_FINAL, EQUIPE, EQ_PRECO, EQ_EF, LES, NOME_LES, eqById, temEq, eqXP, bonusPct, descansoVal, etapaVal, precoEquipe, podeContratar, contratar, precoViagem, viajou, precisaViajar, viajar, fora, lesPen, chanceLesao, rolarLesao, precoTrat, tratar, abandonarEtapa, ficarFora, faseAOk, MUND, criaMundial, mundOk, recusarMundial, fecharMundial, legado, leg, pontosLegado, FAMA_NIV, FAMA, famaDe, famaNivel, famaFator, ganhaFama, PATS, patById, patProg, assinarPatrocinio, bermudasLiberadas, rivalAtleta, registrarConfronto, ENTR, ENTR_EFEITO, criaEntrevista, responderEntrevista, famaMinParceiro, COND, condDe, condPen, descansar, podeRacha, rachaAdversarios, registrarRacha, QUIM, quimDe, quimBonus, candidatos, trocarParceiro, extras, escolherParceiro, novaTemporada, abrirTemporada, registrarJogo, fecharEtapa, fecharTemporada, aposentar, tempOk, envelhecerAtleta, PERDA, APOSENTA, envelhecer, XP_NIVEL, xpNivel, NIVEL_MAX, PTS_NIVEL, TREINOS_INTERVALO, custo, XP, xpPartida, TREINOS, treinoById, treinoLiberado, XP_ACADEMIA, BONUS_PCT, xpTreino, intensidade, treinosRestantes, ganharXP, registrarTreino, custoPlano, aplicarPlano, atletaJogo, V, VIS, TRAVADOS, SHARK_LIB, travado, atualiza, visOk, ATTRS, KEYS, ESTILOS, estById, TETO, LOOK, CIDADES, CATS, POR_CAT, FAIXA, overall, inicial, potencial, rascunho, criarAtleta, gerarMundo, nova, valida, statsDe, naoLidas, nomeOk, lookOk };
 })();
 
 </script>
@@ -8041,6 +8103,7 @@ function bodyTf(m, P, jy) {
   const h = 0.92, vx = -h * Math.sin(az), vy = h * Math.cos(ax) * Math.cos(az), vz = h * Math.sin(ax) * Math.cos(az);
   m.body.position.set((P.bx || 0) - vx, jy - P.crouch * 0.6 + P.lift + h - vy, (P.bz || 0) - vz);
 }
+let CELEB = null; const CELEB_MS = 2200; // Fase C: comemoração do seu atleta ao vencer a partida na carreira (atrasa a tela final 2,2 s)
 function poseAthlete(m, p, dt, g, ev) {
   m.A = m.A || {};
   if (m.clothU) {
@@ -8048,7 +8111,8 @@ function poseAthlete(m, p, dt, g, ev) {
     m.clothU.uSpd.value += (tSpd - m.clothU.uSpd.value) * Math.min(1, dt * 8.5);
   }
   const pw = p.human || !g.cat ? Math.min(1, (p.s.shark || 0) / 100) : (g.cat.sharkPow || 0);
-  const P = ANIM.update(m.A, p, g, dt, { S, cat: animCat(p, g), ev, sharkPow: pw });
+  let P = ANIM.update(m.A, p, g, dt, { S, cat: animCat(p, g), ev, sharkPow: pw });
+  if (CELEB && p.r && p.r.id === 'eu') { CELEB.t += dt; P = ANIM.mix(P, ANIM.celeb(CELEB.id, CELEB.t), Math.min(1, CELEB.t / 0.3)); } // Fase C: comemoração da carreira
   m.body.rotation.x = 0; m.pelvis.rotation.x = 0; m.rh.rotation.z = 0; m.rf.rotation.x = 0;
   if (p.blk) { m.A.contact = null; m.A.prep = null; m.A.prevP = ANIM.poses.landing(1); m.body.position.x = m.body.position.z = 0; poseBlock(m, p, dt); return; }
   m.lh.rotation.set(P.lhx, P.lhy, P.lhz); m.rh.rotation.set(P.rhx, P.rhy, P.rhz); m.lk.rotation.x = P.lk; m.rk.rotation.x = P.rk;
@@ -8775,7 +8839,7 @@ function handleEvents() {
       if (ev.sideChange) sub += ' · Troca de lado';
       toast(`Ponto ${e.winner === 0 ? 'seu' : 'deles'}`, sub);
     }
-    if (e.type === 'end') showEnd(e.winner);
+    if (e.type === 'end') { if (e.winner === 0 && G.circ && G.circ.car && PROFILE.car && !CELEB) { CELEB = { id: CAR.comemoracao(PROFILE.car), t: 0 }; const w = e.winner, G0 = G; setTimeout(() => { if (G === G0 && CELEB) showEnd(w); }, CELEB_MS); } else showEnd(e.winner); }
   }
   evq.length = 0;
 }
@@ -8783,6 +8847,7 @@ function handleEvents() {
 /* ---------- Jogo ---------- */
 let models = [];
 function startGame(ov) { // ov (Circuito): { ids, cat, sets, circ }
+  CELEB = null;
   if (IS_PHONE) { let seen = false; try { seen = localStorage.getItem('ftv-cap') === '1'; } catch (_) {}
     if (seen) document.body.classList.add('capDone'); else { document.body.classList.remove('capDone'); setTimeout(() => { document.body.classList.add('capDone'); try { localStorage.setItem('ftv-cap', '1'); } catch (_) {} }, 30000); } } // legendas dos botões só na primeira partida no celular
   if (appMode === 'match' && G && G.state !== 'end') recordMatch(true);
@@ -8880,6 +8945,7 @@ function saveBlkStats(mode, cat) {
 }
 function blkLine(st) { if (!st || (!st.tent && !st.sharks)) return ''; const pct = st.tent ? Math.round(st.sucesso / st.tent * 100) : 0; return `Bloqueio de shark: ${st.sharks} sharks recebidos · ${st.oport} oportunidades · ${st.tent} tentativas · ${st.validos} válidos · ${st.sucesso} bem-sucedidos (${pct}% das tentativas) · ${st.pontos} pontos direto`; }
 function showEnd(w) {
+  CELEB = null;
   AUD.amb(false); AUD.whistle(true);
   recordMatch(false);
   if (G.circ) circEnd(w === 0);
@@ -10482,7 +10548,8 @@ function carEditor() {
       <div><label class="l">Barba</label>${seg(CAR.LOOK.barba, L.beard, 'bd')}</div>
       <div><label class="l" for="carBuild">Físico: <span id="carBuildT">${L.build < 0.99 ? 'magro' : L.build < 1.07 ? 'atlético' : 'forte'}</span></label><input type="range" id="carBuild" min="${CAR.LOOK.build[0]}" max="${CAR.LOOK.build[1]}" step="0.01" value="${L.build}"></div>
       <div><label class="l">Modelo</label>${seg([{ id: 'camiseta', n: 'Camiseta' }, { id: 'regata', n: 'Regata' }], D.vis.modelo, 'mod')}</div>
-      <div><label class="l">Bermuda</label>${sw(CAR.bermudasLiberadas(PROFILE.car), D.vis.bermuda, 'data-ber')}</div>
+      ${carEdit ? `<div><label class="l">Cor da camisa</label>${sw(CAR.camisasDisp(PROFILE.car), D.cor, 'data-cor')}</div>` : ''}
+      <div><label class="l">Bermuda</label>${sw(carEdit ? CAR.bermudasDisp(PROFILE.car) : CAR.bermudasLiberadas(PROFILE.car), D.vis.bermuda, 'data-ber')}</div>
       <div><label class="l">Acessórios</label><div class="seg">${Object.entries(ACC_N).map(([k, n]) => `<button data-acc="${k}" class="${D.vis.acc[k] ? 'on' : ''}">${n}</button>`).join('')}</div></div>
       <div><label class="l">Cor dos acessórios</label>${sw(CAR.VIS.accCor, D.vis.accCor, 'data-accc')}</div>
       <p class="note">A aparência é só estética: não muda atributos, alcance, impulsão nem colisões.</p></div>`;
@@ -10542,7 +10609,7 @@ function carBars(s, p, lock) { // lock: Shark e Bloqueio travados até o Amador
 const CAR_ICON = { trofeu: '🏆', apito: '📣', msg: '💬', doc: '📄' };
 const CAR_APPS = [
   { id: 'msgs', n: 'Mensagens', ic: '💬', bg: '#2fbf71' }, { id: 'perfil', n: 'Perfil', ic: '🏐', bg: '#2c7be8' }, { id: 'ranking', n: 'Atletas', ic: '👥', bg: '#e0b11b' },
-  { id: 'agenda', n: 'Agenda', ic: '📅', bg: '#e0562a' }, { id: 'visual', n: 'Visual', ic: '✂️', bg: '#8e4ad6' }, { id: 'treino', n: 'Treino', ic: '💪', bg: '#3a3f46' }, { id: 'equipe', n: 'Equipe', ic: '🩺', bg: '#1fa86a' },
+  { id: 'agenda', n: 'Agenda', ic: '📅', bg: '#e0562a' }, { id: 'visual', n: 'Visual', ic: '✂️', bg: '#8e4ad6' }, { id: 'treino', n: 'Treino', ic: '💪', bg: '#3a3f46' }, { id: 'equipe', n: 'Equipe', ic: '🩺', bg: '#1fa86a' }, { id: 'estilo', n: 'Estilo', ic: '🏠', bg: '#0bb3c4' },
   { id: 'rede', n: 'Rede social', ic: '📸', bg: '#d23a6e' }, { id: 'hall', n: 'Hall da Fama', ic: '🏛️', bg: '#b8862b' }, { id: 'ajustes', n: 'Ajustes', ic: '⚙️', bg: '#55606a' },
 ];
 function carPhone() {
@@ -10559,6 +10626,7 @@ function carPhone() {
     else if (carApp === 'perfil') inner = carPerfilHtml(C);
     else if (carApp === 'treino') inner = carTreinoHtml(C);
     else if (carApp === 'equipe') inner = carEquipeHtml(C);
+    else if (carApp === 'estilo') inner = carEstiloHtml(C);
     else if (carApp === 'ranking') { const cat = carAppArg || C.cat, L = C.mundo.filter(a => a.cat === cat).map(a => ({ nome: a.nome, o: CAR.overall(CAR.statsDe(S, a)), idade: a.idade, eu: false }));
       if (cat === C.cat) L.push({ nome: `${e.nome} (você)`, o: CAR.overall(e.s), idade: e.idade, eu: true }); L.sort((x, y) => y.o - x.o);
       inner = `<div class="seg" style="margin-bottom:8px">${CAR.CATS.map(c => `<button data-rk="${c}" class="${c === cat ? 'on' : ''}" style="min-height:34px;font-size:12px;padding:4px 6px">${esc(carCatNome(c))}</button>`).join('')}</div>
@@ -10592,6 +10660,9 @@ function carPhone() {
   B.querySelectorAll('[data-eq]').forEach(b => (b.onclick = () => carContratar(b.dataset.eq)));
   B.querySelectorAll('[data-via]').forEach(b => (b.onclick = () => carViajar(b.dataset.via)));
   if ($('carTrat')) $('carTrat').onclick = carTratar;
+  B.querySelectorAll('[data-lj]').forEach(b => (b.onclick = () => carComprarEstilo(b.dataset.lj)));
+  B.querySelectorAll('[data-com]').forEach(b => (b.onclick = () => carUsarCom(b.dataset.com)));
+  if ($('carVisIr')) $('carVisIr').onclick = () => { const E = PROFILE.car.eu; carDraft = JSON.parse(JSON.stringify({ ...CAR.rascunho(), ...E })); carEdit = true; carStep = 1; carView = 'corpo'; renderCar(); };
   if ($('carFora')) $('carFora').onclick = carFicarFora;
   if ($('circPlay')) $('circPlay').onclick = carAcao;
   if ($('tpFim')) $('tpFim').onclick = carFecharTemp;
@@ -10737,7 +10808,7 @@ function carHallAdd(P, C) { // grava a ficha da carreira encerrada no Hall da Fa
   try { const h = CAR.legado(S, C); P.hall = (Array.isArray(P.hall) ? P.hall : []).filter(x => x && x.id !== h.id).concat([{ ...h, t: Date.now() }]).slice(-30); } catch (_) {}
 }
 function carLegHtml(h, atual) {
-  return `<div class="ptsBox"><b>${atual ? '⭐ ' : '🏛️ '}${esc(h.nome)}</b> · ${esc(h.estilo)} · ${h.pts} pts de legado<br><small>${h.anos} temporada${h.anos === 1 ? '' : 's'} · melhor categoria: ${esc(carCatNome(h.melhorCat))} · ${h.titulos} etapa${h.titulos === 1 ? '' : 's'} vencida${h.titulos === 1 ? '' : 's'} ${h.reis ? ` · 👑 ${h.reis}× Rei da Praia` : ''}${h.opens ? ` · ${h.opens} open${h.opens > 1 ? 's' : ''}` : ''} · ${h.finais} finais · ${h.subidas} acesso${h.subidas === 1 ? '' : 's'}<br>Mundial: ${h.mundPart ? `${h.mundPart} participaç${h.mundPart === 1 ? 'ão' : 'ões'} · ${h.mundTit} título${h.mundTit === 1 ? '' : 's'}${h.mundMelhor && !h.mundTit ? ` · melhor: ${COL_TXT[h.mundMelhor].toLowerCase()}` : ''}` : 'não disputou'} · fama máxima ${h.fama} · Over final ${h.over}</small></div>`;
+  return `<div class="ptsBox"><b>${atual ? '⭐ ' : '🏛️ '}${esc(h.nome)}</b> · ${esc(h.estilo)} · ${h.pts} pts de legado<br><small>${h.anos} temporada${h.anos === 1 ? '' : 's'} · melhor categoria: ${esc(carCatNome(h.melhorCat))} · ${h.titulos} etapa${h.titulos === 1 ? '' : 's'} vencida${h.titulos === 1 ? '' : 's'} ${h.reis ? ` · 👑 ${h.reis}× Rei da Praia` : ''}${h.casa ? ` · 🏠 ${esc(h.casa)}` : ''}${h.opens ? ` · ${h.opens} open${h.opens > 1 ? 's' : ''}` : ''} · ${h.finais} finais · ${h.subidas} acesso${h.subidas === 1 ? '' : 's'}<br>Mundial: ${h.mundPart ? `${h.mundPart} participaç${h.mundPart === 1 ? 'ão' : 'ões'} · ${h.mundTit} título${h.mundTit === 1 ? '' : 's'}${h.mundMelhor && !h.mundTit ? ` · melhor: ${COL_TXT[h.mundMelhor].toLowerCase()}` : ''}` : 'não disputou'} · fama máxima ${h.fama} · Over final ${h.over}</small></div>`;
 }
 function carLegadoHtml(C) { return `<b>Legado</b>${carLegHtml(CAR.legado(S, C), true)}<p class="phS">Essa carreira está no Hall da Fama (app 🏛️).</p>`; }
 function carHallHtml(C) {
@@ -10824,6 +10895,93 @@ function carClinica(id) {
   const P = JSON.parse(JSON.stringify(PROFILE)); if (!carCobra(P, `carC:${C2.seed}-${C2.ano}-${C2.clin.int}`, r.custo, `Carreira · clínica com ${r.nome}`)) return;
   P.car = C2; if (!commitProfile(P)) return; toast(`Clínica com ${r.nome}`, `+${r.xp} XP${r.niveis ? ` · nível ${C2.eu.nivel}!` : ''} · dica de ${r.tema} na próxima etapa`); carPhone();
 }
+
+/* ===== FASE C (07/12/2026) — app Estilo: casa, uniformes e comemorações (só estética) ===== */
+function carCasaSvg(n) { // Fase C: ilustração da casa por nível (0 quarto … 5 mansão) — vetorial, leve, cores fixas
+  const u = 'cs' + n + '_', praia = n >= 4, por = n === 5; // a mansão fica no fim de tarde
+  const defs = `<defs><linearGradient id="${u}ceu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${por ? '#f7a35c' : '#5fb6ea'}"/><stop offset="1" stop-color="${por ? '#ffe2a8' : '#cfeefc'}"/></linearGradient>
+    <radialGradient id="${u}sol"><stop offset="0" stop-color="#fff6c8"/><stop offset=".45" stop-color="${por ? '#ffb347' : '#ffe066'}"/><stop offset="1" stop-color="${por ? '#ffb347' : '#ffe066'}" stop-opacity="0"/></radialGradient>
+    <linearGradient id="${u}mar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e8fc7"/><stop offset="1" stop-color="#46c3d9"/></linearGradient>
+    <linearGradient id="${u}areia" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f5e2b0"/><stop offset="1" stop-color="#e2c486"/></linearGradient>
+    <linearGradient id="${u}grama" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8cc66a"/><stop offset="1" stop-color="#5f9e45"/></linearGradient>
+    <linearGradient id="${u}vid" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bfe6f7"/><stop offset=".5" stop-color="#7ec3e3"/><stop offset="1" stop-color="#4f93b8"/></linearGradient>
+    <linearGradient id="${u}telha" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4643c"/><stop offset="1" stop-color="#9c3f22"/></linearGradient>
+    <linearGradient id="${u}pis" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fd8f0"/><stop offset="1" stop-color="#1fa3cf"/></linearGradient>
+    <pattern id="${u}tl" width="8" height="5" patternUnits="userSpaceOnUse"><path d="M0 5 Q4 1 8 5" fill="none" stroke="#7d2f18" stroke-width=".7" opacity=".55"/></pattern></defs>`;
+  const nuvem = (x, y, s) => `<g opacity=".9" fill="#fff"><ellipse cx="${x}" cy="${y}" rx="${14 * s}" ry="${5 * s}"/><ellipse cx="${x - 7 * s}" cy="${y - 3 * s}" rx="${7 * s}" ry="${5 * s}"/><ellipse cx="${x + 5 * s}" cy="${y - 4 * s}" rx="${8 * s}" ry="${6 * s}"/></g>`;
+  const ceu = `<rect width="320" height="150" fill="url(#${u}ceu)"/><circle cx="${por ? 60 : 272}" cy="${por ? 70 : 30}" r="30" fill="url(#${u}sol)"/><circle cx="${por ? 60 : 272}" cy="${por ? 70 : 30}" r="11" fill="${por ? '#ffcf70' : '#fff3b0'}"/>${nuvem(70, 26, 1)}${nuvem(205, 18, 0.8)}${por ? '' : nuvem(140, 40, 0.6)}`;
+  const chao = praia ? `<rect y="96" width="320" height="24" fill="url(#${u}mar)"/><path d="M20 102 h18 M70 108 h26 M150 101 h14 M210 109 h22 M262 103 h16" stroke="#fff" stroke-width="1.2" opacity=".55" stroke-linecap="round"/><path d="M0 116 Q40 112 80 117 T160 116 T240 117 T320 115 V150 H0Z" fill="url(#${u}areia)"/><path d="M0 116 Q40 112 80 117 T160 116 T240 117 T320 115" fill="none" stroke="#fff" stroke-width="2" opacity=".8"/>`
+    : `<rect y="112" width="320" height="38" fill="url(#${u}grama)"/><rect y="126" width="320" height="10" fill="#9a9a96"/><path d="M0 131 h320" stroke="#f2f2ea" stroke-width="1" stroke-dasharray="10 8"/>`;
+  const sombra = (x, w, y = 120) => `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="4" fill="#000" opacity=".18"/>`;
+  const jan = (x, y, w = 14, h = 12, luz) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1" fill="${luz ? '#ffd98a' : `url(#${u}vid)`}" stroke="#e9e4da" stroke-width="1.2"/><path d="M${x + 2} ${y + h - 2} L${x + w * 0.55} ${y + 2}" stroke="#fff" stroke-width="1.4" opacity=".5"/>`;
+  const porta = (x, y, w = 11, h = 18, c = '#7a4f2c') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1" fill="${c}"/><rect x="${x + 2}" y="${y + 2}" width="${w - 4}" height="${h / 2 - 3}" fill="#000" opacity=".12"/><circle cx="${x + w - 3}" cy="${y + h / 2 + 1}" r="1" fill="#f2c94c"/>`;
+  const arbusto = (x, y, s = 1, c = '#4f8f3a') => `<g fill="${c}"><circle cx="${x}" cy="${y}" r="${6 * s}"/><circle cx="${x + 6 * s}" cy="${y + 1}" r="${5 * s}"/><circle cx="${x - 6 * s}" cy="${y + 1}" r="${5 * s}"/></g><circle cx="${x - 2 * s}" cy="${y - 2 * s}" r="${2.4 * s}" fill="#7cc35a" opacity=".7"/>`;
+  const arvore = (x, y, s = 1) => `<rect x="${x - 2 * s}" y="${y - 14 * s}" width="${4 * s}" height="${14 * s}" fill="#7a5233"/>${arbusto(x, y - 20 * s, 1.5 * s, '#3f8a3a')}`;
+  const palm = (x, y, s = 1, f = 1) => `<g transform="translate(${x} ${y}) scale(${f * s} ${s})"><path d="M0 0 C3 -14 5 -30 1 -46" stroke="#8a6438" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M0 0 C3 -14 5 -30 1 -46" stroke="#6b4a29" stroke-width="5" fill="none" stroke-dasharray="1.5 4" stroke-linecap="butt"/>${[[-28, 6], [-22, -10], [-6, -20], [12, -18], [26, -6], [28, 8]].map(([dx, dy]) => `<path d="M1 -46 Q${dx * 0.5} ${-52 + dy * 0.3} ${dx} ${-46 + dy}" stroke="#2f8f4a" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M1 -46 Q${dx * 0.5} ${-52 + dy * 0.3} ${dx} ${-46 + dy}" stroke="#5cc06a" stroke-width="1.4" fill="none" stroke-linecap="round"/>`).join('')}<circle cx="-1" cy="-44" r="2.4" fill="#6b4a29"/><circle cx="3" cy="-43" r="2.4" fill="#6b4a29"/></g>`;
+  const predio = (x, y, w, h, cor, lado, andares, cols) => { let s = `<path d="M${x + w} ${y} l10 -6 v${h} l-10 6Z" fill="${lado}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${cor}"/><path d="M${x} ${y} l10 -6 h${w} l-10 6Z" fill="#000" opacity=".12"/>`;
+    const gw = (w - 8) / cols; for (let a = 0; a < andares; a++) for (let c = 0; c < cols; c++) s += jan(x + 5 + c * gw, y + 6 + a * ((h - 26) / andares), gw - 6, 10);
+    return s; };
+  const cenas = [
+    // 0 — quarto alugado: prédio velho, manchas, ar-condicionado e varal
+    `${sombra(160, 60)}${predio(196, 46, 50, 74, '#c9bfae', '#a89d8a', 4, 2)}${predio(118, 34, 68, 86, '#bdb3a2', '#9a907e', 5, 3)}
+     <path d="M126 50 q4 8 0 16 M170 70 q3 10 -1 18" stroke="#8d8372" stroke-width="2" opacity=".45" fill="none"/><rect x="176" y="60" width="9" height="6" fill="#e6e6e6" stroke="#9a9a9a" stroke-width=".6"/><rect x="128" y="76" width="9" height="6" fill="#e6e6e6" stroke="#9a9a9a" stroke-width=".6"/>
+     <path d="M120 92 L186 92" stroke="#6d6d6d" stroke-width=".6"/><rect x="132" y="92" width="6" height="7" fill="#e8452c"/><rect x="142" y="92" width="5" height="9" fill="#2c7be8"/><rect x="152" y="92" width="7" height="6" fill="#f2b322"/>
+     ${porta(146, 102, 12, 18, '#5c4a3a')}<rect x="104" y="106" width="10" height="14" fill="#3a3f46"/><text x="109" y="116" font-size="6" fill="#fff" text-anchor="middle" font-family="sans-serif">LIXO</text>${arbusto(262, 116, 0.8)}`,
+    // 1 — kitnet: sobrado pequeno com sacadinha, vaso e bicicleta
+    `${sombra(160, 44)}<path d="M196 58 l10 -6 v62 l-10 6Z" fill="#c9b79b"/><rect x="124" y="58" width="72" height="62" fill="#efe2c8"/><path d="M118 58 L160 36 L206 52 L196 58Z" fill="url(#${u}telha)"/><path d="M118 58 L160 36 L206 52 L196 58Z" fill="url(#${u}tl)"/>
+     ${jan(134, 66, 16, 14)}${jan(170, 66, 16, 14)}<rect x="130" y="82" width="26" height="2" fill="#8a8f96"/><path d="M130 82 v-6 M156 82 v-6 M130 76 h26" stroke="#8a8f96" stroke-width="1.2" fill="none"/>${jan(170, 92, 16, 12)}${porta(140, 98, 12, 22)}
+     <path d="M118 120 v-6 h8 v6" fill="#b55a3a"/>${arbusto(122, 110, 0.6, '#3f8a3a')}<g stroke="#1b1b1b" stroke-width="1.3" fill="none"><circle cx="216" cy="114" r="6"/><circle cx="234" cy="114" r="6"/><path d="M216 114 l6 -9 h9 l3 9 M222 105 l-2 -3 h-3 M231 105 l2 -4"/></g>${arvore(80, 120, 1)}`,
+    // 2 — apartamento: prédio moderno, sacadas de vidro, árvores
+    `${sombra(160, 58)}<path d="M206 22 l12 -7 v98 l-12 7Z" fill="#b8c0c8"/><rect x="116" y="22" width="90" height="98" fill="#e9edf0"/><path d="M116 22 l12 -7 h90 l-12 7Z" fill="#cfd6dc"/>
+     ${[0, 1, 2, 3].map(a => `${jan(124, 28 + a * 22, 22, 14)}${jan(152, 28 + a * 22, 22, 14)}${jan(180, 28 + a * 22, 20, 14)}<rect x="122" y="${40 + a * 22}" width="56" height="5" fill="#9fd3ec" opacity=".55" stroke="#c9d2d8" stroke-width=".8"/>`).join('')}
+     <rect x="148" y="104" width="22" height="16" fill="url(#${u}vid)" stroke="#9aa5ae"/><rect x="140" y="100" width="38" height="3" fill="#3a3f46"/>${arvore(92, 120, 1.1)}${arvore(240, 120, 1)}${arbusto(196, 117, 0.7)}`,
+    // 3 — casa com quintal: telhado de telha, varanda, cerca, quadrinha de areia e churrasqueira
+    `${sombra(150, 62)}<rect x="40" y="112" width="70" height="12" fill="url(#${u}areia)" rx="2"/><path d="M50 112 v-16 M100 112 v-16" stroke="#5c4a3a" stroke-width="1.5"/><path d="M50 98 h50" stroke="#fff" stroke-width="1"/><path d="M50 98 h50 M50 102 h50 M50 106 h50" stroke="#fff" stroke-width=".4" opacity=".7"/><circle cx="82" cy="104" r="2.6" fill="#ffd21a" stroke="#161616" stroke-width=".4"/>
+     <path d="M200 74 l12 -7 v46 l-12 7Z" fill="#d6c3a0"/><rect x="112" y="74" width="88" height="46" fill="#f6ead2"/><path d="M104 76 L156 40 L214 68 L206 76Z" fill="url(#${u}telha)"/><path d="M104 76 L156 40 L214 68 L206 76Z" fill="url(#${u}tl)"/><rect x="184" y="44" width="8" height="14" fill="#b55a3a"/>
+     ${jan(122, 84, 18, 14)}${jan(172, 84, 18, 14)}${porta(150, 96, 13, 24)}<rect x="112" y="116" width="88" height="4" fill="#c9a77a"/><path d="M145 96 h23 v-6 h-23Z" fill="#b5512f" opacity=".85"/>
+     ${Array.from({ length: 14 }, (_, i) => `<rect x="${216 + i * 7}" y="108" width="3" height="12" fill="#fff"/>`).join('')}<path d="M214 112 h100" stroke="#fff" stroke-width="1.5"/>
+     <rect x="250" y="96" width="14" height="10" fill="#3a3f46"/><path d="M252 96 q3 -8 0 -12 M258 96 q3 -8 0 -12" stroke="#ccc" stroke-width="1" fill="none" opacity=".7"/>${arvore(28, 120, 1.1)}${arbusto(118, 117, 0.6)}${arbusto(196, 117, 0.6)}`,
+    // 4 — casa na praia: casa de madeira sobre deck, venezianas azuis, rede, prancha e coqueiros
+    `${sombra(160, 66, 124)}<rect x="104" y="108" width="114" height="5" fill="#a8743f"/>${[110, 140, 180, 212].map(x => `<rect x="${x}" y="112" width="4" height="12" fill="#7a5233"/>`).join('')}
+     <path d="M206 72 l10 -6 v42 l-10 6Z" fill="#d9cdb4"/><rect x="116" y="72" width="90" height="36" fill="#fff8ec"/>${Array.from({ length: 9 }, (_, i) => `<path d="M116 ${76 + i * 4} h90" stroke="#e6dcc8" stroke-width=".6"/>`).join('')}
+     <path d="M106 74 L161 44 L222 66 L208 74Z" fill="#e0562a"/><path d="M106 74 L161 44 L222 66 L208 74Z" fill="url(#${u}tl)"/>
+     ${jan(126, 80, 18, 16)}<rect x="122" y="80" width="4" height="16" fill="#2b7de9"/><rect x="144" y="80" width="4" height="16" fill="#2b7de9"/>${jan(176, 80, 18, 16)}<rect x="172" y="80" width="4" height="16" fill="#2b7de9"/><rect x="194" y="80" width="4" height="16" fill="#2b7de9"/>${porta(154, 88, 12, 20, '#2b7de9')}
+     <path d="M224 98 q14 10 28 0" stroke="#e8452c" stroke-width="3" fill="none"/><path d="M224 92 v18 M252 92 v18" stroke="#7a5233" stroke-width="2"/>
+     <ellipse cx="96" cy="112" rx="3.5" ry="13" fill="#f2b322" transform="rotate(-12 96 112)"/><path d="M96 100 v24" stroke="#e8452c" stroke-width="1" transform="rotate(-12 96 112)"/>${palm(62, 126, 1, 1)}${palm(282, 128, 1.1, -1)}${palm(250, 128, 0.75, 1)}`,
+    // 5 — mansão pé na areia: dois andares de vidro, piscina, quadra de futevôlei particular e luzes acesas
+    `${sombra(150, 96, 118)}<rect x="62" y="66" width="168" height="46" fill="#fbfbf8"/><path d="M230 66 l12 -7 v46 l-12 7Z" fill="#d8d6cf"/><rect x="90" y="40" width="112" height="26" fill="#f4f3ee"/><path d="M202 40 l10 -6 v26 l-10 6Z" fill="#d0cec6"/>
+     <rect x="54" y="62" width="196" height="5" fill="#3a3f46"/><rect x="84" y="36" width="134" height="5" fill="#3a3f46"/>
+     <rect x="96" y="44" width="100" height="18" fill="url(#${u}vid)"/>${[120, 146, 172].map(x => `<path d="M${x} 44 v18" stroke="#e9e4da" stroke-width="1.2"/>`).join('')}<rect x="98" y="48" width="18" height="12" fill="#ffd98a" opacity=".75"/>
+     <rect x="70" y="72" width="150" height="30" fill="url(#${u}vid)"/>${[100, 130, 160, 190].map(x => `<path d="M${x} 72 v30" stroke="#e9e4da" stroke-width="1.2"/>`).join('')}<rect x="104" y="76" width="22" height="22" fill="#ffd98a" opacity=".7"/><rect x="164" y="76" width="22" height="22" fill="#ffd98a" opacity=".6"/>
+     <rect x="58" y="106" width="176" height="6" fill="#c9a77a"/><path d="M86 108 h60 l6 6 h-72Z" fill="url(#${u}pis)"/><path d="M92 111 h14 M116 110 h10 M132 111 h8" stroke="#fff" stroke-width=".8" opacity=".8"/>
+     <rect x="244" y="122" width="62" height="22" fill="none" stroke="#fff" stroke-width="1.2"/><path d="M275 122 v22" stroke="#fff" stroke-width=".8"/><path d="M275 114 v14" stroke="#3a3f46" stroke-width="1.2"/><path d="M262 116 h26" stroke="#3a3f46" stroke-width="1"/><path d="M262 116 v10 M288 116 v10" stroke="#3a3f46" stroke-width="1"/>${Array.from({ length: 6 }, (_, i) => `<path d="M${262 + i * 5} 116 v8" stroke="#3a3f46" stroke-width=".3"/>`).join('')}<circle cx="268" cy="132" r="2.2" fill="#ffd21a" stroke="#161616" stroke-width=".4"/>
+     ${palm(34, 128, 1.15, 1)}${palm(252, 112, 0.8, -1)}${palm(310, 130, 1, -1)}<circle cx="60" cy="116" r="1.6" fill="#ffd98a"/><circle cx="236" cy="116" r="1.6" fill="#ffd98a"/>`,
+  ];
+  return `<svg viewBox="0 0 320 150" style="width:100%;max-width:400px;height:auto;border-radius:12px;display:block;margin:4px auto 8px" role="img" aria-label="${esc(CAR.CASAS[n].n)}">${defs}${ceu}${chao}${cenas[n]}</svg>`;
+}
+function carEstiloHtml(C) {
+  const sal = carSaldo(), E = CAR.estDe(C), cs = CAR.CASAS[E.casa], nx = CAR.CASAS[E.casa + 1];
+  const pode = v => sal == null || sal >= v;
+  const casa = `<b style="font-size:15px">Sua casa</b>${carCasaSvg(E.casa)}<div class="ptsBox"><b>${esc(cs.n)}</b> (${E.casa + 1} de ${CAR.CASAS.length})<br><small>${esc(cs.d)}</small></div>
+    ${nx ? `<button class="msgI wr" data-lj="casa" ${pode(nx.p) ? '' : 'disabled'}><span class="av">🔑</span><span><b>Mudar para: ${esc(nx.n)} · ${fcTxt(nx.p)}</b><span>${esc(nx.d)}${pode(nx.p) ? '' : ' · saldo insuficiente'}</span></span></button>` : '<p class="phS">Você chegou ao topo: a mansão pé na areia é sua.</p>'}`;
+  const sw2 = (lista, pre, preco, tipo) => lista.map(x => { const k = `${pre}:${x.c}`, tem = CAR.temItem(C, k), cor = typeof x.c === 'number' ? '#' + x.c.toString(16).padStart(6, '0') : x.c;
+    return `<button class="msgI wr ${tem ? 'nv ok' : ''}" data-lj="${k}" ${tem || !pode(preco) ? 'disabled' : ''}><span class="av" style="background:${cor}"></span><span><b>${esc(tipo)} ${esc(x.n)}${tem ? ' · sua ✓' : ` · ${fcTxt(preco)}`}</b><span>${tem ? 'Use no app Visual' : pode(preco) ? 'Coleção exclusiva da carreira' : 'Saldo insuficiente'}</span></span></button>`; }).join('');
+  const atual = CAR.comemoracao(C);
+  const com = CAR.COMEMORACOES.map(x => { const tem = x.id === 'punho' || CAR.temItem(C, 'com:' + x.id), on = atual === x.id;
+    return tem ? `<button class="msgI wr ${on ? 'nv ok' : ''}" data-com="${x.id}" ${on ? 'disabled' : ''}><span class="av">${on ? '✅' : '🙌'}</span><span><b>${esc(x.n)}${on ? ' · em uso' : ''}</b><span>${on ? 'Você faz essa ao fechar a partida' : 'Toque para usar'}</span></span></button>`
+      : `<button class="msgI wr" data-lj="com:${x.id}" ${pode(x.p) ? '' : 'disabled'}><span class="av">🙌</span><span><b>${esc(x.n)} · ${fcTxt(x.p)}</b><span>${pode(x.p) ? 'Comprar comemoração' : 'Saldo insuficiente'}</span></span></button>`; }).join('');
+  return `<div class="ptsBox">Saldo: <b>${sal == null ? 'simulação (sem cobrança)' : fcTxt(sal)}</b><br><small>Tudo aqui é só estética: não muda atributos nem resultados.</small></div>${casa}
+    <b style="font-size:15px">Uniformes</b><p class="phS">Depois de comprar, escolha a cor no app Visual.</p><button class="go ghost" id="carVisIr" style="width:100%;margin:0 0 6px;font-size:14px">Abrir o Visual</button><div class="msgL">${sw2(CAR.CAMISAS_EST, 'cam', CAR.PRECO_CAMISA, 'Camisa')}${sw2(CAR.BERMUDAS_EST, 'ber', CAR.PRECO_BERMUDA, 'Bermuda')}</div>
+    <b style="font-size:15px">Comemorações</b><p class="phS">A comemoração escolhida aparece quando você vence a partida.</p><div class="msgL">${com}</div>`;
+}
+function carComprarEstilo(k) {
+  const C2 = JSON.parse(JSON.stringify(PROFILE.car)), r = CAR.comprarEstilo(C2, k, carSaldo()); if (!r.ok) { toast('Estilo', r.err); return; }
+  const P = JSON.parse(JSON.stringify(PROFILE)), key = k === 'casa' ? `carCasa:${C2.seed}-${r.casa}` : `carEst:${C2.seed}-${k}`;
+  if (!carCobra(P, key, r.custo, `Carreira · ${r.nome}`)) return;
+  if (k.startsWith('com:')) CAR.usarComemoracao(C2, k.slice(4));
+  P.car = C2; if (!commitProfile(P)) return; toast(k === 'casa' ? 'Casa nova! 🔑' : 'Comprado', `${r.nome}${r.custo ? ` · −${fcTxt(r.custo)}` : ''}`); carPhone();
+}
+function carUsarCom(id) { const C2 = JSON.parse(JSON.stringify(PROFILE.car)), r = CAR.usarComemoracao(C2, id); if (!r.ok) { toast('Comemoração', r.err); return; } if (!carSaveC(C2)) return; toast('Comemoração', `${r.nome} em uso`); carPhone(); }
 
 /* ---------- 2 Câmeras Broadcast de TV com 2 Cinegrafistas SkinnedMesh PBR operando pan/tilt/foco ao vivo ---------- */
 function initBroadcastCrew() {

@@ -9375,12 +9375,13 @@ const camInp = { touchUI: IS_TOUCH0, mates: [], sd: -1, L: 8, W: 4, athlete: nul
 const athInp = { x: 0, z: 0, vx: 0, vz: 0, jy: 0 };
 const fadeEl = $('fade');
 function saveCam() { try { localStorage.setItem('ftv-cam', JSON.stringify(camSettings)); } catch (e) {} }
+var rsW = 0, rsH = 0; // v77: tamanho real do canvas na tela (no iPhone, logo após girar, innerWidth/innerHeight ainda são os antigos → imagem esticada e borrada)
 function resize() {
-  const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h;
+  const cv = renderer.domElement; const w = cv.clientWidth || innerWidth, h = cv.clientHeight || innerHeight; rsW = w; rsH = h; renderer.setSize(w, h, false); camera.aspect = w / h;
   if (camera.view && camera.view.enabled) Object.assign(camera.view, { fullWidth: w, fullHeight: h, width: w, height: h }); // v13: enquadramento deslocado do laboratório
   camera.updateProjectionMatrix();
 }
-addEventListener('resize', resize); resize();
+addEventListener('resize', resize); addEventListener('orientationchange', () => { setTimeout(resize, 120); setTimeout(resize, 500); }); if (window.visualViewport) visualViewport.addEventListener('resize', resize); resize();
 const camBall = { x: 0, y: 0, z: 0 };
 function updateCamera(dt) {
   camInp.aspect = camera.aspect; camInp.L = S.CFG.L; camInp.W = S.CFG.W;
@@ -10267,6 +10268,7 @@ window.FTV.diagArmar = () => { DIAG.armado = true; };
 function frame(now) {
   if (PROF) { if (PROF.cur) { PROF.cur.total = performance.now() - PROF.t0; if (G && !paused && PROF.frames) PROF.frames.push(PROF.cur); } PROF.t0 = performance.now(); PROF.cur = { steps: 0 }; }
   requestAnimationFrame(frame);
+  { const cv = renderer.domElement; if (cv.clientWidth !== rsW || cv.clientHeight !== rsH) resize(); } // v77: confere todo quadro se o tamanho mudou sem aviso
   const rawMs = now - last; DIAG.raw = rawMs; const dt = Math.min(0.1, rawMs / 1000); last = now;
   if (dt > 0) fpsAvg += (1 / dt - fpsAvg) * 0.05;
   if (dt > 0 && dt < 1) fpsWorst = Math.max(fpsWorst, dt * 1000); // pior quadro da janela (mostrado no contador de FPS)

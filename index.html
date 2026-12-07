@@ -6848,7 +6848,7 @@ function aShortsMat(shortsHex, accHex, num, skinned) {
 
 // rosto humano 512x512 procedural (albedo + bump + roughness) alinhado pixel-a-pixel com sculptProHeadGeo (u=0.5 → x=256 frente)
 function aFaceMat(L0) {
-  const k = `face5_${L0.skin}_${L0.eye}_${L0.brow}_${L0.hair}_${L0.beard}_${L0.hairStyle}`;
+  const k = `face9_${L0.skin}_${L0.eye}_${L0.brow}_${L0.hair}_${L0.beard}_${L0.hairStyle}`;
   if (ATH_MAT[k]) return ATH_MAT[k];
   const W = 512, H = 512;
   const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
@@ -6876,11 +6876,11 @@ function aFaceMat(L0) {
   blush(288, 244, 26, 18, 'rgba(54,24,14,0.22)');
   blush(256, 316, 18, 12, 'rgba(42,18,10,0.26)'); // sombra sob a ponta do nariz
   blush(256, 392, 22, 10, 'rgba(42,18,10,0.20)'); // sulco do queixo
-  blush(188, 332, 24, 32, 'rgba(42,20,12,0.11)'); // cavidade da bochecha (rosto atlético definido)
-  blush(324, 332, 24, 32, 'rgba(42,20,12,0.11)');
+  blush(188, 332, 24, 32, 'rgba(42,20,12,0.06)'); // cavidade da bochecha (v59: mais suave)
+  blush(324, 332, 24, 32, 'rgba(42,20,12,0.06)');
   // v58: contorno masculino (sombra sob a arcada, linha da mandíbula e têmporas)
   blush(224, 228, 30, 9, 'rgba(48,20,10,0.16)'); blush(288, 228, 30, 9, 'rgba(48,20,10,0.16)');
-  blush(176, 372, 26, 40, 'rgba(40,18,10,0.14)'); blush(336, 372, 26, 40, 'rgba(40,18,10,0.14)');
+  blush(176, 380, 22, 34, 'rgba(40,18,10,0.07)'); blush(336, 380, 22, 34, 'rgba(40,18,10,0.07)');
   blush(164, 214, 18, 36, 'rgba(40,18,10,0.10)'); blush(348, 214, 18, 36, 'rgba(40,18,10,0.10)');
   // brilho sutil no topo do nariz, maçãs e centro da testa
   blush(256, 182, 34, 20, 'rgba(255,244,230,0.13)');
@@ -6928,6 +6928,7 @@ function aFaceMat(L0) {
   // OLHOS FÍSISCOS DETALHADOS (alinhados com eyeTh = 0.47π → cy = 241, eyePh = ±0.34 → cx = 256 ± 27.7)
   for (const sgn of [-1, 1]) {
     const ex = 256 + sgn * 28.5, ey = 242;
+    x.save(); x.translate(ex, ey); x.scale(1.38, 1.38); x.translate(-ex, -ey); // v59: olhos maiores e expressivos
     // dobra da pálpebra superior + sombra
     x.strokeStyle = 'rgba(48,22,12,0.52)'; x.lineWidth = 2.0;
     x.beginPath(); x.moveTo(ex - sgn * 15, ey - 5); x.quadraticCurveTo(ex, ey - 13, ex + sgn * 15, ey - 6); x.stroke();
@@ -6968,6 +6969,12 @@ function aFaceMat(L0) {
     // linha escura natural dos cílios superiores
     x.strokeStyle = 'rgba(18,12,10,0.88)'; x.lineWidth = 2.4; x.lineCap = 'round';
     x.beginPath(); x.moveTo(ex - sgn * 14, ey + 0.5); x.quadraticCurveTo(ex - sgn * 2, ey - 9.2, ex + sgn * 14.5, ey - 1.0); x.stroke();
+    x.restore();
+    // v59: sobrancelha grossa e escura (bloco afinando para fora, como na referência)
+    { x.fillStyle = mixHex(L0.brow, 0x120a06, 0.35); x.beginPath();
+      x.moveTo(ex - sgn * 19, ey - 20); x.quadraticCurveTo(ex + sgn * 2, ey - 35, ex + sgn * 23, ey - 27);
+      x.quadraticCurveTo(ex + sgn * 4, ey - 21, ex - sgn * 19, ey - 11); x.closePath(); x.fill();
+      bx.fillStyle = 'rgba(200,200,200,0.5)'; bx.beginPath(); bx.moveTo(ex - sgn * 17, ey - 19); bx.quadraticCurveTo(ex + sgn * 2, ey - 31, ex + sgn * 21, ey - 25); bx.quadraticCurveTo(ex + sgn * 4, ey - 22, ex - sgn * 17, ey - 12); bx.closePath(); bx.fill(); }
 
     // SOBRANCELHAS COM FIOS INDIVIDUAIS (natural, expressivo, nada de bloco plástico!)
     for (let i = 0; i < 70; i++) { // v58: sobrancelhas mais cheias
@@ -7329,7 +7336,7 @@ function buildSkinnedShortsGeo(bw) {
 // 4) CABEÇA HUMANA ANATOMICAMENTE ESCULPIDA (48×36) — proporção adulta realista (~1:7.5 igual atleta da foto!)
 const HEAD_R = [0.097, 0.118, 0.108];
 function sculptProHeadGeo() {
-  return aGeo('proHead6', () => {
+  return aGeo('proHead7', () => {
     const cols = 48, rows = 36, pos = [], uvs = [], idx = [];
     const gauss = (a, b, s) => { const d = (a - b) / s; return Math.exp(-d * d); };
     for (let i = 0; i <= rows; i++) {
@@ -7342,7 +7349,7 @@ function sculptProHeadGeo() {
         // mandíbula masculina e queixo definido na metade inferior
         if (th > Math.PI * 0.54) {
           const t = Math.min(1, (th - Math.PI * 0.54) / (Math.PI * 0.40));
-          rx *= 1 - t * 0.19 * (1 - 0.35 * gauss(aph, 0.95, 0.35)); // ângulo da mandíbula marcado (v58: mais larga, rosto masculino)
+          rx *= 1 - t * 0.15 * (1 - 0.5 * gauss(aph, 0.95, 0.35)); // v59: mandíbula larga e quadrada (referência do Luiz)
           if (cp > 0) rz *= 1 + t * 0.07 * (1 - t * 0.45);
         }
         // crânio posterior (occipital) levemente mais cheio
@@ -7356,7 +7363,7 @@ function sculptProHeadGeo() {
         if (cp > 0.15) {
           // arcada supraorbital (sobrancelhas)
           const brow = gauss(th, 0.40 * Math.PI, 0.055 * Math.PI) * gauss(aph, 0.30, 0.32);
-          z += brow * 0.0105; // v58: arcada mais marcada
+          z += brow * 0.013; // v59: arcada forte
           // órbitas oculares recuadas + leve volume do globo ocular sob as pálpebras
           const orbit = gauss(th, 0.47 * Math.PI, 0.052 * Math.PI) * gauss(aph, 0.34, 0.19);
           const eyeball = gauss(th, 0.472 * Math.PI, 0.024 * Math.PI) * gauss(aph, 0.34, 0.10);
@@ -7366,12 +7373,12 @@ function sculptProHeadGeo() {
           const bridge = gauss(ph, 0, 0.085) * (th > 0.44 * Math.PI && th < 0.60 * Math.PI ? Math.sin(((th - 0.44 * Math.PI) / (0.16 * Math.PI)) * Math.PI * 0.82) : 0);
           const tip = gauss(th, 0.595 * Math.PI, 0.036 * Math.PI) * gauss(ph, 0, 0.105);
           const alae = gauss(th, 0.605 * Math.PI, 0.026 * Math.PI) * gauss(aph, 0.125, 0.065);
-          z += bridge * 0.017 + tip * 0.021 + alae * 0.008;
+          z += bridge * 0.024 + tip * 0.027 + alae * 0.010; // v59: nariz mais marcado
           y -= tip * 0.004;
           // maçãs do rosto (arco zigomático) e leve cavidade atlética abaixo
           const cheek = gauss(th, 0.555 * Math.PI, 0.055 * Math.PI) * gauss(aph, 0.54, 0.24);
           const hollow = gauss(th, 0.665 * Math.PI, 0.06 * Math.PI) * gauss(aph, 0.58, 0.20);
-          z += cheek * 0.007 - hollow * 0.004;
+          z += cheek * 0.0095 - hollow * 0.0055; // v59: maçãs e cavidade mais definidas
           x += Math.sign(sp) * (cheek * 0.0045 - hollow * 0.003);
           // lábios 3D (superior + sulco da boca + inferior)
           const uLip = gauss(th, 0.695 * Math.PI, 0.019 * Math.PI) * gauss(ph, 0, 0.20);
@@ -7381,7 +7388,7 @@ function sculptProHeadGeo() {
           // sulco mentolabial + projeção firme do queixo
           const ment = gauss(th, 0.785 * Math.PI, 0.024 * Math.PI) * gauss(ph, 0, 0.22);
           const chin = gauss(th, 0.845 * Math.PI, 0.048 * Math.PI) * gauss(ph, 0, 0.24);
-          z += chin * 0.010 - ment * 0.005;
+          z += chin * 0.013 - ment * 0.006; // v59: queixo firme
         }
         pos.push(x, y + 0.109, z);
         uvs.push(u, v);
@@ -7402,7 +7409,7 @@ function sculptProHeadGeo() {
     const parts = [{ g: headG, m: new THREE.Matrix4() }];
     for (const sx of [-1, 1]) {
       const ear = new THREE.SphereGeometry(1, 12, 10);
-      ear.scale(0.011, 0.026, 0.017);
+      ear.scale(0.014, 0.033, 0.021); // v59: orelhas maiores e aparentes
       // marca leve concavidade na concha externa
       const ep = ear.attributes.position, euv = ear.attributes.uv;
       for (let k = 0; k < ep.count; k++) {
@@ -7479,7 +7486,7 @@ function braidParts(pts, r, n, out) { const g = aSph(r, r * 1.25, r, 8, 6); for 
 const HL_D = { f: 0.96, s: 1.36, b: 2.02 };
 const HAIR_P = {
   careca: { T: 0.004 }, raspado: { T: 0.025, hl: { f: 0.94, s: 1.36, b: 1.98 } },
-  curto: { T: 0.065, taper: 0.45, fade: 0.6, hl: { f: 0.8, s: 1.42, b: 2.1 }, lump: 0.016 }, // v58: menos capacete (mais fino, degradê leve, volume irregular) degrade: { T: 0.085, taper: 0.8, fade: 1, hl: { f: 0.98, s: 1.85, b: 2.6 }, lump: 0.008 },
+  curto: { T: 0.05, taper: 0.45, fade: 0.6, hl: { f: 0.86, s: 1.45, b: 2.1 }, lump: 0.012 }, // v58: menos capacete (mais fino, degradê leve, volume irregular) degrade: { T: 0.085, taper: 0.8, fade: 1, hl: { f: 0.98, s: 1.85, b: 2.6 }, lump: 0.008 },
   texturizado: { T: 0.11, taper: 0.3, hl: { f: 1.06, s: 1.4, b: 2.0 }, lump: 0.028 },
   slick: { T: 0.095, taper: 0.8, fade: 1, hl: { f: 0.92, s: 1.85, b: 2.6 }, bumps: [{ th: 0.5, ph: 0, w: 0.55, h: 0.07 }] },
   pompadour: { T: 0.095, taper: 0.8, fade: 1, hl: { f: 0.98, s: 1.85, b: 2.6 }, bumps: [{ th: 0.6, ph: 0, w: 0.46, h: 0.27 }, { th: 0.3, ph: 0, w: 0.5, h: 0.06 }], lump: 0.006 },
@@ -7597,8 +7604,17 @@ const ATH_LOOK = {
   otavio:  { skin: 0xd9a273, hair: 0xd8b25a, hairStyle: 'texturizado', beard: 'nenhuma',    brow: 0xa07a3a, eye: 0x4a6f9a, build: 0.94, num: 16 },
 };
 
+// v59: mecha espetada facetada (cone achatado de 5 lados, curvado na ponta) — raiz em y=0, ponta em y=len
+function spikeLockGeo(len, wid, thk, bend) {
+  return aGeo(`spike_${len}_${wid}_${thk}_${bend}`, () => {
+    let g = new THREE.ConeGeometry(wid, len, 5, 3, false); g.translate(0, len / 2, 0);
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) { const y = p.getY(i), t = Math.max(0, y / len); p.setXYZ(i, p.getX(i) + bend * t * t, y, p.getZ(i) * (thk / wid)); }
+    g = g.toNonIndexed(); g.computeVertexNormals(); return g; // normais por face: visual facetado como na referência
+  });
+}
 function buildHairGeo(hs, beard, hasBone) {
-  const key = ['h8', hs, beard, hasBone ? 'b' : ''].join('_');
+  const key = ['h13', hs, beard, hasBone ? 'b' : ''].join('_');
   if (HEAD_GEO[key]) return HEAD_GEO[key];
   const H_ = [], HC = HEAD_C, Z = [0, 0, 0], PR = HAIR_P[hs] || HAIR_P.curto;
   const shell = (nm, o) => H_.push({ g: aGeo('hc8_' + nm, () => hairCap(o)), p: HC });
@@ -7627,6 +7643,18 @@ function buildHairGeo(hs, beard, hasBone) {
       const b = hairSurf(v, 'dreads', -0.004), p0 = [HC[0] + b[0], HC[1] + b[1], HC[2] + b[2]], L = 0.15 + rnd(idx, 0.07), ox = v.x * 0.045, oz = v.z * 0.045;
       H_.push({ g: hairTube([p0, [p0[0] + ox * 0.9, p0[1] + 0.018, p0[2] + oz * 0.9], [p0[0] + ox * 1.5, p0[1] - L * 0.35, p0[2] + oz * 1.5], [p0[0] + ox * 1.5, p0[1] - L, p0[2] + oz * 1.4]], 0.0095, 0.0055, 8, 6), p: Z });
     });
+  } else if (hs === 'curto') { // v59: mechas grossas, espetadas e jogadas para o lado (referência do Luiz), sobre uma base fina
+    shell('curto', PR);
+    const up = new THREE.Vector3(0, 1, 0), Xb = new THREE.Vector3(), Yb = new THREE.Vector3(), Zb = new THREE.Vector3(), Mb = new THREE.Matrix4(), Eb = new THREE.Euler();
+    hairDirs(120, PR.hl, 0.22).forEach((v, idx) => {
+      if (v.y < 0.12 || (hasBone && underBone(v))) return;
+      const fr = v.z > 0.42, sv = fr ? new THREE.Vector3(-0.45, 0.35, 0.75) : new THREE.Vector3(0.45, 0.62, -0.28);
+      const tg = sv.clone().sub(v.clone().multiplyScalar(sv.dot(v))).normalize(); Yb.copy(tg).add(v.clone().multiplyScalar(fr ? 0.3 : v.y > 0.62 ? 0.68 : 0.48)).normalize(); // deitada sobre o couro, levantando um pouco
+      const sw = new THREE.Vector3(fr ? -1 : 1, 0, fr ? 0.2 : -0.6); Xb.copy(sw).sub(Yb.clone().multiplyScalar(sw.dot(Yb))).normalize(); Zb.crossVectors(Xb, Yb);
+      Mb.makeBasis(Xb, Yb, Zb); Eb.setFromRotationMatrix(Mb);
+      const L = (fr ? 0.065 : v.y > 0.62 ? 0.062 : 0.05) + rnd(idx, 0.026), W = 0.034 + rnd(idx + 7, 0.012); // v59: mais volume no alto da cabeça
+      H_.push({ g: spikeLockGeo(Math.round(L * 1000) / 1000, Math.round(W * 1000) / 1000, 0.014, fr ? -0.01 : 0.008), p: hDir([v.x, v.y, v.z], 0.02), r: [Eb.x, Eb.y, Eb.z] });
+    });
   } else if (hs === 'moicano') {
     shell('moi', PR);
   } else {
@@ -7650,7 +7678,7 @@ function buildHairGeo(hs, beard, hasBone) {
       });
     }
   }
-  if (beard === 'cheia') H_.push({ g: aSph(0.072, 0.044, 0.077, 20, 12), p: [0, 0.034, 0.024] });
+  // v59: barba cheia só desenhada na pele (o volume 3D antigo parecia uma bolha no queixo)
   if (!H_.length) H_.push({ g: aSph(0.001, 0.001, 0.001, 4, 3), p: HC });
   return (HEAD_GEO[key] = mergeParts(H_));
 }

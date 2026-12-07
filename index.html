@@ -45,6 +45,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d5e7a;font:16px/1.45
 body.fluSemHud .hud,body.fluSemHud .pill,body.fluSemHud #feed,body.fluSemHud #btns,body.fluSemHud #menuBtn,body.fluSemHud #fpsEl,body.fluSemHud #ctl,body.fluSemHud #joyHint,body.fluSemHud #joyBase,body.fluSemHud #bB,body.fluSemHud #shkHud{display:none!important}body.fluSemSombra *{box-shadow:none!important;text-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 body:not(.dev) .devOnly{display:none!important}body:not(.dev) .dock{grid-template-columns:repeat(4,1fr)}
 #btns button{opacity:.8}#btns button:active,#btns button.on{opacity:1} /* v81: botões um pouco transparentes: dá para ver a linha e o atleta embaixo */
+body.noShark #bS,body.noShark #shkHud{display:none!important}
 #joy{position:fixed;left:0;bottom:0;width:45vw;height:60vh;z-index:4;touch-action:none}
 #joyBase{position:fixed;width:120px;height:120px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(16,32,43,.25);display:none;pointer-events:none;z-index:4}
 #joyKnob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.8)}
@@ -519,7 +520,7 @@ body{font-variant-numeric:tabular-nums}
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v88</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v89</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -9094,6 +9095,10 @@ let joy = { x: 0, y: 0, id: null, ox: 0, oy: 0 };
 const isTouch = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
 if (!isTouch) document.body.classList.add('kb');
 let G = null, human = null;
+function sharkBtnSync() { // v89 (pedido do Luiz): o botão SHARK só aparece se o seu atleta sabe dar shark e a categoria permite (na carreira aparece quando você aprende)
+  const ok = !!(G && human && S.canShark(human.s) && (!G.cat || G.cat.shark));
+  document.body.classList.toggle('noShark', !!G && !ok);
+}
 function doPress(btn) { if (!G) return; if (AC && AC.state === 'suspended') AC.resume(); S.press(G, btn); }
 addEventListener('keydown', e => {
   if (e.repeat) return; keys[e.code] = true;
@@ -9243,7 +9248,7 @@ function startGame(ov) { // ov (Circuito): { ids, cat, sets, circ }
   CROWD.fama(G.circ && G.circ.car && PROFILE.car ? CAR.famaFator(PROFILE.car) : 1); // carreira: arquibancada mais cheia com a fama
   { const E = G.circ && CIRC.ETAPAS[G.circ.e]; AMB.set(E ? E.hora : 'tarde'); BAN.draw(E ? (E.dobro ? `${E.nome} · ${E.praia}` : E.nome) : null); } // C5: horário e faixas da etapa
   matchCounted = false; lastMatchResult = null; matchTotalPts = 0; mpKey = ''; DIVE_BIRD.reset(); refAnim.whistleT = 0; refAnim.prevState = '';
-  human = G.players[0];
+  human = G.players[0]; sharkBtnSync();
   MT = newTracker();
   const nm = (a, b) => innerWidth < 600 ? `${a.nome[0]}. / ${b.nome[0]}.` : `${a.nome.split(' ')[0]} / ${b.nome.split(' ')[0]}`;
   $('nA').textContent = nm(G.players[0], G.players[1]); $('nB').textContent = nm(G.players[2], G.players[3]);
@@ -9529,6 +9534,8 @@ window.FTV.blockInfo = () => (G ? S.blockInfo(G) : null); // MISSÃO 05: diagnó
 window.FTV._g = () => G; // testes automatizados
 window.FTV._sc = () => ({ scene, renderer, GFX, camera });
 window.FTV._feed = t => feed(t);
+window.FTV._start = ov => startGame(ov);
+window.FTV._shkSync = () => sharkBtnSync();
 window.FTV.loginCam = on => { LOGINCAM.on = !!on; if (on) LOGINCAM.t = 0; else { camera.fov = camState.fov; camera.updateProjectionMatrix(); } };
 window.FTV._sand = { sand, sandMat, sandMatLeve, U: SAND_LEVE_U, sync: () => sandLeveSync(), phys: () => athPhysSync() }; // v79: inventário da cena (testes)
 window.FTV._car = () => ({ S, CAR }); // testes automatizados (K7)
@@ -9799,7 +9806,7 @@ function showCard(html, buttons) {
 function buildDrillGame(ids, assist, court, leve) {
   endSession();
   G = S.createGame({ ids, human: 0, assist, leve: !!leve, setsToWin: 1, court });
-  human = G.players[0];
+  human = G.players[0]; sharkBtnSync();
   models.forEach(m => scene.remove(m.root));
   models = G.players.map((p, i) => { const m = makeAthlete(teamColor(p.team), p.r.cor, 0, ATH_LOOK[p.r.id] || p.r.look, teamVis(p)); scene.add(m.root); return m; }); athPhysSync();
   buildCourt(S.CFG.L, S.CFG.W); camState = CAM.create(); warmUp(); HUDC.key = ''; serveShown = null; shkKey = ''; $('shkHud').classList.remove('on');
@@ -10017,7 +10024,7 @@ function startLab() {
   const ids = [LAB.ath, ...S.ROSTER.map(a => a.id).filter(i => i !== LAB.ath).slice(0, 3)];
   labG = S.createGame({ ids, human: -1, assist: true, setsToWin: 1, court: '16x8', cat: LAB.cat });
   S.trainingInit(labG); for (const p of labG.players.slice(1)) { S.park(labG, p, true); S.placeAt(p, p.park.x, p.park.z); }
-  G = labG; human = labG.players[0];
+  G = labG; human = labG.players[0]; sharkBtnSync();
   models.forEach(m => scene.remove(m.root));
   models = labG.players.map((p, i) => { const m = makeAthlete(teamColor(p.team), p.r.cor, 0, ATH_LOOK[p.r.id] || p.r.look, teamVis(p)); scene.add(m.root); m.root.visible = i === 0; return m; });
   buildCourt(S.CFG.L, S.CFG.W); camState = CAM.create();

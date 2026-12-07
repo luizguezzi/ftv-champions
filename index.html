@@ -243,7 +243,19 @@ body.lab :is(#shkHud,.hud,.pill,#btns,#joy,#joyHint,#ctl,#menuBtn,#bB,#feed,#toa
 .dock{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}.dock button{display:flex;flex-direction:column;align-items:center;gap:5px;border:0;background:rgba(255,255,255,.07);border-radius:14px;padding:10px 4px 8px;color:#fff;font:600 12px Barlow,sans-serif;cursor:pointer}.dock .ic{width:26px;height:26px;color:#ffd23f}.dock button:active,.mc:active{transform:scale(.97)}
 @media (pointer:coarse) and (max-height:520px){.logo{margin:0 0 6px}.logo b{font-size:38px}.logo em{font-size:20px}.logo .ball{width:36px;height:36px}.hero{min-height:150px}.hero b{font-size:44px}.hduo img{height:140px}.mc{min-height:60px;padding:9px}.hbar{margin-bottom:2px}}
 @media (max-width:420px){.hduo img{height:140px;margin-left:-40px}.hduo{margin-right:40px}.hero b{font-size:48px}}
-#login{z-index:60;display:none;background:radial-gradient(100% 70% at 50% 0%,rgba(255,170,70,.35),transparent 60%),linear-gradient(180deg,#0d5e7a,#0b2633)}#login.show{display:block}
+body:has(#login.show) .ov:not(#login){visibility:hidden!important}
+#login.ov{zoom:1!important} /* v82: a tela de entrada calcula o tamanho pela tela real (o zoom dos menus no PC estourava a altura) */
+#login{z-index:60;display:none;background:linear-gradient(180deg,rgba(6,22,34,.42) 0%,rgba(6,22,34,0) 18%,rgba(6,22,34,0) 52%,rgba(6,20,30,.72) 74%,rgba(5,16,24,.94) 100%)}#login.show{display:block} /* v82: a praia 3D de verdade aparece atrás (câmera de cinema) */
+#login .lg{max-width:460px;min-height:calc(100dvh - 60px);display:flex;flex-direction:column;padding-top:max(2vh,6px)}
+#login .logo.big{margin:0;filter:drop-shadow(0 3px 10px rgba(0,0,0,.45))}#login .logo.big .ball{width:52px;height:52px}#login .logo.big b{font-size:58px}#login .logo.big em{font-size:28px}
+.lHero{position:relative;flex:1;min-height:36vh;margin:0 -14px}.lHero canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#login .lcard{background:rgba(8,26,38,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-color:rgba(255,255,255,.18);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#lBack{padding:16px 18px 12px}#lBack #lHello{font:800 30px/1.05 'Barlow Condensed',sans-serif;margin:0 0 10px}
+.lInfo{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 4px}.lInfo span{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);border-radius:99px;padding:5px 12px;font:700 14px Barlow,sans-serif}.lInfo span.fc{background:#ffd23f;color:#10202b;border-color:#ffd23f}.lInfo span.fc i{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3b0,#e0a11b);border:1.5px solid #b07a0e;display:inline-block}
+#lEnter{min-height:62px;font-size:28px;box-shadow:0 8px 24px rgba(255,106,42,.45)}
+.lWhere{font-size:12px!important;opacity:.6;margin:10px 0 0}
+@media (min-width:900px) and (min-height:521px) and (orientation:landscape){#login .lg{max-width:1180px;height:calc(100dvh - 60px);min-height:0;display:grid;grid-template-columns:1.15fr 1fr;grid-template-rows:1fr auto auto 1fr;grid-template-areas:"hero ." "hero logo" "hero card" "hero .";column-gap:40px;align-items:center}#login .logo.big{grid-area:logo;margin-bottom:14px}.lHero{grid-area:hero;height:calc(100dvh - 90px);min-height:0;margin:0;align-self:center}#login .lcard{grid-area:card;max-width:440px;width:100%;justify-self:center}} /* v82: PC também */
+@media (orientation:landscape) and (max-height:520px){#login .lg{max-width:900px;min-height:calc(100dvh - 40px);display:grid;grid-template-columns:1.1fr 1fr;grid-template-rows:auto 1fr;grid-template-areas:"hero logo" "hero card";column-gap:18px;align-items:center}#login .logo.big{grid-area:logo}.lHero{grid-area:hero;height:calc(100dvh - 50px);min-height:0;margin:0;align-self:center}#login .lcard{grid-area:card;align-self:start}#login .logo.big .ball{width:40px;height:40px}#login .logo.big b{font-size:44px}#login .logo.big em{font-size:22px}#lEnter{min-height:52px;font-size:24px}}
 .lg{max-width:420px;margin:0 auto;padding-top:max(4vh,10px);text-align:center}.tag2{margin:0 0 14px;opacity:.85}
 .lcard{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:18px;padding:16px;text-align:left}.lcard>b{display:block;font:800 26px 'Barlow Condensed',sans-serif;margin-bottom:6px}#lBack{text-align:center}
 .lcard label{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.75;margin:10px 0 4px}.lcard input{width:100%;box-sizing:border-box;font:600 18px Barlow,sans-serif;padding:10px 12px;border-radius:12px;border:2px solid rgba(255,255,255,.3);background:rgba(0,0,0,.2);color:#fff;-webkit-user-select:text;user-select:text}
@@ -602,6 +614,7 @@ body{font-variant-numeric:tabular-nums}
 </div></div>
 <div class="ov" id="login"><div class="lg">
   <div class="logo big"><svg class="ball" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#fff8e6" stroke="#10202b" stroke-width="2.5"/><path d="M20 2c-5 6-6 12-3 18s3 12-2 18M3 15c7 2 13 1 17-3s10-6 17-4M4 27c6-3 12-3 17 1s11 4 16 1" fill="none" stroke="#ff6a2a" stroke-width="2.4" stroke-linecap="round"/></svg><span class="lt"><b>FTV</b><em>CHAMPIONS</em></span></div>
+  <div class="lHero" id="lHeroW"><canvas id="lHero" aria-hidden="true"></canvas></div>
   <div class="lcard" id="lNew">
     <b>Criar sua conta</b>
     <label for="lName">Nome de jogador</label><input id="lName" maxlength="16" autocomplete="nickname" placeholder="Ex.: Luiz FTV">
@@ -611,10 +624,11 @@ body{font-variant-numeric:tabular-nums}
     <button class="lnk" id="lImport">Já tenho um backup · importar</button>
   </div>
   <div class="lcard" id="lBack" style="display:none">
-    <span id="lAv" class="hav big"></span>
+    <span id="lAv" class="hav big" style="display:none"></span>
     <b id="lHello">Bem-vindo de volta</b>
-    <p class="note" id="lWhere2"></p>
+    <div class="lInfo" id="lInfo"></div>
     <button class="go" id="lEnter">Entrar</button>
+    <p class="note lWhere" id="lWhere2"></p>
   </div>
 </div></div>
 <div class="ov" id="pauseOv"><div class="wrap" style="max-width:560px;padding-top:6vh">
@@ -9456,12 +9470,21 @@ function updateCamera(dt) {
     camInp.servePrep = (camInp.humanServing && !G.serve.charging && !G.serve.kick && !G.serve.lab) ? Math.max(0, 1 - G.serve.t / 2.35) : 0;
   } else { camInp.mates.length = 0; camInp.athlete = null; camInp.ball = null; camInp.state = 'menu'; camInp.humanServing = false; camInp.bvx = 0; camInp.servePrep = 0; }
   CAM.update(camState, camSettings, camInp, dt);
+  if (LOGINCAM.on && !G) { // v82: tela de entrada — câmera de cinema passeando devagar pela praia (a quadra, a rede e o mar ao fundo)
+    LOGINCAM.t += dt; const t = LOGINCAM.t, P = LOGINCAM.P;
+    camera.position.set(P.x + Math.sin(t * P.w) * P.ax, P.y + Math.sin(t * P.w * 0.7) * 0.25, P.z + Math.cos(t * P.w) * P.az);
+    camera.lookAt(P.lx + Math.sin(t * P.w * 0.8) * 1.2, P.ly, P.lz);
+    if (Math.abs(camera.fov - P.fov) > 0.01) { camera.fov = P.fov; camera.updateProjectionMatrix(); }
+    { const fo = 0; if (fadeEl._o !== fo) { fadeEl._o = fo; fadeEl.style.opacity = fo; } }
+    return;
+  }
   camera.position.set(camState.pos.x, camState.pos.y, camState.pos.z);
   camera.lookAt(camState.look.x, camState.look.y, camState.look.z);
   if (Math.abs(camera.fov - camState.fov) > 0.01) { camera.fov = camState.fov; camera.updateProjectionMatrix(); }
   { const fo = Math.round(camState.fade * 100) / 100; if (fadeEl._o !== fo) { fadeEl._o = fo; fadeEl.style.opacity = fo; } }
   if (DEBUG) debugCam();
 }
+const LOGINCAM = { on: false, t: 0, P: { x: 4.5, y: 1.9, z: 7.5, ax: 5.5, az: 1.2, w: 0.045, lx: -2, ly: 1.6, lz: -26, fov: 52 } };
 function setCamMode(m, announce) {
   camSettings.mode = m; camSettings = CAM.sanitize(camSettings); saveCam(); syncCamUI();
   if (announce) toast('Câmera', CAM.MODES[m].nome);
@@ -9496,6 +9519,7 @@ window.FTV.blockInfo = () => (G ? S.blockInfo(G) : null); // MISSÃO 05: diagnó
 window.FTV._g = () => G; // testes automatizados
 window.FTV._sc = () => ({ scene, renderer, GFX, camera });
 window.FTV._feed = t => feed(t);
+window.FTV.loginCam = on => { LOGINCAM.on = !!on; if (on) LOGINCAM.t = 0; else { camera.fov = camState.fov; camera.updateProjectionMatrix(); } };
 window.FTV._sand = { sand, sandMat, sandMatLeve, U: SAND_LEVE_U, sync: () => sandLeveSync(), phys: () => athPhysSync() }; // v79: inventário da cena (testes)
 window.FTV._car = () => ({ S, CAR }); // testes automatizados (K7)
 window.FTV.spawnBird = p => DIVE_BIRD.spawn(p);
@@ -10728,12 +10752,78 @@ $('helpClose').onclick = () => $('helpOv').classList.remove('show');
 const AUTOMATED = !!navigator.webdriver && !window.__FTV_LOGIN_TEST; // testes automáticos pulam a entrada
 let lAthSel = 'nando';
 function whereText() { return STORE.estado === 'conta' || STORE.remote ? 'Conectado à sua conta Claude: o progresso fica salvo na conta e acompanha você em outros aparelhos.' : 'Sem login no Claude, o progresso fica salvo neste aparelho (dá para levar para outro com o backup em Configurações).'; }
+/* v82 — TELA DE ENTRADA nova (pedido do Luiz: "parece simples demais"): a praia 3D de verdade ao fundo com câmera de cinema
+   e o seu atleta grande, vivo (respira, olha em volta, segura a bola), com luz de fim de tarde. */
+const LG_PV = { ren: null, sc: null, cam: null, m: null, ball: null, key: '', raf: 0, cv: null, t0: 0, last: 0, w: 0, h: 0 };
+function lgStop() { if (LG_PV.raf) cancelAnimationFrame(LG_PV.raf); if (LG_PV.ren) { LG_PV.ren.dispose(); try { LG_PV.ren.forceContextLoss(); } catch (_) {} } Object.assign(LG_PV, { ren: null, sc: null, cam: null, m: null, ball: null, key: '', raf: 0, cv: null, w: 0, h: 0 }); try { window.FTV.loginCam(false); } catch (_) {} }
+function lgAparencia() {
+  const C = PROFILE.car;
+  if (PROFILE.nome && C && C.eu) return cnAparencia(C, 'eu', 'eu');
+  const id = PROFILE.nome ? PROFILE.sel.me : lAthSel, b = S.athById(id) || {};
+  return { look: (typeof ATH_LOOK !== 'undefined' && ATH_LOOK[id]) || b.look, vis: { modelo: 'camiseta', bermuda: '#1f2a3a', accCor: '#f4f4f4', acc: {} }, cor: 0x2c7be8 };
+}
+function lgHero() {
+  const cv = $('lHero'); if (!cv || AUTOMATED_LG()) return;
+  try {
+    if (LG_PV.cv !== cv) { lgStop(); LG_PV.cv = cv; }
+    if (!LG_PV.ren) {
+      const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance' });
+      r.outputEncoding = THREE.sRGBEncoding; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.08;
+      const sc = new THREE.Scene(); sc.environment = cnEnvMap(r);
+      sc.add(new THREE.HemisphereLight(0xffe2c4, 0xc79a6e, 0.75));
+      const key = new THREE.DirectionalLight(0xffcf96, 1.55); key.position.set(-2.2, 2.6, 2.6); sc.add(key); // sol de fim de tarde
+      const rimW = new THREE.DirectionalLight(0xffb070, 1.1); rimW.position.set(-2.6, 2.0, -2.4); sc.add(rimW); // contorno quente
+      const rimC = new THREE.DirectionalLight(0xbfe3ff, 0.75); rimC.position.set(2.6, 2.2, -2.0); sc.add(rimC); // contorno frio
+      const sh = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.7), new THREE.MeshBasicMaterial({ map: cnBlob(), transparent: true, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.y = 0.005; sc.add(sh);
+      Object.assign(LG_PV, { ren: r, sc, cam: new THREE.PerspectiveCamera(28, 1, 0.05, 40), t0: performance.now() });
+    }
+    const A = lgAparencia(), k = JSON.stringify([A.look, A.vis, A.cor]);
+    if (k !== LG_PV.key) {
+      if (LG_PV.m) LG_PV.sc.remove(LG_PV.m.root);
+      const m = cnModelo(A); m.root.rotation.y = -0.32; LG_PV.sc.add(m.root); LG_PV.m = m; LG_PV.key = k;
+      const b = new THREE.Mesh(ballGeo(), ballMesh.material); b.position.set(0, -0.13, 0.1); m.rw.add(b); LG_PV.ball = b; // bola na mão, encostada no quadril
+    }
+    lgTam(); try { window.FTV.loginCam(true); } catch (_) {}
+    if (!LG_PV.raf) LG_PV.raf = requestAnimationFrame(lgLoop);
+  } catch (e) { /* sem WebGL: a tela de entrada fica só com o texto */ }
+}
+function AUTOMATED_LG() { return false; }
+function lgTam() {
+  const cv = LG_PV.cv, w = cv.clientWidth || 300, h = cv.clientHeight || 400; if (w === LG_PV.w && h === LG_PV.h) return; LG_PV.w = w; LG_PV.h = h;
+  LG_PV.ren.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); LG_PV.ren.setSize(w, h, false);
+  const cam = LG_PV.cam, asp = w / h; cam.aspect = asp;
+  const vis = 2.12, dist = vis / 2 / Math.tan(cam.fov * Math.PI / 360) / Math.min(1, asp / 0.55); // corpo inteiro com folga, em qualquer formato
+  cam.position.set(0.05, 0.78, dist); cam.lookAt(0, 0.93, 0); cam.updateProjectionMatrix();
+}
+function lgPose(m, t) { // parado, confiante: respira, troca o peso de perna, olha em volta; bola presa na mão direita
+  const s = Math.sin, br = s(t * 1.6), sw = s(t * 0.45);
+  m.body.position.y = 0.005 * br; m.body.position.x = 0.012 * sw;
+  m.torso.rotation.set(0.02 * br, 0.05 * s(t * 0.3), -0.015 * sw);
+  m.head.rotation.x = -0.04 + 0.03 * s(t * 0.7); m.head.rotation.y = 0.28 * s(t * 0.22) + 0.06 * s(t * 0.9);
+  m.ra.rotation.set(-0.06 + 0.02 * br, 0.3, -0.2); m.re.rotation.set(-1.3 + 0.03 * s(t * 0.8), 0, 0); m.rw.rotation.set(0, 0, 0); // segura a bola na frente da cintura
+  m.la.rotation.set(0.05 + 0.02 * br, 0, 0.12); m.le.rotation.set(-0.25, 0, 0);
+  m.lh.rotation.set(0, 0, 0.05 + 0.02 * sw); m.rh.rotation.set(0, 0, -0.05 + 0.02 * sw); m.lk.rotation.x = 0.04 + 0.03 * Math.max(0, sw); m.rk.rotation.x = 0.04 + 0.03 * Math.max(0, -sw);
+}
+function lgLoop(now) {
+  LG_PV.raf = 0; if (!LG_PV.ren || !LG_PV.m || !$('login').classList.contains('show')) { lgStop(); return; }
+  LG_PV.raf = requestAnimationFrame(lgLoop);
+  if (document.hidden || now - LG_PV.last < 33) return; LG_PV.last = now;
+  lgTam(); lgPose(LG_PV.m, (now - LG_PV.t0) / 1000); if (window.__LG_POSE) window.__LG_POSE(LG_PV.m, LG_PV.ball); LG_PV.ren.render(LG_PV.sc, LG_PV.cam);
+}
+window.FTV.lg = () => ({ on: !!LG_PV.ren, cam: LG_PV.cam && LG_PV.cam.position.toArray() });
+function lgInfo() {
+  const C = PROFILE.car, coins = (PROFILE.coins || 0).toLocaleString('pt-BR');
+  const bits = [`<span class="fc"><i></i>${coins} FC</span>`];
+  if (C && C.eu) bits.push(`<span>${esc(carNome(C.eu))} · ${esc(carCatNome(C.cat))} · Over ${CAR.overall(C.eu.s)}</span>`);
+  else { const a = S.athById(PROFILE.sel.me); if (a) bits.push(`<span>${esc(a.nome.split(' ')[0])}</span>`); }
+  return bits.join('');
+}
 function showLogin() {
   const has = !!PROFILE.nome;
   $('lNew').style.display = has ? 'none' : ''; $('lBack').style.display = has ? '' : 'none';
-  if (has) { $('lHello').textContent = `Bem-vindo de volta, ${PROFILE.nome}!`; const hu = portrait(PROFILE.sel.me); $('lAv').innerHTML = hu ? `<img src="${hu}" alt="">` : ''; $('lWhere2').textContent = whereText(); }
+  if (has) { $('lInfo').innerHTML = lgInfo(); $('lHello').textContent = `Bem-vindo de volta, ${PROFILE.nome}!`; const hu = portrait(PROFILE.sel.me); $('lAv').innerHTML = hu ? `<img src="${hu}" alt="">` : ''; $('lWhere2').textContent = whereText(); }
   else { $('lAth').innerHTML = PROG.FREE.map(id => `<button data-id="${id}" class="${id === lAthSel ? 'on' : ''}">${avatarHtml(id)}${esc(S.ROSTER.find(a => a.id === id).nome.split(' ')[0])}</button>`).join(''); $('lWhere').textContent = whereText(); }
-  $('login').classList.add('show');
+  $('login').classList.add('show'); requestAnimationFrame(lgHero);
 }
 $('lAth').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; lAthSel = b.dataset.id; showLogin(); });
 $('lCreate').onclick = () => {
@@ -10742,10 +10832,10 @@ $('lCreate').onclick = () => {
   const P = JSON.parse(JSON.stringify(PROFILE)); P.nome = nome.slice(0, 16);
   P.sel = { me: lAthSel, par: lAthSel === 'juca' ? 'nando' : 'juca' };
   if (!commitProfile(P)) return;
-  pick = [PROFILE.sel.me, PROFILE.sel.par]; $('login').classList.remove('show'); openMenu('home');
+  pick = [PROFILE.sel.me, PROFILE.sel.par]; $('login').classList.remove('show'); lgStop(); openMenu('home');
   offerTutorial(true);
 };
-$('lEnter').onclick = () => { $('login').classList.remove('show'); openMenu('home'); };
+$('lEnter').onclick = () => { $('login').classList.remove('show'); lgStop(); openMenu('home'); };
 $('lImport').onclick = () => $('cfgFile').click();
 function offerTutorial(first) { // primeira vez: aprender jogando antes da partida
   const B = DRILLS.TUTORIAL_BASIC(), n = B.filter(x => tutState.done[x.id]).length;

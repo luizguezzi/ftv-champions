@@ -41,6 +41,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d5e7a;font:16px/1.45
 #serveUI .bar{width:min(300px,60vw);height:14px;border-radius:7px;background:rgba(16,32,43,.7);margin:6px auto 0;overflow:hidden;border:2px solid rgba(255,255,255,.7)}
 #serveUI .fill{height:100%;width:100%;transform:scaleX(0);transform-origin:left center;background:linear-gradient(90deg,#ffd23f,#ff6a2a)}
 /* controles de toque */
+body.fluSemHud .hud,body.fluSemHud .pill,body.fluSemHud #feed,body.fluSemHud #btns,body.fluSemHud #menuBtn,body.fluSemHud #fpsEl,body.fluSemHud #ctl,body.fluSemHud #joyHint,body.fluSemHud #joyBase,body.fluSemHud #bB,body.fluSemHud #shkHud{display:none!important}body.fluSemSombra *{box-shadow:none!important;text-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 #joy{position:fixed;left:0;bottom:0;width:45vw;height:60vh;z-index:4;touch-action:none}
 #joyBase{position:fixed;width:120px;height:120px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(16,32,43,.25);display:none;pointer-events:none;z-index:4}
 #joyKnob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.8)}
@@ -479,6 +480,7 @@ body{font-variant-numeric:tabular-nums}
       <div class="opt"><label>Toque (partidas e treinos)</label><div class="seg" data-k="assist"><button data-v="1" class="on">Assistido</button><button data-v="L">Leve</button><button data-v="0">Manual</button></div><p class="note" style="margin-top:4px">Assistido: o jogo ajusta a posição e o tempo do toque. Leve: só ajusta bem de perto. Manual: tudo por sua conta. A carreira é sempre manual.</p></div>
       <div class="opt"><label>Mostrar FPS</label><div class="seg" data-k="fps"><button data-v="0" class="on">Não</button><button data-v="1">Sim</button></div></div>
       <div class="opt"><label>Diagnóstico de desempenho <small style="opacity:.7">(mede 1 minuto da próxima partida e mostra um relatório)</small></label><button class="go ghost" id="diagGo" style="font-size:15px;min-height:40px">Medir na próxima partida</button></div>
+      <div class="opt"><label>Teste automático de fluidez <small style="opacity:.7">(1 min, sem jogar: os 4 atletas jogam sozinhos; deixe o celular deitado e não grave a tela)</small></label><button class="go ghost" id="fluGo" style="font-size:15px;min-height:40px">Começar o teste de fluidez</button></div>
       <div class="opt"><label>Teste automático de nitidez <small style="opacity:.7">(1,5 min, sem jogar: os 4 atletas jogam sozinhos; deixe o celular deitado)</small></label><button class="go ghost" id="nitGo" style="font-size:15px;min-height:40px">Começar o teste de nitidez</button></div>
       <div class="opt"><label>Som</label><div class="seg" data-k="som"><button data-v="0">Desligado</button><button data-v="1">Baixo</button><button data-v="2" class="on">Médio</button><button data-v="3">Alto</button></div></div>
       <div class="opt"><label>Bola</label><div class="seg" data-k="bola"><button data-v="amarela" class="on">Amarela</button><button data-v="branca">Branca</button><button data-v="rosa">Rosa</button></div></div>
@@ -9143,7 +9145,7 @@ function handleEvents() {
 /* ---------- Jogo ---------- */
 let models = [];
 function startGame(ov) { // ov (Circuito): { ids, cat, sets, circ }
-  if (DIAG.armado || (ov && ov.demo && DIAG.nit)) setTimeout(diagStart, 0); // diagnóstico de desempenho pedido nas Configurações
+  if (DIAG.armado || (ov && ov.demo && (DIAG.nit || DIAG.flu))) setTimeout(diagStart, 0); // diagnóstico de desempenho pedido nas Configurações
   CELEB = null;
   if (IS_PHONE) { let seen = false; try { seen = localStorage.getItem('ftv-cap') === '1'; } catch (_) {}
     if (seen) document.body.classList.add('capDone'); else { document.body.classList.remove('capDone'); setTimeout(() => { document.body.classList.add('capDone'); try { localStorage.setItem('ftv-cap', '1'); } catch (_) {} }, 30000); } } // legendas dos botões só na primeira partida no celular
@@ -10168,6 +10170,7 @@ function diagAplica(F) {
   const dpr = window.devicePixelRatio || 1, vis = (arr, b) => arr.forEach(o => o && (o.visible = b));
   vis(models.map(m => m.root), true); vis([sea, sand, SKYR.sky, SKYR.clouds, SKYR.sunS, SKYR.sunGlow], true); vis(CROWD_ARQ, true);
   if (F.pr) { renderer.setPixelRatio(Math.min(F.pr, dpr)); resize(); } else if (id !== 'aquece' && id !== 'normal') { renderer.setPixelRatio(Math.min(2, dpr)); resize(); } // 2ª rodada: tudo em 2×
+  document.body.classList.toggle('fluSemHud', F.hud === 'off'); document.body.classList.toggle('fluSemSombra', F.hud === 'sombra'); // v78
   if (F.sem === 'areia') vis([sand], false); if (F.sem === 'mar') vis([sea], false); if (F.sem === 'ceu') vis([SKYR.sky, SKYR.clouds, SKYR.sunS, SKYR.sunGlow], false); if (F.sem === 'arq') { vis(CROWD_ARQ, false); CROWD.vis(false); } if (F.sem === 'atl') vis(models.map(m => m.root), false);
   if (id === 'semAtletas') vis(models.map(m => m.root), false);
   if (id === 'semMar') vis([sea], false);
@@ -10199,23 +10202,23 @@ function nitStart() {
   startGame({ demo: true, sets: 3, cat: opts.cat || 'profissional' }); // diagStart é chamado pelo startGame
 }
 function diagStart() {
-  if (!DIAG.nit) { DIAG.fases = DIAG_FASES; DIAG.k = 1; }
-  DIAG.armado = false; DIAG.on = true; DIAG.fase = 0; DIAG.t = 0; DIAG.dados = DIAG.fases.map(() => ({ dts: [], cpu: {}, n: 0, calls: 0, tris: 0 }));
+  if (!DIAG.nit && !DIAG.flu) { DIAG.fases = DIAG_FASES; DIAG.k = 1; }
+  DIAG.armado = false; DIAG.on = true; DIAG.fase = 0; DIAG.t = 0; DIAG.dados = DIAG.fases.map(() => ({ dts: [], cpu: {}, n: 0, calls: 0, tris: 0, js: 0 }));
   DIAG.base = { gfx: opts.gfx, pr: GFX.pr, nivel: GFX.level };
   PROF = { frames: null, cur: null, t0: performance.now() };
-  diagAplica(DIAG.fases[0]); diagBadge(DIAG.nit ? 'Teste de nitidez: deixe o celular deitado, sem tocar (1,5 min)' : 'Diagnóstico: ' + DIAG.fases[0].n + '… jogue normalmente');
+  diagAplica(DIAG.fases[0]); diagBadge(DIAG.flu ? 'Teste de fluidez: deixe o celular deitado, sem tocar (1 min)' : DIAG.nit ? 'Teste de nitidez: deixe o celular deitado, sem tocar (1,5 min)' : 'Diagnóstico: ' + DIAG.fases[0].n + '… jogue normalmente');
 }
 function diagFrame(dt) {
   if (!G || paused || G.state === 'end' || document.querySelector('.ov.show') || document.hidden) return; // só conta jogo de verdade
   const F = DIAG.fases[DIAG.fase], D = DIAG.dados[DIAG.fase], ms = Math.min(1000, DIAG.raw || dt * 1000); DIAG.t += ms / 1000; // tempo real do quadro (sem o limite de 0,1 s da física)
   if (F.conta !== false && DIAG.t > 1.5) { // os primeiros 1,5 s de cada fase são descartados (troca de configuração)
-    D.dts.push(ms); D.n++;
+    D.dts.push(ms); D.n++; if (DIAG.js0) D.js += performance.now() - DIAG.js0;
     const c = PROF && PROF.cur; if (c) for (const k of ['sim', 'anim', 'hev', 'hud', 'markers', 'cam', 'render']) if (c[k] != null) D.cpu[k] = (D.cpu[k] || 0) + c[k];
     D.calls += renderer.info.render.calls; D.tris += renderer.info.render.triangles;
   }
   const resta = Math.ceil(DIAG.fases.slice(DIAG.fase).reduce((a, f) => a + f.dur, 0) - DIAG.t);
-  diagBadge(`${DIAG.nit ? 'Teste de nitidez (não toque)' : 'Diagnóstico'} ${DIAG.fase + 1}/${DIAG.fases.length}: ${F.n} · ${resta}s`);
-  if (DIAG.t >= F.dur) { DIAG.fase++; DIAG.t = 0; if (DIAG.fase >= DIAG.fases.length) return DIAG.nit ? nitFim() : diagFim(); diagAplica(DIAG.fases[DIAG.fase]); }
+  diagBadge(`${DIAG.flu ? 'Teste de fluidez (não toque)' : DIAG.nit ? 'Teste de nitidez (não toque)' : 'Diagnóstico'} ${DIAG.fase + 1}/${DIAG.fases.length}: ${F.n} · ${resta}s`);
+  if (DIAG.t >= F.dur) { DIAG.fase++; DIAG.t = 0; if (DIAG.fase >= DIAG.fases.length) return DIAG.flu ? fluFim() : DIAG.nit ? nitFim() : diagFim(); diagAplica(DIAG.fases[DIAG.fase]); }
 }
 function diagStats(D) {
   const a = D.dts.slice().sort((x, y) => x - y), n = a.length; if (!n) return null;
@@ -10243,6 +10246,49 @@ function nitFim() {
     <p class="lead" style="margin:8px 0 0;font-size:15px">Tire um print desta tela e mande para o Claude.</p>`,
     [{ t: 'Copiar relatório', fn: () => { try { navigator.clipboard.writeText(txt); toast('Teste de nitidez', 'Relatório copiado'); } catch (_) {} exitToMenu(); } }, { t: 'Voltar ao menu', ghost: true, fn: () => exitToMenu() }]);
 }
+/* v78 — TESTE AUTOMÁTICO DE FLUIDEZ (sem jogar): mede o quadro REAL (1 desenho por quadro, como no jogo) e separa
+   o tempo do nosso código (JS) do resto (desenho na placa + navegador/tela). Fases ligam/desligam placar e botões,
+   sombras do placar, resolução, e repetem o completo no fim para ver se o aparelho esquenta. */
+const FLU_FASES = [
+  { id: 'aquece', n: 'Aquecimento', dur: 5, conta: false, pr: 2 },
+  { id: 'c1', n: '2× completo', dur: 12, pr: 2 },
+  { id: 'semHud', n: '2× sem placar e botões', dur: 9, pr: 2, hud: 'off' },
+  { id: 'semSombra', n: '2× placar sem sombras', dur: 9, pr: 2, hud: 'sombra' },
+  { id: 'r15', n: '1,5× completo', dur: 9, pr: 1.5 },
+  { id: 'c2', n: '2× completo (2ª vez)', dur: 12, pr: 2 },
+  { id: 'c3', n: '2× completo (3ª vez)', dur: 12, pr: 2 },
+];
+function fluStart() {
+  DIAG.nit = false; DIAG.flu = true; DIAG.fases = FLU_FASES; DIAG.k = 1;
+  tryLandscape(); paused = false;
+  startGame({ demo: true, sets: 3, cat: opts.cat || 'profissional' });
+}
+function fluFim() {
+  DIAG.on = false; DIAG.flu = false; diagBadge(''); diagAplica({ id: 'normal' }); PROF = window.__FTV_PROF ? { frames: [], cur: null, t0: 0 } : null;
+  const R = FLU_FASES.map((f, i) => ({ f, s: diagStats(DIAG.dados[i]), d: DIAG.dados[i] })).filter(x => x.f.conta !== false && x.s);
+  const f1 = x => x.toFixed(1), g = id => R.find(x => x.f.id === id);
+  const js = x => x.d.js / Math.max(1, x.d.n), dist = x => { const a = x.d.dts, n = Math.max(1, a.length); return { r120: a.filter(v => v < 12).length / n * 100, r60: a.filter(v => v >= 12 && v < 25).length / n * 100, r30: a.filter(v => v >= 25).length / n * 100 }; };
+  const c1 = g('c1'), sh = g('semHud'), ss = g('semSombra'), r15 = g('r15'), c3 = g('c3');
+  const conc = [];
+  if (c1) { const J = js(c1), F = c1.s.med - J; conc.push(`Nosso código (JS) usa ${f1(J)} ms por quadro; o resto (placa de vídeo + navegador + tela) ${f1(F)} ms.`); if (J > 8) conc.push('O código do jogo pesa: vale otimizar a física/animação.'); }
+  if (c1 && sh) { const d = c1.s.med - sh.s.med; conc.push(d > 1.5 ? `Placar e botões custam ${f1(d)} ms por quadro: vale simplificar.` : `Placar e botões quase não pesam (${f1(d)} ms).`); }
+  if (c1 && ss) { const d = c1.s.med - ss.s.med; if (d > 1.5) conc.push(`As sombras do placar/botões custam ${f1(d)} ms: dá para tirar.`); }
+  if (c1 && r15) { const d = c1.s.med - r15.s.med; conc.push(d > 1.5 ? `Baixar para 1,5× ganha ${f1(d)} ms: a resolução pesa.` : `1,5× quase não ganha (${f1(d)} ms): a resolução não é o problema.`); }
+  if (c1 && c3) { const d = c3.s.med - c1.s.med; conc.push(d > 1.5 ? `No fim o quadro ficou ${f1(d)} ms mais lento que no começo: sinal de aquecimento.` : 'Começo e fim iguais: sem sinal de aquecimento.'); }
+  const linha = x => { const D = dist(x); return { n: x.f.n, fps: Math.round(x.s.fps), med: f1(x.s.med), js: f1(js(x)), p95: f1(x.s.p95), q60: Math.round(D.r60), q30: Math.round(D.r30), q120: Math.round(D.r120) }; };
+  const L = R.map(linha);
+  const txt = ['FTV — teste de fluidez ' + new Date().toLocaleString('pt-BR'), `${screen.width}×${screen.height} · dpr ${window.devicePixelRatio}`, 'Fase | FPS | ms médio | JS ms | ms 95% | % quadros 60 | % quadros lentos | % 120',
+    ...L.map(l => `${l.n} | ${l.fps} | ${l.med} | ${l.js} | ${l.p95} | ${l.q60}% | ${l.q30}% | ${l.q120}%`), ...conc].join('\n');
+  try { localStorage.setItem('ftv-flu', txt); } catch (_) {}
+  showCard(`<h1 style="font-size:22px;margin:0 0 6px">Teste de fluidez pronto</h1>
+    <div style="overflow-x:auto"><table class="rkT" style="font-size:12px;white-space:nowrap"><tr class="h"><td>Fase</td><td>FPS</td><td>ms</td><td>JS</td><td>95%</td><td>lisos</td><td>lentos</td></tr>${L.map(l => `<tr><td>${esc(l.n)}</td><td><b>${l.fps}</b></td><td>${l.med}</td><td>${l.js}</td><td>${l.p95}</td><td>${l.q60 + l.q120}%</td><td>${l.q30}%</td></tr>`).join('')}</table></div>
+    <p class="note" style="margin:6px 0 0">${conc.map(esc).join('<br>')}</p>
+    <p class="note" style="margin:4px 0 0">JS = tempo do código do jogo. Lento = quadro acima de 25 ms (aparece como tremida).</p>
+    <p class="lead" style="margin:8px 0 0;font-size:15px">Tire um print desta tela e mande para o Claude.</p>`,
+    [{ t: 'Copiar relatório', fn: () => { try { navigator.clipboard.writeText(txt); toast('Teste de fluidez', 'Relatório copiado'); } catch (_) {} exitToMenu(); } }, { t: 'Voltar ao menu', ghost: true, fn: () => exitToMenu() }]);
+}
+window.FTV.fluStart = () => fluStart();
+window.FTV.flu = () => ({ on: DIAG.on && !!DIAG.flu, fase: DIAG.fase, ultimo: localStorage.getItem('ftv-flu') });
 window.FTV.nit = () => ({ on: DIAG.on && DIAG.nit !== false, fase: DIAG.fase, ultimo: localStorage.getItem('ftv-nit') });
 window.FTV.nitStart = () => nitStart();
 function diagFim() {
@@ -10267,7 +10313,7 @@ window.FTV.diag = () => ({ on: DIAG.on, fase: DIAG.fase, armado: DIAG.armado, ul
 window.FTV.diagArmar = () => { DIAG.armado = true; };
 function frame(now) {
   if (PROF) { if (PROF.cur) { PROF.cur.total = performance.now() - PROF.t0; if (G && !paused && PROF.frames) PROF.frames.push(PROF.cur); } PROF.t0 = performance.now(); PROF.cur = { steps: 0 }; }
-  requestAnimationFrame(frame);
+  requestAnimationFrame(frame); DIAG.js0 = DIAG.on ? performance.now() : 0;
   { const cv = renderer.domElement; if (cv.clientWidth !== rsW || cv.clientHeight !== rsH) resize(); } // v77: confere todo quadro se o tamanho mudou sem aviso
   const rawMs = now - last; DIAG.raw = rawMs; const dt = Math.min(0.1, rawMs / 1000); last = now;
   if (dt > 0) fpsAvg += (1 / dt - fpsAvg) * 0.05;
@@ -11579,6 +11625,7 @@ function cnFim() {
 
 if ($('diagGo')) $('diagGo').onclick = () => { window.FTV.diagArmar(); toast('Diagnóstico armado', 'Comece uma partida e jogue normalmente por 1 minuto. O gráfico muda de propósito por alguns segundos.'); };
 if ($('nitGo')) $('nitGo').onclick = () => window.FTV.nitStart();
+if ($('fluGo')) $('fluGo').onclick = () => window.FTV.fluStart();
 
 /* ---------- 2 Câmeras Broadcast de TV com 2 Cinegrafistas SkinnedMesh PBR operando pan/tilt/foco ao vivo ---------- */
 function initBroadcastCrew() {

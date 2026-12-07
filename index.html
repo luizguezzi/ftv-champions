@@ -4806,7 +4806,7 @@ const CAR = (() => {
      Valores são estimativas calibradas por simulação (test_econ_faseB.js). Lendas e torneios têm nomes fictícios. */
   const EV = {
     open: { n: 'Torneio aberto', insc: 1, premio: { campeao: 4, vice: 1.5 }, fama: { campeao: 8, vice: 3 }, xp: 0.8, alvo: 15, les: 1 },
-    rei: { n: 'Rei da Praia', insc: 2, premio: { 1: 6, 2: 2 }, fama: { 1: 15, 2: 5 }, xp: 0.6, alvo: 10, les: 0.5, desde: 3 },
+    rei: { n: 'Rei da Praia', insc: 2, premio: { 1: 8, 2: 3 }, /* v68: era 6×/2× (teste de economia: prejuízo para jogador médio) */ fama: { 1: 15, 2: 5 }, xp: 0.6, alvo: 10, les: 0.5, desde: 3 },
     clin: { insc: 2.5, xp: 25, bonus: 3 },
   };
   const OPENS = ['Open Praia Brava', 'Open Joaquina', 'Open Ipanema', 'Open Itapuã', 'Open Ponta Negra', 'Open Jericoacoara'];
@@ -4860,10 +4860,11 @@ const CAR = (() => {
     const j = E.fase, par = E.atl[j], adv = E.atl.filter((_, i) => i !== j); return { ids: ['eu', par, adv[0], adv[1]], alvo: EV.rei.alvo, rodada: `Rei da Praia · jogo ${j + 1} de 3` };
   }
   function reiClassif(E) { // pontos individuais: vitórias e saldo; os outros 3 ganham/perdem junto com o seu lado em cada jogo
-    const T = { eu: { v: 0, s: 0 } }; for (const id of E.atl) T[id] = { v: 0, s: 0 };
+    const T = { eu: { v: 0, s: 0, p: 0 } }; for (const id of E.atl) T[id] = { v: 0, s: 0, p: 0 };
     E.res.forEach((x, j) => { const par = E.atl[j], adv = E.atl.filter((_, i) => i !== j), d = x.pts - x.ptsAdv;
-      for (const id of ['eu', par]) { T[id].v += x.venceu ? 1 : 0; T[id].s += d; } for (const id of adv) { T[id].v += x.venceu ? 0 : 1; T[id].s -= d; } });
-    return Object.entries(T).map(([id, t]) => ({ id, ...t })).sort((a, b) => b.v - a.v || b.s - a.s || (a.id === 'eu' ? -1 : b.id === 'eu' ? 1 : 0)); // empate total: favorece você
+      for (const id of ['eu', par]) { T[id].v += x.venceu ? 1 : 0; T[id].s += d; T[id].p += x.pts; } for (const id of adv) { T[id].v += x.venceu ? 0 : 1; T[id].s -= d; T[id].p += x.ptsAdv; } });
+    // v68: desempate vitórias → saldo → pontos feitos; empate total fica com o adversário (antes favorecia você: o teste de economia mostrou Rei fácil demais)
+    return Object.entries(T).map(([id, t]) => ({ id, ...t })).sort((a, b) => b.v - a.v || b.s - a.s || b.p - a.p || (a.id === 'eu' ? 1 : b.id === 'eu' ? -1 : 0));
   }
   function registrarEvento(C, { venceu, pontos, ptsAdv, rng }) { // fim de uma partida do evento; muta C
     const E = C.ev; if (!E) return { ok: false, err: 'Nenhum evento em andamento.' }; const K = EV[E.tipo];

@@ -10194,6 +10194,7 @@ const NIT_FASES = [
 ];
 function nitStart() {
   DIAG.nit = true; DIAG.fases = NIT_FASES; DIAG.k = 2;
+  tryLandscape(); paused = false; // v75: sem isso, se a última partida tinha sido pausada, o teste ficava parado (bug achado pelo Luiz)
   startGame({ demo: true, sets: 3, cat: opts.cat || 'profissional' }); // diagStart é chamado pelo startGame
 }
 function diagStart() {

@@ -346,7 +346,7 @@ body.lab :is(#shkHud,.hud,.pill,#btns,#joy,#joyHint,#ctl,#menuBtn,#bB,#feed,#toa
 .xpb{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;font-size:13px;margin:8px 0 2px}.xpb .tr{position:relative;height:10px;border-radius:6px;background:rgba(255,255,255,.1)}.xpb .vl{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:#ffd23f}
 .ptsBox{background:rgba(25,194,160,.14);border:1px solid rgba(25,194,160,.5);border-radius:12px;padding:8px 10px;margin:8px 0;font-size:14px}.ptsBox small{opacity:.75}
 .abar{grid-template-columns:110px 1fr 58px auto}.plb{display:flex;gap:4px}.plb button{min-width:38px;min-height:34px;border-radius:8px;border:0;background:#19c2a0;color:#10202b;font:900 16px Barlow,sans-serif;cursor:pointer;position:relative;padding:0 6px}.plb button:disabled{opacity:.25}.plb button[data-d="-1"]{background:rgba(255,255,255,.15);color:#fff}.plb small{font:700 9px Barlow,sans-serif;position:absolute;right:3px;bottom:1px}
-.msgI:disabled{opacity:.4;cursor:not-allowed}.msgI.wr span{white-space:normal;max-width:none}.msgI.wr span span{display:inline}.msgI.ok:disabled{opacity:1;cursor:default}
+.msgI:disabled{opacity:.4;cursor:not-allowed}.cena{position:relative;height:min(78vh,560px);max-width:1100px;margin:0 auto;border-radius:18px;overflow:hidden;background:#1b2f4a}.cnFundo{position:absolute;inset:0;width:100%;height:100%;display:block}.cnPalco{position:absolute;inset:0;z-index:1}.cnPalco canvas{width:100%;height:100%;display:block}.cnBox{position:absolute;z-index:2;left:10px;right:10px;bottom:10px;max-height:52%;display:flex;flex-direction:column;gap:6px;background:rgba(10,18,28,.84);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:10px 14px;overflow:auto}.cnTag{display:flex;gap:8px;align-items:baseline}.cnTag.dir{justify-content:flex-end}.cnTag b{font-size:16px;color:#ffd23f}.cnTag span{font-size:12px;opacity:.75}.cnTxt{font-size:18px;line-height:1.35;cursor:pointer;animation:cnIn .25s ease-out both}@keyframes cnIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}.cnBts{display:flex;flex-wrap:wrap;gap:6px}.cnEsc{flex:1 1 30%;min-height:42px;text-align:left;padding:8px 11px;border-radius:12px;border:1px solid rgba(94,240,200,.5);background:rgba(94,240,200,.12);color:#fff;font:inherit;font-size:14.5px;cursor:pointer;animation:cnIn .3s ease-out both}.cnEsc:active{transform:scale(.98)}.cnGo{flex:1;font-size:16px;min-height:42px}.cnEf{margin:0;font-size:13px;color:#5ef0c8}.cnPular{background:none;border:0;color:#9aa7b4;font:inherit;font-size:13px;cursor:pointer;padding:4px 8px}@media (max-height:430px){.cena{height:calc(100vh - 64px)}.cnBox{max-height:56%;padding:8px 12px}.cnTxt{font-size:15.5px}.cnEsc{min-height:36px;font-size:13px;padding:6px 9px}.cnTag b{font-size:14px}.cnGo{min-height:36px;font-size:15px}}@media (orientation:portrait){.cena{height:calc(100vh - 90px)}.cnBox{max-height:50%}.cnEsc{flex-basis:100%}}.msgI.wr span{white-space:normal;max-width:none}.msgI.wr span span{display:inline}.msgI.ok:disabled{opacity:1;cursor:default}
 
 /* (01/12) chave do Circuito mais legível: letras e números maiores, mais contraste e fundo mais escuro */
 .mbox{background:rgba(8,20,30,.82);border-color:rgba(255,255,255,.28);font:700 15px Barlow,sans-serif;padding:7px 9px}.mbox .ln{min-height:24px}.mbox .ln em{font:900 17px 'Barlow Condensed',Barlow,sans-serif;color:#fff;min-width:22px;text-align:right}
@@ -4254,7 +4254,7 @@ const CAR = (() => {
       if (C.rival != null && (typeof C.rival !== 'object' || typeof C.rival.id !== 'string' || !Number.isInteger(C.rival.v) || !Number.isInteger(C.rival.d) || !C.mundo.some(a => a.id === C.rival.id))) return false;
       if (C.entr != null && (typeof C.entr !== 'object' || typeof C.entr.id !== 'string' || !ENTR[C.entr.ctx])) return false;
       if (!bermudasDisp(C).includes(e.vis.bermuda)) return false;
-      if (!faseCOk(C)) return false;
+      if (!faseCOk(C) || !histOk(C)) return false;
       if (C.cond != null && (!Number.isInteger(C.cond) || C.cond < 0 || C.cond > COND.max)) return false;
       if (C.quim != null && (typeof C.quim !== 'object' || typeof C.quim.id !== 'string' || !Number.isInteger(C.quim.v) || C.quim.v < 0 || C.quim.v > QUIM.max)) return false;
       if (C.fim != null && (typeof C.fim !== 'object' || !Number.isInteger(C.fim.ano))) return false;
@@ -4377,7 +4377,8 @@ const CAR = (() => {
   const quimBonus = C => (C.temp ? Math.round(quimDe(C) / QUIM.max * QUIM.bonusMax) : 0); // pequeno bônus de levantamento e leitura durante a temporada
   const atletaJogo = C => { const b = quimBonus(C), p = condPen(C) + lesPen(C), s = { ...C.eu.s }; if (b) { s.lev = Math.min(97, s.lev + b); s.leit = Math.min(97, s.leit + b); }
     if (p) for (const k of ['vel', 'imp', 'forca']) s[k] = Math.max(30, s[k] - p);
-    { const cb = clinBonus(C); if (cb) s[cb.attr] = Math.min(97, s[cb.attr] + EV.clin.bonus); } // Fase B: dica da lenda vale na próxima etapa
+    { const cb = clinBonus(C); if (cb) s[cb.attr] = Math.min(97, s[cb.attr] + EV.clin.bonus); }
+    { const cf = confDe(C); if (cf) for (const k of CONF_ATTRS) s[k] = Math.max(30, Math.min(97, s[k] + cf)); } // História: confiança da conversa vale só na próxima etapa // Fase B: dica da lenda vale na próxima etapa
     return { id: 'eu', nome: C.eu.apelido || C.eu.nome, pe: C.eu.pe, lado: C.eu.lado, perfil: CAR_EST(C), cor: C.eu.cor, s, look: { ...C.eu.look }, carreira: true }; };
   const CAR_EST = C => (estById(C.eu.estilo) || { nome: '' }).nome;
   /* ---------- K3: temporadas da carreira — o motor do Circuito (circ.js) com os atletas do mundo ---------- */
@@ -4957,8 +4958,298 @@ const CAR = (() => {
     if (!Number.isInteger(E.casa) || E.casa < 0 || E.casa >= CASAS.length || !comById(E.com)) return false;
     return true;
   }
+  /* ===== HISTÓRIA (07/12/2026): confiança vinda das conversas — bônus/penalidade LEVE (−2 a +3) em leitura, toque e saque, só até a próxima etapa ===== */
+  const CONF_ATTRS = ['leit', 'toque', 'saque'], CONF_MIN = -2, CONF_MAX = 3;
+  const confDe = C => (C.conf && C.conf.ano === C.ano && C.conf.int === ((C.treino && C.treino.int) || 0) ? C.conf.v : 0);
+  function mudarConf(C, n) { const v = Math.max(CONF_MIN, Math.min(CONF_MAX, confDe(C) + n)); C.conf = { v, ano: C.ano, int: (C.treino && C.treino.int) || 0 }; return v; }
+  function histOk(C) {
+    if (C.conf != null && (typeof C.conf !== 'object' || !Number.isInteger(C.conf.v) || C.conf.v < CONF_MIN || C.conf.v > CONF_MAX || !Number.isInteger(C.conf.ano) || !Number.isInteger(C.conf.int))) return false;
+    if (C.hst != null && (typeof C.hst !== 'object' || !Array.isArray(C.hst.vistas) || !Array.isArray(C.hst.fila) || C.hst.fila.length > 3 || !C.hst.rel || typeof C.hst.rel !== 'object')) return false;
+    return true;
+  }
   const naoLidas = C => (C && C.msgs ? C.msgs.filter(m => !m.lida).length : 0);
-  return { CAMISAS_EST, BERMUDAS_EST, COMEMORACOES, CASAS, PRECO_CAMISA, PRECO_BERMUDA, estDe, temItem, bermudasDisp, camisasDisp, comemoracao, itemLoja, comprarEstilo, usarComemoracao, faseCOk, EV, OPENS, LENDAS, precoEv, premioEv, podeEvento, inscrever, jogoEvento, reiClassif, registrarEvento, desistirEvento, lendasLiberadas, clinica, clinBonus, faseBOk, VIAGENS, VIAGEM_BASE, VIAGEM_FINAL, EQUIPE, EQ_PRECO, EQ_EF, LES, NOME_LES, eqById, temEq, eqXP, bonusPct, descansoVal, etapaVal, precoEquipe, podeContratar, contratar, precoViagem, viajou, precisaViajar, viajar, fora, lesPen, chanceLesao, rolarLesao, precoTrat, tratar, abandonarEtapa, ficarFora, faseAOk, MUND, criaMundial, mundOk, recusarMundial, fecharMundial, legado, leg, pontosLegado, FAMA_NIV, FAMA, famaDe, famaNivel, famaFator, ganhaFama, PATS, patById, patProg, assinarPatrocinio, bermudasLiberadas, rivalAtleta, registrarConfronto, ENTR, ENTR_EFEITO, criaEntrevista, responderEntrevista, famaMinParceiro, COND, condDe, condPen, descansar, podeRacha, rachaAdversarios, registrarRacha, QUIM, quimDe, quimBonus, candidatos, trocarParceiro, extras, escolherParceiro, novaTemporada, abrirTemporada, registrarJogo, fecharEtapa, fecharTemporada, aposentar, tempOk, envelhecerAtleta, PERDA, APOSENTA, envelhecer, XP_NIVEL, xpNivel, NIVEL_MAX, PTS_NIVEL, TREINOS_INTERVALO, custo, XP, xpPartida, TREINOS, treinoById, treinoLiberado, XP_ACADEMIA, BONUS_PCT, xpTreino, intensidade, treinosRestantes, ganharXP, registrarTreino, custoPlano, aplicarPlano, atletaJogo, V, VIS, TRAVADOS, SHARK_LIB, travado, atualiza, visOk, ATTRS, KEYS, ESTILOS, estById, TETO, LOOK, CIDADES, CATS, POR_CAT, FAIXA, overall, inicial, potencial, rascunho, criarAtleta, gerarMundo, nova, valida, statsDe, naoLidas, nomeOk, lookOk };
+  return { CONF_ATTRS, confDe, mudarConf, histOk, somaQuim, CAMISAS_EST, BERMUDAS_EST, COMEMORACOES, CASAS, PRECO_CAMISA, PRECO_BERMUDA, estDe, temItem, bermudasDisp, camisasDisp, comemoracao, itemLoja, comprarEstilo, usarComemoracao, faseCOk, EV, OPENS, LENDAS, precoEv, premioEv, podeEvento, inscrever, jogoEvento, reiClassif, registrarEvento, desistirEvento, lendasLiberadas, clinica, clinBonus, faseBOk, VIAGENS, VIAGEM_BASE, VIAGEM_FINAL, EQUIPE, EQ_PRECO, EQ_EF, LES, NOME_LES, eqById, temEq, eqXP, bonusPct, descansoVal, etapaVal, precoEquipe, podeContratar, contratar, precoViagem, viajou, precisaViajar, viajar, fora, lesPen, chanceLesao, rolarLesao, precoTrat, tratar, abandonarEtapa, ficarFora, faseAOk, MUND, criaMundial, mundOk, recusarMundial, fecharMundial, legado, leg, pontosLegado, FAMA_NIV, FAMA, famaDe, famaNivel, famaFator, ganhaFama, PATS, patById, patProg, assinarPatrocinio, bermudasLiberadas, rivalAtleta, registrarConfronto, ENTR, ENTR_EFEITO, criaEntrevista, responderEntrevista, famaMinParceiro, COND, condDe, condPen, descansar, podeRacha, rachaAdversarios, registrarRacha, QUIM, quimDe, quimBonus, candidatos, trocarParceiro, extras, escolherParceiro, novaTemporada, abrirTemporada, registrarJogo, fecharEtapa, fecharTemporada, aposentar, tempOk, envelhecerAtleta, PERDA, APOSENTA, envelhecer, XP_NIVEL, xpNivel, NIVEL_MAX, PTS_NIVEL, TREINOS_INTERVALO, custo, XP, xpPartida, TREINOS, treinoById, treinoLiberado, XP_ACADEMIA, BONUS_PCT, xpTreino, intensidade, treinosRestantes, ganharXP, registrarTreino, custoPlano, aplicarPlano, atletaJogo, V, VIS, TRAVADOS, SHARK_LIB, travado, atualiza, visOk, ATTRS, KEYS, ESTILOS, estById, TETO, LOOK, CIDADES, CATS, POR_CAT, FAIXA, overall, inicial, potencial, rascunho, criarAtleta, gerarMundo, nova, valida, statsDe, naoLidas, nomeOk, lookOk };
+})();
+
+/* ===== FTV HISTÓRIA — cenas de conversa da Carreira (H1 motor · H2 primeiro ano · H3 arcos) — 07/12/2026 =====
+   Pedido do Luiz: "modo história" no estilo Spike Volleyball, com conversas com o treinador, o parceiro, o rival, a imprensa e a família.
+   Lógica pura (sem DOM/3D). As escolhas têm efeito PEQUENO: química, fama, confiança (bônus leve só na próxima etapa) e relação.
+   Nenhuma escolha compra atributo. Personagens e veículos de imprensa são fictícios. */
+const HIST = (() => {
+  const CARX = typeof CAR !== 'undefined' ? CAR : require('./carreira.js');
+  // personagens fixos (retrato = o mesmo boneco do jogo, enquadrado no rosto)
+  const PERS = {
+    trein: { n: 'Prof. Silvano', papel: 'seu treinador', cor: 0x1b1b1b, look: { skin: 0xc58a5c, hairStyle: 'curto', hair: 0x8f8a86, brow: 0x8f8a86, beard: 'cavanhaque', eye: 0x3b2414, build: 1.06, num: 1 } },
+    imp: { n: 'Marcão Rocha', papel: 'repórter da Rede Praia', cor: 0x2c7be8, look: { skin: 0xeab894, hairStyle: 'slick', hair: 0x2b1a10, brow: 0x2b1a10, beard: 'nenhuma', eye: 0x4f7a3a, build: 1.0, num: 1 } },
+    fam: { n: 'Seu Roberto', papel: 'seu pai', cor: 0x1fa86a, look: { skin: 0xd9a273, hairStyle: 'raspado', hair: 0x8f8a86, brow: 0x5a3a22, beard: 'cheia', eye: 0x3b2414, build: 1.1, num: 1 } },
+    fisio: { n: 'Dr. Paulo', papel: 'fisioterapeuta', cor: 0xf4f4f4, look: { skin: 0xf0c4a0, hairStyle: 'degrade', hair: 0x0d0a08, brow: 0x0d0a08, beard: 'nenhuma', eye: 0x24160c, build: 0.98, num: 1 } },
+  };
+  const NOME_CAT = { aprendiz: 'Aprendiz', iniciante: 'Iniciante', intermediario: 'Intermediário', amador: 'Amador', qualify: 'Qualify', profissional: 'Profissional' };
+  const st = C => (C.hst = C.hst || { vistas: [], fila: [], rel: { trein: 0, par: 0, imp: 0, fam: 0, riv: 0 } });
+  const visto = (C, k) => st(C).vistas.includes(k);
+  const r = (C, k) => (st(C).rel[k] || 0);
+  const tem = (C, f) => (st(C).flags || []).includes(f);
+  const prim = C => (C.eu.apelido || C.eu.nome.split(' ')[0]);
+  // cada cena: id, ev (evento que dispara), se(C, d) condição, chave (repetição), falas (lista ou função) e escolhas
+  // fala = [quem, texto]; quem: trein | imp | fam | fisio | par | riv | eu
+  const CENAS = [
+    /* ---------- H2: o primeiro ano ---------- */
+    { id: 'boas_vindas', lugar: 'praia', ev: 'criada', se: () => true,
+      falas: [['trein', 'E aí, {eu}! Prof. Silvano, prazer. Vi você batendo bola em {cidade} e falei: esse aí tem pé.'], ['trein', 'Mas pé bom sem cabeça não ganha nada na areia. A gente começa no Aprendiz, lá embaixo. Ninguém te conhece ainda.'], ['trein', 'Antes de tudo eu preciso saber: o que você quer do futevôlei?']],
+      esc: [{ t: 'Subir de categoria já no primeiro ano.', ef: { conf: 1, rel: { trein: 1 }, flag: 'meta:subir' }, r: [['trein', 'Gostei da fome. Só não pula etapa: no Aprendiz quem erra menos ganha.']] },
+        { t: 'Aprender com calma e evoluir de verdade.', ef: { rel: { trein: 2 }, flag: 'meta:calma' }, r: [['trein', 'Resposta de quem vai longe. Treino bem feito vale mais que vitória sorteada.']] },
+        { t: 'Ser campeão do mundo. Simples assim.', ef: { fama: 2, conf: 1, flag: 'meta:mundo' }, r: [['trein', 'Ha! Sonhar grande é de graça. Agora vamos pagar o preço: treino amanhã às seis.']] }] },
+    { id: 'parceiro_1', lugar: 'praia', ev: 'temporada', se: C => C.ano === 1 && !!C.par,
+      falas: [['par', 'Fala, {eu}! Sou o {par}. O professor disse que a gente combina.'], ['par', 'Eu prefiro saber antes: como você gosta de jogar em dupla?']],
+      esc: [{ t: 'Vamos combinar sinais e conversar em todo ponto.', ef: { quim: 4, rel: { par: 2 }, flag: 'par:sinais' }, r: [['par', 'Fechado! Dupla que conversa não se perde na areia.']] },
+        { t: 'Você levanta, eu finalizo.', ef: { quim: 2, conf: 1 }, r: [['par', 'Gosto de quem sabe o que quer. Bola no alto pra você.']] },
+        { t: 'Cada um cuida do seu lado e pronto.', ef: { quim: -2, rel: { par: -1 }, flag: 'par:sozinho' }, r: [['par', 'Hum... beleza. A gente vê como vai.']] }] },
+    { id: 'estreia', lugar: 'arena', ev: 'viagem', se: C => C.ano === 1 && C.temp && C.temp.etapa === 0,
+      falas: [['trein', 'Chegou o dia, {eu}. {etapa}. Primeiro jogo oficial da sua vida.'], ['trein', 'Tá sentindo a perna tremer? Normal. Até os profissionais sentem.'], ['eu', '...']],
+      esc: [{ t: 'Respirar fundo e jogar simples.', ef: { conf: 1 }, r: [['trein', 'Isso. Bola no meio, recepção alta, e deixa o jogo vir.']] },
+        { t: 'Admitir: tô nervoso pra caramba.', ef: { rel: { trein: 2 } }, r: [['trein', 'Quem fala do medo já venceu metade dele. Tô do seu lado da quadra.']] },
+        { t: 'Nervoso nada. Vou atropelar.', ef: { conf: 2, fama: 1 }, r: [['trein', 'Confiança é bom. Só não confunde com pressa, hein.']] }] },
+    { id: 'prim_vitoria', lugar: 'arena', ev: 'jogo', se: (C, d) => d.venceu && !d.mund,
+      falas: [['par', 'É NOSSA! Primeira vitória, {eu}!'], ['par', 'Você viu aquela bola no último ponto? Achei que não ia chegar.']],
+      esc: [{ t: 'Foi tudo nosso. Bora pra próxima!', ef: { quim: 3 }, r: [['par', 'Isso aí! Dupla é dupla.']] },
+        { t: 'Valeu, mas ainda erramos demais.', ef: { conf: 1, rel: { trein: 1 } }, r: [['trein', 'Ouvi isso daqui. Comemora hoje, corrige amanhã.']] }] },
+    { id: 'prim_derrota', lugar: 'noite', ev: 'jogo', se: (C, d) => !d.venceu && !d.wo && !d.mund,
+      falas: [['trein', 'Senta aqui, {eu}. Perder dói. A primeira dói mais.'], ['trein', 'Agora me diz com sinceridade: o que aconteceu ali?']],
+      esc: [{ t: 'A culpa foi minha. Errei bolas fáceis.', ef: { quim: 2, rel: { trein: 1, par: 1 } }, r: [['trein', 'Assumir é o primeiro treino. O {par} ouviu e gostou.']] },
+        { t: 'O {par} errou muito hoje.', ef: { quim: -4, conf: 1, rel: { par: -2, trein: -2 }, flag: 'culpou_par' }, r: [['par', '...sério isso? Beleza. Anotado.']] },
+        { t: 'Vou treinar dobrado essa semana.', ef: { conf: 1, rel: { trein: 1 } }, r: [['trein', 'Dobrado não. Certo. Treino certo é melhor que treino muito.']] }] },
+    { id: 'imprensa_1', lugar: 'zona', ev: 'etapa', se: C => C.ano === 1,
+      falas: [['imp', 'Marcão Rocha, Rede Praia! {eu}, uma palavrinha? Tem gente comentando da sua dupla aqui na {praia}.'], ['imp', 'Como foi essa primeira etapa no circuito?']],
+      esc: [{ t: 'Muito aprendizado. Ainda tô começando.', ef: { fama: 1, rel: { imp: 1 }, flag: 'imp:humilde' }, r: [['imp', 'Humildade, gostei. O público gosta disso.']] },
+        { t: 'Podem anotar meu nome: vou chegar lá em cima.', ef: { fama: 3, conf: 1, rel: { imp: 1 }, flag: 'imp:marrento' }, r: [['imp', 'Vou cobrar, hein! Manchete garantida.']] },
+        { t: 'Sem entrevista hoje, desculpa.', ef: { rel: { imp: -2 }, flag: 'imp:recusou' }, r: [['imp', 'Tudo bem... fica pra próxima.']] }] },
+    { id: 'familia_1', lugar: 'casa', ev: 'etapa', se: (C, d) => C.ano === 1 && d.e >= 1,
+      falas: [['fam', 'Alô, filho? É o pai. A rua inteira viu o resultado na internet!'], ['fam', 'Sua mãe mandou dizer pra você comer direito. E eu mandei dizer que tô orgulhoso.'], ['fam', 'Tá tudo bem aí? Tá dormindo bem?']],
+      esc: [{ t: 'Tô bem, pai. Saudade de casa.', ef: { conf: 1, rel: { fam: 2 } }, r: [['fam', 'A casa tá aqui te esperando. Agora vai lá e joga solto.']] },
+        { t: 'Tô cansado, pai. É mais difícil do que eu pensava.', ef: { rel: { fam: 2, trein: 1 } }, r: [['fam', 'Difícil é sinal de que vale a pena. Liga pro seu treinador, ele vai te ajudar.']] },
+        { t: 'Depois eu ligo, tô no treino.', ef: { rel: { fam: -2 }, flag: 'fam:distante' }, r: [['fam', 'Tá bom, tá bom. Boa sorte, filho.']] }] },
+    { id: 'rival_1', lugar: 'arena', ev: 'jogo', se: (C, d) => !!d.novoRival,
+      falas: [['riv', 'Ô {eu}! Primeira vez que te vejo jogar. Bonitinho... mas aqui não é racha de praia não.'], ['riv', 'Na próxima eu faço você beber areia de novo.']],
+      esc: [{ t: '"Na próxima a gente conversa dentro da quadra."', ef: { conf: 1, rel: { riv: -1 }, flag: 'riv:provoca' }, r: [['riv', 'Vou estar esperando.']] },
+        { t: 'Ignorar e ir embora.', ef: { rel: { trein: 1 } }, r: [['trein', 'Boa. Quem fala muito joga pouco. Guarda isso pro jogo.']] },
+        { t: '"Jogou muito hoje. Respeito."', ef: { fama: 1, rel: { riv: 2 }, flag: 'riv:respeito' }, r: [['riv', '...valeu. Mas não vai ficar fácil não.']] }] },
+    { id: 'meio_temp_1', lugar: 'por', ev: 'etapa', se: (C, d) => C.ano === 1 && d.e === 2,
+      falas: (C, d) => [['trein', `Metade da temporada, {eu}. Vocês estão em ${d.pos || '?'}º no ranking.`], d.pos && d.pos <= 2 ? ['trein', 'Zona de acesso! Mas é agora que todo mundo começa a jogar contra vocês de verdade.'] : d.pos && d.pos >= 7 ? ['trein', 'Zona de perigo. Não é hora de desespero, é hora de corrigir o básico.'] : ['trein', 'No meio da tabela. Dá pra sonhar, mas precisa ganhar as próximas.'], ['trein', 'Qual vai ser o foco daqui pra frente?']],
+      esc: [{ t: 'Defesa e recepção. Errar menos.', ef: { conf: 1, rel: { trein: 1 } }, r: [['trein', 'Campeonato se ganha errando menos. Gostei.']] },
+        { t: 'Atacar mais e arriscar.', ef: { conf: 2 }, r: [['trein', 'Arriscar com critério. Bola certa, hora certa.']] },
+        { t: 'Mais entrosamento com o {par}.', ef: { quim: 4, rel: { par: 1 }, flag: 'foco:dupla' }, r: [['par', 'Bora! Racha amanhã cedo?']] }] },
+    { id: 'fim_temp_1', lugar: 'por', ev: 'fimTemporada', se: (C, d) => d.ano === 1,
+      falas: (C, d) => [['trein', `Primeira temporada fechada: ${d.pos}º lugar.`], d.subiu ? ['trein', `E vocês SUBIRAM! Ano que vem é ${NOME_CAT[d.cat]}. Eu sabia, {eu}.`] : ['trein', 'Não subiu dessa vez, mas olha o quanto você evoluiu desde o primeiro treino.'],
+        tem(C, 'meta:subir') ? ['trein', d.subiu ? 'No primeiro dia você me disse que ia subir no primeiro ano. Palavra cumprida.' : 'Você queria subir no primeiro ano, lembra? Não deu. Mas promessa adiada não é promessa quebrada.'] : tem(C, 'meta:calma') ? ['trein', 'Você disse que queria evoluir com calma. Evoluiu. Eu vi cada treino.'] : ['trein', 'Campeão do mundo, você disse no primeiro dia. O caminho começou.'], ['trein', 'Férias de uma semana. Depois, tudo de novo. Topa?']],
+      esc: [{ t: 'Uma semana? Eu volto em três dias.', ef: { conf: 1, rel: { trein: 1 } }, r: [['trein', 'Volta em sete. Descanso também é treino.']] },
+        { t: 'Vou pra casa ver minha família.', ef: { rel: { fam: 2 } }, r: [['fam', 'Filho! A cidade inteira quer te ver.']] }] },
+    /* ---------- H3: arcos da carreira ---------- */
+    { id: 'subiu', lugar: 'zona', ev: 'fimTemporada', chave: (C, d) => 'subiu:' + d.cat, se: (C, d) => d.subiu && d.ano > 1,
+      falas: (C, d) => [['trein', `Acesso! Próxima parada: ${NOME_CAT[d.cat]}.`], d.cat === 'amador' ? ['trein', 'E lá o shark é liberado. Quero ver esse pé subir lá em cima.'] : d.cat === 'profissional' ? ['trein', 'Profissional, {eu}. Lembra do Aprendiz? Olha onde a gente chegou.'] : ['trein', 'O nível sobe. Os caras lá não perdoam bola de graça.'], tem(C, 'imp:marrento') ? ['imp', 'Rede Praia! Você me disse lá no Aprendiz que ia chegar lá em cima. Tá cumprindo, hein?'] : tem(C, 'imp:recusou') ? ['imp', 'Rede Praia! Dessa vez vai me dar entrevista ou vai fugir de novo?'] : ['imp', 'Rede Praia aqui! Uma palavra para quem está acompanhando sua subida?']],
+      esc: [{ t: 'Obrigado a todo mundo que acreditou.', ef: { fama: 2, rel: { imp: 1 } }, r: [['imp', 'Que classe. Sucesso na nova categoria!']] },
+        { t: 'Isso é só o começo.', ef: { fama: 3, conf: 1 }, r: [['imp', 'Confiança lá em cima! O povo gosta.']] },
+        { t: 'O mérito é da dupla. Valeu, {par}!', ef: { quim: 4, fama: 1, rel: { par: 2 } }, r: [['par', 'Tamo junto, irmão!']] }] },
+    { id: 'desceu', lugar: 'noite', ev: 'fimTemporada', chave: (C, d) => 'desceu:' + d.ano, se: (C, d) => d.desceu,
+      falas: [['trein', 'Rebaixados. Não vou fingir que tá tudo bem, {eu}.'], ['trein', 'Mas eu já vi muito atleta cair e voltar mais forte. A pergunta é: você quer voltar?']],
+      esc: [{ t: 'Quero. E vou voltar no primeiro ano.', ef: { conf: 2, rel: { trein: 1 } }, r: [['trein', 'Então amanhã às seis. Sem desculpa.']] },
+        { t: 'Preciso entender o que deu errado.', ef: { conf: 1, rel: { trein: 2 } }, r: [['trein', 'Vamos ver os jogos juntos. A resposta tá lá.']] }] },
+    { id: 'lesao', lugar: 'consultorio', ev: 'lesao', chave: (C, d) => 'lesao:' + C.ano + ':' + (C.lesN || 0), se: (C, d) => d.tipo === 'moderada' || d.tipo === 'grave',
+      falas: (C, d) => [['fisio', `Lesão ${d.tipo}, {eu}. ${d.tipo === 'grave' ? 'Vai ter que ter paciência.' : 'Nada que a gente não resolva.'}`], ['fisio', 'O corpo é seu instrumento de trabalho. Se voltar antes da hora, piora.'], ['trein', 'O que você vai fazer com esse tempo fora?']],
+      esc: [{ t: 'Seguir a recuperação à risca.', ef: { rel: { trein: 1 } }, r: [['fisio', 'É assim que se volta forte.']] },
+        { t: 'Estudar os jogos e os adversários.', ef: { conf: 1 }, r: [['trein', 'Cabeça também se treina. Volta enxergando a quadra melhor.']] },
+        { t: 'Quero voltar o quanto antes.', ef: { conf: 1, rel: { trein: -1 } }, r: [['fisio', 'Entendo a vontade... mas não me faz arrepender.']] }] },
+    { id: 'prim_titulo', lugar: 'arena', ev: 'etapa', se: (C, d) => d.col === 'campeao',
+      falas: [['par', 'CAMPEÕES! {eu}, a gente é campeão de etapa!'], ['imp', 'Rede Praia! Primeiro título da dupla! O que passa na cabeça agora?']],
+      esc: [{ t: 'Dedico pra minha família lá em {cidade}.', ef: { fama: 2, rel: { fam: 2 } }, r: [['fam', '(no telefone, mais tarde) Chorei igual criança, filho.']] },
+        { t: 'Esse troféu é do {par} também.', ef: { quim: 5, fama: 1, rel: { par: 2 } }, r: [['par', 'Para que eu vou chorar aqui na frente da câmera...']] },
+        { t: 'Quero o próximo. E o outro.', ef: { fama: 3, conf: 1 }, r: [['imp', 'Fome de título! Vem coisa grande aí.']] }] },
+    { id: 'final_perdida', lugar: 'noite', ev: 'etapa', se: (C, d) => d.col === 'vice',
+      falas: [['par', 'Bateu na trave... de novo uma final, e nada.'], ['trein', 'Vice não é derrota, é sinal de que vocês estão perto. Muito perto.']],
+      esc: [{ t: 'Na próxima final a gente fecha.', ef: { conf: 1, quim: 2 }, r: [['par', 'Promessa. Na próxima é nossa.']] },
+        { t: 'Faltou cabeça no fim.', ef: { rel: { trein: 1 } }, r: [['trein', 'Faltou. E dá pra treinar isso. Ponto decisivo começa no treino.']] }] },
+    { id: 'rival_vitoria', lugar: 'arena', ev: 'jogo', se: (C, d) => d.rival && d.venceu && C.rival && C.rival.v === 1,
+      falas: C => tem(C, 'riv:provoca') || tem(C, 'riv:guerra') ? [['riv', 'Sorte. Pura sorte.'], ['riv', 'Aproveita que hoje a câmera tá em você, {eu}.']] : tem(C, 'riv:respeito') ? [['riv', 'Jogão, {eu}.'], ['riv', 'Lembra quando você me deu os parabéns? Hoje eu devolvo: mereceu.']] : [['riv', '...'], ['riv', 'Tá bom, {eu}. Hoje foi seu.']],
+      esc: [{ t: '"Falei que a gente conversava na quadra."', ef: { fama: 2, conf: 1, rel: { riv: -1 } }, r: [['riv', 'Aproveita. Vai ter volta.']] },
+        { t: 'Estender a mão: "Jogo duro. Respeito."', ef: { fama: 1, rel: { riv: 2 } }, r: [['riv', '...respeito também.']] }] },
+    { id: 'parceiro_sai', lugar: 'cidade', ev: 'fimTemporada', chave: (C, d) => 'parsai:' + d.ano, se: (C, d) => d.parceiroStatus === 'saiu',
+      falas: (C, d) => [['trein', `O ${d.parceiroAntes || 'seu parceiro'} pediu pra sair da dupla. Quer tentar outro caminho.`], ['trein', 'Isso faz parte. Dupla é casamento: às vezes não dá certo.']],
+      esc: [{ t: 'Desejar boa sorte a ele.', ef: { fama: 1, rel: { trein: 1 } }, r: [['trein', 'Classe. No circuito todo mundo se encontra de novo.']] },
+        { t: 'Ficar chateado. Eu dei tudo pela dupla.', ef: { conf: 1 }, r: [['trein', 'Usa isso como gasolina. Escolhe bem o próximo parceiro na Agenda.']] }] },
+    { id: 'rei_praia', lugar: 'zona', ev: 'evento', se: (C, d) => d.tipo === 'rei' && d.col === 1,
+      falas: [['imp', 'REI DA PRAIA! {eu} levou o desafio contra os melhores da categoria!'], ['imp', 'Como é ganhar trocando de parceiro a cada jogo?']],
+      esc: [{ t: 'Prova que eu me adapto a qualquer um.', ef: { fama: 3, conf: 1 }, r: [['imp', 'Coroa merecida!']] },
+        { t: 'Os parceiros de hoje jogaram demais.', ef: { fama: 2, rel: { imp: 1 } }, r: [['imp', 'Rei humilde. Raridade!']] }] },
+    { id: 'open_campeao', lugar: 'por', ev: 'evento', se: (C, d) => d.tipo === 'open' && d.col === 'campeao',
+      falas: [['par', 'Campeões do open! E ainda pagou a inscrição e sobrou.'], ['par', 'Bora gastar com o quê?']],
+      esc: [{ t: 'Guardar. Tem viagem e equipe pra pagar.', ef: { rel: { trein: 1 } }, r: [['trein', 'Cabeça de atleta profissional.']] },
+        { t: 'Churrasco pra galera hoje!', ef: { quim: 3, fama: 1 }, r: [['par', 'ISSO! Tô levando a caixa de som.']] }] },
+    { id: 'veterano', lugar: 'casa', ev: 'temporada', se: C => C.eu.idade >= 31,
+      falas: [['trein', '{eu}, senta aqui. A gente precisa falar do seu corpo.'], ['trein', 'Depois dos 32 a explosão começa a cair. Não é castigo, é natureza.'], ['trein', 'O jeito de jogar tem que mudar: mais leitura, menos pulo desnecessário.']],
+      esc: [{ t: 'Vou jogar com a cabeça agora.', ef: { conf: 1, rel: { trein: 1 }, flag: 'vet:cabeca' }, r: [['trein', 'Os grandes jogam assim. Veterano que lê o jogo é perigoso.']] },
+        { t: 'Meu corpo ainda aguenta. Vou provar.', ef: { conf: 2 }, r: [['trein', 'Então cuida dele. Preparador físico e descanso.']] }] },
+    { id: 'pro_estreia', lugar: 'zona', ev: 'temporada', se: C => C.cat === 'profissional',
+      falas: [['imp', 'Rede Praia ao vivo! Estreia de {eu} no Profissional!'], ['imp', 'Aqui estão os melhores do país. Qual a meta?']],
+      esc: [{ t: 'Terminar entre os dois e ir pro Mundial.', ef: { fama: 2, conf: 1 }, r: [['imp', 'Meta ousada! O Brasil vai acompanhar.']] },
+        { t: 'Me firmar na elite primeiro.', ef: { fama: 1, rel: { imp: 1 } }, r: [['imp', 'Pés no chão... ou na areia!']] }] },
+    { id: 'convite_mundial', lugar: 'casa', ev: 'fimTemporada', se: (C, d) => !!d.mundial,
+      falas: C => [['trein', 'Chegou o convite. Circuito Mundial, {eu}.'], tem(C, 'meta:mundo') ? ['trein', 'Primeiro dia, praia vazia, você me olhou e disse: quero ser campeão do mundo. Eu ri. Não tô rindo agora.'] : ['trein', 'Eu me lembro de você no primeiro dia, dizendo o que queria do futevôlei.'], r(C, 'fam') >= 2 ? ['fam', '(mensagem) Filho, o pai já comprou a camisa do Brasil e vai junto!'] : ['fam', '(mensagem) Parabéns, filho. Vou assistir pela TV.']],
+      esc: [{ t: 'Isso é por todo mundo que acreditou.', ef: { fama: 3, rel: { fam: 1, trein: 1 } }, r: [['trein', 'Vai lá e joga como no racha. Solto.']] },
+        { t: 'Agora é ganhar.', ef: { conf: 2 }, r: [['trein', 'Esse é o espírito.']] }] },
+    { id: 'mundial_fim', lugar: 'arena', ev: 'mundial', chave: (C, d) => (d.col === 'campeao' ? 'mundcamp' : 'mundfim'), se: () => true, // 1ª participação e 1º título
+      falas: (C, d) => [d.col === 'campeao' ? ['imp', 'CAMPEÃO DO MUNDO! {eu} no topo do planeta!'] : ['imp', 'Fim de Mundial para a dupla brasileira. Campanha de respeito.'], ['imp', 'Que mensagem você deixa?']],
+      esc: [{ t: 'Pros meninos de {cidade}: dá pra chegar.', ef: { fama: 3, rel: { fam: 1 } }, r: [['imp', 'Arrepiei aqui.']] },
+        { t: 'Ano que vem eu volto.', ef: { conf: 1, fama: 1 }, r: [['imp', 'Promessa registrada!']] }] },
+    { id: 'casa_praia', lugar: 'casa', ev: 'casa', se: (C, d) => d.n >= 4,
+      falas: C => [['fam', 'Filho, é verdade? Casa na praia?!'], tem(C, 'fam:distante') && r(C, 'fam') < 1 ? ['fam', 'A gente quase não se fala mais... mas fiquei feliz de saber por você.'] : ['fam', 'Eu lembro de você chutando bola na parede da garagem...']],
+      esc: [{ t: 'O quarto de hóspedes é seu, pai.', ef: { rel: { fam: 3 }, unflag: 'fam:distante' }, r: [['fam', 'Vou levar a vara de pescar!']] },
+        { t: 'Agora dá pra treinar todo dia na areia.', ef: { conf: 1 }, r: [['fam', 'Esse é meu filho.']] }] },
+    { id: 'aposentadoria', lugar: 'por', ev: 'aposentadoria', se: () => true,
+      falas: (C, d) => [['trein', 'Então é isso, {eu}. Último jogo.'], tem(C, 'meta:mundo') ? ['trein', C.leg && C.leg.mundTit ? 'Você disse que ia ser campeão do mundo. E foi.' : 'Você sonhou com o título mundial. Não veio, mas você foi mais longe que quase todo mundo.'] : ['trein', 'Lembra do primeiro treino? Seis da manhã, areia gelada.'], ['trein', `Tu chegou no Aprendiz sem ninguém te conhecer. Sai daqui com ${C.leg && C.leg.titulos ? C.leg.titulos + ' título' + (C.leg.titulos > 1 ? 's' : '') + ' de etapa' : 'o respeito de todo mundo'}.`], ['fam', 'Filho... obrigado por me deixar sonhar junto.']],
+      esc: [{ t: 'Obrigado, professor. Por tudo.', ef: { rel: { trein: 3 } }, r: [['trein', 'O prazer foi meu. Agora vai ensinar a molecada.']] },
+        { t: 'Eu volto como treinador.', ef: { fama: 2 }, r: [['trein', 'Aí sim! Vai precisar de um assistente velho e chato?']] }] },
+
+    /* ---------- conversas da semana: aparecem antes das etapas (no máximo 1 a cada 2 etapas) e dependem do que você escolheu antes ---------- */
+    { id: 'cansado', lugar: 'consultorio', ev: 'semana', chave: C => 'cansado:' + Math.floor(C.ano / 4), /* no máximo 1 a cada 4 temporadas */ se: C => CARX.condDe(C) < 50,
+      falas: [['fisio', '{eu}, seu corpo tá no limite. Condição lá embaixo.'], ['fisio', 'Jogar cansado é o caminho mais curto para uma lesão.']],
+      esc: [{ t: 'Vou descansar antes da próxima etapa.', ef: { rel: { trein: 1 } }, r: [['fisio', 'Use a ação "Descansar" no app Treino. Seu joelho agradece.']] },
+        { t: 'Aguento. Depois eu descanso.', ef: { conf: 1 }, r: [['fisio', 'Tô avisando...']] }] },
+    { id: 'imp_cobranca', lugar: 'zona', ev: 'semana', se: C => tem(C, 'imp:marrento') && C.ano >= 2,
+      falas: [['imp', '{eu}! Marcão, Rede Praia. Lembra de mim?'], ['imp', 'No Aprendiz você disse "podem anotar meu nome, vou chegar lá em cima". Eu anotei. Tá chegando?']],
+      esc: [{ t: 'Tô no caminho. E vou chegar.', ef: { fama: 2, conf: 1, flag: 'imp:reafirmou' }, r: [['imp', 'Isso que é personagem! O público adora.']] },
+        { t: 'Exagerei naquele dia. Hoje sei que é passo a passo.', ef: { rel: { imp: 2 } }, r: [['imp', 'Maturidade! Gostei mais ainda.']] }] },
+    { id: 'imp_reaproxima', lugar: 'zona', ev: 'semana', se: C => tem(C, 'imp:recusou'),
+      falas: [['imp', 'Oi, {eu}. Da última vez você não quis falar comigo...'], ['imp', 'Sem pressão: hoje tem dois minutinhos?']],
+      esc: [{ t: 'Tenho. Desculpa por aquele dia.', ef: { fama: 2, rel: { imp: 3 }, unflag: 'imp:recusou' }, r: [['imp', 'Tudo certo! Todo mundo tem dia ruim.']] },
+        { t: 'Hoje também não.', ef: { rel: { imp: -2, trein: -1 }, flag: 'imp:fechado' }, r: [['imp', 'Entendi. A imprensa vai lembrar disso.']] }] },
+    { id: 'par_tensao', lugar: 'praia', ev: 'semana', chave: C => 'partensao:' + C.ano, se: C => !!C.par && (tem(C, 'culpou_par') || r(C, 'par') <= -2) && !tem(C, 'par:paz'),
+      falas: [['par', '{eu}, precisamos conversar.'], ['par', 'Desde aquele dia que você me culpou, o clima não é o mesmo. Dentro da quadra eu sinto.']],
+      esc: [{ t: 'Você tem razão. Me desculpa, de verdade.', ef: { quim: 6, rel: { par: 3 }, flag: 'par:paz', unflag: 'culpou_par' }, r: [['par', 'Valeu, irmão. Era só isso que eu precisava ouvir.']] },
+        { t: 'Eu só falei a verdade.', ef: { quim: -4, rel: { par: -2, trein: -1 }, flag: 'par:tenso' }, r: [['par', 'Beleza. Cada um sabe o que fala.']] }] },
+    { id: 'par_amizade', lugar: 'por', ev: 'semana', se: C => !!C.par && r(C, 'par') >= 3,
+      falas: [['par', 'Ô {eu}, sábado tem churrasco lá em casa. Minha família quer te conhecer.'], ['par', 'Minha mãe já perguntou se você come farofa.']],
+      esc: [{ t: 'Óbvio que eu vou! Levo a sobremesa.', ef: { quim: 5, rel: { par: 1 } }, r: [['par', 'Fechou! Dupla é família.']] },
+        { t: 'Vou descansar esse fim de semana.', ef: { conf: 1 }, r: [['par', 'Tranquilo, fica pra próxima.']] }] },
+    { id: 'trein_confia', lugar: 'praia', ev: 'semana', se: C => r(C, 'trein') >= 4 && C.ano >= 2,
+      falas: [['trein', '{eu}, vou te contar uma coisa que eu não conto pra qualquer um.'], ['trein', 'Quando a bola vem alta no fim de set, todo mundo pensa em atacar forte. O segredo é olhar o pé de apoio do adversário. Ele te diz para onde ele vai.'], ['trein', 'Usa isso na próxima etapa.']],
+      esc: [{ t: 'Valeu, professor. Vou testar.', ef: { conf: 2, rel: { trein: 1 } }, r: [['trein', 'E não conta pra ninguém, hein.']] }] },
+    { id: 'trein_bronca', lugar: 'praia', ev: 'semana', se: C => r(C, 'trein') <= -1,
+      falas: [['trein', '{eu}, vou ser direto: você tá desatento. Não me escuta, não vem no horário.'], ['trein', 'Talento sem compromisso não passa do Amador.']],
+      esc: [{ t: 'Tem razão. Vou mudar.', ef: { rel: { trein: 3 }, conf: 1 }, r: [['trein', 'Quero ver na prática.']] },
+        { t: 'Eu sei o que tô fazendo.', ef: { rel: { trein: -1 }, conf: -1 }, r: [['trein', '...tá bom. A areia ensina quem não escuta.']] }] },
+    { id: 'fam_visita', lugar: 'praia', ev: 'semana', se: C => r(C, 'fam') >= 3,
+      falas: [['fam', 'Surpresa! Peguei o ônibus de madrugada, filho. Vim te ver jogar!'], ['fam', 'Trouxe até a bandeira que eu fiz com o seu nome.']],
+      esc: [{ t: 'Pai! Hoje eu jogo por você.', ef: { conf: 2, rel: { fam: 1 } }, r: [['fam', 'Joga por você. Eu só vou gritar mais alto que todo mundo.']] },
+        { t: 'Que bom que você veio. Fica na primeira fileira.', ef: { conf: 1, fama: 1 }, r: [['fam', 'Já guardei lugar!']] }] },
+    { id: 'fam_magoado', lugar: 'casa', ev: 'semana', se: C => tem(C, 'fam:distante') && C.ano >= 2,
+      falas: [['fam', 'Oi, filho. É o pai... faz tempo que você não liga.'], ['fam', 'Sua mãe pergunta de você todo dia. Eu digo que você tá ocupado.']],
+      esc: [{ t: 'Desculpa, pai. Vou ligar toda semana.', ef: { rel: { fam: 4 }, unflag: 'fam:distante' }, r: [['fam', 'É só o que a gente quer. Te amo, filho.']] },
+        { t: 'A carreira tá puxada, pai. Depois eu compenso.', ef: { conf: 1, rel: { fam: -1 } }, r: [['fam', 'Tá bom... cuida de você.']] }] },
+    { id: 'riv_guerra', lugar: 'cidade', ev: 'semana', se: C => tem(C, 'riv:provoca') && !!C.rival,
+      falas: [['riv', '(nas redes) "Tem gente que ganha uma etapa e acha que é profissional. #semnome"'], ['par', '{eu}, o {rival} tá falando de você na internet. Todo mundo viu.']],
+      esc: [{ t: 'Responder à altura.', ef: { fama: 3, rel: { riv: -2 }, flag: 'riv:guerra' }, r: [['par', 'Eita! Agora o próximo jogo contra eles vai pegar fogo.']] },
+        { t: 'Ignorar e responder na quadra.', ef: { conf: 2, rel: { trein: 1 } }, r: [['trein', 'Silêncio também é resposta. A mais irritante.']] }] },
+    { id: 'riv_amizade', lugar: 'praia', ev: 'semana', se: C => tem(C, 'riv:respeito') && r(C, 'riv') >= 2 && !!C.rival,
+      falas: [['riv', 'E aí, {eu}. Sei que a gente se enfrenta direto, mas...'], ['riv', 'Topa um treino junto amanhã cedo? Quem treina com o melhor fica melhor.']],
+      esc: [{ t: 'Topo. Seis da manhã.', ef: { conf: 2, rel: { riv: 2 }, flag: 'riv:amigo' }, r: [['riv', 'Fechado. E na quadra continua valendo tudo, hein.']] },
+        { t: 'Melhor não misturar as coisas.', ef: { conf: 1 }, r: [['riv', 'Justo. Respeito.']] }] },
+    { id: 'fa_crianca', lugar: 'arena', ev: 'semana', se: C => CARX.famaNivel(C) >= 1,
+      falas: [['fam', '(um menino de uns 8 anos puxa sua camisa)'], ['fam', '"Tio {eu}! Eu treino futevôlei na escolinha. Quando crescer quero ser igual você!"']],
+      esc: [{ t: 'Dar a sua munhequeira pra ele.', ef: { fama: 3, conf: 1 }, r: [['fam', '(ele sai correndo mostrando para todo mundo)']] },
+        { t: 'Tirar uma foto e assinar o boné.', ef: { fama: 2 }, r: [['fam', '"Valeu, tio!"']] }] },
+    { id: 'propaganda', lugar: 'zona', ev: 'semana', se: C => CARX.famaNivel(C) >= 2,
+      falas: [['imp', 'Ô {eu}, recado de uma marca de protetor solar: querem você num comercial.'], ['imp', 'Detalhe: o roteiro tem você dançando na areia de sunga.']],
+      esc: [{ t: 'Aceito! Vai viralizar.', ef: { fama: 4, conf: -1, flag: 'comercial' }, r: [['par', 'Eu vou assistir mil vezes. Mil.']] },
+        { t: 'Passo. Quero ser lembrado pelo jogo.', ef: { conf: 1, rel: { trein: 1 } }, r: [['trein', 'Resposta de atleta.']] }] },
+    { id: 'crise', lugar: 'noite', ev: 'semana', chave: C => 'crise:' + Math.floor(C.ano / 3), se: C => (st(C).seq || 0) <= -3,
+      falas: [['trein', 'Três derrotas seguidas, {eu}.'], ['trein', 'Não vou te passar a mão na cabeça. Mas também não vou deixar você afundar.'], ['trein', 'O que você acha que tá faltando?']],
+      esc: [{ t: 'Cabeça. Tô jogando com medo de errar.', ef: { conf: 2, rel: { trein: 1 } }, r: [['trein', 'Então vamos treinar o erro. Errar e seguir.']] },
+        { t: 'Entrosamento com o {par}.', ef: { quim: 5 }, r: [['par', 'Bora resolver isso juntos.']] },
+        { t: 'Não sei, professor.', ef: { rel: { trein: 1 } }, r: [['trein', '"Não sei" é honesto. A gente descobre junto.']] }] },
+    { id: 'embalado', lugar: 'arena', ev: 'semana', chave: C => 'embalado:' + Math.floor(C.ano / 3), se: C => (st(C).seq || 0) >= 4,
+      falas: [['par', '{eu}, quatro vitórias seguidas! A gente tá voando!'], ['trein', 'Cuidado com o salto alto. É assim que se perde para quem não deveria.']],
+      esc: [{ t: 'Pé no chão. Um jogo de cada vez.', ef: { conf: 1, rel: { trein: 1 } }, r: [['trein', 'Isso.']] },
+        { t: 'Ninguém para a gente!', ef: { conf: 2, fama: 1 }, r: [['par', 'NINGUÉM!']] }] },
+    { id: 'dupla_firme', lugar: 'por', ev: 'semana', se: C => tem(C, 'foco:dupla') && C.quim && C.quim.v >= 40,
+      falas: [['par', 'Lembra quando você pediu pra gente treinar o entrosamento?'], ['par', 'Hoje eu já sei onde você vai estar antes de você chegar lá.']],
+      esc: [{ t: 'É isso que faz uma dupla campeã.', ef: { quim: 4, rel: { par: 1 } }, r: [['par', 'Bora buscar esse título.']] }] },
+  ];
+  const byId = id => CENAS.find(s => s.id === id) || null;
+  const chaveDe = (s, C, d) => (s.chave ? s.chave(C, d) : s.id);
+  const FILA_MAX = 3;
+  // registra um acontecimento da carreira; enfileira no máximo 1 cena (a primeira da lista que se aplica)
+  function ev(C, tipo, d = {}, interno) {
+    if (!C || !C.eu || (C.fim && tipo !== 'aposentadoria' && tipo !== 'fimTemporada')) return null;
+    if (typeof window !== 'undefined' && window.__FTV_SEM_HIST) return null; // testes antigos do navegador (anteriores à história)
+    if (interno) return evUm(C, tipo, d);
+    const H = st(C);
+    if (tipo === 'jogo' && !d.wo) H.seq = d.venceu ? Math.max(0, H.seq || 0) + 1 : Math.min(0, H.seq || 0) - 1; // sequência de vitórias (+) ou derrotas (−)
+    const pega = ev(C, tipo, d, true); if (pega || tipo !== 'viagem') return pega;
+    H.nv = (H.nv || 0) + 1; if (H.nv - (H.up || -9) < 2) return null; // conversa da semana: no máximo 1 a cada 2 etapas
+    const id = ev(C, 'semana', d, true); if (id) H.up = H.nv; return id;
+  }
+  function evUm(C, tipo, d) {
+    const H = st(C);
+    for (const s of CENAS) {
+      if (s.ev !== tipo) continue; let ok = false; try { ok = !!s.se(C, d); } catch (_) { ok = false; }
+      if (!ok) continue; const k = chaveDe(s, C, d); if (visto(C, k) || H.fila.some(f => f.k === k)) continue;
+      if (H.fila.length >= FILA_MAX) return null;
+      const dd = {}; for (const [a, b] of Object.entries(d)) if (b == null || ['string', 'number', 'boolean'].includes(typeof b)) dd[a] = b; // só dados simples (vai para o save)
+      H.fila.push({ id: s.id, k, d: dd }); return s.id;
+    }
+    return null;
+  }
+  // nomes usados nas falas
+  function ctx(C, d) {
+    const mundo = C.mundo || [], par = mundo.find(a => a.id === C.par), riv = C.rival && mundo.find(a => a.id === C.rival.id);
+    const CC = typeof CIRC !== 'undefined' ? CIRC : null, T = C.temp, E = CC && T ? CC.ETAPAS[Math.min(T.etapa, CC.ETAPAS.length - 1)] : null;
+    return { eu: prim(C), cidade: C.eu.cidade, par: par ? par.nome.split(' ')[0] : 'seu parceiro', rival: riv ? riv.nome.split(' ')[0] : 'o rival', etapa: E ? E.nome : 'a etapa', praia: E ? E.praia : 'praia', cat: NOME_CAT[C.cat] };
+  }
+  const sub = (t, X) => String(t).replace(/\{(\w+)\}/g, (m, k) => (X[k] != null ? X[k] : m));
+  // cena da vez, pronta para a tela: { id, falas:[{quem,nome,papel,txt}], esc:[{t}] }
+  function atual(C) {
+    const H = C && C.hst; if (!H || !H.fila.length) return null;
+    const f = H.fila[0], s = byId(f.id); if (!s) { H.fila.shift(); return atual(C); }
+    const X = ctx(C, f.d), quem = q => quemDe(C, q);
+    const fl = (typeof s.falas === 'function' ? s.falas(C, f.d) : s.falas).map(([q, t]) => ({ q, ...quem(q), txt: sub(t, X) }));
+    return { id: s.id, lugar: s.lugar || 'praia', falas: fl, esc: s.esc.map((e, i) => ({ i, t: sub(e.t, X), r: (e.r || []).map(([q, t]) => ({ q, ...quem(q), txt: sub(t, X) })), ef: e.ef })) };
+  }
+  function quemDe(C, q) {
+    if (PERS[q]) return { nome: PERS[q].n, papel: PERS[q].papel };
+    const mundo = C.mundo || [];
+    if (q === 'par') { const a = mundo.find(x => x.id === C.par); return { nome: a ? a.nome : 'Parceiro', papel: 'seu parceiro', aid: a ? a.id : null }; }
+    if (q === 'riv') { const a = C.rival && mundo.find(x => x.id === C.rival.id); return { nome: a ? a.nome : 'Rival', papel: 'seu rival', aid: a ? a.id : null }; }
+    return { nome: CARX.overall ? (C.eu.apelido ? `${C.eu.nome} "${C.eu.apelido}"` : C.eu.nome) : 'Você', papel: 'você', aid: 'eu' };
+  }
+  // aplica a escolha k da cena atual; devolve os efeitos em texto curto
+  function escolher(C, k) {
+    const H = C && C.hst; if (!H || !H.fila.length) return { ok: false, err: 'Nenhuma cena pendente.' };
+    const f = H.fila[0], s = byId(f.id); if (!s) { H.fila.shift(); return { ok: false, err: 'Cena desconhecida.' }; }
+    const e = s.esc[k]; if (!e) return { ok: false, err: 'Escolha inválida.' };
+    const ef = e.ef || {}, txt = [];
+    if (ef.quim && C.quim && C.par && C.quim.id === C.par) { const a = C.quim.v; C.quim.v = Math.max(0, Math.min(CARX.QUIM.max, C.quim.v + ef.quim)); if (C.quim.v !== a) txt.push(`Química ${ef.quim > 0 ? '+' : ''}${C.quim.v - a}`); }
+    if (ef.fama) { CARX.ganhaFama(C, ef.fama); txt.push(`Fama +${ef.fama}`); }
+    if (ef.conf) { const v = CARX.mudarConf(C, ef.conf); txt.push(`Confiança ${ef.conf > 0 ? '+' : ''}${ef.conf} (agora ${v > 0 ? '+' : ''}${v} na próxima etapa)`); }
+    if (ef.flag) H.flags = (H.flags || []).filter(x => x !== ef.flag).concat([ef.flag]).slice(-60);
+    if (ef.unflag) H.flags = (H.flags || []).filter(x => x !== ef.unflag);
+    if (ef.rel) for (const [q, v] of Object.entries(ef.rel)) H.rel[q] = Math.max(-5, Math.min(5, (H.rel[q] || 0) + v));
+    H.fila.shift(); H.vistas = H.vistas.concat([f.k]).slice(-300);
+    C.hist = (C.hist || []).concat([{ t: 'cena', id: s.id, k, ano: C.ano }]).slice(-60);
+    return { ok: true, efeitos: txt, id: s.id };
+  }
+  function pular(C) { const H = C && C.hst; if (!H || !H.fila.length) return false; const f = H.fila.shift(); H.vistas = H.vistas.concat([f.k]).slice(-300); return true; } // sem efeito
+  // save importado/antigo: remove o que não existe mais (nunca trava a carreira)
+  function limpa(C) {
+    if (!C || C.hst == null) return true; const H = C.hst;
+    if (typeof H !== 'object' || !Array.isArray(H.vistas) || !Array.isArray(H.fila) || !H.rel || typeof H.rel !== 'object') { delete C.hst; return false; }
+    H.fila = H.fila.filter(f => f && byId(f.id) && typeof f.k === 'string' && f.d && typeof f.d === 'object').slice(0, FILA_MAX);
+    H.vistas = H.vistas.filter(v => typeof v === 'string').slice(-300);
+    for (const k of Object.keys(H.rel)) if (!Number.isInteger(H.rel[k])) H.rel[k] = 0;
+    if (H.flags != null && !Array.isArray(H.flags)) delete H.flags; if (H.flags) H.flags = H.flags.filter(x => typeof x === 'string');
+    for (const k of ['seq', 'nv', 'up']) if (H[k] != null && !Number.isInteger(H[k])) delete H[k];
+    return true;
+  }
+  const pendentes = C => (C && C.hst ? C.hst.fila.length : 0);
+  return { tem, PERS, CENAS, byId, ev, atual, escolher, pular, limpa, pendentes, quemDe };
 })();
 
 </script>
@@ -9016,6 +9307,7 @@ function carEventoEnd(venceu, wo) {
   if (!x.ok) { circLast = { ev: true, erro: x.err, car: true }; return; }
   const P = JSON.parse(JSON.stringify(PROFILE)); let fc = 0;
   if (x.fim && x.premio && progAllowed()) { const g = PROG.grantOnce(P, `carEv:${C.seed}-${x.chave}`, x.premio, `Carreira · ${x.nome}: ${x.txt}`, Date.now()); fc = g ? g.valor : 0; }
+  if (x.lesao) HIST.ev(C, 'lesao', { tipo: x.lesao.tipo }); if (x.fim) HIST.ev(C, 'evento', { tipo: x.tipo, col: x.col });
   P.car = C; commitProfile(P);
   circLast = { ev: true, car: true, venceu: !!venceu && !wo, xp: x.xp, niveis: x.niveis, nivel: C.eu.nivel, lesao: x.lesao || null, fim: x.fim, res: x.fim ? { nome: x.nome, txt: x.txt, fc, fama: x.fama, tipo: x.tipo, col: x.col } : null, prox: C.ev ? CAR.jogoEvento(C).rodada : null };
 }
@@ -9023,6 +9315,7 @@ function carRachaEnd(venceu, wo) {
   if (wo) { circLast = { racha: true, wo: true, car: true }; return; } // desistiu: nada é contado e a ação não é gasta
   const C = JSON.parse(JSON.stringify(PROFILE.car)), placar = G.setHist && G.setHist.length ? G.setHist : [G.rules.score.slice()], pts = placar.reduce((x, p) => x + p[0], 0);
   const x = CAR.registrarRacha(C, { venceu, pontos: pts }); if (!x.ok) { circLast = { racha: true, erro: x.err, car: true }; return; }
+  if (x.lesao) HIST.ev(C, 'lesao', { tipo: x.lesao.tipo }); // História
   circLast = { racha: true, lesao: x.lesao || null, venceu, xp: x.xp, niveis: x.niveis, nivel: C.eu.nivel, cond: C.cond, car: true }; carSaveC(C);
 }
 function carEnd(venceu, wo) {
@@ -9032,7 +9325,8 @@ function carEnd(venceu, wo) {
   const placar = wo ? Array.from({ length: G.rules.setsToWin }, () => [0, 18]) : G.setHist && G.setHist.length ? G.setHist : [G.rules.score.slice()];
   CIRC.registrarMeu(S, T, venceu, placar, circRng(), wo);
   const pts = wo ? 0 : placar.reduce((x, p) => x + p[0], 0), dAdv = CIRC.dupla(T, G.circ.adv), xr = wo ? { xp: 0, niveis: 0 } : CAR.registrarJogo(C, { S, venceu, pontos: pts, adv: dAdv ? [dAdv.a, dAdv.b] : [] });
-  const les = xr.lesao || null; if (les && les.fora && T.cur && !T.cur.fim) CAR.abandonarEtapa(S, C, circRng()); // Fase A: lesão que tira da etapa = W.O. no resto (decisão do Luiz)
+  const les = xr.lesao || null; if (les && les.fora && T.cur && !T.cur.fim) CAR.abandonarEtapa(S, C, circRng());
+  if (les) HIST.ev(C, 'lesao', { tipo: les.tipo }); if (!wo || !venceu) HIST.ev(C, 'jogo', { venceu: !!venceu, wo: !!wo, mund: !!G.circ.mund, rival: !!(xr.confronto && xr.confronto.rival), novoRival: !!(xr.confronto && xr.confronto.novo) }); // História // Fase A: lesão que tira da etapa = W.O. no resto (decisão do Luiz)
   circLast = { lesao: les, venceu, rodada: G.circ.rodada, fimEtapa: T.cur.fim, col: CIRC.colocacao(T, 'eu'), xp: xr.xp, niveis: xr.niveis, nivel: C.eu.nivel, car: true, rival: xr.confronto && xr.confronto.rival, rivalBonus: xr.confronto && xr.confronto.bonus, rivalNovo: xr.confronto && xr.confronto.novo };
   carSaveC(C);
 }
@@ -10601,7 +10895,7 @@ function carEditor() {
     if (carStep === 0) { const t = CAR.criarAtleta(D); const e = t.ok ? [] : t.err.filter(x => /Nome|Apelido|cidade/i.test(x)); if (e.length) { toast('Confira a identidade', e[0]); return; } }
     if (carStep < 3) { carStep++; renderCar(); return; }
     const r = CAR.nova(S, D); if (!r.ok) { carErr = r.err; carEditor(); return; }
-    carSave(P => { P.car = r.car; }); carDraft = null; carApp = 'msgs'; carAppArg = null; carPvStop(); toast('Carreira criada!', 'Você tem mensagens novas no celular'); renderCar();
+    HIST.ev(r.car, 'criada'); carSave(P => { P.car = r.car; }); carDraft = null; carApp = 'msgs'; carAppArg = null; carPvStop(); toast('Carreira criada!', 'Você tem mensagens novas no celular'); renderCar();
   };
 }
 function carBars(s, p, lock) { // lock: Shark e Bloqueio travados até o Amador
@@ -10614,6 +10908,7 @@ const CAR_APPS = [
   { id: 'rede', n: 'Rede social', ic: '📸', bg: '#d23a6e' }, { id: 'hall', n: 'Hall da Fama', ic: '🏛️', bg: '#b8862b' }, { id: 'ajustes', n: 'Ajustes', ic: '⚙️', bg: '#55606a' },
 ];
 function carPhone() {
+  if (PROFILE.car && PROFILE.car.hst) { HIST.limpa(PROFILE.car); if (HIST.pendentes(PROFILE.car)) return carCn && carCn.pend ? cnMostrarResp() : carCena(); } cnStop();
   const C = PROFILE.car, e = C.eu, n = CAR.naoLidas(C), now = new Date();
   S.setExtra(CAR.extras(C));
   let scr = '';
@@ -10669,7 +10964,7 @@ function carPhone() {
   if ($('tpFim')) $('tpFim').onclick = carFecharTemp;
   if ($('mdFim')) $('mdFim').onclick = carFecharMundial;
   if ($('mdRec')) $('mdRec').onclick = () => { if (!carMdRec) { carMdRec = true; carPhone(); return; } carMdRec = false; const C2 = JSON.parse(JSON.stringify(PROFILE.car)); if (CAR.recusarMundial(C2).ok) { carSave(P => { P.car = C2; }); toast('Mundial', 'Convite recusado'); } carPhone(); };
-  if ($('carApo')) $('carApo').onclick = () => { if (!carApo) { carApo = true; carPhone(); return; } carApo = false; const C2 = JSON.parse(JSON.stringify(PROFILE.car)); if (CAR.aposentar(C2).ok) { carSave(P => { P.car = C2; carHallAdd(P, C2); }); toast('Aposentadoria', 'Seu nome entrou no Hall da Fama!'); } carPhone(); };
+  if ($('carApo')) $('carApo').onclick = () => { if (!carApo) { carApo = true; carPhone(); return; } carApo = false; const C2 = JSON.parse(JSON.stringify(PROFILE.car)); if (CAR.aposentar(C2).ok) { HIST.ev(C2, 'aposentadoria'); carSave(P => { P.car = C2; carHallAdd(P, C2); }); toast('Aposentadoria', 'Seu nome entrou no Hall da Fama!'); } carPhone(); };
   if ($('carDel')) $('carDel').onclick = () => { if (!carDel) { carDel = true; carPhone(); return; } carDel = false; carApp = null; carSave(P => { delete P.car; }); carPvStop(); toast('Carreira apagada', 'Você pode criar outro atleta quando quiser'); renderCar(); };
 }
 $('mCar').onclick = () => openMenu('secCar');
@@ -10746,6 +11041,7 @@ function carAgendaHtml(C) {
 function carAbrirTemp() {
   const C2 = JSON.parse(JSON.stringify(PROFILE.car));
   const r = CAR.abrirTemporada(S, C2); if (!r.ok) { toast('Temporada', r.err); return; }
+  HIST.ev(C2, 'temporada');
   S.setExtra(CAR.extras(C2)); carSave(P => { P.car = C2; }); carTab = 'chave'; toast(`Temporada ${C2.ano} aberta`, `Sua dupla: ${dNome(C2.temp, 'eu')}`); carPhone();
 }
 function carAcao() { // botão da chave: joga o próximo jogo ou fecha a etapa
@@ -10757,6 +11053,7 @@ function carAcao() { // botão da chave: joga o próximo jogo ou fecha a etapa
 function carFecharEtapa() {
   const lesAntes = !!(PROFILE.car && PROFILE.car.les), C2 = JSON.parse(JSON.stringify(PROFILE.car)), T = C2.temp, E = CIRC.ETAPAS[T.cur.e], c = S.catById(C2.cat), r = CAR.fecharEtapa(C2); if (!r) return;
   const h = r.h, me = T.fim ? CIRC.ranking(T).find(x => x.eu) : null; let res = null, P = JSON.parse(JSON.stringify(PROFILE));
+  { const rk = CIRC.ranking(T).find(x => x.eu); HIST.ev(C2, 'etapa', { col: h.minha, e: h.e, pos: rk ? rk.pos : null }); }
   if (progAllowed()) { res = PROG.onCirc(PROFILE, { key: `car${C2.seed}-${C2.ano}`, num: C2.ano, cat: C2.cat, e: h.e, etapa: E.nome, minha: h.minha, dobro: !!E.dobro, temp: me ? { pos: me.pos } : null, carreira: true }); P = JSON.parse(JSON.stringify(res.P)); }
   P.car = C2; if (!commitProfile(P)) return;
   const tit = C2.via && C2.via.tipo === 'fora' && C2.via.e === h.e ? 'Fora da etapa 🩺' : h.minha === 'campeao' ? 'Campeões! 🏆' : COL_NOME[h.minha];
@@ -10766,6 +11063,7 @@ function carFecharEtapa() {
 function carFecharTemp() {
   const C2 = JSON.parse(JSON.stringify(PROFILE.car)), r = CAR.fecharTemporada(S, C2); if (!r.ok) { toast('Temporada', r.err); return; }
   S.setExtra(CAR.extras(C2)); carTab = 'chave';
+  HIST.ev(C2, 'fimTemporada', { ano: r.ano, pos: r.pos, cat: r.cat, catAntes: r.catAntes, subiu: r.subiu, desceu: r.desceu, parceiroStatus: r.parceiroStatus, parceiroAntes: r.parceiroAntes, mundial: !!r.mundial }); if (C2.fim) HIST.ev(C2, 'aposentadoria');
   let P = JSON.parse(JSON.stringify(PROFILE)), fc = 0;
   if (r.pat && r.pat.ok && progAllowed()) { fc = PROG.circPremio(r.catAntes, r.pat.base); PROG.grantOnce(P, `carP:${C2.seed}-${r.ano}`, fc, `Patrocínio ${r.pat.nome}: meta cumprida`, Date.now()); }
   P.car = C2; if (C2.fim) carHallAdd(P, C2); if (!commitProfile(P)) return; renderCarCard();
@@ -10800,6 +11098,7 @@ function carMundHtml(C) {
 }
 function carFecharMundial() {
   const C2 = JSON.parse(JSON.stringify(PROFILE.car)), ano = C2.mund && C2.mund.ano, r = CAR.fecharMundial(C2); if (!r) return;
+  HIST.ev(C2, 'mundial', { col: r.col });
   const P = JSON.parse(JSON.stringify(PROFILE)); let fc = 0;
   if (progAllowed() && r.fc) { fc = PROG.circPremio('profissional', r.fc); PROG.grantOnce(P, `carM:${C2.seed}-${ano}`, fc, `Mundial: ${COL_TXT[r.col]}`, Date.now()); }
   P.car = C2; if (!commitProfile(P)) return; S.setExtra(CAR.extras(C2)); renderCarCard();
@@ -10852,7 +11151,7 @@ function carCobra(P, key, valor, motivo) { // devolve false se o saldo não der 
 function carViajar(tipo) {
   const C2 = JSON.parse(JSON.stringify(PROFILE.car)), e = C2.temp && C2.temp.etapa, E = CIRC.ETAPAS[e] || {}, r = CAR.viajar(C2, tipo, carSaldo()); if (!r.ok) { toast('Viagem', r.err); return; }
   const P = JSON.parse(JSON.stringify(PROFILE)); if (!carCobra(P, `carV:${C2.seed}-${C2.ano}-${e}`, r.custo, `Carreira · viagem ${r.nome} (${E.nome})`)) return;
-  P.car = C2; if (!commitProfile(P)) return; toast(`Viagem ${r.nome}`, `${r.custo ? `−${fcTxt(r.custo)} · ` : ''}condição ${r.de}% → ${r.para}%`); carTab = 'chave'; carPhone();
+  HIST.ev(C2, 'viagem'); P.car = C2; if (!commitProfile(P)) return; toast(`Viagem ${r.nome}`, `${r.custo ? `−${fcTxt(r.custo)} · ` : ''}condição ${r.de}% → ${r.para}%`); carTab = 'chave'; carPhone();
 }
 function carContratar(id) {
   const C2 = JSON.parse(JSON.stringify(PROFILE.car)), r = CAR.contratar(C2, id, carSaldo()); if (!r.ok) { toast('Equipe', r.err); return; }
@@ -10980,9 +11279,173 @@ function carComprarEstilo(k) {
   const P = JSON.parse(JSON.stringify(PROFILE)), key = k === 'casa' ? `carCasa:${C2.seed}-${r.casa}` : `carEst:${C2.seed}-${k}`;
   if (!carCobra(P, key, r.custo, `Carreira · ${r.nome}`)) return;
   if (k.startsWith('com:')) CAR.usarComemoracao(C2, k.slice(4));
+  if (k === 'casa') HIST.ev(C2, 'casa', { n: r.casa });
   P.car = C2; if (!commitProfile(P)) return; toast(k === 'casa' ? 'Casa nova! 🔑' : 'Comprado', `${r.nome}${r.custo ? ` · −${fcTxt(r.custo)}` : ''}`); carPhone();
 }
 function carUsarCom(id) { const C2 = JSON.parse(JSON.stringify(PROFILE.car)), r = CAR.usarComemoracao(C2, id); if (!r.ok) { toast('Comemoração', r.err); return; } if (!carSaveC(C2)) return; toast('Comemoração', `${r.nome} em uso`); carPhone(); }
+
+/* ===== HISTÓRIA (07/12/2026) — tela das cenas de conversa (pedido do Luiz: estilo Spike Volleyball, "entrevista de um para o outro") =====
+   Cena 3D de praia com os DOIS personagens frente a frente: o seu atleta à esquerda e o interlocutor à direita.
+   Quem fala gesticula e mexe a cabeça; quem escuta respira e concorda. O repórter segura um microfone.
+   Só 2 bonecos, até 30 quadros/s, resolução da tela (até 2×), antisserrilhado e luz de estúdio com reflexo do céu: leve no celular. */
+const CN_BUMP = []; // tecido: a trama em relevo fica serrilhada de perto; na cena ela é suavizada e volta ao normal ao sair
+function cnBumpRestaura() { for (const [m, b] of CN_BUMP) m.bumpScale = b; CN_BUMP.length = 0; }
+const CN_PV = { ren: null, sc: null, cam: null, eu: null, out: null, keyEu: '', keyOut: '', raf: 0, cv: null, t0: 0, fala: 0, quem: 'out', last: 0, mic: null, extra: [] };
+let carCn = null; // { id, fase: 'falas', i } ou, depois da escolha, { fase: 'resp', i, resp, efeitos, pend }
+function cnStop() { cnBumpRestaura(); if (CN_PV.raf) cancelAnimationFrame(CN_PV.raf); if (CN_PV.ren) { CN_PV.ren.dispose(); try { CN_PV.ren.forceContextLoss(); } catch (_) {} } Object.assign(CN_PV, { ren: null, sc: null, cam: null, eu: null, out: null, keyEu: '', keyOut: '', raf: 0, cv: null, mic: null, w: 0, h: 0, luz: null, lugar: '' }); }
+function cnEnvMap(ren) { // céu de praia refletido na pele e na roupa (gerado na hora, sem baixar nada)
+  const g = new THREE.SphereGeometry(10, 24, 16), cols = [], p = g.attributes.position, c = new THREE.Color();
+  for (let i = 0; i < p.count; i++) { const y = p.getY(i) / 10; if (y > 0.1) c.setRGB(0.55 + 0.25 * (1 - y), 0.72 + 0.1 * (1 - y), 0.95); else if (y > -0.1) c.setRGB(1.0, 0.85, 0.62); else c.setRGB(0.86, 0.74, 0.55); cols.push(c.r, c.g, c.b); }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+  const s = new THREE.Scene(); s.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
+  const pm = new THREE.PMREMGenerator(ren), t = pm.fromScene(s, 0.04).texture; pm.dispose(); g.dispose(); return t;
+}
+function cnAparencia(C, q, aid) { // { look, vis, cor } do personagem
+  const V0 = { modelo: 'camiseta', bermuda: '#1f2a3a', accCor: '#f4f4f4', acc: {} };
+  if (HIST.PERS[q]) { const P = HIST.PERS[q]; return { look: P.look, vis: { ...V0, modelo: q === 'fam' ? 'regata' : 'camiseta' }, cor: P.cor }; }
+  if (aid === 'eu' || q === 'eu') return { look: C.eu.look, vis: C.eu.vis, cor: C.eu.cor };
+  const x = (CAR.extras(C) || []).find(a => a.id === aid), b = S.athById(aid) || {};
+  return { look: (x && x.look) || (typeof ATH_LOOK !== 'undefined' && ATH_LOOK[aid]) || C.eu.look, vis: V0, cor: (x && x.cor) || b.cor || 0x2c7be8 };
+}
+/* cenários das conversas (pedido do Luiz: variar o lugar e a hora). Desenho vetorial leve atrás dos bonecos; a luz 3D acompanha. */
+const CN_LUZ = { // exposição, luz principal (cor, força), céu/chão (cor, força), contra-luzes
+  dia: { exp: 1.1, key: [0xfff1dc, 1.45], hemi: [0xe6f2ff, 0xd8b98a, 0.85], rimW: 0.85, rimC: 0.6 },
+  por: { exp: 1.05, key: [0xffc07a, 1.35], hemi: [0xffd2b0, 0xb98a6a, 0.7], rimW: 1.25, rimC: 0.35 },
+  noite: { exp: 0.82, key: [0xa8bcff, 0.85], hemi: [0x5a6f9a, 0x3a3020, 0.55], rimW: 0.9, rimC: 0.7 },
+  dentro: { exp: 1.05, key: [0xfff0d8, 1.25], hemi: [0xfff4e6, 0xb89a7a, 0.9], rimW: 0.55, rimC: 0.4 },
+};
+const CN_LUGAR_LUZ = { praia: 'dia', arena: 'dia', zona: 'dentro', casa: 'dentro', consultorio: 'dentro', noite: 'noite', cidade: 'noite', por: 'por' };
+function cnFundo(lugar) {
+  const pal = (x, y, s = 1, f = 1, c1 = '#2f8f4a', c2 = '#5cc06a', tr = '#8a6438') => `<g transform="translate(${x} ${y}) scale(${f * s} ${s})"><path d="M0 0 C5 -40 12 -90 2 -140" stroke="${tr}" stroke-width="12" fill="none" stroke-linecap="round"/>${[[-80, 20], [-62, -28], [-18, -56], [34, -52], [74, -16], [80, 26]].map(([dx, dy]) => `<path d="M2 -140 Q${dx * 0.5} ${-156 + dy * 0.3} ${dx} ${-140 + dy}" stroke="${c1}" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M2 -140 Q${dx * 0.5} ${-156 + dy * 0.3} ${dx} ${-140 + dy}" stroke="${c2}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`).join('')}</g>`;
+  const nuv = (x, y, s, o = 0.9) => `<g fill="#fff" opacity="${o}"><ellipse cx="${x}" cy="${y}" rx="${46 * s}" ry="${14 * s}"/><ellipse cx="${x - 20 * s}" cy="${y - 9 * s}" rx="${22 * s}" ry="${15 * s}"/><ellipse cx="${x + 16 * s}" cy="${y - 12 * s}" rx="${25 * s}" ry="${18 * s}"/></g>`;
+  const mar = (a, b, brilho) => `<rect y="215" width="1000" height="45" fill="url(#cfMar)"/><defs><linearGradient id="cfMar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>${brilho}`;
+  const areia = (a, b) => `<defs><linearGradient id="cfAr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><path d="M0 258 Q250 250 500 258 T1000 256 V500 H0Z" fill="url(#cfAr)"/>`;
+  const ceu = (a, b) => `<defs><linearGradient id="cfCeu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="1000" height="260" fill="url(#cfCeu)"/>`;
+  const tendas = c => [120, 300, 760].map((x, i) => `<path d="M${x} 250 l40 -34 l40 34Z" fill="${['#ffd23f', '#e0562a', '#2c7be8'][i]}" opacity="${c}"/><rect x="${x + 4}" y="248" width="72" height="6" fill="#fff" opacity="${c * 0.8}"/>`).join('');
+  let g = '';
+  if (lugar === 'noite') g = ceu('#0b1530', '#27406e') + Array.from({ length: 40 }, (_, i) => `<circle cx="${(i * 97) % 1000}" cy="${(i * 53) % 190}" r="${i % 3 ? 1.2 : 2}" fill="#fff" opacity="${0.4 + (i % 5) * 0.12}"/>`).join('') + '<circle cx="780" cy="70" r="26" fill="#f4f1dc"/><circle cx="770" cy="64" r="26" fill="#0b1530" opacity=".15"/>'
+    + mar('#0d2446', '#173a63', '<path d="M760 222 h40 M770 232 h22 M752 242 h52" stroke="#f4f1dc" stroke-width="3" opacity=".55"/>') + areia('#6d6450', '#4a4235') + Array.from({ length: 16 }, (_, i) => `<circle cx="${40 + i * 62}" cy="${150 + 18 * Math.sin(i * 0.9)}" r="4" fill="#ffd98a"/>`).join('') + '<path d="M0 140 Q500 190 1000 140" stroke="#33302a" stroke-width="1.5" fill="none"/>' + pal(70, 330, 1.1, 1, '#1f3b2a', '#2f5a3e', '#3a2c1c') + pal(940, 340, 1, -1, '#1f3b2a', '#2f5a3e', '#3a2c1c');
+  else if (lugar === 'por') g = ceu('#5b4b8a', '#ffb070') + '<circle cx="500" cy="212" r="60" fill="#ffd27a" opacity=".95"/><circle cx="500" cy="212" r="95" fill="#ffd27a" opacity=".25"/>' + nuv(220, 90, 1.2, 0.5) + nuv(780, 70, 1, 0.45)
+    + mar('#6a4f8f', '#d9826a', '<path d="M460 224 h80 M475 236 h50 M450 248 h100" stroke="#ffe2a8" stroke-width="4" opacity=".7"/>') + areia('#e8b98a', '#c9946a') + pal(90, 340, 1.15, 1, '#3a4a2a', '#5a6e3a', '#5a3c22') + pal(910, 350, 1.05, -1, '#3a4a2a', '#5a6e3a', '#5a3c22');
+  else if (lugar === 'arena') g = ceu('#5fb6ea', '#cfeefc') + nuv(160, 60, 0.9) + '<rect x="0" y="120" width="1000" height="140" fill="#1f5fbf"/>' + Array.from({ length: 6 }, (_, k) => `<rect x="0" y="${128 + k * 22}" width="1000" height="3" fill="#174a96"/>` + Array.from({ length: 48 }, (_, i) => `<circle cx="${10 + i * 21 + (k % 2) * 10}" cy="${138 + k * 22}" r="6" fill="${['#e8452c', '#ffd23f', '#fff', '#2fbf71', '#ff7a1a', '#f2c4a0'][(i + k) % 6]}"/>`).join('')).join('')
+    + '<rect x="0" y="246" width="1000" height="22" fill="#fff"/>' + ['FTV CHAMPIONS', 'LE PETIT', 'REDE PRAIA', 'FTV CHAMPIONS', 'LE PETIT'].map((t, i) => `<text x="${100 + i * 200}" y="262" font-size="15" font-weight="800" fill="${i % 2 ? '#e0562a' : '#1f5fbf'}" text-anchor="middle" font-family="sans-serif">${t}</text>`).join('') + areia('#f5e2b0', '#e2c486') + '<path d="M120 500 L300 300 M880 500 L700 300" stroke="#2c7be8" stroke-width="5" opacity=".6"/>' + '<rect x="40" y="40" width="10" height="90" fill="#9aa5ae"/><rect x="22" y="26" width="46" height="18" fill="#e9edf0"/><rect x="950" y="40" width="10" height="90" fill="#9aa5ae"/><rect x="932" y="26" width="46" height="18" fill="#e9edf0"/>';
+  else if (lugar === 'zona') g = '<rect width="1000" height="500" fill="#e9eef3"/>' + Array.from({ length: 6 }, (_, r) => Array.from({ length: 6 }, (_, c) => { const t = (r + c) % 2 ? 'REDE PRAIA' : 'FTV CHAMPIONS'; return `<text x="${90 + c * 170 + (r % 2) * 85}" y="${50 + r * 62}" font-size="22" font-weight="800" fill="${(r + c) % 2 ? '#2c7be8' : '#e0562a'}" text-anchor="middle" font-family="sans-serif" opacity=".3">${t}</text>`; }).join('')).join('') + '<rect y="370" width="1000" height="130" fill="#3a3f46"/><rect y="366" width="1000" height="6" fill="#ffd23f"/>';
+  else if (lugar === 'casa') g = '<rect width="1000" height="500" fill="#efe3cf"/><rect y="0" width="1000" height="40" fill="#e4d6be"/><rect x="560" y="70" width="300" height="190" fill="#6fb6dc" stroke="#fff" stroke-width="10"/><rect x="560" y="200" width="300" height="60" fill="#2c9fd6"/><rect x="560" y="236" width="300" height="24" fill="#f2dca6"/><path d="M710 70 v190 M560 160 h300" stroke="#fff" stroke-width="6"/>'
+    + '<rect x="90" y="110" width="220" height="10" fill="#8a5a33"/><rect x="90" y="190" width="220" height="10" fill="#8a5a33"/>' + [110, 160, 210].map((x, i) => `<path d="M${x} 110 v-18 h22 v18" fill="${['#ffd23f', '#c9a227', '#aeb4bb'][i]}"/><rect x="${x + 6}" y="76" width="10" height="16" fill="${['#ffd23f', '#c9a227', '#aeb4bb'][i]}"/>`).join('') + '<rect x="120" y="150" width="60" height="40" fill="#fff" stroke="#8a5a33" stroke-width="4"/><circle cx="240" cy="172" r="16" fill="#ffd21a" stroke="#161616" stroke-width="2"/>'
+    + '<rect y="380" width="1000" height="120" fill="#b07a4a"/>' + Array.from({ length: 10 }, (_, i) => `<path d="M${i * 100} 380 v120" stroke="#9a6a3e" stroke-width="2"/>`).join('') + '<rect x="380" y="300" width="260" height="70" rx="16" fill="#4a6f9a"/><rect x="370" y="270" width="280" height="50" rx="18" fill="#5a82b0"/><path d="M930 380 q-20 -60 0 -120 q30 50 0 120" fill="#3f8a3a"/><rect x="915" y="370" width="30" height="20" fill="#b55a3a"/>';
+  else if (lugar === 'consultorio') g = '<rect width="1000" height="500" fill="#eef4f6"/><rect y="250" width="1000" height="6" fill="#cfdde3"/><rect x="80" y="90" width="160" height="120" fill="#fff" stroke="#9fb6c2" stroke-width="4"/><path d="M160 110 v80 M120 150 h80" stroke="#e8452c" stroke-width="16"/><rect x="700" y="80" width="200" height="170" fill="#d9e6ec" stroke="#9fb6c2" stroke-width="4"/>' + Array.from({ length: 3 }, (_, i) => `<rect x="712" y="${92 + i * 52}" width="176" height="40" fill="#fff"/>`).join('') + '<rect x="350" y="300" width="300" height="30" rx="8" fill="#2fbf71"/><rect x="370" y="330" width="10" height="70" fill="#9aa5ae"/><rect x="620" y="330" width="10" height="70" fill="#9aa5ae"/><rect y="400" width="1000" height="100" fill="#cfdde3"/>';
+  else if (lugar === 'cidade') g = ceu('#0e1a33', '#2c3e66') + [[0, 120, 90], [100, 70, 110], [220, 140, 80], [310, 90, 120], [440, 60, 100], [550, 130, 90], [650, 80, 130], [790, 110, 90], [880, 70, 120]].map(([x, y, w]) => `<rect x="${x}" y="${y}" width="${w}" height="${260 - y}" fill="#1b2744"/>` + Array.from({ length: Math.floor((260 - y) / 26) * Math.floor(w / 24) }, (_, i) => { const c = i % Math.floor(w / 24), r2 = Math.floor(i / Math.floor(w / 24)); return (i * 7 + x) % 3 ? `<rect x="${x + 8 + c * 24}" y="${y + 10 + r2 * 26}" width="10" height="12" fill="#ffd98a" opacity=".85"/>` : ''; }).join('')).join('')
+    + '<rect y="258" width="1000" height="242" fill="#e8e3d8"/>' + Array.from({ length: 12 }, (_, i) => `<path d="M0 ${280 + i * 20} Q62 ${268 + i * 20} 125 ${280 + i * 20} T250 ${280 + i * 20} T375 ${280 + i * 20} T500 ${280 + i * 20} T625 ${280 + i * 20} T750 ${280 + i * 20} T875 ${280 + i * 20} T1000 ${280 + i * 20}" stroke="#2a2a2a" stroke-width="7" fill="none" opacity=".85"/>`).join('') + [120, 880].map(x => `<rect x="${x}" y="120" width="6" height="140" fill="#3a3f46"/><circle cx="${x + 3}" cy="118" r="12" fill="#ffd98a"/><circle cx="${x + 3}" cy="118" r="34" fill="#ffd98a" opacity=".18"/>`).join('');
+  else g = ceu('#5fb6ea', '#cfeefc') + '<circle cx="860" cy="70" r="32" fill="#fff3b0"/><circle cx="860" cy="70" r="60" fill="#ffe066" opacity=".3"/>' + nuv(180, 70, 1.1) + nuv(560, 46, 0.8) + tendas(0.9) + mar('#1e8fc7', '#46c3d9', '<path d="M60 226 h40 M220 238 h60 M520 228 h30 M700 240 h50 M880 230 h40" stroke="#fff" stroke-width="3" opacity=".5"/>') + areia('#f5e2b0', '#e2c486') + pal(70, 340, 1.1) + pal(950, 350, 1, -1);
+  return `<svg class="cnFundo" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${g}</svg>`;
+}
+function cnBlob() { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 30); g.addColorStop(0, 'rgba(0,0,0,.42)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); }
+function cnModelo(A) {
+  const v = A.vis, m = makeAthlete(A.cor, A.cor, 0, A.look, { modelo: v.modelo, bermuda: hex(v.bermuda), accCor: hex(v.accCor), acc: v.acc || {} });
+  m.root.traverse(o => { const ms = Array.isArray(o.material) ? o.material : o.material ? [o.material] : []; for (const mt of ms) if (mt.bumpMap && !mt.clearcoat && !CN_BUMP.some(x => x[0] === mt)) { CN_BUMP.push([mt, mt.bumpScale]); mt.bumpScale *= 0.2; } });
+  return m;
+}
+// monta/atualiza a cena: eu (esquerda) × outro (direita); quem = 'eu' | 'out' (quem está falando)
+function cnCena3D(cv, Aeu, Aout, quem, qOut, lugar) {
+  if (!cv) return;
+  try {
+    if (CN_PV.cv !== cv) { cnStop(); CN_PV.cv = cv; }
+    if (!CN_PV.ren) {
+      const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance' });
+      r.outputEncoding = THREE.sRGBEncoding; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.1;
+      const sc = new THREE.Scene(); sc.environment = cnEnvMap(r);
+      const hemi = new THREE.HemisphereLight(0xe6f2ff, 0xd8b98a, 0.85); sc.add(hemi);
+      const key = new THREE.DirectionalLight(0xfff1dc, 1.45); key.position.set(0.8, 3.0, 3.0); sc.add(key);
+      const rimW = new THREE.DirectionalLight(0xffc58a, 0.85); rimW.position.set(-2.5, 2.2, -2.0); sc.add(rimW);
+      const rimC = new THREE.DirectionalLight(0xbfe3ff, 0.6); rimC.position.set(2.5, 2.0, -2.0); sc.add(rimC);
+      CN_PV.luz = { hemi, key, rimW, rimC };
+      const tb = cnBlob(); for (const x of [-0.56, 0.56]) { const sh = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.55), new THREE.MeshBasicMaterial({ map: tb, transparent: true, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.set(x, 0.005, 0); sc.add(sh); }
+      Object.assign(CN_PV, { ren: r, sc, cam: new THREE.PerspectiveCamera(30, 1, 0.05, 40), t0: performance.now() });
+    }
+    cnTam();
+    { const P = CN_LUZ[CN_LUGAR_LUZ[lugar] || 'dia'], L = CN_PV.luz; if (L && CN_PV.lugar !== lugar) { CN_PV.lugar = lugar; CN_PV.ren.toneMappingExposure = P.exp; L.key.color.setHex(P.key[0]); L.key.intensity = P.key[1]; L.hemi.color.setHex(P.hemi[0]); L.hemi.groundColor.setHex(P.hemi[1]); L.hemi.intensity = P.hemi[2]; L.rimW.intensity = P.rimW; L.rimC.intensity = P.rimC; } }
+    const kE = JSON.stringify([Aeu.look, Aeu.vis, Aeu.cor]), kO = JSON.stringify([Aout.look, Aout.vis, Aout.cor, qOut]);
+    if (kE !== CN_PV.keyEu) { if (CN_PV.eu) CN_PV.sc.remove(CN_PV.eu.root); const m = cnModelo(Aeu); m.root.position.set(-0.56, 0, 0); m.root.rotation.y = 0.8; CN_PV.sc.add(m.root); CN_PV.eu = m; CN_PV.keyEu = kE; }
+    if (kO !== CN_PV.keyOut) { if (CN_PV.out) CN_PV.sc.remove(CN_PV.out.root); const m = cnModelo(Aout); m.root.position.set(0.56, 0, 0); m.root.rotation.y = -0.8; CN_PV.sc.add(m.root); CN_PV.out = m; CN_PV.keyOut = kO;
+      CN_PV.mic = null; if (qOut === 'imp') { const g = new THREE.Group(), b = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.011, 0.17, 12), new THREE.MeshStandardMaterial({ color: 0x1b1b1b, roughness: 0.4 })), hd = new THREE.Mesh(new THREE.SphereGeometry(0.03, 16, 12), new THREE.MeshStandardMaterial({ color: 0x777b80, roughness: 0.35, metalness: 0.6 })), tag = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.035, 0.05), new THREE.MeshStandardMaterial({ color: 0x2c7be8 }));
+        hd.position.y = 0.1; tag.position.y = 0.05; g.add(b, hd, tag); g.position.set(0, -0.06, 0.03); g.rotation.x = -1.2; m.rw.add(g); CN_PV.mic = g; } }
+    if (CN_PV.quem !== quem) CN_PV.fala = performance.now(); CN_PV.quem = quem; CN_PV.qOut = qOut;
+    if (!CN_PV.raf) CN_PV.raf = requestAnimationFrame(cnLoop);
+  } catch (e) { /* sem WebGL: a conversa continua só com texto */ }
+}
+function cnPose(m, t, falando, fase, mic) { // gestos procedurais leves (só articulações; ninguém sai do lugar)
+  const s = Math.sin, br = s(t * 1.7);
+  m.torso.rotation.set(0.015 * br, falando ? 0.05 * s(t * 1.1 + fase) : 0, 0); m.body.position.y = 0.004 * br;
+  if (falando) {
+    m.head.rotation.x = -0.02 + 0.05 * s(t * 6.5 + fase); m.head.rotation.y = 0.08 * s(t * 0.9 + fase);
+    const g1 = s(t * 2.6 + fase), g2 = s(t * 3.3 + fase * 2);
+    m.ra.rotation.x = -0.55 - 0.3 * Math.max(0, g1); m.ra.rotation.z = -0.22 - 0.12 * g2; m.re.rotation.x = -1.25 + 0.35 * g2;
+    if (!mic) { m.la.rotation.x = -0.25 - 0.22 * Math.max(0, -g1); m.la.rotation.z = 0.2 + 0.1 * g1; m.le.rotation.x = -0.9 + 0.3 * g1; }
+  } else {
+    const nod = Math.max(0, s(t * 0.8 + fase)) ** 6; m.head.rotation.x = -0.03 + 0.12 * nod; m.head.rotation.y = 0.04 * s(t * 0.4 + fase);
+    m.ra.rotation.x = 0.05; m.ra.rotation.z = -0.1; m.re.rotation.x = -0.15; m.la.rotation.x = 0.05; m.la.rotation.z = 0.1; m.le.rotation.x = -0.15;
+  }
+  if (mic) { m.ra.rotation.x = -1.05; m.ra.rotation.z = 0.25; m.re.rotation.x = -0.55; m.la.rotation.x = 0.05; m.la.rotation.z = 0.12; m.le.rotation.x = -0.2; } // braço com o microfone apontado para você
+}
+function cnTam() { // ajusta ao tamanho real da tela (também se a tela girar ou o layout mudar)
+  const cv = CN_PV.cv, w = cv.clientWidth || 600, h = cv.clientHeight || 300; if (w === CN_PV.w && h === CN_PV.h) return; CN_PV.w = w; CN_PV.h = h;
+  const cam = CN_PV.cam; CN_PV.ren.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); CN_PV.ren.setSize(w, h, false); cam.aspect = w / h;
+  const asp = w / h, dist = asp >= 1.7 ? 3.35 : 3.35 * 1.7 / Math.max(0.6, asp); // enquadramento: os dois inteiros, da cintura para cima
+  cam.position.set(0, 1.5, dist); cam.lookAt(0, 1.33, 0); // cabeças com folga em cima; a caixa de texto cobre só as pernas
+  cam.updateProjectionMatrix();
+}
+function cnLoop(now) {
+  CN_PV.raf = 0; if (!CN_PV.ren || !CN_PV.eu || !CN_PV.out || !document.body.contains(CN_PV.cv)) { cnStop(); return; }
+  CN_PV.raf = requestAnimationFrame(cnLoop);
+  if (document.hidden || now - CN_PV.last < 33) return; CN_PV.last = now; // até 30 quadros/s
+  cnTam(); const t = (now - CN_PV.t0) / 1000;
+  cnPose(CN_PV.eu, t, CN_PV.quem === 'eu', 0, false); cnPose(CN_PV.out, t, CN_PV.quem === 'out', 1.7, CN_PV.qOut === 'imp');
+  CN_PV.ren.render(CN_PV.sc, CN_PV.cam);
+}
+function cnTela(C, f, botoes, ef, outro, lugar) { // monta o HTML da cena e a parte 3D
+  const lado = f.q === 'eu' ? 'esq' : 'dir';
+  $('carBody').innerHTML = `<div class="cena">${cnFundo(lugar)}<div class="cnPalco"><canvas id="cnCv" aria-label="Conversa"></canvas></div>
+    <div class="cnBox"><div class="cnTag ${lado}"><b>${esc(f.nome)}</b><span>${esc(f.papel)}</span></div><div class="cnTxt" id="cnTxt">${f.q === 'eu' && f.txt === '...' ? '<i>(você respira fundo)</i>' : esc(f.txt)}</div>${ef}<div class="cnBts">${botoes}</div></div></div>`;
+  requestAnimationFrame(() => cnCena3D($('cnCv'), cnAparencia(C, 'eu', 'eu'), cnAparencia(C, outro.q, outro.aid), f.q === 'eu' ? 'eu' : 'out', outro.q, lugar));
+}
+function cnOutro(lista, i) { // interlocutor da fala i (se você estiver falando, o último que falou com você)
+  for (let k = i; k >= 0; k--) if (lista[k].q !== 'eu') return lista[k];
+  return lista.find(x => x.q !== 'eu') || { q: 'trein', aid: null };
+}
+function carCena() {
+  const C = PROFILE.car, cena = HIST.atual(C); if (!cena) { carCn = null; cnStop(); return carPhone(); }
+  if (!carCn || carCn.id !== cena.id || carCn.fase !== 'falas') carCn = { id: cena.id, fase: 'falas', i: 0 };
+  carPvStop();
+  const f = cena.falas[Math.min(carCn.i, cena.falas.length - 1)], ultima = carCn.i >= cena.falas.length - 1;
+  const btn = ultima ? cena.esc.map(e => `<button class="cnEsc" data-cn="${e.i}">${esc(e.t)}</button>`).join('') : '<button class="go cnGo" id="cnGo">Continuar ▸</button><button class="cnPular" id="cnPular">Pular para as respostas</button>';
+  cnTela(C, f, btn, '', cnOutro(cena.falas, carCn.i), cena.lugar);
+  const B = $('carBody');
+  B.querySelectorAll('[data-cn]').forEach(b => (b.onclick = () => cnEscolher(+b.dataset.cn)));
+  if ($('cnGo')) $('cnGo').onclick = () => { carCn.i++; carCena(); };
+  if ($('cnPular')) $('cnPular').onclick = () => { carCn.i = cena.falas.length - 1; carCena(); };
+  $('cnTxt').onclick = () => { if (!ultima) { carCn.i++; carCena(); } };
+}
+function cnEscolher(k) {
+  const C2 = JSON.parse(JSON.stringify(PROFILE.car)), cena = HIST.atual(C2); if (!cena) return carCena();
+  const e = cena.esc[k], r = HIST.escolher(C2, k); if (!r.ok) { toast('Conversa', r.err); return; }
+  const eu = HIST.quemDe(C2, 'eu'), resp = [{ q: 'eu', ...eu, txt: e.t }].concat(e.r || []);
+  carCn = { id: cena.id, fase: 'resp', i: 0, resp, efeitos: r.efeitos, pend: C2, outro: cnOutro(cena.falas, cena.falas.length - 1), lugar: cena.lugar };
+  cnMostrarResp();
+}
+function cnMostrarResp() { // sua resposta e a reação (a cena já foi resolvida na cópia carCn.pend; salva no fim)
+  const S0 = carCn, f = S0.resp[S0.i], ultima = S0.i >= S0.resp.length - 1;
+  const ef = ultima && S0.efeitos && S0.efeitos.length ? `<p class="cnEf">${S0.efeitos.map(esc).join(' · ')}</p>` : '';
+  const outro = f.q !== 'eu' ? f : S0.outro;
+  cnTela(S0.pend, f, `<button class="go cnGo" id="cnGo">${ultima ? (HIST.pendentes(S0.pend) ? 'Próxima conversa ▸' : 'Voltar ao celular ▸') : 'Continuar ▸'}</button>`, ef, outro, S0.lugar);
+  const go = () => { if (!ultima) { carCn.i++; cnMostrarResp(); } else cnFim(); };
+  $('cnGo').onclick = go; $('cnTxt').onclick = go;
+}
+function cnFim() {
+  const pend = carCn && carCn.pend; carCn = null;
+  if (pend) { if (!carSaveC(pend)) return; } else { const C2 = JSON.parse(JSON.stringify(PROFILE.car)); HIST.pular(C2); if (!carSaveC(C2)) return; }
+  if (HIST.pendentes(PROFILE.car)) return carCena();
+  cnStop(); carPhone();
+}
 
 /* ---------- 2 Câmeras Broadcast de TV com 2 Cinegrafistas SkinnedMesh PBR operando pan/tilt/foco ao vivo ---------- */
 function initBroadcastCrew() {

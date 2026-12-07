@@ -928,6 +928,8 @@ const SIM = (() => {
     const df = g.form[1 - atkTeam]; if (df && df.cur) { const ef = df.eff || (df.eff = { L: { n: 0, d: 0 }, X: { n: 0, d: 0 } }); ef[df.cur].n++; if (res === 'def') ef[df.cur].d++; const T_ = g.tat.team[1 - atkTeam]; if (df.cur === 'L') { T_.atkVsL++; if (res === 'def') T_.defVsL++; } else { T_.atkVsX++; if (res === 'def') T_.defVsX++; } }
   }
 
+  // v64: peso dos atributos do JOGADOR (pedido do Luiz: o atleta iniciante tem que ser bem ruim e a evolução, sentida). 0 com atributo 35, 1 com 85 — atletas fortes ficam como antes; a IA não muda
+  const HF = v => Math.max(0, Math.min(1, ((v || 0) - 35) / 50));
   const overall = s => Math.round((s.rec + s.lev + s.cab + s.shark + s.toque + s.saque + s.def + s.imp + s.vel + s.forca + s.leit) / 11);
 
   /* ---------- Regras: placar, sets, vai a 2, troca de lado, ordem de saque ---------- */
@@ -1085,7 +1087,7 @@ const SIM = (() => {
 
   function doServe(g, aimZ, depth, power) {
     const p = g.serve.server, b = g.ball, sd = side(g, p.team), so = -sd, L = CFG.L, W = CFG.W, s = p.s;
-    let err = (0.2 + 1.3 * (1 - s.saque / 100) + power * 0.8 * (1 - s.saque / 140)) * (p.human ? 1 : prof(g, p).exec);
+    let err = (0.2 + 1.3 * (1 - s.saque / 100) + power * 0.8 * (1 - s.saque / 140)) * (p.human ? (g.training ? 1 : 1 + 0.6 * (1 - HF(s.saque))) : prof(g, p).exec);
     if (!p.human && Math.random() < prof(g, p).tech * 1.5) err *= 2.6; // saque errado (erro técnico plausível)
     const a = rnd(0, Math.PI * 2), r = Math.sqrt(Math.random()) * err;
     const tg = { x: so * (1.8 + depth * (L - 2.4)) + Math.cos(a) * r, y: R, z: aimZ * (W - 0.5) + Math.sin(a) * r };
@@ -1227,7 +1229,7 @@ const SIM = (() => {
       emit(g, { type: 'set', team: p.team, reg, cls: opt.cls, c: opt.c, req, src, msg, okE: opt.E, okD: opt.D, human: p.human, atkHuman: pt.human });
       tg._lat = Math.hypot(tg.x - p.x, tg.z - p.z);
     }
-    const err = (0.15 + (1 - q) * 2.6 * (1.3 - skill / 100)) * (p.human ? 1 : prof(g, p).exec) * (1 + 0.08 * Math.max(0, (tg._lat || 0) - 2.5));
+    const err = (0.15 + (1 - q) * 2.6 * (1.3 - skill / 100)) * (p.human ? (g.training ? 1 : 1 + 0.8 * (1 - HF(skill))) : prof(g, p).exec) * (1 + 0.08 * Math.max(0, (tg._lat || 0) - 2.5));
     jitter(tg, err);
     apex += (1 - q) * rnd(-1.2, 0.8);
     if (tg.x * sd < 0.35) tg.x = sd * 0.35 + (1 - q) * -sd * rnd(0, 0.6); // pode passar a rede se for muito ruim
@@ -1497,6 +1499,7 @@ const SIM = (() => {
     p._tech = false; p._pf = null;
     if ((part === 'chapa' || part === 'carrinho') && !g.training) { const pf = pernaDoToque(g, p); p._pf = pf;
       if (pf.fraco) { const st = pfEstrelas(p.s), i = st - 1; q *= 1 - PF.perdaQ[i] * (0.6 + 0.4 * Math.min(1, Math.abs(pf.lat) / 0.7)); pf.st = st; if (kind !== 'attack' && Math.random() < PF.espirra[i]) pf.espirra = true; } }
+    if (p.human && !g.training) { const sk = kind === 'recepcao' ? p.s.rec : kind === 'levantamento' ? p.s.lev : kind === 'attack' ? (atkType === 'pingo' ? p.s.toque : atkType === 'shark' ? p.s.shark : p.s.cab) : p.s.def; q *= 0.68 + 0.32 * HF(sk); } // v64: o toque do jogador depende do atributo do fundamento
     if (!p.human) q *= prof(g, p).tq || 1; // técnica da categoria (domínio, controle do contato) — só a IA; o jogador nunca é piorado
     if (!p.human && Math.random() < prof(g, p).tech) { q *= rnd(0.3, 0.6); p._tech = true; } // erro técnico plausível
     p._shank = !!(p._pf && p._pf.espirra); // pé fraco: a bola pode espirrar (vale para todos, inclusive você)
@@ -1641,7 +1644,7 @@ const SIM = (() => {
   const LEG = { pelvisY: 0.92, hipOff: V(-0.09, -0.04, 0), thigh: 0.44, shin: 0.44, foot: V(0, -0.46, 0.05), footHalf: 0.11 };
   // alcance: o bloqueio usa o mesmo gesto aéreo do shark (corpo para trás, perna para cima). Referência de altura igual à da sola do
   // atacante no shark deste jogo (2,35 m + 95% do salto), com o salto de uma perna (90%) e desconto pela técnica do atleta.
-  const blkFootTop = p => 2.35 + 0.95 * p.jmax * BLK.jumpK - (1 - clamp(p.s.blk / 100, 0, 1)) * 0.2;
+  const blkFootTop = p => 2.35 + 0.95 * (p.jmax0 || p.jmax) * BLK.jumpK - (1 - clamp(p.s.blk / 100, 0, 1)) * 0.2;
   const BETA = 0.5; // inclinação máxima do corpo para trás (rad)
   function blkLegAt(p, B, t, jy, lift) {
     const P = B.P;
@@ -1671,7 +1674,7 @@ const SIM = (() => {
   }
   function blkLeg(p) { const B = p.blk; return B ? blkLegAt(p, B, B.t - B.P.prep, p.jy, B.liftMax || 0) : null; }
   function blkCalib(p, B) { // elevação do quadril (gesto de bicicleta) para o pé chegar ao alcance do atleta no meio da janela
-    const vj = Math.sqrt(2 * G * p.jmax * BLK.jumpK), tc = BLK.rise + B.P.hold / 2, jyc = Math.max(0, vj * tc - G * tc * tc / 2);
+    const vj = Math.sqrt(2 * G * (p.jmax0 || p.jmax) * BLK.jumpK), tc = BLK.rise + B.P.hold / 2, jyc = Math.max(0, vj * tc - G * tc * tc / 2);
     const L0 = blkLegAt(p, { ...B, phase: 'ar' }, tc, jyc, 0);
     const mid = (L0.f0.y + L0.f1.y) / 2; // centro da sola = ponto de golpe (mesma convenção da altura do shark ofensivo)
     B.liftMax = Math.max(0, blkFootTop(p) - mid); B.footTop = blkFootTop(p);
@@ -1750,7 +1753,7 @@ const SIM = (() => {
       const B = p.blk; if (!B) continue;
       B.t += dt; p.cool = Math.max(p.cool, 0.1);
       if (B.phase === 'prep' && B.t >= B.P.prep) { // impulsão
-        B.phase = 'ar'; p.jumping = true; p.jumpType = 'blk'; p.jvy = Math.sqrt(2 * G * p.jmax * BLK.jumpK);
+        B.phase = 'ar'; p.jumping = true; p.jumpType = 'blk'; p.jvy = Math.sqrt(2 * G * (p.jmax0 || p.jmax) * BLK.jumpK);
         B.lat = B.latAim * B.P.lat; // lado escolhido pelo atleta (fechar diagonal/paralela), até o limite do seu alcance lateral
       }
       if (B.phase === 'ar' || B.phase === 'prep') {
@@ -2016,8 +2019,8 @@ const SIM = (() => {
     const L = CFG.L, W = CFG.W;
     for (const p of g.players) {
       const sd = side(g, p.team), s = p.s;
-      const vmax = (3.7 + 2.3 * s.vel / 100) * (p.jy > 0 ? 0.35 : 1) * (p.dive ? 0.2 : 1);
-      const acc = TAT.move.acc * (0.6 + 0.4 * s.vel / 100);
+      const vmax = (3.7 + 2.3 * s.vel / 100) * (p.human ? 0.8 + 0.2 * HF(s.vel) : 1) * (p.jy > 0 ? 0.35 : 1) * (p.dive ? 0.2 : 1);
+      const acc = TAT.move.acc * (0.6 + 0.4 * s.vel / 100) * (p.human ? 0.8 + 0.2 * HF(s.vel) : 1);
       let dvx, dvz;
       const ap = p.human ? assistApproach(g, p, g.opt.leve ? LEVE.atk : g.opt.assist ? 4 : 1.6) : null;
       const aimingServe = g.state === 'serving' && g.serve && g.serve.server === p; // no saque o direcional só mira
@@ -2055,7 +2058,7 @@ const SIM = (() => {
         const ax = clamp(dvx - p.vx, -acc * brake * dt, acc * brake * dt), az = clamp(dvz - p.vz, -acc * brake * dt, acc * brake * dt);
         p.vx += ax; p.vz += az;
       }
-      { const cap = 3.7 + 2.3 * s.vel / 100, sp_ = Math.hypot(p.vx, p.vz); if (sp_ > cap) { p.vx *= cap / sp_; p.vz *= cap / sp_; } } // limite físico do atleta também nas curvas (o limite por eixo deixava passar ~4%)
+      { const cap = (3.7 + 2.3 * s.vel / 100) * (p.human ? 0.8 + 0.2 * HF(s.vel) : 1), sp_ = Math.hypot(p.vx, p.vz); if (sp_ > cap) { p.vx *= cap / sp_; p.vz *= cap / sp_; } } // limite físico do atleta também nas curvas (o limite por eixo deixava passar ~4%)
       if (g.state !== 'serving' || p.human) { p.x += p.vx * dt; p.z += p.vz * dt; }
       // limites: não invade, não passa a rede
       if (p.x * sd < 0.35) p.x = sd * 0.35;
@@ -2081,7 +2084,7 @@ const SIM = (() => {
     g.t += dt;
     if (g.state !== 'end' && !(g.state === 'point' && g.waitT > 0)) for (const p of g.players) { const k = p.shk; /* P2: a espera de quem volta para o saque não recarrega o fôlego */ if (k && k.n < k.cap) { k.t += dt; if (k.t >= SHK.rec) { k.t -= SHK.rec; k.n++; } } else if (k) k.t = 0; } // recarga do fôlego do shark
     { const I = g.input; if (I.hold) I.holdDur = (I.holdDur || 0) + dt; else { if (I.holdDur > 0) { I.relDur = I.holdDur; I.relT = g.t; } I.holdDur = 0; } } // Etapa 3: duração do TOQUE segurado
-    for (const p of g.players) p.jmax = 0.32 + 0.42 * p.s.imp / 100;
+    for (const p of g.players) { p.jmax0 = 0.32 + 0.42 * p.s.imp / 100; p.jmax = p.jmax0 * (p.human ? 0.8 + 0.2 * HF(p.s.imp) : 1); } // jmax0: salto do bloqueio (calibrado na Missão 05) não muda
     if (g.state === 'serving') {
       const sv = g.serve; sv.t += dt;
       if (sv.kick) { sv.kick.t += dt; if (sv.kick.t >= SERVE_KICK) { const k = sv.kick; sv.kick = null; doServe(g, k.z, k.depth, k.power); } } // MISSÃO 07B: perna vai à bola e o contato acontece no fim do balanço
@@ -2336,7 +2339,7 @@ const SIM = (() => {
     g.rules.serveTeam = p.team; g.rules.serverSlot = p.slot; setupServe(g);
   }
 
-  return { PF, pfEstrelas, pernaDoToque, P2, CIRC_ATH, CIRC_DUPLAS, athById, setExtra, EXTRA, E5, SHK, shkCap, MOVE_H, TOQ, TOQ_H, LEVE, E3, ATQ, COL, aimPreview, atkMode, createGame, step, press, ROSTER, CFG, canShark, overall, Rules, predict, R, DT,
+  return { HF, PF, pfEstrelas, pernaDoToque, P2, CIRC_ATH, CIRC_DUPLAS, athById, setExtra, EXTRA, E5, SHK, shkCap, MOVE_H, TOQ, TOQ_H, LEVE, E3, ATQ, COL, aimPreview, atkMode, createGame, step, press, ROSTER, CFG, canShark, overall, Rules, predict, R, DT,
     SERVE_KICK, trainingInit, park, placeAt, launch, trainingServe, BLK, blockOk, blockAvail, blockInfo, blkLeg, blkLegAt, blkFootTop, blkParams, _t: { startBlock, sharkThreat, chooseIntent }, assignSides, ladoZ, TAT, TAT_KEYS, tatZero, formSpots, assignRoles, oppOrigin, ROLE_NAME, blkCoverSpot, mkForm, setOptions, setSpot, zonesFor, originOf, classifyLanding, consClass, blkPeakT, blkZero, BLK_KEYS, sharkContactEst, CATEGORIES, PARTNER_AI, catById, sharkOk, side: (g, t) => side(g, t), hitH: (p, t) => hitH(p, t), assistInfo, WIN, stepBall };
 })();
 

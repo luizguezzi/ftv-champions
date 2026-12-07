@@ -323,6 +323,8 @@ body:has(#login.show) .ov:not(#login){visibility:hidden!important}
 .mbox{background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.12);border-radius:10px;padding:5px 7px;font:600 13px Barlow,sans-serif}.mbox.me{border-color:#ff8a3a;background:rgba(255,120,40,.16)}.mbox.path{border-style:dashed;border-color:#ffb46a}
 .mbox .ln{display:flex;justify-content:space-between;gap:6px;align-items:center;white-space:nowrap}.mbox .ln span{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}.mbox .ln em{flex:none;letter-spacing:-.02em}.mbox .ln i{font-style:normal;opacity:.6;font-size:11px;margin-right:4px}.mbox .ln.w{font-weight:800}.mbox .ln.l{opacity:.55}.mbox .ln.eu{color:#ffb46a}.mbox .ln em{font-style:normal;font-variant-numeric:tabular-nums}
 .mbox .tbd{opacity:.65;font-size:12px}.cPlay{display:block;width:100%;margin-top:12px}.cNote{opacity:.8;font-size:13px;margin:6px 0 0}
+.cPrem{margin:12px 0 0;background:rgba(255,255,255,.06);border-radius:12px;padding:10px 12px}.cPrem h5{margin:0 0 6px;font:800 16px 'Barlow Condensed',sans-serif}.cPrem .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}.cPrem .row>em{font-style:normal;font-size:12px;opacity:.75;width:100%}.cPrem .pz{background:rgba(255,210,63,.16);border:1px solid rgba(255,210,63,.35);border-radius:99px;padding:3px 10px;font:700 13px Barlow,sans-serif}.cPrem .pz b{color:#ffd23f}.cPrem small{display:block;opacity:.7;font-size:12px;margin-top:4px}
+.cTrof .tr.nada{opacity:.45}.cTrof .tr .tro{margin-left:auto;flex:none;width:20px;height:20px;stroke:#ffd23f;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .cCal{display:grid;gap:6px}.cCal .et{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border-radius:12px;padding:8px 12px}.cCal .et.cur{outline:2px solid #ffd23f}.cCal .et b{font:800 16px 'Barlow Condensed',sans-serif}.cCal .et small{opacity:.75}.cCal .et .st{display:block;color:inherit;margin-left:auto;font:700 13px Barlow,sans-serif;text-align:right}
 .cRank{width:100%;border-collapse:collapse;font:600 14px Barlow,sans-serif}.cRank td,.cRank th{padding:6px 8px;text-align:left;border-bottom:1px solid rgba(255,255,255,.1)}.cRank tr.eu td{color:#ffb46a;font-weight:800}.cRank td.n{text-align:right;font-variant-numeric:tabular-nums}
 .cSetup .cats{grid-template-columns:repeat(3,1fr)}.cFim{background:rgba(255,196,0,.16);border-left:4px solid #ffc400;border-radius:8px;padding:8px 10px;margin:8px 0}.cTrH{margin:18px 0 6px;font:800 18px 'Barlow Condensed',sans-serif}.cTrof{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.cTrof .tr{position:relative;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.07);border-radius:10px;padding:6px 8px;min-width:0;opacity:.85}.cTrof .tr.gold{background:rgba(255,196,0,.18);opacity:1}.cTrof .emb{flex:none;width:24px;height:28px;background:var(--c);clip-path:polygon(50% 0,100% 18%,100% 62%,50% 100%,0 62%,0 18%);display:flex;align-items:center;justify-content:center;font:800 13px 'Barlow Condensed',sans-serif;color:#10202b}.cTrof b{display:block;font:700 15px 'Barlow Condensed',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cTrof small{display:block;font-size:11px;opacity:.8}.cTrof span:last-child{min-width:0}@media (max-width:560px){.cTrof{grid-template-columns:repeat(2,1fr)}}.cAband{display:block;margin:18px auto 4px;background:none;border:1.5px solid rgba(255,255,255,.35);color:rgba(255,255,255,.85);font:600 14px inherit;font-family:inherit;padding:8px 16px;border-radius:99px;cursor:pointer}.cAband:active{background:rgba(255,80,60,.25)}.cDupla{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border-radius:12px;padding:8px 12px;margin:8px 0}.cDupla img{height:64px;width:auto;flex:none;object-fit:contain}.cDupla img+img{margin-left:-14px}.cDupla span{min-width:0}.cSetup .cat{min-width:0}.cSetup .cat b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media (max-width:560px){.cSetup .cats{grid-template-columns:repeat(2,1fr)}.cDupla img{height:72px}.cDupla small{font-size:12px;line-height:1.3}}
@@ -351,7 +353,7 @@ body:has(#login.show) .ov:not(#login){visibility:hidden!important}
 .phone{background:#0b141b;border:3px solid #33444f;border-radius:30px;padding:10px 12px 14px;min-height:420px;box-shadow:0 10px 30px rgba(0,0,0,.45);color:#fff}
 .phSt{display:flex;justify-content:space-between;font:700 12px Barlow,sans-serif;opacity:.8;padding:2px 8px 8px}
 .apps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px;padding:8px 4px}.app{background:none;border:0;color:#fff;font:600 12px Barlow,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;position:relative;min-height:84px}
-.app i{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-style:normal;font-size:28px}.app .bd{position:absolute;top:-4px;right:calc(50% - 34px);background:#ff3b30;color:#fff;border-radius:10px;font:800 12px Barlow,sans-serif;padding:1px 6px}.app.off{opacity:.45}
+.app i{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-style:normal;font-size:28px;background-image:linear-gradient(160deg,rgba(255,255,255,.22),rgba(0,0,0,.18))!important;background-blend-mode:normal;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 3px 8px rgba(0,0,0,.25)}.app i svg{width:30px;height:30px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.app .bd{position:absolute;top:-4px;right:calc(50% - 34px);background:#ff3b30;color:#fff;border-radius:10px;font:800 12px Barlow,sans-serif;padding:1px 6px}.app.off{opacity:.45}
 .phH{display:flex;align-items:center;gap:8px;padding:2px 4px 10px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:8px}.phH button{background:none;border:0;color:#5ef0c8;font:700 16px Barlow,sans-serif;cursor:pointer;min-height:40px;padding:0 6px}.phH b{font:800 17px Barlow,sans-serif}
 .msgL{display:grid;gap:2px}.msgI{display:flex;gap:10px;align-items:flex-start;background:none;border:0;color:#fff;text-align:left;font:inherit;padding:10px 6px;border-radius:10px;cursor:pointer;width:100%}.msgI:hover{background:rgba(255,255,255,.05)}.msgI .av{width:40px;height:40px;border-radius:50%;background:#1d2d38;display:grid;place-items:center;flex:none;font-size:20px}.msgI b{display:block;font-size:14px}.msgI span{display:block;font-size:13px;opacity:.7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:250px}.msgI.nv b::after{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#5ef0c8;margin-left:6px}
 .bubble{background:#1d2d38;border-radius:14px 14px 14px 4px;padding:12px;line-height:1.45;font-size:15px;margin-top:6px}
@@ -430,7 +432,7 @@ body{font-variant-numeric:tabular-nums}
   <h1>FTV <em>Champions</em></h1>
   <div id="home">
     <div class="hbar">
-      <button class="me" id="hMe" aria-label="Seu perfil"><span id="hAv" class="hav"></span><span class="mt"><b id="hName">Jogador</b><small class="saveState"></small></span></button>
+      <button class="me" id="hMe" aria-label="Seu perfil"><span id="hAv" class="hav"></span><span class="mt"><b id="hName">Jogador</b><small id="hSub"></small></span></button>
       <span class="coins coinsNow">0 FC</span>
       <button class="ib" id="hHelp" aria-label="Como jogar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.2 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4.5M12 17.5v.5"/></svg></button>
       <button class="ib" id="mCfg" aria-label="Configurações"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
@@ -566,10 +568,10 @@ body{font-variant-numeric:tabular-nums}
       <div class="quick">
         <div class="q"><span>Partida</span><div class="seg" data-k="mode"><button data-v="1" class="on">Rápida</button><button data-v="2">Oficial</button></div></div>
         <div class="q"><span>Toque</span><div class="seg" data-k="assist"><button data-v="1" class="on">Assistido</button><button data-v="L">Leve</button><button data-v="0">Manual</button></div></div>
-        <div class="q wide"><span>Marcação</span><div class="seg" data-k="marc"><button data-v="auto" class="on">Automática</button><button data-v="L">Em L</button><button data-v="X">Em X</button></div></div>
       </div>
-      <details class="more" id="playMore"><summary>Mais ajustes <small>câmera, assistência visual e estatísticas</small></summary>
+      <details class="more" id="playMore"><summary>Mais ajustes <small>marcação, câmera, assistência visual e estatísticas</small></summary>
         <div class="opts" style="margin-top:8px">
+    <div class="opt"><label>Marcação <span style="opacity:.7;font-weight:500">(como a sua dupla se divide na defesa)</span></label><div class="seg" data-k="marc"><button data-v="auto" class="on">Automática</button><button data-v="L">Em L</button><button data-v="X">Em X</button></div></div>
     <div class="opt"><label>Câmera <span style="opacity:.7;font-weight:500">(tecla C troca no jogo)</span></label><div class="seg" id="camSeg"><button data-v="padrao">Padrão</button><button data-v="proxima">Próxima</button><button data-v="ampla">Ampla</button><button data-v="classica">Clássica</button></div></div>
         </div>
   <details class="adv" id="camAdv"><summary>Configurações avançadas de câmera</summary>
@@ -10773,6 +10775,8 @@ function renderHomeDupla() { // v17: tela inicial — perfil, dupla em destaque 
   $('playDupla').textContent = `${a.nome.split(' ')[0]} & ${b.nome.split(' ')[0]}`;
   const c = S.catById(opts.cat); $('hCat').textContent = c ? `${c.nome} · ${opts.mode === '2' ? 'oficial' : 'set único'}` : '';
   $('hName').textContent = PROFILE.nome || 'Jogador';
+  { const C = PROFILE.car, st = PROFILE.stats || {}, c = S.catById(opts.cat); // v88: informação útil no lugar de "Progresso salvo neste aparelho"
+    $('hSub').textContent = C && C.eu ? `Carreira: ${(S.catById(C.cat) || { nome: C.cat }).nome} · Over ${CAR.overall(C.eu.s)}` : `${c ? c.nome : ''}${st.jogos ? ` · ${st.v || 0} vitória${(st.v || 0) === 1 ? '' : 's'}` : ''}`; }
   const u1 = portrait(pick[0], true), u2 = portrait(pick[1], true, null, 'bolaE'), hu = portrait(pick[0]);
   $('hDuo').innerHTML = u1 && u2 ? `<img src="${u1}" alt=""><img src="${u2}" alt="">` : '';
   $('hAv').innerHTML = hu ? `<img src="${hu}" alt="">` : esc((PROFILE.nome || 'J')[0].toUpperCase());
@@ -11169,13 +11173,18 @@ function circRankHtml(T) {
 }
 function circPremiosHtml(cat) { // tabela de prêmios em FuteCoins da categoria (valores do PROG.ECON.circ)
   const C = PROG.ECON.circ, f = b => PROG.circPremio(cat, b);
-  return `<p class="cNote"><b>Prêmios (${esc(S.catById(cat).nome)})</b> · por etapa: campeão ${f(C.etapa.campeao)} · vice ${f(C.etapa.vice)} · semifinal ${f(C.etapa.semi)} · quartas ${f(C.etapa.quartas)} FC (Grande Final em dobro) · fim da temporada: 1º ${f(C.temporada[1])} · 2º ${f(C.temporada[2])} · 3º ${f(C.temporada[3])} · 4º ${f(C.temporada[4])} FC.</p>`;
+  const pz = (n, v) => `<span class="pz">${n} <b>${v}</b></span>`; // v88: prêmios em etiquetas (antes uma linha corrida difícil de ler)
+  return `<div class="cPrem"><h5>Prêmios em FuteCoins · ${esc(S.catById(cat).nome)}</h5>
+    <div class="row"><em>Por etapa</em>${pz('Campeão', f(C.etapa.campeao))}${pz('Vice', f(C.etapa.vice))}${pz('Semi', f(C.etapa.semi))}${pz('Quartas', f(C.etapa.quartas))}</div>
+    <div class="row"><em>Fim da temporada (ranking)</em>${pz('1º', f(C.temporada[1]))}${pz('2º', f(C.temporada[2]))}${pz('3º', f(C.temporada[3]))}${pz('4º', f(C.temporada[4]))}</div>
+    <small>Na Grande Final os prêmios da etapa valem em dobro.</small></div>`;
 }
 function circTrofHtml() { // estante: melhor resultado por categoria
   const TR = PROFILE.circTrof || {};
   return `<h4 class="cTrH">Seus troféus do Circuito</h4><div class="cTrof">${S.CATEGORIES.map((c, i) => { const t = TR[c.id];
-    const st = !t ? 'ainda não jogou' : `${t.titulos ? `🏆×${t.titulos}` : t.melhor ? `melhor: ${t.melhor}º` : 'temporada em curso'}${t.etapas ? ` · ${t.etapas} etapa${t.etapas > 1 ? 's' : ''}` : ''}`;
-    return `<div class="tr ${t && t.titulos ? 'gold' : ''}" style="--c:${c.cor}"><span class="emb">${i + 1}</span><span><b>${esc(c.nome)}</b><small>${st}</small></span></div>`; }).join('')}</div>`;
+    const st = !t ? 'não disputado' : `${t.titulos ? `${t.titulos} título${t.titulos > 1 ? 's' : ''}` : t.melhor ? `melhor: ${t.melhor}º` : 'temporada em curso'}${t.etapas ? ` · ${t.etapas} etapa${t.etapas > 1 ? 's' : ''}` : ''}`;
+    const tro = t && t.titulos ? '<svg class="tro" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg>' : '';
+    return `<div class="tr ${t && t.titulos ? 'gold' : ''} ${t ? '' : 'nada'}" style="--c:${c.cor}"><span class="emb">${i + 1}</span><span><b>${esc(c.nome)}</b><small>${st}</small></span>${tro}</div>`; }).join('')}</div>`;
 }
 function renderCircSetup(B, T) { // nova temporada: categoria livre, sua dupla atual
   const prev = T && T.fim ? (() => { const R = CIRC.ranking(T), me = R.find(r => r.eu), c = S.catById(T.cat);
@@ -11330,12 +11339,27 @@ const CAR_APPS = [
   { id: 'agenda', n: 'Agenda', ic: '📅', bg: '#e0562a' }, { id: 'visual', n: 'Visual', ic: '✂️', bg: '#8e4ad6' }, { id: 'treino', n: 'Treino', ic: '💪', bg: '#3a3f46' }, { id: 'equipe', n: 'Equipe', ic: '🩺', bg: '#1fa86a' }, { id: 'estilo', n: 'Estilo', ic: '🏠', bg: '#0bb3c4' },
   { id: 'rede', n: 'Rede social', ic: '📸', bg: '#d23a6e' }, { id: 'hall', n: 'Hall da Fama', ic: '🏛️', bg: '#b8862b' }, { id: 'ajustes', n: 'Ajustes', ic: '⚙️', bg: '#55606a' },
 ];
+/* v88 (etapa C): ícones de linha no mesmo estilo do menu principal, no lugar dos emojis */
+const CAR_SVG = {
+  msgs: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.3A8 8 0 1 1 21 12z"/>',
+  perfil: '<circle cx="12" cy="12" r="9"/><path d="M12 3c-2.5 3-3 6-1.5 9s1.5 6-1 9M3.5 9c3.5 1 6.5.5 8.5-1.5s5-3 8.5-2M4 15.5c3-1.5 6-1.5 8.5.5s5.5 2 8 .5"/>',
+  ranking: '<path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 12 0v1M16 3.5a4 4 0 0 1 0 7M22 21v-1a6 6 0 0 0-4-5.6"/>',
+  agenda: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  visual: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 20 20M8.1 15.9 20 4"/>',
+  treino: '<path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/>',
+  equipe: '<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>',
+  estilo: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  rede: '<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="14" r="4"/>',
+  hall: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/>',
+  ajustes: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+};
+const carIc = a => CAR_SVG[a.id] ? `<svg viewBox="0 0 24 24" aria-hidden="true">${CAR_SVG[a.id]}</svg>` : a.ic;
 function carPhone() {
   if (PROFILE.car && PROFILE.car.hst) { HIST.limpa(PROFILE.car); if (HIST.pendentes(PROFILE.car)) return carCn && carCn.pend ? cnMostrarResp() : carCena(); } cnStop();
   const C = PROFILE.car, e = C.eu, n = CAR.naoLidas(C), now = new Date();
   S.setExtra(CAR.extras(C));
   let scr = '';
-  if (!carApp) scr = `<div class="apps">${CAR_APPS.map(a => `<button class="app ${a.off ? 'off' : ''}" data-app="${a.id}"><i style="background:${a.bg}">${a.ic}</i>${esc(a.n)}${a.id === 'msgs' && n ? `<span class="bd">${n}</span>` : ''}${a.id === 'equipe' && C.les ? '<span class="bd">!</span>' : ''}</button>`).join('')}</div>
+  if (!carApp) scr = `<div class="apps">${CAR_APPS.map(a => `<button class="app ${a.off ? 'off' : ''}" data-app="${a.id}"><i style="background-color:${a.bg}">${carIc(a)}</i>${esc(a.n)}${a.id === 'msgs' && n ? `<span class="bd">${n}</span>` : ''}${a.id === 'equipe' && C.les ? '<span class="bd">!</span>' : ''}</button>`).join('')}</div>
     <p class="phS">Temporada ${C.ano} · ${esc(carCatNome(C.cat))} · ${C.seguidores} seguidores</p>`;
   else {
     const A = CAR_APPS.find(a => a.id === carApp);

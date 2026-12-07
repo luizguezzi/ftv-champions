@@ -46,7 +46,7 @@ body.fluSemHud .hud,body.fluSemHud .pill,body.fluSemHud #feed,body.fluSemHud #bt
 body:not(.dev) .devOnly{display:none!important}body:not(.dev) .dock{grid-template-columns:repeat(4,1fr)}
 #btns button{opacity:.8}#btns button:active,#btns button.on{opacity:1} /* v81: botões um pouco transparentes: dá para ver a linha e o atleta embaixo */
 body.noShark #bS,body.noShark #shkHud{display:none!important}
-#tourOv{position:fixed;inset:0;z-index:80;cursor:pointer}#tourOv .tRing{position:fixed;border-radius:22px;border:3px solid #fff;box-shadow:0 0 0 9999px rgba(4,14,22,.68),0 0 18px rgba(255,255,255,.6);transition:all .25s;pointer-events:none;animation:tPulse 1.4s ease-in-out infinite}#tourOv .tDim{position:fixed;inset:0;background:rgba(4,14,22,.68)}
+#tourOv{position:fixed;inset:0;z-index:80;cursor:pointer}#tourOv .tRing{position:fixed;border-radius:22px;border:3px solid #fff;box-shadow:0 0 0 9999px rgba(4,14,22,.68),0 0 18px rgba(255,255,255,.6);pointer-events:none;animation:tPulse 1.4s ease-in-out infinite}#tourOv .tDim{position:fixed;inset:0;background:rgba(4,14,22,.68)}
 @keyframes tPulse{50%{box-shadow:0 0 0 9999px rgba(4,14,22,.68),0 0 30px rgba(255,255,255,.95)}}
 #tourOv .tBub{position:fixed;background:#fffaf0;color:#10202b;border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.45);cursor:default}#tourOv .tWho{display:flex;align-items:center;gap:8px;margin-bottom:4px}#tourOv .tAv{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#ff6a2a,#ffd23f);color:#fff;display:grid;place-items:center;font:800 16px 'Barlow Condensed',sans-serif}#tourOv .tWho b{font:800 17px 'Barlow Condensed',sans-serif}#tourOv .tWho em{margin-left:auto;font-style:normal;font-size:12px;opacity:.55}#tourOv p{margin:0 0 10px;font:500 15px/1.35 Barlow,sans-serif}#tourOv .tBts{display:flex;justify-content:flex-end;gap:8px}#tourOv button{border:0;border-radius:10px;font:800 16px 'Barlow Condensed',sans-serif;padding:8px 16px;cursor:pointer;min-height:40px}#tourOv .tGo{background:#ff6a2a;color:#fff}#tourOv .tSk{background:transparent;color:#10202b;opacity:.6}
 #joy{position:fixed;left:0;bottom:0;width:45vw;height:60vh;z-index:4;touch-action:none}
@@ -523,7 +523,7 @@ body{font-variant-numeric:tabular-nums}
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v90</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v91</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -11337,7 +11337,7 @@ function carEditor() {
     if (carStep === 0) { const t = CAR.criarAtleta(D); const e = t.ok ? [] : t.err.filter(x => /Nome|Apelido|cidade/i.test(x)); if (e.length) { toast('Confira a identidade', e[0]); return; } }
     if (carStep < 3) { carStep++; renderCar(); return; }
     const r = CAR.nova(S, D); if (!r.ok) { carErr = r.err; carEditor(); return; }
-    HIST.ev(r.car, 'criada'); carSave(P => { P.car = r.car; }); carDraft = null; carApp = 'msgs'; carAppArg = null; carPvStop(); toast('Carreira criada!', 'Você tem mensagens novas no celular'); renderCar();
+    HIST.ev(r.car, 'criada'); carSave(P => { P.car = r.car; }); carDraft = null; carApp = PROFILE.prefs.carTour ? 'msgs' : null; carAppArg = null; carPvStop(); toast('Carreira criada!', 'Você tem mensagens novas no celular'); renderCar(); // v90b: na 1ª carreira, o celular abre no início para o tour
   };
 }
 function carBars(s, p, lock) { // lock: Shark e Bloqueio travados até o Amador
@@ -11390,19 +11390,26 @@ function carTourShow() {
   if (tourI < 0) return; const st = TOUR[tourI]; if (!st) return carTourEnd();
   const el = st.app ? document.querySelector(`.apps [data-app="${st.app}"]`) : null;
   if (st.app && !el) { tourI++; return carTourShow(); }
-  if (el) el.scrollIntoView({ block: 'center' });
-  requestAnimationFrame(() => {
-    let o = $('tourOv'); if (!o) { o = document.createElement('div'); o.id = 'tourOv'; document.body.appendChild(o); addEventListener('resize', carTourShow); }
-    const r = el ? el.getBoundingClientRect() : null, pad = 6, last = tourI === TOUR.length - 1;
-    const ring = r ? `<div class="tRing" style="left:${r.left - pad}px;top:${r.top - pad}px;width:${r.width + pad * 2}px;height:${r.height + pad * 2}px"></div>` : '<div class="tDim"></div>';
-    const W = Math.min(340, innerWidth - 24), below = !r || r.top + r.height / 2 < innerHeight * 0.55;
-    const bx = r ? Math.max(12, Math.min(innerWidth - W - 12, r.left + r.width / 2 - W / 2)) : (innerWidth - W) / 2;
-    const by = !r ? `top:${Math.round(innerHeight * 0.3)}px` : below ? `top:${Math.round(r.bottom + pad + 12)}px` : `bottom:${Math.round(innerHeight - r.top + pad + 12)}px`;
-    o.innerHTML = `${ring}<div class="tBub" style="left:${bx}px;${by};width:${W}px"><div class="tWho"><span class="tAv">S</span><b>Prof. Silvano</b><em>${tourI + 1}/${TOUR.length}</em></div><p>${esc(st.t)}</p><div class="tBts">${last ? '' : '<button class="tSk">Pular</button>'}<button class="tGo">${last ? 'Bora!' : tourI === 0 ? 'Mostrar' : 'Próximo'}</button></div></div>`;
-    o.querySelector('.tGo').onclick = e => { e.stopPropagation(); tourI++; carTourShow(); };
-    const sk = o.querySelector('.tSk'); if (sk) sk.onclick = e => { e.stopPropagation(); carTourEnd(); };
-    o.onclick = () => { tourI++; carTourShow(); }; // tocar em qualquer lugar também avança
-  });
+  if (el) el.scrollIntoView({ block: 'center', behavior: 'instant' });
+  let o = $('tourOv'); if (!o) { o = document.createElement('div'); o.id = 'tourOv'; document.body.appendChild(o); addEventListener('resize', carTourShow); }
+  const last = tourI === TOUR.length - 1;
+  o.innerHTML = `${el ? '<div class="tRing"></div>' : '<div class="tDim"></div>'}<div class="tBub"><div class="tWho"><span class="tAv">S</span><b>Prof. Silvano</b><em>${tourI + 1}/${TOUR.length}</em></div><p>${esc(st.t)}</p><div class="tBts">${last ? '' : '<button class="tSk">Pular</button>'}<button class="tGo">${last ? 'Bora!' : tourI === 0 ? 'Mostrar' : 'Próximo'}</button></div></div>`;
+  o.querySelector('.tGo').onclick = e => { e.stopPropagation(); tourI++; carTourShow(); };
+  const sk = o.querySelector('.tSk'); if (sk) sk.onclick = e => { e.stopPropagation(); carTourEnd(); };
+  o.onclick = () => { tourI++; carTourShow(); }; // tocar em qualquer lugar também avança
+  o._el = el; if (!o._raf) { const loop = () => { if (!$('tourOv')) { o._raf = 0; return; } carTourPlace(o); o._raf = requestAnimationFrame(loop); }; o._raf = requestAnimationFrame(loop); } carTourPlace(o);
+}
+function carTourPlace(o) { // v90b: posição recalculada a cada quadro (o círculo acompanha o ícone mesmo se a tela rolar ou terminar de se ajustar)
+  const el = o._el, ring = o.querySelector('.tRing'), bub = o.querySelector('.tBub'); if (!bub) return;
+  const z = el ? (parseFloat(getComputedStyle(el.closest('.ov') || document.body).zoom) || 1) : 1; // PC: os menus têm zoom de CSS
+  const zz = z !== 1 && el && el.getBoundingClientRect().width > el.offsetWidth * 1.01 ? 1 : z; // navegador que já devolve a medida com o zoom
+  const R0 = el ? el.getBoundingClientRect() : null, r = R0 ? { left: R0.left * zz, top: R0.top * zz, width: R0.width * zz, height: R0.height * zz } : null;
+  const pad = 6, W = Math.min(340, innerWidth - 24);
+  const ic = el && el.querySelector('i'), I0 = ic ? ic.getBoundingClientRect() : null, I = I0 ? { left: I0.left * zz, top: I0.top * zz, width: I0.width * zz, height: I0.height * zz } : null;
+  if (ring && I) { const w = Math.max(I.width + 40, 100 * zz), h = I.height + 40 * zz, cx = I.left + I.width / 2, top = I.top - 8 * zz; Object.assign(ring.style, { left: `${cx - w / 2}px`, top: `${top}px`, width: `${w}px`, height: `${h}px` }); } // ícone + nome, centrado no ícone
+  const below = !r || r.top + r.height / 2 < innerHeight * 0.55, s2 = r ? r.height / 2 + pad : 0, cy2 = r ? r.top + r.height / 2 : 0;
+  bub.style.width = `${W}px`; bub.style.left = `${r ? Math.max(12, Math.min(innerWidth - W - 12, r.left + r.width / 2 - W / 2)) : (innerWidth - W) / 2}px`;
+  if (!r) { bub.style.top = `${Math.round(innerHeight * 0.3)}px`; bub.style.bottom = ''; } else if (below) { bub.style.top = `${Math.round(cy2 + s2 + 12)}px`; bub.style.bottom = ''; } else { bub.style.bottom = `${Math.round(innerHeight - (cy2 - s2) + 12)}px`; bub.style.top = ''; }
 }
 window.FTV.tour = () => ({ i: tourI, visto: !!PROFILE.prefs.carTour, start: carTourStart });
 function carPhone() {

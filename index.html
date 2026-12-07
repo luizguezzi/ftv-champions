@@ -523,7 +523,7 @@ body{font-variant-numeric:tabular-nums}
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v91</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v92</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -10861,9 +10861,12 @@ function lgLoop(now) {
 }
 window.FTV.lg = () => ({ on: !!LG_PV.ren, cam: LG_PV.cam && LG_PV.cam.position.toArray() });
 function lgInfo() {
+  try { return lgInfo0(); } catch (_) { return ''; } // v92: nunca derruba a tela de entrada
+}
+function lgInfo0() {
   const C = PROFILE.car, coins = (PROFILE.coins || 0).toLocaleString('pt-BR');
   const bits = [`<span class="fc"><i></i>${coins} FC</span>`];
-  if (C && C.eu) bits.push(`<span>${esc(carNome(C.eu))} · ${esc(carCatNome(C.cat))} · Over ${CAR.overall(C.eu.s)}</span>`);
+  if (C && C.eu) bits.push(`<span>${esc(C.eu.apelido || (C.eu.nome || '').split(' ')[0])} · ${esc((S.catById(C.cat) || { nome: C.cat }).nome)} · Over ${CAR.overall(C.eu.s)}</span>`);
   else { const a = S.athById(PROFILE.sel.me); if (a) bits.push(`<span>${esc(a.nome.split(' ')[0])}</span>`); }
   return bits.join('');
 }
@@ -11091,7 +11094,7 @@ updCoins(); updSaveState(); renderHomeDupla();
 /* v83: o ícone da tela de início do iPhone volta onde estava (o app fica na memória). Se ficou mais de 20 min fora e está nos menus, mostra a entrada de novo */
 { let fora = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) { fora = Date.now(); return; }
   if (!AUTOMATED && fora && Date.now() - fora > 20 * 60 * 1000 && !$('login').classList.contains('show') && (!window.FTV._g() || window.FTV.state().appMode === 'menu') && !document.querySelector('#cardOv.show,#pauseOv.show')) showLogin(); }); }
-if (!AUTOMATED) showLogin(); else if (!PROFILE.nome) { PROFILE.nome = 'Robô de teste'; }
+if (!AUTOMATED) setTimeout(showLogin, 0); else if (!PROFILE.nome) { PROFILE.nome = 'Robô de teste'; }
 
 /* ---------- Modo Circuito (C3): telas — cartão na tela inicial, temporada, chave, calendário, ranking ---------- */
 const HORA_NOME = { manha: '☀️ manhã', tarde: '🌤️ tarde', por: '🌅 pôr do sol', noite: '🌙 noite' };

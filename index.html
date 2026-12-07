@@ -480,6 +480,7 @@ body{font-variant-numeric:tabular-nums}
       <div class="opt"><label>Toque (partidas e treinos)</label><div class="seg" data-k="assist"><button data-v="1" class="on">Assistido</button><button data-v="L">Leve</button><button data-v="0">Manual</button></div><p class="note" style="margin-top:4px">Assistido: o jogo ajusta a posição e o tempo do toque. Leve: só ajusta bem de perto. Manual: tudo por sua conta. A carreira é sempre manual.</p></div>
       <div class="opt"><label>Mostrar FPS</label><div class="seg" data-k="fps"><button data-v="0" class="on">Não</button><button data-v="1">Sim</button></div></div>
       <div class="opt"><label>Diagnóstico de desempenho <small style="opacity:.7">(mede 1 minuto da próxima partida e mostra um relatório)</small></label><button class="go ghost" id="diagGo" style="font-size:15px;min-height:40px">Medir na próxima partida</button></div>
+      <div class="opt"><label>Teste de fluidez LONGO <small style="opacity:.7">(3 min, sem jogar: esquenta o celular e depois mede o que pesa; bateria acima de 30%, sem gravar a tela)</small></label><button class="go ghost" id="flu2Go" style="font-size:15px;min-height:40px">Começar o teste longo</button></div>
       <div class="opt"><label>Teste automático de fluidez <small style="opacity:.7">(1 min, sem jogar: os 4 atletas jogam sozinhos; deixe o celular deitado e não grave a tela)</small></label><button class="go ghost" id="fluGo" style="font-size:15px;min-height:40px">Começar o teste de fluidez</button></div>
       <div class="opt"><label>Teste automático de nitidez <small style="opacity:.7">(1,5 min, sem jogar: os 4 atletas jogam sozinhos; deixe o celular deitado)</small></label><button class="go ghost" id="nitGo" style="font-size:15px;min-height:40px">Começar o teste de nitidez</button></div>
       <div class="opt"><label>Som</label><div class="seg" data-k="som"><button data-v="0">Desligado</button><button data-v="1">Baixo</button><button data-v="2" class="on">Médio</button><button data-v="3">Alto</button></div></div>
@@ -6270,30 +6271,31 @@ const CROWD = (() => {
   };
 
   // 1) bermudas / coxas sentadas no degrau
+  // v79 (F3): torcida com menos polígonos (pessoas pequenas na tela; cilindros abertos onde a ponta fica escondida)
   const shortsGeo = buildTaggedGeo([[0, [
-    { g: new THREE.CylinderGeometry(0.148, 0.155, 0.14, 10), m: mtx(0, 0.13, 0.01, 0, 0, 0, 1.05, 1, 0.78) },
-    { g: new THREE.CylinderGeometry(0.068, 0.058, 0.30, 8), m: mtx(-0.088, 0.09, 0.17, Math.PI / 2 - 0.12, 0.05, 0) },
-    { g: new THREE.CylinderGeometry(0.068, 0.058, 0.30, 8), m: mtx(0.088, 0.09, 0.17, Math.PI / 2 - 0.12, -0.05, 0) },
+    { g: new THREE.CylinderGeometry(0.148, 0.155, 0.14, 7), m: mtx(0, 0.13, 0.01, 0, 0, 0, 1.05, 1, 0.78) },
+    { g: new THREE.CylinderGeometry(0.068, 0.058, 0.30, 5, 1, true), m: mtx(-0.088, 0.09, 0.17, Math.PI / 2 - 0.12, 0.05, 0) },
+    { g: new THREE.CylinderGeometry(0.068, 0.058, 0.30, 5, 1, true), m: mtx(0.088, 0.09, 0.17, Math.PI / 2 - 0.12, -0.05, 0) },
   ]]]);
 
   // 2) camiseta esculpida (tronco em V + ombros arredondados + mangas articuladas com os braços)
   const shirtGeo = buildTaggedGeo([
     [0, [
-      { g: new THREE.CylinderGeometry(0.178, 0.142, 0.42, 12), m: mtx(0, 0.39, 0.0, 0, 0, 0, 1.0, 1, 0.68) },
-      { g: new THREE.SphereGeometry(0.178, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), m: mtx(0, 0.595, 0.0, 0, 0, 0, 1.0, 0.36, 0.68) },
+      { g: new THREE.CylinderGeometry(0.178, 0.142, 0.42, 9, 1, true), m: mtx(0, 0.39, 0.0, 0, 0, 0, 1.0, 1, 0.68) },
+      { g: new THREE.SphereGeometry(0.178, 9, 4, 0, Math.PI * 2, 0, Math.PI / 2), m: mtx(0, 0.595, 0.0, 0, 0, 0, 1.0, 0.36, 0.68) },
     ]],
     [-1, [
-      { g: new THREE.SphereGeometry(0.058, 8, 6), m: mtx(-0.195, 0.565, 0.01) },
-      { g: new THREE.CylinderGeometry(0.052, 0.044, 0.16, 8), m: mtx(-0.205, 0.49, 0.02, 0.12, 0, 0.12) },
+      { g: new THREE.SphereGeometry(0.058, 6, 4), m: mtx(-0.195, 0.565, 0.01) },
+      { g: new THREE.CylinderGeometry(0.052, 0.044, 0.16, 5, 1, true), m: mtx(-0.205, 0.49, 0.02, 0.12, 0, 0.12) },
     ]],
     [1, [
-      { g: new THREE.SphereGeometry(0.058, 8, 6), m: mtx(0.195, 0.565, 0.01) },
-      { g: new THREE.CylinderGeometry(0.052, 0.044, 0.16, 8), m: mtx(0.205, 0.49, 0.02, 0.12, 0, -0.12) },
+      { g: new THREE.SphereGeometry(0.058, 6, 4), m: mtx(0.195, 0.565, 0.01) },
+      { g: new THREE.CylinderGeometry(0.052, 0.044, 0.16, 5, 1, true), m: mtx(0.205, 0.49, 0.02, 0.12, 0, -0.12) },
     ]],
   ]);
 
   // 3) pele humana: pescoço, cabeça esculpida com orelhas, antebraços+mãos articulados e pernas inferiores
-  const crHead = new THREE.SphereGeometry(0.104, 12, 9);
+  const crHead = new THREE.SphereGeometry(0.104, 9, 7);
   {
     const hp = crHead.attributes.position;
     for (let i = 0; i < hp.count; i++) {
@@ -6305,29 +6307,29 @@ const CROWD = (() => {
   }
   const skinGeo = buildTaggedGeo([
     [0, [
-      { g: new THREE.CylinderGeometry(0.048, 0.036, 0.30, 8), m: mtx(-0.088, -0.06, 0.31, 0.08, 0, 0) },
-      { g: new THREE.CylinderGeometry(0.048, 0.036, 0.30, 8), m: mtx(0.088, -0.06, 0.31, 0.08, 0, 0) },
-      { g: new THREE.CylinderGeometry(0.046, 0.052, 0.08, 8), m: mtx(0, 0.65, 0.0) },
+      { g: new THREE.CylinderGeometry(0.048, 0.036, 0.30, 5, 1, true), m: mtx(-0.088, -0.06, 0.31, 0.08, 0, 0) },
+      { g: new THREE.CylinderGeometry(0.048, 0.036, 0.30, 5, 1, true), m: mtx(0.088, -0.06, 0.31, 0.08, 0, 0) },
+      { g: new THREE.CylinderGeometry(0.046, 0.052, 0.08, 5, 1, true), m: mtx(0, 0.65, 0.0) },
     ]],
     [2, [
       { g: crHead, m: mtx(0, 0.76, 0.008) },
-      { g: new THREE.SphereGeometry(0.022, 6, 5), m: mtx(-0.095, 0.755, 0.005, 0, 0, 0, 0.6, 1.15, 0.8) },
-      { g: new THREE.SphereGeometry(0.022, 6, 5), m: mtx(0.095, 0.755, 0.005, 0, 0, 0, 0.6, 1.15, 0.8) },
+      { g: new THREE.SphereGeometry(0.022, 4, 3), m: mtx(-0.095, 0.755, 0.005, 0, 0, 0, 0.6, 1.15, 0.8) },
+      { g: new THREE.SphereGeometry(0.022, 4, 3), m: mtx(0.095, 0.755, 0.005, 0, 0, 0, 0.6, 1.15, 0.8) },
     ]],
     [-1, [
-      { g: new THREE.CylinderGeometry(0.040, 0.032, 0.26, 7), m: mtx(-0.215, 0.35, 0.065, 0.36, 0, 0.08) },
-      { g: new THREE.SphereGeometry(0.036, 7, 6), m: mtx(-0.22, 0.22, 0.115, 0, 0, 0, 0.85, 1.15, 0.72) },
+      { g: new THREE.CylinderGeometry(0.040, 0.032, 0.26, 5, 1, true), m: mtx(-0.215, 0.35, 0.065, 0.36, 0, 0.08) },
+      { g: new THREE.SphereGeometry(0.036, 5, 4), m: mtx(-0.22, 0.22, 0.115, 0, 0, 0, 0.85, 1.15, 0.72) },
     ]],
     [1, [
-      { g: new THREE.CylinderGeometry(0.040, 0.032, 0.26, 7), m: mtx(0.215, 0.35, 0.065, 0.36, 0, -0.08) },
-      { g: new THREE.SphereGeometry(0.036, 7, 6), m: mtx(0.22, 0.22, 0.115, 0, 0, 0, 0.85, 1.15, 0.72) },
+      { g: new THREE.CylinderGeometry(0.040, 0.032, 0.26, 5, 1, true), m: mtx(0.215, 0.35, 0.065, 0.36, 0, -0.08) },
+      { g: new THREE.SphereGeometry(0.036, 5, 4), m: mtx(0.22, 0.22, 0.115, 0, 0, 0, 0.85, 1.15, 0.72) },
     ]],
   ]);
 
   // 4) cabelo / boné / viseira (acompanha todos os giros de cabeça e a OLA!)
   const hairGeo = buildTaggedGeo([[2, [
-    { g: new THREE.SphereGeometry(0.112, 11, 6, 0, Math.PI * 2, 0, 1.62), m: mtx(0, 0.775, -0.006, 0, 0, 0, 0.96, 1.04, 1.03) },
-    { g: new THREE.CylinderGeometry(0.085, 0.092, 0.012, 10, 1, false, -Math.PI / 2, Math.PI), m: mtx(0, 0.805, 0.082, 0.16, 0, 0) },
+    { g: new THREE.SphereGeometry(0.112, 9, 5, 0, Math.PI * 2, 0, 1.62), m: mtx(0, 0.775, -0.006, 0, 0, 0, 0.96, 1.04, 1.03) },
+    { g: new THREE.CylinderGeometry(0.085, 0.092, 0.012, 7, 1, false, -Math.PI / 2, Math.PI), m: mtx(0, 0.805, 0.082, 0.16, 0, 0) },
   ]]]);
 
   const seed = new Float32Array(N), waveA = new Float32Array(N), styleA = new Float32Array(N);
@@ -9437,6 +9439,7 @@ window.FTV.rinfo = () => ({ calls: renderer.info.render.calls, tris: renderer.in
 window.FTV.blkStats = () => JSON.parse(JSON.stringify(blkStats));
 window.FTV.blockInfo = () => (G ? S.blockInfo(G) : null); // MISSÃO 05: diagnóstico do bloqueio (somente leitura)
 window.FTV._g = () => G; // testes automatizados
+window.FTV._sc = () => ({ scene, renderer, GFX, camera }); // v79: inventário da cena (testes)
 window.FTV._car = () => ({ S, CAR }); // testes automatizados (K7)
 window.FTV.spawnBird = p => DIVE_BIRD.spawn(p);
 window.FTV.refWhistle = (side = 0) => triggerRefWhistle(1.5, side);
@@ -10206,7 +10209,7 @@ function diagStart() {
   DIAG.armado = false; DIAG.on = true; DIAG.fase = 0; DIAG.t = 0; DIAG.dados = DIAG.fases.map(() => ({ dts: [], cpu: {}, n: 0, calls: 0, tris: 0, js: 0 }));
   DIAG.base = { gfx: opts.gfx, pr: GFX.pr, nivel: GFX.level };
   PROF = { frames: null, cur: null, t0: performance.now() };
-  diagAplica(DIAG.fases[0]); diagBadge(DIAG.flu ? 'Teste de fluidez: deixe o celular deitado, sem tocar (1 min)' : DIAG.nit ? 'Teste de nitidez: deixe o celular deitado, sem tocar (1,5 min)' : 'Diagnóstico: ' + DIAG.fases[0].n + '… jogue normalmente');
+  diagAplica(DIAG.fases[0]); diagBadge(DIAG.flu === 2 ? 'Teste longo: deixe o celular deitado, sem tocar (3 min)' : DIAG.flu ? 'Teste de fluidez: deixe o celular deitado, sem tocar (1 min)' : DIAG.nit ? 'Teste de nitidez: deixe o celular deitado, sem tocar (1,5 min)' : 'Diagnóstico: ' + DIAG.fases[0].n + '… jogue normalmente');
 }
 function diagFrame(dt) {
   if (!G || paused || G.state === 'end' || document.querySelector('.ov.show') || document.hidden) return; // só conta jogo de verdade
@@ -10218,7 +10221,7 @@ function diagFrame(dt) {
   }
   const resta = Math.ceil(DIAG.fases.slice(DIAG.fase).reduce((a, f) => a + f.dur, 0) - DIAG.t);
   diagBadge(`${DIAG.flu ? 'Teste de fluidez (não toque)' : DIAG.nit ? 'Teste de nitidez (não toque)' : 'Diagnóstico'} ${DIAG.fase + 1}/${DIAG.fases.length}: ${F.n} · ${resta}s`);
-  if (DIAG.t >= F.dur) { DIAG.fase++; DIAG.t = 0; if (DIAG.fase >= DIAG.fases.length) return DIAG.flu ? fluFim() : DIAG.nit ? nitFim() : diagFim(); diagAplica(DIAG.fases[DIAG.fase]); }
+  if (DIAG.t >= F.dur) { DIAG.fase++; DIAG.t = 0; if (DIAG.fase >= DIAG.fases.length) return DIAG.flu === 2 ? flu2Fim() : DIAG.flu ? fluFim() : DIAG.nit ? nitFim() : diagFim(); diagAplica(DIAG.fases[DIAG.fase]); }
 }
 function diagStats(D) {
   const a = D.dts.slice().sort((x, y) => x - y), n = a.length; if (!n) return null;
@@ -10288,6 +10291,52 @@ function fluFim() {
     [{ t: 'Copiar relatório', fn: () => { try { navigator.clipboard.writeText(txt); toast('Teste de fluidez', 'Relatório copiado'); } catch (_) {} exitToMenu(); } }, { t: 'Voltar ao menu', ghost: true, fn: () => exitToMenu() }]);
 }
 window.FTV.fluStart = () => fluStart();
+/* v79 (F3) — TESTE DE FLUIDEZ LONGO (~3 min): primeiro esquenta o celular jogando 75 s a 2× (como numa partida de verdade),
+   depois, já quente, tira uma parte por vez. Quente, o quadro passa de 16,7 ms, então o ganho de cada parte aparece de verdade. */
+const FLU2_FASES = [
+  { id: 'q1', n: 'Esquentando 0–25 s', dur: 25, pr: 2 },
+  { id: 'q2', n: 'Esquentando 25–50 s', dur: 25, pr: 2 },
+  { id: 'q3', n: 'Esquentando 50–75 s', dur: 25, pr: 2 },
+  { id: 'h1', n: 'Quente: 2× completo', dur: 12, pr: 2 },
+  { id: 'hArq', n: 'Quente: sem arquibancada', dur: 10, pr: 2, sem: 'arq' },
+  { id: 'hAtl', n: 'Quente: sem atletas', dur: 10, pr: 2, sem: 'atl' },
+  { id: 'hMar', n: 'Quente: sem mar', dur: 10, pr: 2, sem: 'mar' },
+  { id: 'hAreia', n: 'Quente: sem areia', dur: 10, pr: 2, sem: 'areia' },
+  { id: 'hCeu', n: 'Quente: sem céu', dur: 10, pr: 2, sem: 'ceu' },
+  { id: 'h15', n: 'Quente: 1,5×', dur: 10, pr: 1.5 },
+  { id: 'h125', n: 'Quente: 1,25×', dur: 10, pr: 1.25 },
+  { id: 'h2', n: 'Quente: 2× completo (de novo)', dur: 12, pr: 2 },
+];
+function flu2Start() {
+  DIAG.nit = false; DIAG.flu = 2; DIAG.fases = FLU2_FASES; DIAG.k = 1;
+  tryLandscape(); paused = false;
+  startGame({ demo: true, sets: 5, cat: opts.cat || 'profissional' });
+}
+function flu2Fim() {
+  DIAG.on = false; DIAG.flu = false; diagBadge(''); diagAplica({ id: 'normal' }); PROF = window.__FTV_PROF ? { frames: [], cur: null, t0: 0 } : null;
+  const R = FLU2_FASES.map((f, i) => ({ f, s: diagStats(DIAG.dados[i]), d: DIAG.dados[i] })).filter(x => x.s);
+  const f1 = x => x.toFixed(1), g = id => R.find(x => x.f.id === id), js = x => x.d.js / Math.max(1, x.d.n);
+  const hb = [g('h1'), g('h2')].filter(Boolean), base = hb.length ? hb.reduce((a, x) => a + x.s.med, 0) / hb.length : null;
+  const lento = x => x.d.dts.filter(v => v >= 25).length / Math.max(1, x.d.dts.length) * 100;
+  const L = R.map(x => ({ n: x.f.n, fps: Math.round(x.s.fps), med: f1(x.s.med), js: f1(js(x)), ganho: base != null && x.f.id[0] === 'h' && x.f.id !== 'h1' && x.f.id !== 'h2' ? f1(base - x.s.med) : '', lento: Math.round(lento(x)) }));
+  const partes = R.filter(x => x.f.sem || x.f.id === 'h15' || x.f.id === 'h125').map(x => ({ n: x.f.n.replace('Quente: ', ''), c: base - x.s.med })).sort((a, b) => b.c - a.c);
+  const conc = [];
+  if (base != null) conc.push(`Quente, a cena completa a 2× leva ${f1(base)} ms por quadro (60 FPS precisa de 16,7).`);
+  const q1 = g('q1'), q3 = g('q3'); if (q1 && q3) conc.push(`Esquentando: ${Math.round(q1.s.fps)} FPS no começo → ${Math.round(q3.s.fps)} FPS depois de 1 minuto.`);
+  if (partes.length) conc.push('O que mais alivia quente: ' + partes.slice(0, 4).map(p => `${p.n} ${p.c >= 0 ? '−' : '+'}${f1(Math.abs(p.c))} ms`).join(' · '));
+  const txt = ['FTV — teste de fluidez LONGO ' + new Date().toLocaleString('pt-BR'), `${screen.width}×${screen.height} · dpr ${window.devicePixelRatio}`, 'Fase | FPS | ms | JS | ganho vs completo quente | % lentos',
+    ...L.map(l => `${l.n} | ${l.fps} | ${l.med} | ${l.js} | ${l.ganho} | ${l.lento}%`), ...conc].join('\n');
+  try { localStorage.setItem('ftv-flu2', txt); } catch (_) {}
+  showCard(`<h1 style="font-size:22px;margin:0 0 6px">Teste longo pronto</h1>
+    <div style="overflow-x:auto"><table class="rkT" style="font-size:12px;white-space:nowrap"><tr class="h"><td>Fase</td><td>FPS</td><td>ms</td><td>ganho</td><td>lentos</td></tr>${L.map(l => `<tr><td>${esc(l.n)}</td><td><b>${l.fps}</b></td><td>${l.med}</td><td>${l.ganho ? '−' + l.ganho.replace('-', '+') : ''}</td><td>${l.lento}%</td></tr>`).join('')}</table></div>
+    <p class="note" style="margin:6px 0 0">${conc.map(esc).join('<br>')}</p>
+    <p class="note" style="margin:4px 0 0">Ganho = quantos ms o quadro fica mais rápido sem aquela parte (com o celular já quente). Lento = quadro acima de 25 ms.</p>
+    <p class="lead" style="margin:8px 0 0;font-size:15px">Tire print desta tela (role se precisar) e mande para o Claude.</p>`,
+    [{ t: 'Copiar relatório', fn: () => { try { navigator.clipboard.writeText(txt); toast('Teste longo', 'Relatório copiado'); } catch (_) {} exitToMenu(); } }, { t: 'Voltar ao menu', ghost: true, fn: () => exitToMenu() }]);
+}
+window.FTV.flu2Start = () => flu2Start();
+window.FTV.flu2 = () => ({ on: DIAG.on && DIAG.flu === 2, fase: DIAG.fase, ultimo: localStorage.getItem('ftv-flu2') });
+
 window.FTV.flu = () => ({ on: DIAG.on && !!DIAG.flu, fase: DIAG.fase, ultimo: localStorage.getItem('ftv-flu') });
 window.FTV.nit = () => ({ on: DIAG.on && DIAG.nit !== false, fase: DIAG.fase, ultimo: localStorage.getItem('ftv-nit') });
 window.FTV.nitStart = () => nitStart();
@@ -11626,6 +11675,7 @@ function cnFim() {
 if ($('diagGo')) $('diagGo').onclick = () => { window.FTV.diagArmar(); toast('Diagnóstico armado', 'Comece uma partida e jogue normalmente por 1 minuto. O gráfico muda de propósito por alguns segundos.'); };
 if ($('nitGo')) $('nitGo').onclick = () => window.FTV.nitStart();
 if ($('fluGo')) $('fluGo').onclick = () => window.FTV.fluStart();
+if ($('flu2Go')) $('flu2Go').onclick = () => window.FTV.flu2Start();
 
 /* ---------- 2 Câmeras Broadcast de TV com 2 Cinegrafistas SkinnedMesh PBR operando pan/tilt/foco ao vivo ---------- */
 function initBroadcastCrew() {

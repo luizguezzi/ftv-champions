@@ -5374,7 +5374,7 @@ const SKYR = {};
   x.fillStyle = gr; x.fillRect(0, 0, 4, 256);
   const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
   const sky = new THREE.Mesh(new THREE.SphereGeometry(240, 28, 14), new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, fog: false, toneMapped: false }));
-  scene.add(sky); SKYR.c = c; SKYR.x = x; SKYR.t = t;
+  scene.add(sky); SKYR.sky = sky; SKYR.c = c; SKYR.x = x; SKYR.t = t;
   const W = 1024, H = 128, cc = document.createElement('canvas'); cc.width = W; cc.height = H; const cx2 = cc.getContext('2d');
   let sd = 17; const rr = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
   for (let k = 0; k < 22; k++) { // cúmulos com base sombreada e topo iluminado pelo sol
@@ -6125,6 +6125,7 @@ const BAN = {};
 }
 
 /* ---------- Arena profissional: arquibancadas multi-nível, tendas brancas tensionadas (estilo Rio), placar LED, câmeras de TV, bandeiras e torcida PBR ---------- */
+let CROWD_ARQ = []; // arquibancadas (para o diagnóstico)
 const CROWD = (() => {
   if (!VIS4.publico) return { cheer() {}, set() {}, fama() {}, vis() {} };
   const U = { uT: { value: 0 }, uCheer: { value: 0 } };
@@ -6223,7 +6224,7 @@ const CROWD = (() => {
   const Tn = new THREE.Mesh(mergeGeos(tents), new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.82, metalness: 0.0 }));
   St.receiveShadow = true; St.castShadow = true; St.userData.decoShadow = true;
   Tn.castShadow = true; Tn.userData.decoShadow = true;
-  scene.add(St, Mt, Tn);
+  scene.add(St, Mt, Tn); CROWD_ARQ = [St, Mt, Tn];
 
   // preenche assentos com coordenada contínua de onda (OLA!) ao redor das 3 arquibancadas
   const addRows = (a0, a1, baseCoord, yaw, n, rows, stepD, stepH, axis, skip, waveFn) => {
@@ -10147,18 +10148,28 @@ window.FTV.joy = () => ({ x: joy.x, y: joy.y, id: joy.id, hold: holdT });
 const DIAG = { armado: false, on: false, fase: -1, t: 0, dados: [], base: null };
 const DIAG_FASES = [
   { id: 'aquece', n: 'Aquecimento', dur: 5, conta: false },
-  { id: 'normal', n: 'Hoje', dur: 15 },
-  { id: 'semTorcida', n: 'Sem torcida', dur: 10 },
-  { id: 'res2', n: 'Nítido 2×', dur: 10 },
-  { id: 'res3', n: 'Nítido 3×', dur: 10 },
-  { id: 'alto', n: 'Alto (sombra+torcida, 2×)', dur: 10 },
+  // v72 (2ª rodada): tudo em nitidez 2× (onde caiu para 46 FPS na 1ª rodada) tirando UMA parte por vez, para achar o que pesa
+  { id: 'base', n: 'Completo 2×', dur: 9 },
+  { id: 'semAtletas', n: 'Sem atletas', dur: 8 },
+  { id: 'semMar', n: 'Sem mar', dur: 8 },
+  { id: 'semAreia', n: 'Sem areia', dur: 8 },
+  { id: 'semCeu', n: 'Sem céu', dur: 8 },
+  { id: 'semArq', n: 'Sem arquibancada', dur: 8 },
+  { id: 'base2', n: 'Completo 2× (de novo)', dur: 9 },
 ];
 function diagBadge(txt) { let b = $('diagB'); if (!b) { b = document.createElement('div'); b.id = 'diagB'; b.style.cssText = 'position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:60;background:rgba(10,18,28,.82);color:#5ef0c8;font:600 12px system-ui;padding:4px 10px;border-radius:10px;pointer-events:none'; document.body.appendChild(b); } b.style.display = txt ? 'block' : 'none'; if (txt) b.textContent = txt; }
 function diagAplica(id) {
   const B = DIAG.base; // volta ao normal e aplica a fase
   if (opts.gfx !== B.gfx) { opts.gfx = B.gfx; applyGfx(true); }
   CROWD.vis(true); GFX.pr = B.pr; renderer.setPixelRatio(B.pr); resize();
-  const dpr = window.devicePixelRatio || 1;
+  const dpr = window.devicePixelRatio || 1, vis = (arr, b) => arr.forEach(o => o && (o.visible = b));
+  vis(models.map(m => m.root), true); vis([sea, sand, SKYR.sky, SKYR.clouds, SKYR.sunS, SKYR.sunGlow], true); vis(CROWD_ARQ, true);
+  if (id !== 'aquece' && id !== 'normal') { renderer.setPixelRatio(Math.min(2, dpr)); resize(); } // 2ª rodada: tudo em 2×
+  if (id === 'semAtletas') vis(models.map(m => m.root), false);
+  if (id === 'semMar') vis([sea], false);
+  if (id === 'semAreia') vis([sand], false);
+  if (id === 'semCeu') vis([SKYR.sky, SKYR.clouds, SKYR.sunS, SKYR.sunGlow], false);
+  if (id === 'semArq') { vis(CROWD_ARQ, false); CROWD.vis(false); }
   if (id === 'semTorcida') CROWD.vis(false);
   if (id === 'res2') { renderer.setPixelRatio(Math.min(2, dpr)); resize(); }
   if (id === 'res3') { renderer.setPixelRatio(Math.min(3, dpr)); resize(); }
@@ -10194,14 +10205,16 @@ function diagFim() {
   const R = DIAG_FASES.map((f, i) => ({ f, s: diagStats(DIAG.dados[i]) })).filter(x => x.f.conta !== false && x.s);
   let gl = ''; try { const ctx = renderer.getContext(), ext = ctx.getExtension('WEBGL_debug_renderer_info'); gl = ext ? ctx.getParameter(ext.UNMASKED_RENDERER_WEBGL) : ctx.getParameter(ctx.RENDERER); } catch (_) {}
   const disp = `${screen.width}×${screen.height} · dpr ${window.devicePixelRatio} · tela do jogo ${renderer.domElement.width}×${renderer.domElement.height} · nível ${DIAG.base.nivel} · ${gl}`;
-  const f1 = x => x.toFixed(1), N = R.find(x => x.f.id === 'normal');
-  const linhas = R.map(({ f, s }) => `<tr><td>${esc(f.n)}</td><td><b>${Math.round(s.fps)}</b></td><td>${f1(s.med)}</td><td>${f1(s.p95)}</td><td>${Math.round(s.max)}</td><td>${f1(s.eng)}%</td><td>${f1(s.cpuT)}</td><td>${f1(s.gpu)}</td></tr>`).join('');
+  const f1 = x => x.toFixed(1), N = R.find(x => x.f.id === 'normal') || R.find(x => x.f.id === 'base');
+  const bs = R.filter(x => x.f.id === 'base' || x.f.id === 'base2').map(x => x.s.med), bMed = bs.length ? bs.reduce((a, b) => a + b, 0) / bs.length : null;
+  const ganho = s => (bMed == null ? '' : `${bMed - s.med >= 0 ? '−' : '+'}${f1(Math.abs(bMed - s.med))}`);
+  const linhas = R.map(({ f, s }) => `<tr><td>${esc(f.n)}</td><td><b>${Math.round(s.fps)}</b></td><td>${f1(s.med)}</td><td>${ganho(s)}</td><td>${f1(s.eng)}%</td><td>${f1(s.p95)}</td><td>${Math.round(s.max)}</td><td>${f1(s.cpuT)}</td><td>${f1(s.gpu)}</td></tr>`).join('');
   const partes = N ? Object.entries(N.s.cpu).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${{ sim: 'física', anim: 'animação dos atletas', hev: 'eventos', hud: 'placar/HUD', markers: 'marcadores', cam: 'câmera', render: 'envio do desenho' }[k] || k} ${f1(v)} ms`).join(' · ') : '';
   const txt = ['FTV — diagnóstico de desempenho ' + new Date().toLocaleString('pt-BR'), disp, 'Fase | FPS | ms médio | ms 95% | pior ms | engasgos >25ms | CPU ms | resto (GPU/espera) ms | chamadas | triângulos',
-    ...R.map(({ f, s }) => `${f.n} | ${Math.round(s.fps)} | ${f1(s.med)} | ${f1(s.p95)} | ${Math.round(s.max)} | ${f1(s.eng)}% | ${f1(s.cpuT)} | ${f1(s.gpu)} | ${Math.round(s.calls)} | ${Math.round(s.tris / 1000)}k`), 'Processador (fase normal): ' + partes].join('\n');
+    ...R.map(({ f, s }) => `${f.n} | ${Math.round(s.fps)} | ${f1(s.med)} (${ganho(s)}) | ${f1(s.p95)} | ${Math.round(s.max)} | ${f1(s.eng)}% | ${f1(s.cpuT)} | ${f1(s.gpu)} | ${Math.round(s.calls)} | ${Math.round(s.tris / 1000)}k`), 'Processador (fase normal): ' + partes].join('\n');
   try { localStorage.setItem('ftv-diag', txt); } catch (_) {}
   showCard(`<h1 style="font-size:22px;margin:0 0 6px">Diagnóstico pronto</h1><p class="note" style="margin:0 0 6px">${esc(disp)}</p>
-    <div style="overflow-x:auto"><table class="rkT" style="font-size:12px;white-space:nowrap"><tr class="h"><td>Fase</td><td>FPS</td><td>ms</td><td>95%</td><td>pior</td><td>engasgo</td><td>CPU</td><td>GPU*</td></tr>${linhas}</table></div>
+    <div style="overflow-x:auto"><table class="rkT" style="font-size:12px;white-space:nowrap"><tr class="h"><td>Fase</td><td>FPS</td><td>ms</td><td>vs. completo</td><td>engasgo</td><td>95%</td><td>pior</td><td>CPU</td><td>GPU*</td></tr>${linhas}</table></div>
     <p class="note" style="margin:6px 0 0">Processador (hoje): ${esc(partes)}${N ? ` · desenho: ${Math.round(N.s.calls)} chamadas, ${Math.round(N.s.tris / 1000)} mil triângulos` : ''}<br>*GPU = tempo que sobra no quadro (estimativa). Engasgo = quadro acima de 25 ms.</p><p class="lead" style="margin:8px 0 0;font-size:15px">Tire um print desta tela e mande para o Claude.</p>`,
     [{ t: 'Copiar relatório', fn: () => { try { navigator.clipboard.writeText(txt); toast('Diagnóstico', 'Relatório copiado'); } catch (_) {} paused = false; } }, { t: 'Continuar o jogo', ghost: true, fn: () => { paused = false; } }]);
 }

@@ -346,7 +346,7 @@ body.lab :is(#shkHud,.hud,.pill,#btns,#joy,#joyHint,#ctl,#menuBtn,#bB,#feed,#toa
 .xpb{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;font-size:13px;margin:8px 0 2px}.xpb .tr{position:relative;height:10px;border-radius:6px;background:rgba(255,255,255,.1)}.xpb .vl{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:#ffd23f}
 .ptsBox{background:rgba(25,194,160,.14);border:1px solid rgba(25,194,160,.5);border-radius:12px;padding:8px 10px;margin:8px 0;font-size:14px}.ptsBox small{opacity:.75}
 .abar{grid-template-columns:110px 1fr 58px auto}.plb{display:flex;gap:4px}.plb button{min-width:38px;min-height:34px;border-radius:8px;border:0;background:#19c2a0;color:#10202b;font:900 16px Barlow,sans-serif;cursor:pointer;position:relative;padding:0 6px}.plb button:disabled{opacity:.25}.plb button[data-d="-1"]{background:rgba(255,255,255,.15);color:#fff}.plb small{font:700 9px Barlow,sans-serif;position:absolute;right:3px;bottom:1px}
-.msgI:disabled{opacity:.4;cursor:not-allowed}
+.msgI:disabled{opacity:.4;cursor:not-allowed}.msgI.wr span{white-space:normal;max-width:none}.msgI.wr span span{display:inline}.msgI.ok:disabled{opacity:1;cursor:default}
 
 /* (01/12) chave do Circuito mais legível: letras e números maiores, mais contraste e fundo mais escuro */
 .mbox{background:rgba(8,20,30,.82);border-color:rgba(255,255,255,.28);font:700 15px Barlow,sans-serif;padding:7px 9px}.mbox .ln{min-height:24px}.mbox .ln em{font:900 17px 'Barlow Condensed',Barlow,sans-serif;color:#fff;min-width:22px;text-align:right}
@@ -3724,6 +3724,13 @@ const PROG = (() => {
     return { key, valor, motivo };
   }
 
+  // Fase A (07/12/2026): despesa da carreira (viagem, equipe, tratamento). Muta P; chave única (nunca cobra duas vezes); nunca deixa o saldo negativo.
+  function gastar(P, key, valor, motivo, now) {
+    if (!(valor > 0)) return { ok: true, valor: 0 };
+    if (P.rewards[key]) return { ok: false, erro: 'Despesa já paga.', dup: true };
+    if (P.coins < valor) return { ok: false, erro: `Saldo insuficiente: faltam ${valor - P.coins} ${ECON.sigla}.`, falta: valor - P.coins };
+    P.rewards[key] = now || Date.now(); addTx(P, 'gasto', -valor, null, motivo, now); return { ok: true, valor };
+  }
   /* ---------- Recompensas ---------- */
   function matchCoins(s) {
     const E = ECON.partida, m = ECON.catMult[s.cat] || 1;
@@ -3868,7 +3875,7 @@ const PROG = (() => {
     return Object.fromEntries(Object.entries(ECON.precos).map(([id, pr]) => { const n = Math.ceil(pr / perMatch); return [id, { preco: pr, partidas: n, horas: +(n * dist.dur / 3600).toFixed(1), porPartida: +perMatch.toFixed(1) }]; }));
   }
 
-  return { SCHEMA, FREE, ECON, ACH, TACTICAL, LBL, fresh, migrate, buy, grantOnce, matchCoins, onMatch, onCirc, circPremio, onTraining, onTutorial, validate, exportText, importText, catalog, strengths, compare, estimate, isOwned, price, freshStats };
+  return { SCHEMA, FREE, ECON, ACH, TACTICAL, LBL, fresh, migrate, buy, grantOnce, gastar, matchCoins, onMatch, onCirc, circPremio, onTraining, onTutorial, validate, exportText, importText, catalog, strengths, compare, estimate, isOwned, price, freshStats };
 })();
 
 </script>
@@ -4235,6 +4242,7 @@ const CAR = (() => {
       if (C.cond != null && (!Number.isInteger(C.cond) || C.cond < 0 || C.cond > COND.max)) return false;
       if (C.quim != null && (typeof C.quim !== 'object' || typeof C.quim.id !== 'string' || !Number.isInteger(C.quim.v) || C.quim.v < 0 || C.quim.v > QUIM.max)) return false;
       if (C.fim != null && (typeof C.fim !== 'object' || !Number.isInteger(C.fim.ano))) return false;
+      if (!faseAOk(C)) return false;
       if (!tempOk(C, C.temp)) return false;
       if (!mundOk(C, C.mund)) return false;
       if (C.leg != null && (typeof C.leg !== 'object' || ['temp', 'etapas', 'titulos', 'finais', 'melhorCat', 'subidas', 'mundPart', 'mundTit', 'famaMax'].some(k => !Number.isInteger(C.leg[k]) || C.leg[k] < 0))) return false;
@@ -4283,10 +4291,10 @@ const CAR = (() => {
     if (treinosRestantes(C) <= 0) return { ok: false, err: 'Os treinos deste intervalo acabaram. Agora é jogar a próxima etapa.' };
     if (condDe(C) < COND.min) return { ok: false, err: 'Você está exausto: descanse antes de treinar.' };
     const p = T.drill ? Math.max(0, Math.min(100, Math.round(pct || 0))) : null;
-    const xp = T.drill ? xpTreino(p) : XP_ACADEMIA;
+    let xp = T.drill ? xpTreino(p) : XP_ACADEMIA;
     let bonus = null;
-    if (T.attr && p >= BONUS_PCT && !travado(C, T.attr) && C.eu.s[T.attr] < C.eu.pot[T.attr]) { C.eu.s[T.attr]++; bonus = T.attr; }
-    const niveis = ganharXP(C, xp); gastaCond(C, T.drill ? COND.drill : COND.academia);
+    if (T.attr && p >= bonusPct(C) && !travado(C, T.attr) && C.eu.s[T.attr] < C.eu.pot[T.attr]) { C.eu.s[T.attr]++; bonus = T.attr; }
+    xp = Math.round(xp * eqXP(C)); const niveis = ganharXP(C, xp); gastaCond(C, T.drill ? COND.drill : COND.academia);
     C.treino = { int: (C.treino && C.treino.int) || 0, usadas: ((C.treino && C.treino.usadas) || 0) + 1 };
     C.hist = (C.hist || []).concat([{ t: 'treino', tipo, pct: p, xp, bonus, ano: C.ano }]).slice(-60);
     return { ok: true, xp, bonus, niveis };
@@ -4295,20 +4303,20 @@ const CAR = (() => {
     if (C.fim) return { ok: false, err: 'Carreira encerrada.' };
     if (treinosRestantes(C) <= 0) return { ok: false, err: 'As ações da semana acabaram. Agora é jogar a próxima etapa.' };
     if (condDe(C) >= COND.max) return { ok: false, err: 'Você já está com a condição máxima.' };
-    const antes = condDe(C); C.cond = Math.min(COND.max, antes + COND.descanso);
+    const antes = condDe(C); C.cond = Math.min(COND.max, antes + descansoVal(C));
     C.treino = { int: (C.treino && C.treino.int) || 0, usadas: ((C.treino && C.treino.usadas) || 0) + 1 };
     C.hist = (C.hist || []).concat([{ t: 'descanso', ano: C.ano }]).slice(-60); return { ok: true, de: antes, para: C.cond };
   }
-  function podeRacha(C) { if (C.fim) return { ok: false, err: 'Carreira encerrada.' }; if (treinosRestantes(C) <= 0) return { ok: false, err: 'As ações da semana acabaram. Agora é jogar a próxima etapa.' }; if (condDe(C) < COND.min) return { ok: false, err: 'Você está exausto: descanse antes de jogar um racha.' }; return { ok: true }; }
+  function podeRacha(C) { if (C.fim) return { ok: false, err: 'Carreira encerrada.' }; if (treinosRestantes(C) <= 0) return { ok: false, err: 'As ações da semana acabaram. Agora é jogar a próxima etapa.' }; if (condDe(C) < COND.min) return { ok: false, err: 'Você está exausto: descanse antes de jogar um racha.' }; if (fora(C)) return { ok: false, err: 'Lesionado: nada de racha até se recuperar.' }; return { ok: true }; }
   function rachaAdversarios(S, C) { // 2 atletas da sua categoria que não são o parceiro (sorteio estável por ano/ação)
     const par = C.par || escolherParceiro(S, C), g = C.mundo.filter(a => a.cat === C.cat && a.id !== par).sort((x, y) => (x.id < y.id ? -1 : 1)), r = rngOf(sementeTemp(C) + 31 * ((C.treino && C.treino.int) || 0) + 7 * ((C.treino && C.treino.usadas) || 0) + 5);
     const a = g.splice(Math.floor(r() * g.length), 1)[0], b = g.splice(Math.floor(r() * g.length), 1)[0]; return { par, ids: [a.id, b.id] };
   }
-  function registrarRacha(C, { venceu, pontos }) { // jogo extra de praia: um pouco de XP, química com o parceiro e cansaço; gasta 1 ação
+  function registrarRacha(C, { venceu, pontos, rng }) { // jogo extra de praia: um pouco de XP, química com o parceiro e cansaço; gasta 1 ação
     const p = podeRacha(C); if (!p.ok) return p;
-    const xp = Math.round(xpPartida({ venceu, pontos }) * COND.rachaXP), niveis = ganharXP(C, xp); somaQuim(C, COND.rachaQuim); gastaCond(C, COND.racha); ganhaFama(C, venceu ? FAMA.racha : FAMA.rachaPerde); if (venceu) patSoma(C, 'rachas');
+    const lesao = rolarLesao(C, { racha: true, rng }); const xp = Math.round(xpPartida({ venceu, pontos }) * COND.rachaXP * eqXP(C)), niveis = ganharXP(C, xp); somaQuim(C, COND.rachaQuim); gastaCond(C, COND.racha); ganhaFama(C, venceu ? FAMA.racha : FAMA.rachaPerde); if (venceu) patSoma(C, 'rachas');
     C.treino = { int: (C.treino && C.treino.int) || 0, usadas: ((C.treino && C.treino.usadas) || 0) + 1 };
-    C.hist = (C.hist || []).concat([{ t: 'racha', venceu: !!venceu, xp, ano: C.ano }]).slice(-60); return { ok: true, xp, niveis };
+    C.hist = (C.hist || []).concat([{ t: 'racha', venceu: !!venceu, xp, ano: C.ano }]).slice(-60); return { ok: true, xp, niveis, lesao };
   }
   // distribuição de pontos: plano = { atributo: quantos pontos de atributo subir }. Valida tudo de uma vez (muta C só se der certo)
   function custoPlano(C, plano) {
@@ -4347,10 +4355,10 @@ const CAR = (() => {
   const COND = { max: 100, min: 20, partida: 6, drill: 8, academia: 10, racha: 12, descanso: 40, etapa: 25, limite: 70, penMax: 8, rachaXP: 0.6, rachaQuim: 4 };
   const condDe = C => (C.cond == null ? COND.max : C.cond);
   const condPen = C => { const c = condDe(C); return c >= COND.limite ? 0 : Math.round((COND.limite - c) / COND.limite * COND.penMax); }; // queda em velocidade, impulsão e força
-  const gastaCond = (C, n) => { C.cond = Math.max(0, condDe(C) - n); };
+  const gastaCond = (C, n) => { C.cond = Math.max(0, condDe(C) - Math.round(n * (temEq(C, 'prep') ? EQ_EF.prepCond : 1))); };
   const quimDe = C => (C.quim && C.quim.id === C.par ? C.quim.v : 0);
   const quimBonus = C => (C.temp ? Math.round(quimDe(C) / QUIM.max * QUIM.bonusMax) : 0); // pequeno bônus de levantamento e leitura durante a temporada
-  const atletaJogo = C => { const b = quimBonus(C), p = condPen(C), s = { ...C.eu.s }; if (b) { s.lev = Math.min(97, s.lev + b); s.leit = Math.min(97, s.leit + b); }
+  const atletaJogo = C => { const b = quimBonus(C), p = condPen(C) + lesPen(C), s = { ...C.eu.s }; if (b) { s.lev = Math.min(97, s.lev + b); s.leit = Math.min(97, s.leit + b); }
     if (p) for (const k of ['vel', 'imp', 'forca']) s[k] = Math.max(30, s[k] - p);
     return { id: 'eu', nome: C.eu.apelido || C.eu.nome, pe: C.eu.pe, lado: C.eu.lado, perfil: CAR_EST(C), cor: C.eu.cor, s, look: { ...C.eu.look }, carreira: true }; };
   const CAR_EST = C => (estById(C.eu.estilo) || { nome: '' }).nome;
@@ -4409,8 +4417,8 @@ const CAR = (() => {
     return { ok: true, T };
   }
   // fim de uma partida da sua dupla: XP de jogo (vale também para derrota)
-  function registrarJogo(C, { venceu, pontos, adv, S }) { const xp = xpPartida({ venceu, pontos }), niveis = ganharXP(C, xp); somaQuim(C, QUIM.jogo); gastaCond(C, COND.partida);
-    ganhaFama(C, venceu ? FAMA.vit : FAMA.derrota); if (venceu) patSoma(C, 'vit'); const cf = registrarConfronto(S, C, adv, venceu); if (cf.bonus && Math.random() < 0.5) criaEntrevista(C, 'rival'); return { xp, niveis, confronto: cf }; }
+  function registrarJogo(C, { venceu, pontos, adv, S, rng }) { const lesao = rolarLesao(C, { rng }); const xp = xpPartida({ venceu, pontos }), niveis = ganharXP(C, xp); somaQuim(C, QUIM.jogo); gastaCond(C, COND.partida);
+    ganhaFama(C, venceu ? FAMA.vit : FAMA.derrota); if (venceu) patSoma(C, 'vit'); const cf = registrarConfronto(S, C, adv, venceu); if (cf.bonus && Math.random() < 0.5) criaEntrevista(C, 'rival'); return { xp, niveis, confronto: cf, lesao }; }
   function somaQuim(C, n) { if (C.quim && C.quim.id === C.par) C.quim.v = Math.min(QUIM.max, C.quim.v + n); }
   const NOME_COL = { campeao: 'campeã', vice: 'vice', semi: 'semifinal', quartas: 'quartas de final' };
   function msg(C, de, ic, titulo, txt) { C.msgs = (C.msgs || []).concat([{ id: `m${Date.now().toString(36)}${(C.msgs || []).length}`, de, ic, titulo, txt, lida: false }]).slice(-40); }
@@ -4420,7 +4428,7 @@ const CAR = (() => {
     const xp = XP.etapa[h.minha] || 0, niveis = ganharXP(C, xp), E = CI().ETAPAS[h.e];
     ganhaFama(C, FAMA.etapa[h.minha] || 0); if (h.minha === 'campeao') patSoma(C, 'titulos'); if (h.minha === 'campeao' || h.minha === 'vice' || h.minha === 'semi') patSoma(C, 'semis');
     if (h.minha === 'campeao') criaEntrevista(C, 'titulo'); else if (h.minha === 'vice') criaEntrevista(C, 'final');
-    C.treino = { int: ((C.treino && C.treino.int) || 0) + 1, usadas: 0 }; somaQuim(C, QUIM.etapa); C.cond = Math.min(COND.max, condDe(C) + COND.etapa);
+    C.treino = { int: ((C.treino && C.treino.int) || 0) + 1, usadas: 0 }; somaQuim(C, QUIM.etapa); C.cond = Math.min(COND.max, condDe(C) + etapaVal(C)); passaLesao(C, 'T' + C.ano + ':' + h.e);
     { const L = leg(C); L.etapas++; if (h.minha === 'campeao') L.titulos++; if (h.minha === 'campeao' || h.minha === 'vice') L.finais++; L.famaMax = Math.max(L.famaMax, famaDe(C)); }
     C.hist = (C.hist || []).concat([{ t: 'etapa', ano: C.ano, e: h.e, col: h.minha, xp }]).slice(-60);
     if (!T.fim) msg(C, ORG, 'trofeu', `${E.nome}: ${NOME_COL[h.minha]}`, `Sua dupla fez ${h.pts} pontos no ranking. Seus 4 treinos foram renovados para a próxima etapa (${CI().ETAPAS[T.etapa].nome}).`);
@@ -4509,14 +4517,14 @@ const CAR = (() => {
     if (parceiro && cat1 !== catAntes) { parceiro.cat = cat1; ajustaCat(parceiro); } // o parceiro acompanha a dupla (o mundo é refeito de novo se faltar gente)
     equilibrar(S, C, r);
     if (C.rival && !C.mundo.some(a => a.id === C.rival.id)) C.rival = null; // o rival se aposentou
-    const perdas = envelhecerAtleta(e);
+    const perdas = envelhecerAtleta(e); if (temEq(C, 'prep')) for (const k of Object.keys(perdas)) { e.s[k] += 1; if (--perdas[k] <= 0) delete perdas[k]; }
     let sharkLiberado = false;
     if (ci >= catIdx('amador') && !e.sharkLib) { e.sharkLib = true; e.s.shark = Math.max(e.s.shark, Math.min(e.pot.shark, SHARK_LIB)); sharkLiberado = true; }
     const resumo = { ok: true, ano: C.ano, pos, pts: eu.pts, catAntes, cat: cat1, subiu: ci > ci0, desceu: ci < ci0, idade: e.idade, idadeAntes: idade0, perdas, sharkLiberado, aposentados: aposentados.length,
       parceiro: parceiro ? parceiro.nome : null, parceiroAntes: parAntes ? parAntes.nome : null, parceiroStatus: saiu ? 'saiu' : aposentou ? 'aposentou' : parceiro ? 'renova' : 'nenhum', quim: quimAntes, fama: famaDe(C), famaTemp, pat: patRes, rival: C.rival ? { nome: (rivalAtleta(C) || {}).nome, v: C.rival.v, d: C.rival.d } : null, aposentaObrigatorio: e.idade >= APOSENTA.obrigatoria, podeAposentar: e.idade >= APOSENTA.opcional };
     C.hist = (C.hist || []).concat([{ t: 'temporada', ano: C.ano, cat: catAntes, pos, pts: eu.pts, sobe: resumo.subiu, desce: resumo.desceu }]).slice(-60);
     { const L = leg(C); L.temp++; if (resumo.subiu) L.subidas++; L.melhorCat = Math.max(L.melhorCat, ci); L.famaMax = Math.max(L.famaMax, famaDe(C)); }
-    C.ano++; C.temp = null; C.treino = { int: 0, usadas: 0 }; C.cond = COND.max; // entre temporadas o corpo descansa
+    const lesCurada = !!C.les; C.les = null; C.via = null; C.ano++; C.temp = null; C.treino = { int: 0, usadas: 0 }; C.cond = COND.max; resumo.lesCurada = lesCurada; // entre temporadas o corpo descansa
     const nCat = k => ({ aprendiz: 'Aprendiz', iniciante: 'Iniciante', intermediario: 'Intermediário', amador: 'Amador', qualify: 'Qualify', profissional: 'Profissional' }[k]);
     msg(C, DIRETOR, 'doc', `Temporada ${resumo.ano} encerrada`, `Você terminou em ${pos}º no ranking do ${nCat(catAntes)} com ${eu.pts} pontos. ${resumo.subiu ? `Parabéns: sua dupla subiu para o ${nCat(cat1)}!` : resumo.desceu ? `Sua dupla desceu para o ${nCat(cat1)}. Dá para voltar na próxima.` : ci0 === CATS.length - 1 && pos <= 2 ? 'Você segue no topo: o convite para o Circuito Mundial vem em breve.' : `Sua dupla continua no ${nCat(cat1)}.`}`);
     if (resumo.subiu) criaEntrevista(C, 'sobe');
@@ -4642,7 +4650,7 @@ const CAR = (() => {
     C.hist = (C.hist || []).concat([{ t: 'mundial', ano: M.ano, col, xp }]).slice(-60); somaQuim(C, QUIM.etapa);
     msg(C, MUND.nome, 'trofeu', col === 'campeao' ? 'CAMPEÕES DO MUNDO!' : `Mundial: ${NOME_COL[col]}`, col === 'campeao' ? 'Vocês venceram o Mundial FTV World Tour! Seu nome está na história do futevôlei.' : `Sua dupla terminou na fase de ${NOME_COL[col]}. Campeões: ${nomeCamp}.`);
     if (col === 'campeao') criaEntrevista(C, 'titulo');
-    C.mund = null; C.cond = Math.min(COND.max, condDe(C) + COND.etapa);
+    passaLesao(C, 'M' + M.ano + ':' + h.e); C.mund = null; C.cond = Math.min(COND.max, condDe(C) + etapaVal(C));
     return { col, xp, niveis, fc: MUND.fc[col] || 0, fama: MUND.fama[col] || 0 };
   }
   // pontos de legado (para ordenar o Hall da Fama)
@@ -4653,8 +4661,128 @@ const CAR = (() => {
       melhorCat: CATS[L.melhorCat], titulos: L.titulos, finais: L.finais, subidas: L.subidas, mundPart: L.mundPart, mundTit: L.mundTit, mundMelhor: L.mundMelhor, fama: L.famaMax, over: overall(e.s), nivel: e.nivel, pts: pontosLegado(L),
       look: { ...e.vis, ...(e.look || {}) }, cor: e.cor || null };
   }
+
+  /* ===== FASE A (07/12/2026, autorizada pelo Luiz) — despesas de viagem, equipe do atleta e lesões =====
+     As FuteCoins continuam no perfil (PROG): estas funções só calculam o preço e mudam a carreira; quem chama cobra o saldo
+     (o saldo é passado para recusar quando falta dinheiro). Valores calibrados por test_econ_carreira.js (estimativa, não dado real). */
+  const VIAGEM_BASE = { aprendiz: 20, iniciante: 25, intermediario: 35, amador: 50, qualify: 60, profissional: 80 }; // hospedagem Padrão por etapa
+  const VIAGENS = [
+    { id: 'eco', n: 'Econômica', desc: 'Ônibus e albergue', mult: 0, cond: -15 },
+    { id: 'padrao', n: 'Padrão', desc: 'Ônibus leito e pousada', mult: 1, cond: 0 },
+    { id: 'conforto', n: 'Conforto', desc: 'Avião e hotel na orla', mult: 2, cond: 10 },
+  ];
+  const VIAGEM_FINAL = 1.5; // a Grande Final (Itacaré) é mais longe
+  const EQ_PRECO = { aprendiz: 60, iniciante: 80, intermediario: 110, amador: 160, qualify: 200, profissional: 260 }; // por profissional, temporada inteira
+  const EQUIPE = [
+    { id: 'fisio', n: 'Fisioterapeuta', ic: '🩺', ef: 'Lesões 40% menos frequentes; a lesão grave dura 1 etapa a menos' },
+    { id: 'trein', n: 'Treinador particular', ic: '📋', ef: 'XP de treinos e rachas +30%; o bônus de +1 vem a partir de 70%' },
+    { id: 'nutri', n: 'Nutricionista', ic: '🥗', ef: 'Descanso recupera +15%, cada etapa +10% e lesões 20% menos frequentes' },
+    { id: 'prep', n: 'Preparador físico', ic: '💪', ef: 'Jogos e treinos gastam 25% menos condição; depois dos 32, perde 1 a menos por ano no físico' },
+  ];
+  const EQ_EF = { fisioLes: 0.6, nutriLes: 0.8, treinXP: 1.3, treinBonus: 70, nutriDesc: 15, nutriEtapa: 10, prepCond: 0.75 };
+  const LES = { base: 0.015, racha: 0.25, idade: 29, porAno: 0.15, condTriplo: 2, grave: 0.05, moderada: 0.25, penLeve: 6, penFora: 10, piora: 0.15, tratMult: 3 };
+  const NOME_LES = { leve: 'Lesão leve', moderada: 'Lesão moderada', grave: 'Lesão grave' };
+  const eqById = id => EQUIPE.find(x => x.id === id) || null;
+  const temEq = (C, id) => !!(C && C.eq && C.eq.ano === C.ano && Array.isArray(C.eq.ids) && C.eq.ids.includes(id));
+  const eqXP = C => (temEq(C, 'trein') ? EQ_EF.treinXP : 1);
+  const bonusPct = C => (temEq(C, 'trein') ? EQ_EF.treinBonus : BONUS_PCT);
+  const descansoVal = C => COND.descanso + (temEq(C, 'nutri') ? EQ_EF.nutriDesc : 0);
+  const etapaVal = C => COND.etapa + (temEq(C, 'nutri') ? EQ_EF.nutriEtapa : 0);
+  const gas = C => { if (!C.gas || C.gas.ano !== C.ano) C.gas = { ano: C.ano, viagem: 0, equipe: 0, trat: 0 }; return C.gas; };
+  const sem = s => (s == null ? Infinity : s); // saldo desconhecido (simulação/robô) = não limita
+  // ---------- equipe ----------
+  const etapasRestantes = C => (C.temp ? CI().ETAPAS.length - C.temp.etapa : CI().ETAPAS.length);
+  const precoEquipe = (C, id) => Math.ceil(EQ_PRECO[C.cat] * etapasRestantes(C) / CI().ETAPAS.length); // contrato no meio da temporada é proporcional
+  function podeContratar(C) {
+    if (C.fim) return { ok: false, err: 'Carreira encerrada.' };
+    if (C.temp && C.temp.fim) return { ok: false, err: 'A temporada acabou: contrate para a próxima depois de encerrá-la.' };
+    if ((C.temp && C.temp.cur) || (C.mund && C.mund.cur)) return { ok: false, err: 'Contratos só entre as etapas.' };
+    return { ok: true };
+  }
+  function contratar(C, id, saldo) { // muta C; devolve o custo para quem chama descontar do saldo
+    const E = eqById(id); if (!E) return { ok: false, err: 'Profissional desconhecido.' };
+    const p = podeContratar(C); if (!p.ok) return p;
+    if (temEq(C, id)) return { ok: false, err: `${E.n} já está contratado nesta temporada.` };
+    const custo = precoEquipe(C, id); if (custo > sem(saldo)) return { ok: false, err: `Saldo insuficiente: ${E.n} custa ${custo} FC.`, custo };
+    if (!C.eq || C.eq.ano !== C.ano) C.eq = { ano: C.ano, ids: [] };
+    C.eq.ids.push(id); gas(C).equipe += custo;
+    C.hist = (C.hist || []).concat([{ t: 'equipe', id, custo, ano: C.ano }]).slice(-60);
+    return { ok: true, custo, nome: E.n };
+  }
+  // ---------- viagem por etapa (temporada; o Mundial é pago pela organização) ----------
+  const precoViagem = (C, tipo) => { const V0 = VIAGENS.find(v => v.id === tipo); if (!V0 || !C.temp) return 0; const E = CI().ETAPAS[Math.min(C.temp.etapa, CI().ETAPAS.length - 1)]; return Math.round(VIAGEM_BASE[C.cat] * V0.mult * (E.dobro ? VIAGEM_FINAL : 1)); };
+  const viajou = C => !!(C.temp && C.via && C.via.ano === C.ano && C.via.e === C.temp.etapa);
+  const precisaViajar = C => !!(C.temp && !C.temp.fim && !C.temp.cur && !viajou(C) && !C.fim);
+  function viajar(C, tipo, saldo) { // muta C (condição); devolve o custo
+    const V0 = VIAGENS.find(v => v.id === tipo); if (!V0) return { ok: false, err: 'Opção de viagem desconhecida.' };
+    if (!precisaViajar(C)) return { ok: false, err: 'Não há viagem a escolher agora.' };
+    const custo = precoViagem(C, tipo); if (custo > sem(saldo)) return { ok: false, err: `Saldo insuficiente: a opção ${V0.n} custa ${custo} FC.`, custo };
+    const antes = condDe(C); C.cond = clampN(antes + V0.cond, 0, COND.max);
+    C.via = { ano: C.ano, e: C.temp.etapa, tipo }; gas(C).viagem += custo;
+    return { ok: true, custo, de: antes, para: C.cond, nome: V0.n };
+  }
+  // ---------- lesões ----------
+  const fora = C => !!(C.les && (C.les.tipo === 'moderada' || C.les.tipo === 'grave'));
+  const lesPen = C => (!C.les ? 0 : fora(C) ? LES.penFora : LES.penLeve);
+  const chaveEtapa = C => { const T = C.mund || C.temp; return T && T.cur ? (C.mund ? 'M' + C.mund.ano : 'T' + C.ano) + ':' + T.cur.e : null; };
+  function chanceLesao(C, racha) {
+    const c = condDe(C), fc = c >= COND.limite ? 1 : 1 + LES.condTriplo * (COND.limite - c) / COND.limite, fi = C.eu.idade <= LES.idade ? 1 : 1 + LES.porAno * (C.eu.idade - LES.idade);
+    return LES.base * fc * fi * (temEq(C, 'fisio') ? EQ_EF.fisioLes : 1) * (temEq(C, 'nutri') ? EQ_EF.nutriLes : 1) * (racha ? LES.racha : 1);
+  }
+  function rolarLesao(C, { racha, rng } = {}) { // muta C; chamada antes de gastar a condição do jogo
+    const R = rng || Math.random;
+    if (C.les) { // já lesionado: só quem joga "de fora" (moderada/grave) arrisca piorar
+      if (!fora(C) || racha || R() >= LES.piora) return null;
+      const de = C.les.tipo; C.les.tipo = 'grave'; C.les.etapas = Math.min(4, C.les.etapas + 1); C.les.durante = chaveEtapa(C);
+      msg(C, 'Fisioterapia', 'apito', 'A lesão piorou', `Jogar lesionado cobrou o preço: a ${NOME_LES[de].toLowerCase()} virou grave. Você está fora por ${C.les.etapas} etapa${C.les.etapas > 1 ? 's' : ''}.`);
+      C.hist = (C.hist || []).concat([{ t: 'lesao', tipo: 'piora', ano: C.ano }]).slice(-60);
+      return { tipo: 'grave', etapas: C.les.etapas, piorou: true, fora: true };
+    }
+    if (R() >= chanceLesao(C, racha)) return null;
+    const g = R(); let tipo = g < LES.grave ? 'grave' : g < LES.grave + LES.moderada ? 'moderada' : 'leve';
+    let etapas = tipo === 'grave' ? 2 + (R() < 0.5 ? 1 : 0) : tipo === 'moderada' ? 1 : 1 + (R() < 0.5 ? 1 : 0);
+    if (tipo === 'grave' && temEq(C, 'fisio')) etapas--; // fisioterapeuta: a grave dura 1 etapa a menos
+    C.les = { tipo, etapas, ano: C.ano, durante: chaveEtapa(C), trat: false }; C.lesN = (C.lesN || 0) + 1;
+    C.hist = (C.hist || []).concat([{ t: 'lesao', tipo, ano: C.ano }]).slice(-60);
+    msg(C, temEq(C, 'fisio') ? 'Fisioterapeuta' : TREINADOR, 'apito', NOME_LES[tipo], tipo === 'leve' ? `Sentiu a coxa: lesão leve. Dá para jogar, mas com −${LES.penLeve} em velocidade, impulsão e força por ${etapas} etapa${etapas > 1 ? 's' : ''}.` : `Lesão ${tipo}: você está fora por ${etapas} etapa${etapas > 1 ? 's' : ''}${C.les.durante ? ' (os jogos que faltam nesta etapa viram W.O.)' : ''}. Jogar assim é arriscado. Um tratamento pago encurta a recuperação.`);
+    return { tipo, etapas, fora: tipo !== 'leve', racha: !!racha };
+  }
+  function passaLesao(C, chave) { // uma etapa (ou o Mundial) passou: a recuperação anda, menos na etapa em que a lesão aconteceu
+    if (!C.les) return; if (C.les.durante === chave) { C.les.durante = null; return; }
+    C.les.etapas--; if (C.les.etapas <= 0) { C.les = null; msg(C, temEq(C, 'fisio') ? 'Fisioterapeuta' : TREINADOR, 'apito', 'Recuperado!', 'Liberado pelo departamento médico: pode jogar sem restrição.'); }
+  }
+  const precoTrat = C => Math.round(VIAGEM_BASE[C.cat] * LES.tratMult);
+  function tratar(C, saldo) {
+    if (!C.les) return { ok: false, err: 'Você não está lesionado.' }; if (C.les.trat) return { ok: false, err: 'O tratamento já foi feito nesta lesão.' };
+    const p = podeContratar(C); if (!p.ok && !(C.temp && C.temp.fim)) return { ok: false, err: 'O tratamento é feito entre as etapas.' };
+    const custo = precoTrat(C); if (custo > sem(saldo)) return { ok: false, err: `Saldo insuficiente: o tratamento custa ${custo} FC.`, custo };
+    C.les.trat = true; C.les.etapas--; gas(C).trat += custo; const curou = C.les.etapas <= 0; if (curou) C.les = null;
+    C.hist = (C.hist || []).concat([{ t: 'tratamento', custo, ano: C.ano }]).slice(-60);
+    return { ok: true, custo, curou, etapas: curou ? 0 : C.les.etapas };
+  }
+  // W.O. nos jogos que faltam da sua dupla (lesão no meio da etapa ou ficar de fora); depois o resto da chave é simulado
+  function woRestantes(S, C, T, rng) {
+    const CC = CI(), R = rng || Math.random; let n = 0;
+    while (T.cur && !T.cur.fim && n < 4) { const p = CC.proximoJogoMeu(T); if (!p) break; CC.registrarMeu(S, T, false, Array.from({ length: p.sets === 2 ? 2 : 1 }, () => [0, 18]), R, true); n++; }
+    if (T.cur && !T.cur.fim) CC.avancar(S, T, R); return n;
+  }
+  function abandonarEtapa(S, C, rng) { const T = C.mund || C.temp; if (!T || !T.cur || T.cur.fim) return { ok: false, err: 'Nenhuma etapa em andamento.' }; return { ok: true, wo: woRestantes(S, C, T, rng) }; }
+  function ficarFora(S, C, rng) { // lesionado: a dupla não disputa a etapa (W.O. na estreia); não paga viagem
+    if (!fora(C)) return { ok: false, err: 'Só quem está lesionado fica de fora.' }; if (!precisaViajar(C)) return { ok: false, err: 'Não dá para ficar de fora agora.' };
+    const T = C.temp, R = rng || Math.random; CI().iniciarEtapa(S, T, R); C.via = { ano: C.ano, e: T.etapa, tipo: 'fora' };
+    return { ok: true, wo: woRestantes(S, C, T, R) };
+  }
+  function faseAOk(C) {
+    const I = v => Number.isInteger(v) && v >= 0;
+    if (C.eq != null && (typeof C.eq !== 'object' || !Number.isInteger(C.eq.ano) || !Array.isArray(C.eq.ids) || C.eq.ids.some(id => !eqById(id)) || new Set(C.eq.ids).size !== C.eq.ids.length)) return false;
+    if (C.via != null && (typeof C.via !== 'object' || !Number.isInteger(C.via.ano) || !Number.isInteger(C.via.e) || C.via.e < 0 || C.via.e > 6 || !['eco', 'padrao', 'conforto', 'fora'].includes(C.via.tipo))) return false;
+    if (C.les != null && (typeof C.les !== 'object' || !NOME_LES[C.les.tipo] || !Number.isInteger(C.les.etapas) || C.les.etapas < 1 || C.les.etapas > 4 || !Number.isInteger(C.les.ano) || typeof C.les.trat !== 'boolean' || (C.les.durante != null && typeof C.les.durante !== 'string'))) return false;
+    if (C.gas != null && (typeof C.gas !== 'object' || !Number.isInteger(C.gas.ano) || !I(C.gas.viagem) || !I(C.gas.equipe) || !I(C.gas.trat))) return false;
+    if (C.lesN != null && !I(C.lesN)) return false;
+    return true;
+  }
   const naoLidas = C => (C && C.msgs ? C.msgs.filter(m => !m.lida).length : 0);
-  return { MUND, criaMundial, mundOk, recusarMundial, fecharMundial, legado, leg, pontosLegado, FAMA_NIV, FAMA, famaDe, famaNivel, famaFator, ganhaFama, PATS, patById, patProg, assinarPatrocinio, bermudasLiberadas, rivalAtleta, registrarConfronto, ENTR, ENTR_EFEITO, criaEntrevista, responderEntrevista, famaMinParceiro, COND, condDe, condPen, descansar, podeRacha, rachaAdversarios, registrarRacha, QUIM, quimDe, quimBonus, candidatos, trocarParceiro, extras, escolherParceiro, novaTemporada, abrirTemporada, registrarJogo, fecharEtapa, fecharTemporada, aposentar, tempOk, envelhecerAtleta, PERDA, APOSENTA, envelhecer, XP_NIVEL, xpNivel, NIVEL_MAX, PTS_NIVEL, TREINOS_INTERVALO, custo, XP, xpPartida, TREINOS, treinoById, treinoLiberado, XP_ACADEMIA, BONUS_PCT, xpTreino, intensidade, treinosRestantes, ganharXP, registrarTreino, custoPlano, aplicarPlano, atletaJogo, V, VIS, TRAVADOS, SHARK_LIB, travado, atualiza, visOk, ATTRS, KEYS, ESTILOS, estById, TETO, LOOK, CIDADES, CATS, POR_CAT, FAIXA, overall, inicial, potencial, rascunho, criarAtleta, gerarMundo, nova, valida, statsDe, naoLidas, nomeOk, lookOk };
+  return { VIAGENS, VIAGEM_BASE, VIAGEM_FINAL, EQUIPE, EQ_PRECO, EQ_EF, LES, NOME_LES, eqById, temEq, eqXP, bonusPct, descansoVal, etapaVal, precoEquipe, podeContratar, contratar, precoViagem, viajou, precisaViajar, viajar, fora, lesPen, chanceLesao, rolarLesao, precoTrat, tratar, abandonarEtapa, ficarFora, faseAOk, MUND, criaMundial, mundOk, recusarMundial, fecharMundial, legado, leg, pontosLegado, FAMA_NIV, FAMA, famaDe, famaNivel, famaFator, ganhaFama, PATS, patById, patProg, assinarPatrocinio, bermudasLiberadas, rivalAtleta, registrarConfronto, ENTR, ENTR_EFEITO, criaEntrevista, responderEntrevista, famaMinParceiro, COND, condDe, condPen, descansar, podeRacha, rachaAdversarios, registrarRacha, QUIM, quimDe, quimBonus, candidatos, trocarParceiro, extras, escolherParceiro, novaTemporada, abrirTemporada, registrarJogo, fecharEtapa, fecharTemporada, aposentar, tempOk, envelhecerAtleta, PERDA, APOSENTA, envelhecer, XP_NIVEL, xpNivel, NIVEL_MAX, PTS_NIVEL, TREINOS_INTERVALO, custo, XP, xpPartida, TREINOS, treinoById, treinoLiberado, XP_ACADEMIA, BONUS_PCT, xpTreino, intensidade, treinosRestantes, ganharXP, registrarTreino, custoPlano, aplicarPlano, atletaJogo, V, VIS, TRAVADOS, SHARK_LIB, travado, atualiza, visOk, ATTRS, KEYS, ESTILOS, estById, TETO, LOOK, CIDADES, CATS, POR_CAT, FAIXA, overall, inicial, potencial, rascunho, criarAtleta, gerarMundo, nova, valida, statsDe, naoLidas, nomeOk, lookOk };
 })();
 
 </script>
@@ -8653,7 +8781,8 @@ function showEnd(w) {
     $('endS').textContent += nx ? ` · Próximo: ${nx.rodada.toLowerCase()} contra ${CIRC.nomeDupla(S, nx.adv)}` : ' · Etapa encerrada — toque em Continuar ' + (G.circ.car ? 'na Carreira' : 'no Circuito') + ' para receber o prêmio';
     if (L.car && L.xp && !L.racha) $('endS').textContent += ` · +${L.xp} XP${L.niveis ? ` · nível ${L.nivel}!` : ''}`;
     if (L.rivalBonus) $('endS').textContent += ' · Rival vencido! +6 fama'; else if (L.rivalNovo) $('endS').textContent += ' · Você ganhou um rival…';
-    if (L.racha) { $('endT').textContent = L.venceu ? 'Racha vencido! 🏖️' : 'Racha perdido'; $('endS').textContent = `Sets ${G.rules.sets[0]} × ${G.rules.sets[1]} · +${L.xp || 0} XP${L.niveis ? ` · nível ${L.nivel}!` : ''} · condição ${L.cond}%`; } }
+    if (L.racha) { $('endT').textContent = L.venceu ? 'Racha vencido! 🏖️' : 'Racha perdido'; $('endS').textContent = `Sets ${G.rules.sets[0]} × ${G.rules.sets[1]} · +${L.xp || 0} XP${L.niveis ? ` · nível ${L.nivel}!` : ''} · condição ${L.cond}%`; }
+    if (L.lesao) $('endS').textContent += L.lesao.piorou ? ` · 🩺 A lesão piorou: grave, fora por ${L.lesao.etapas} etapas` : L.lesao.fora ? ` · 🩺 ${CAR.NOME_LES[L.lesao.tipo]}: fora por ${L.lesao.etapas} etapa${L.lesao.etapas > 1 ? 's' : ''}${L.racha ? '' : ' (o resto desta etapa vira W.O.)'}` : ` · 🩺 Lesão leve: −${CAR.LES.penLeve} no físico por ${L.lesao.etapas} etapa${L.lesao.etapas > 1 ? 's' : ''}`; }
   $('endOv').classList.add('show');
 }
 /* ---------- Modo Circuito (C2): liga a lógica do circ.js às partidas ---------- */
@@ -8681,6 +8810,7 @@ function carSaveC(C2) { const P = JSON.parse(JSON.stringify(PROFILE)); P.car = C
 function carJogar() { // próximo jogo da sua dupla na temporada da carreira
   const C = JSON.parse(JSON.stringify(PROFILE.car)); if (!C) return false; const mund = !!C.mund; // K7: o Mundial é jogado antes da próxima temporada
   if (!mund && (!C.temp || C.temp.fim)) return false;
+  if (!mund && CAR.precisaViajar(C)) { toast('Viagem', 'Escolha a viagem da etapa na Agenda.'); return false; } // Fase A
   const T = mund ? C.mund : C.temp; S.setExtra(CAR.extras(C)); if (!T.cur) CIRC.iniciarEtapa(S, T, circRng());
   const m = CIRC.proximoJogoMeu(T); carSaveC(C); if (!m) return false;
   S.setExtra(CAR.extras(C)); paused = false;
@@ -8697,7 +8827,7 @@ function carRachaEnd(venceu, wo) {
   if (wo) { circLast = { racha: true, wo: true, car: true }; return; } // desistiu: nada é contado e a ação não é gasta
   const C = JSON.parse(JSON.stringify(PROFILE.car)), placar = G.setHist && G.setHist.length ? G.setHist : [G.rules.score.slice()], pts = placar.reduce((x, p) => x + p[0], 0);
   const x = CAR.registrarRacha(C, { venceu, pontos: pts }); if (!x.ok) { circLast = { racha: true, erro: x.err, car: true }; return; }
-  circLast = { racha: true, venceu, xp: x.xp, niveis: x.niveis, nivel: C.eu.nivel, cond: C.cond, car: true }; carSaveC(C);
+  circLast = { racha: true, lesao: x.lesao || null, venceu, xp: x.xp, niveis: x.niveis, nivel: C.eu.nivel, cond: C.cond, car: true }; carSaveC(C);
 }
 function carEnd(venceu, wo) {
   if (G.circ && G.circ.racha) return carRachaEnd(venceu, wo);
@@ -8705,7 +8835,8 @@ function carEnd(venceu, wo) {
   const placar = wo ? Array.from({ length: G.rules.setsToWin }, () => [0, 18]) : G.setHist && G.setHist.length ? G.setHist : [G.rules.score.slice()];
   CIRC.registrarMeu(S, T, venceu, placar, circRng(), wo);
   const pts = wo ? 0 : placar.reduce((x, p) => x + p[0], 0), dAdv = CIRC.dupla(T, G.circ.adv), xr = wo ? { xp: 0, niveis: 0 } : CAR.registrarJogo(C, { S, venceu, pontos: pts, adv: dAdv ? [dAdv.a, dAdv.b] : [] });
-  circLast = { venceu, rodada: G.circ.rodada, fimEtapa: T.cur.fim, col: CIRC.colocacao(T, 'eu'), xp: xr.xp, niveis: xr.niveis, nivel: C.eu.nivel, car: true, rival: xr.confronto && xr.confronto.rival, rivalBonus: xr.confronto && xr.confronto.bonus, rivalNovo: xr.confronto && xr.confronto.novo };
+  const les = xr.lesao || null; if (les && les.fora && T.cur && !T.cur.fim) CAR.abandonarEtapa(S, C, circRng()); // Fase A: lesão que tira da etapa = W.O. no resto (decisão do Luiz)
+  circLast = { lesao: les, venceu, rodada: G.circ.rodada, fimEtapa: T.cur.fim, col: CIRC.colocacao(T, 'eu'), xp: xr.xp, niveis: xr.niveis, nivel: C.eu.nivel, car: true, rival: xr.confronto && xr.confronto.rival, rivalBonus: xr.confronto && xr.confronto.bonus, rivalNovo: xr.confronto && xr.confronto.novo };
   carSaveC(C);
 }
 function circWO() { if (!G || !G.circ || G.state === 'end') return; const car = G.circ.car; circEnd(false, true); exitToMenu(car ? 'secCar' : 'secCirc'); }
@@ -10104,7 +10235,7 @@ function circAction() {
       P = JSON.parse(JSON.stringify(res.P)); h.fc = res.ganhos.filter(g => /^circE:/.test(g.key)).reduce((x, g) => x + g.valor, 0); T2.hist[T2.hist.length - 1].fc = h.fc;
     }
     P.circ = T2; if (!commitProfile(P)) return; renderCircCard();
-    const tit = h.minha === 'campeao' ? 'Campeões! 🏆' : COL_NOME[h.minha];
+    const tit = C2.via && C2.via.tipo === 'fora' && C2.via.e === h.e ? 'Fora da etapa 🩺' : h.minha === 'campeao' ? 'Campeões! 🏆' : COL_NOME[h.minha];
     const fimHtml = me ? `<div class="cFim"><b>Temporada ${T2.num} encerrada!</b><br>Você terminou em <b>${me.pos}º</b> no ranking do ${esc(c.nome)} com ${me.pts} pontos.${me.pos === 1 ? '<br>🏆 <b>Campeão do Circuito!</b>' : me.pos <= 3 ? '<br>Pódio da temporada!' : ''}</div>` : `<p>Próxima: <b>${esc(CIRC.ETAPAS[T2.etapa].nome)}</b> · ${esc(CIRC.ETAPAS[T2.etapa].praia)}</p>`;
     showCard(`<p class="lead" style="margin:0">${esc(E.nome)}</p><h1>${tit}</h1><p>Campeã da etapa: <b>${esc(dNome(T2, h.campeao))}</b></p><p>Sua dupla: <b>+${h.pts} pontos</b> no ranking${E.dobro ? ' (em dobro)' : ''}.</p>${fimHtml}${rewardsHtml(res)}`,
       [{ t: T2.fim ? 'Ver ranking final' : 'Continuar', fn: () => { circTab = T2.fim ? 'rank' : 'chave'; openMenu('secCirc'); } }]);
@@ -10281,14 +10412,14 @@ function carBars(s, p, lock) { // lock: Shark e Bloqueio travados até o Amador
 const CAR_ICON = { trofeu: '🏆', apito: '📣', msg: '💬', doc: '📄' };
 const CAR_APPS = [
   { id: 'msgs', n: 'Mensagens', ic: '💬', bg: '#2fbf71' }, { id: 'perfil', n: 'Perfil', ic: '🏐', bg: '#2c7be8' }, { id: 'ranking', n: 'Atletas', ic: '👥', bg: '#e0b11b' },
-  { id: 'agenda', n: 'Agenda', ic: '📅', bg: '#e0562a' }, { id: 'visual', n: 'Visual', ic: '✂️', bg: '#8e4ad6' }, { id: 'treino', n: 'Treino', ic: '💪', bg: '#3a3f46' },
+  { id: 'agenda', n: 'Agenda', ic: '📅', bg: '#e0562a' }, { id: 'visual', n: 'Visual', ic: '✂️', bg: '#8e4ad6' }, { id: 'treino', n: 'Treino', ic: '💪', bg: '#3a3f46' }, { id: 'equipe', n: 'Equipe', ic: '🩺', bg: '#1fa86a' },
   { id: 'rede', n: 'Rede social', ic: '📸', bg: '#d23a6e' }, { id: 'hall', n: 'Hall da Fama', ic: '🏛️', bg: '#b8862b' }, { id: 'ajustes', n: 'Ajustes', ic: '⚙️', bg: '#55606a' },
 ];
 function carPhone() {
   const C = PROFILE.car, e = C.eu, n = CAR.naoLidas(C), now = new Date();
   S.setExtra(CAR.extras(C));
   let scr = '';
-  if (!carApp) scr = `<div class="apps">${CAR_APPS.map(a => `<button class="app ${a.off ? 'off' : ''}" data-app="${a.id}"><i style="background:${a.bg}">${a.ic}</i>${esc(a.n)}${a.id === 'msgs' && n ? `<span class="bd">${n}</span>` : ''}</button>`).join('')}</div>
+  if (!carApp) scr = `<div class="apps">${CAR_APPS.map(a => `<button class="app ${a.off ? 'off' : ''}" data-app="${a.id}"><i style="background:${a.bg}">${a.ic}</i>${esc(a.n)}${a.id === 'msgs' && n ? `<span class="bd">${n}</span>` : ''}${a.id === 'equipe' && C.les ? '<span class="bd">!</span>' : ''}</button>`).join('')}</div>
     <p class="phS">Temporada ${C.ano} · ${esc(carCatNome(C.cat))} · ${C.seguidores} seguidores</p>`;
   else {
     const A = CAR_APPS.find(a => a.id === carApp);
@@ -10297,6 +10428,7 @@ function carPhone() {
     else if (carApp === 'msgs') inner = `<div class="msgL">${C.msgs.map(m => `<button class="msgI ${m.lida ? '' : 'nv'}" data-msg="${m.id}"><span class="av">${CAR_ICON[m.ic] || '💬'}</span><span><b>${esc(m.de)}</b><span>${esc(m.titulo)} — ${esc(m.txt)}</span></span></button>`).join('')}</div>`;
     else if (carApp === 'perfil') inner = carPerfilHtml(C);
     else if (carApp === 'treino') inner = carTreinoHtml(C);
+    else if (carApp === 'equipe') inner = carEquipeHtml(C);
     else if (carApp === 'ranking') { const cat = carAppArg || C.cat, L = C.mundo.filter(a => a.cat === cat).map(a => ({ nome: a.nome, o: CAR.overall(CAR.statsDe(S, a)), idade: a.idade, eu: false }));
       if (cat === C.cat) L.push({ nome: `${e.nome} (você)`, o: CAR.overall(e.s), idade: e.idade, eu: true }); L.sort((x, y) => y.o - x.o);
       inner = `<div class="seg" style="margin-bottom:8px">${CAR.CATS.map(c => `<button data-rk="${c}" class="${c === cat ? 'on' : ''}" style="min-height:34px;font-size:12px;padding:4px 6px">${esc(carCatNome(c))}</button>`).join('')}</div>
@@ -10327,6 +10459,10 @@ function carPhone() {
   B.querySelectorAll('[data-ent]').forEach(b => (b.onclick = () => { const C2 = JSON.parse(JSON.stringify(PROFILE.car)), r = CAR.responderEntrevista(C2, b.dataset.ent); if (!r.ok) { toast('Entrevista', r.err); return; } carSave(P => { P.car = C2; }); toast('Entrevista', r.txt); carPhone(); }));
   B.querySelectorAll('[data-pat]').forEach(b => (b.onclick = () => { const C2 = JSON.parse(JSON.stringify(PROFILE.car)), r = CAR.assinarPatrocinio(C2, b.dataset.pat); if (!r.ok) { toast('Patrocínio', r.err); return; } carSave(P => { P.car = C2; }); toast('Contrato assinado', `${r.p.n}: ${r.p.meta}`); carPhone(); }));
   if ($('tpAbrir')) $('tpAbrir').onclick = carAbrirTemp;
+  B.querySelectorAll('[data-eq]').forEach(b => (b.onclick = () => carContratar(b.dataset.eq)));
+  B.querySelectorAll('[data-via]').forEach(b => (b.onclick = () => carViajar(b.dataset.via)));
+  if ($('carTrat')) $('carTrat').onclick = carTratar;
+  if ($('carFora')) $('carFora').onclick = carFicarFora;
   if ($('circPlay')) $('circPlay').onclick = carAcao;
   if ($('tpFim')) $('tpFim').onclick = carFecharTemp;
   if ($('mdFim')) $('mdFim').onclick = carFecharMundial;
@@ -10344,7 +10480,7 @@ function carPerfilHtml(C) {
     return `<div class="abar ${t ? 'lk' : ''}"><span>${esc(a.n)}</span><span class="tr"><i class="pt" style="width:${e.pot[k]}%"></i><i class="vl" style="width:${v}%"></i></span><em>${t ? '🔒 Amador' : `<b style="color:${up ? '#5ef0c8' : 'inherit'}">${v}</b> / ${e.pot[k]}`}</em>${!t && e.pts ? `<span class="plb"><button data-pl="${k}" data-d="-1" ${up ? '' : 'disabled'} aria-label="tirar 1 de ${esc(a.n)}">−</button><button data-pl="${k}" data-d="1" ${v < e.pot[k] ? '' : 'disabled'} aria-label="somar 1 em ${esc(a.n)}">+</button></span>` : ''}</div>`; }).join('');
   const need = CAR.xpNivel(e.nivel), maxed = e.nivel >= CAR.NIVEL_MAX, prox = need - e.xp;
   return `<b style="font-size:18px">${esc(e.nome)}</b>${e.apelido ? ` "${esc(e.apelido)}"` : ''}<div class="phS">${esc(e.cidade)} · ${e.idade} anos · nº ${e.look.num} · ${esc(CAR.estById(e.estilo).nome)} · ${e.pe === 'D' ? 'destro' : 'canhoto'} · lado ${e.lado === 'D' ? 'direito' : 'esquerdo'}</div>
-    <div class="phS">Condição física <b>${CAR.condDe(C)}%</b>${CAR.condPen(C) ? ` (cansaço −${CAR.condPen(C)} em velocidade, impulsão e força)` : ''}</div><div class="xpb"><span>Nível <b>${e.nivel}</b></span><span class="tr"><i class="vl" style="width:${maxed ? 100 : Math.round(e.xp / need * 100)}%"></i></span><span>${maxed ? 'máximo' : `${e.xp}/${need} XP`}</span></div>
+    ${carLesLinha(C)}<div class="phS">Condição física <b>${CAR.condDe(C)}%</b>${CAR.condPen(C) ? ` (cansaço −${CAR.condPen(C)} em velocidade, impulsão e força)` : ''}</div><div class="xpb"><span>Nível <b>${e.nivel}</b></span><span class="tr"><i class="vl" style="width:${maxed ? 100 : Math.round(e.xp / need * 100)}%"></i></span><span>${maxed ? 'máximo' : `${e.xp}/${need} XP`}</span></div>
     <div class="phS">Pé fraco (${e.pe === 'E' ? 'direito' : 'esquerdo'}) <b style="color:#ffd23f">${'★'.repeat(S.pfEstrelas(sim))}${'☆'.repeat(5 - S.pfEstrelas(sim))}</b> · melhora com a Recepção (bola aberta para o pé ruim sai pior e pode espirrar)</div>
     <div class="phS">Over <b>${CAR.overall(sim)}</b> (máximo ${CAR.overall(e.pot)}) · ${maxed ? `nível máximo (${CAR.NIVEL_MAX})` : `faltam ${prox} XP para o nível ${e.nivel + 1} (+${CAR.PTS_NIVEL} pontos)`}</div>
     ${e.pts ? `<div class="ptsBox">Pontos para distribuir: <b>${e.pts - gasto}</b>${gasto ? ` <span class="phS">(usando ${gasto})</span>` : ''}<br><small>Cada +1 custa 1 ponto. Cada nível pede mais XP que o anterior (nível máximo ${CAR.NIVEL_MAX}).</small></div>` : ''}
@@ -10353,9 +10489,9 @@ function carPerfilHtml(C) {
 function carTreinoHtml(C) {
   const r = CAR.treinosRestantes(C), I = DRILLS.INT[CAR.intensidade(C.cat)];
   const cd = CAR.condDe(C), pen = CAR.condPen(C), rest = CAR.COND.max - cd;
-  const cond = `<div class="xpb"><span>Condição</span><span class="tr"><i class="vl" style="width:${cd}%;background:${cd < 30 ? '#ff6b57' : cd < 70 ? '#ffd23f' : '#5ef0c8'}"></i></span><span>${cd}%</span></div><div class="phS">${pen ? `Cansaço: −${pen} em velocidade, impulsão e força nos jogos e treinos. ` : 'Em forma: sem perda de desempenho. '}Treino gasta ${CAR.COND.drill}%, academia ${CAR.COND.academia}%, jogo da etapa ${CAR.COND.partida}%, racha ${CAR.COND.racha}%. Descansar recupera ${CAR.COND.descanso}% e cada etapa concluída +${CAR.COND.etapa}%. Abaixo de ${CAR.COND.min}% você não treina nem joga racha.</div>`;
-  const semana = `<button class="msgI" data-tr="descansar" ${r <= 0 || !rest ? 'disabled' : ''}><span class="av">😴</span><span><b>Descansar</b><span>Recupera ${CAR.COND.descanso}% de condição · gasta 1 ação</span></span></button><button class="msgI" data-tr="racha" ${r <= 0 || cd < CAR.COND.min || C.fim ? 'disabled' : ''}><span class="av">🏖️</span><span><b>Racha na praia</b><span>1 set curto (até 10 pontos) com seu parceiro contra 2 atletas da categoria · XP e química · gasta 1 ação</span></span></button>`;
-  return cond + `<div class="ptsBox">Treinos até a próxima etapa: <b>${r} de ${CAR.TREINOS_INTERVALO}</b><br><small>Intensidade ${esc(I.nome)} (pela sua categoria) · toque manual. Cada treino dá XP; com ${CAR.BONUS_PCT}% ou mais, +1 grátis no atributo. A maior parte do XP vem dos jogos.</small></div>
+  const cond = `<div class="xpb"><span>Condição</span><span class="tr"><i class="vl" style="width:${cd}%;background:${cd < 30 ? '#ff6b57' : cd < 70 ? '#ffd23f' : '#5ef0c8'}"></i></span><span>${cd}%</span></div><div class="phS">${pen ? `Cansaço: −${pen} em velocidade, impulsão e força nos jogos e treinos. ` : 'Em forma: sem perda de desempenho. '}Treino gasta ${CAR.COND.drill}%, academia ${CAR.COND.academia}%, jogo da etapa ${CAR.COND.partida}%, racha ${CAR.COND.racha}%. Descansar recupera ${CAR.descansoVal(C)}% e cada etapa concluída +${CAR.etapaVal(C)}%.${CAR.temEq(C, 'prep') ? ' Com o preparador físico, jogos e treinos gastam 25% menos.' : ''} Abaixo de ${CAR.COND.min}% você não treina nem joga racha.</div>`;
+  const semana = `<button class="msgI" data-tr="descansar" ${r <= 0 || !rest ? 'disabled' : ''}><span class="av">😴</span><span><b>Descansar</b><span>Recupera ${CAR.descansoVal(C)}% de condição · gasta 1 ação</span></span></button><button class="msgI" data-tr="racha" ${r <= 0 || cd < CAR.COND.min || C.fim || CAR.fora(C) ? 'disabled' : ''}><span class="av">🏖️</span><span><b>Racha na praia</b><span>1 set curto (até 10 pontos) com seu parceiro contra 2 atletas da categoria · XP e química · gasta 1 ação</span></span></button>`;
+  return cond + `<div class="ptsBox">Treinos até a próxima etapa: <b>${r} de ${CAR.TREINOS_INTERVALO}</b><br><small>Intensidade ${esc(I.nome)} (pela sua categoria) · toque manual. Cada treino dá XP${CAR.temEq(C, 'trein') ? ' (+30% com o treinador particular)' : ''}; com ${CAR.bonusPct(C)}% ou mais, +1 grátis no atributo. A maior parte do XP vem dos jogos.</small></div>
     <div class="msgL">${semana}${CAR.TREINOS.map(t => { const a = t.attr, lib = CAR.treinoLiberado(C, t), v = a ? `${C.eu.s[a]} / ${C.eu.pot[a]}` : `+${CAR.XP_ACADEMIA} XP`; return `<button class="msgI" data-tr="${t.id}" ${r <= 0 || !lib ? 'disabled' : ''}><span class="av">${!lib ? '🔒' : t.drill ? '🏐' : '🏋️'}</span><span><b>${esc(t.n)}</b><span>${!lib ? `Liberado no ${esc(carCatNome(t.desde))}` : a ? esc(CAR.ATTRS.find(x => x.k === a).n) + ' ' + v : 'Treino físico sem minijogo · ' + v}</span></span></button>`; }).join('')}</div>
     ${r <= 0 ? '<p class="phS">Os treinos deste intervalo acabaram. Eles voltam depois da próxima etapa.</p>' : ''}`;
 }
@@ -10375,10 +10511,10 @@ function carTrainSummary() {
   if (PROFILE.car && progAllowed()) {
     const C2 = JSON.parse(JSON.stringify(PROFILE.car)), r = CAR.registrarTreino(C2, { tipo: car.tipo, pct: s.pct });
     if (r.ok) { carSave(P => { P.car = C2; }); ok = true;
-      html = `<p class="lead">+${r.xp} XP${r.niveis ? ` · <b>subiu para o nível ${C2.eu.nivel}</b> (+${CAR.PTS_NIVEL * r.niveis} pontos para distribuir)` : ''}</p>${r.bonus ? `<p class="lead">Treino excelente: <b>+1 em ${esc(CAR.ATTRS.find(a => a.k === r.bonus).n)}</b></p>` : `<p class="note">Com ${CAR.BONUS_PCT}% ou mais você ganha +1 grátis no atributo.</p>`}<p class="note">Treinos restantes até a próxima etapa: ${CAR.treinosRestantes(C2)}</p>`; }
+      html = `<p class="lead">+${r.xp} XP${r.niveis ? ` · <b>subiu para o nível ${C2.eu.nivel}</b> (+${CAR.PTS_NIVEL * r.niveis} pontos para distribuir)` : ''}</p>${r.bonus ? `<p class="lead">Treino excelente: <b>+1 em ${esc(CAR.ATTRS.find(a => a.k === r.bonus).n)}</b></p>` : `<p class="note">Com ${CAR.bonusPct(C2)}% ou mais você ganha +1 grátis no atributo.</p>`}<p class="note">Treinos restantes até a próxima etapa: ${CAR.treinosRestantes(C2)}</p>`; }
     else html = `<p class="lead">${esc(r.err)}</p>`;
   }
-  showCard(`<p class="lead" style="margin:0">Treino da carreira · ${esc(s.nome)} · ${esc(s.intensidade)}</p><h1>${s.pct >= CAR.BONUS_PCT ? 'Treino excelente!' : 'Treino concluído'}</h1><span class="cls">${esc(s.classe)}</span><table><tr><td>Tentativas</td><td>${s.tentativas}</td></tr><tr><td>Acertos</td><td>${s.acertos}</td></tr><tr><td>Aproveitamento</td><td>${s.pct}%</td></tr></table>${html}`,
+  showCard(`<p class="lead" style="margin:0">Treino da carreira · ${esc(s.nome)} · ${esc(s.intensidade)}</p><h1>${s.pct >= (PROFILE.car ? CAR.bonusPct(PROFILE.car) : CAR.BONUS_PCT) ? 'Treino excelente!' : 'Treino concluído'}</h1><span class="cls">${esc(s.classe)}</span><table><tr><td>Tentativas</td><td>${s.tentativas}</td></tr><tr><td>Acertos</td><td>${s.acertos}</td></tr><tr><td>Aproveitamento</td><td>${s.pct}%</td></tr></table>${html}`,
     [{ t: 'Voltar à carreira', fn: () => { carApp = ok ? 'treino' : carApp; exitToMenu('secCar'); } }]);
 }
 
@@ -10397,6 +10533,7 @@ function carAgendaHtml(C) {
   const tabs = [['chave', 'Chave'], ['cal', 'Calendário'], ['rank', 'Ranking']].filter(t => !(T.fim && t[0] === 'chave'));
   const tab = tabs.some(t => t[0] === carTab) ? carTab : tabs[0][0];
   let body = tab === 'chave' ? circChaveHtml(T) : tab === 'cal' ? circCalHtml(T) : circRankHtml(T);
+  if (CAR.precisaViajar(C)) body = carViagemHtml(C) + body.replace(/<button class="go cPlay" id="circPlay">Começar a etapa<\/button>/, '<p class="phS">Escolha a viagem acima para começar a etapa.</p>');
   if (T.fim) { const me = CIRC.ranking(T).find(r => r.eu); body = `<button class="go cPlay top" id="tpFim" style="width:100%">Encerrar a temporada · você ficou em ${me.pos}º</button>` + body; }
   return `<b>Temporada ${C.ano} · ${esc(nc)}</b><div class="phS">Dupla: ${esc(dNome(T, 'eu'))} · química ${CAR.quimDe(C)}/${CAR.QUIM.max}${CAR.quimBonus(C) ? ` (+${CAR.quimBonus(C)} levantamento e leitura)` : ''}</div><div class="seg" style="margin:6px 0">${tabs.map(t => `<button data-ct="${t[0]}" class="${t[0] === tab ? 'on' : ''}" style="min-height:34px;font-size:12px;padding:4px 6px">${t[1]}</button>`).join('')}</div>${body}`;
 }
@@ -10412,12 +10549,12 @@ function carAcao() { // botão da chave: joga o próximo jogo ou fecha a etapa
   carJogar();
 }
 function carFecharEtapa() {
-  const C2 = JSON.parse(JSON.stringify(PROFILE.car)), T = C2.temp, E = CIRC.ETAPAS[T.cur.e], c = S.catById(C2.cat), r = CAR.fecharEtapa(C2); if (!r) return;
+  const lesAntes = !!(PROFILE.car && PROFILE.car.les), C2 = JSON.parse(JSON.stringify(PROFILE.car)), T = C2.temp, E = CIRC.ETAPAS[T.cur.e], c = S.catById(C2.cat), r = CAR.fecharEtapa(C2); if (!r) return;
   const h = r.h, me = T.fim ? CIRC.ranking(T).find(x => x.eu) : null; let res = null, P = JSON.parse(JSON.stringify(PROFILE));
   if (progAllowed()) { res = PROG.onCirc(PROFILE, { key: `car${C2.seed}-${C2.ano}`, num: C2.ano, cat: C2.cat, e: h.e, etapa: E.nome, minha: h.minha, dobro: !!E.dobro, temp: me ? { pos: me.pos } : null, carreira: true }); P = JSON.parse(JSON.stringify(res.P)); }
   P.car = C2; if (!commitProfile(P)) return;
-  const tit = h.minha === 'campeao' ? 'Campeões! 🏆' : COL_NOME[h.minha];
-  const prox = T.fim ? '<p>Última etapa da temporada concluída: encerre a temporada na Agenda para ver se sua dupla sobe.</p>' : `<p>Próxima: <b>${esc(CIRC.ETAPAS[T.etapa].nome)}</b> · ${esc(CIRC.ETAPAS[T.etapa].praia)}<br><small>Seus ${CAR.TREINOS_INTERVALO} treinos foram renovados.</small></p>`;
+  const tit = C2.via && C2.via.tipo === 'fora' && C2.via.e === h.e ? 'Fora da etapa 🩺' : h.minha === 'campeao' ? 'Campeões! 🏆' : COL_NOME[h.minha];
+  const prox = (T.fim ? '<p>Última etapa da temporada concluída: encerre a temporada na Agenda para ver se sua dupla sobe.</p>' : `<p>Próxima: <b>${esc(CIRC.ETAPAS[T.etapa].nome)}</b> · ${esc(CIRC.ETAPAS[T.etapa].praia)}<br><small>Seus ${CAR.TREINOS_INTERVALO} treinos foram renovados. A viagem você escolhe na Agenda.</small></p>`) + (C2.les ? `<p>🩺 ${esc(CAR.NOME_LES[C2.les.tipo])}: ${CAR.fora(C2) ? `fora por mais ${C2.les.etapas} etapa${C2.les.etapas > 1 ? 's' : ''}` : `−${CAR.LES.penLeve} no físico por mais ${C2.les.etapas} etapa${C2.les.etapas > 1 ? 's' : ''}`}</p>` : (lesAntes ? '<p>🩺 Recuperado da lesão!</p>' : ''));
   showCard(`<p class="lead" style="margin:0">${esc(E.nome)} · ${esc(c.nome)}</p><h1>${tit}</h1><p>Campeã da etapa: <b>${esc(dNome(T, h.campeao))}</b></p><p>Sua dupla: <b>+${h.pts} pontos</b> no ranking · <b>+${r.xp} XP</b>${r.niveis ? ` · subiu para o nível ${C2.eu.nivel}!` : ''}</p>${prox}${rewardsHtml(res)}`, [{ t: 'Continuar', fn: () => { carApp = 'agenda'; carTab = T.fim ? 'rank' : 'chave'; openMenu('secCar'); } }]);
 }
 function carFecharTemp() {
@@ -10427,7 +10564,7 @@ function carFecharTemp() {
   if (r.pat && r.pat.ok && progAllowed()) { fc = PROG.circPremio(r.catAntes, r.pat.base); PROG.grantOnce(P, `carP:${C2.seed}-${r.ano}`, fc, `Patrocínio ${r.pat.nome}: meta cumprida`, Date.now()); }
   P.car = C2; if (C2.fim) carHallAdd(P, C2); if (!commitProfile(P)) return; renderCarCard();
   const nc = carCatNome, perd = Object.entries(r.perdas).map(([k, n]) => `${esc(CAR.ATTRS.find(a => a.k === k).n)} −${n}`).join(', ');
-  showCard(`<p class="lead" style="margin:0">Temporada ${r.ano} encerrada</p><h1>${r.subiu ? 'Subiram de categoria! ⬆️' : r.desceu ? 'Desceram de categoria ⬇️' : 'Mesma categoria'}</h1><p>Você terminou em <b>${r.pos}º</b> com ${r.pts} pontos no ${esc(nc(r.catAntes))}.</p><p>${r.subiu || r.desceu ? `Nova categoria: <b>${esc(nc(r.cat))}</b>` : `Continua no <b>${esc(nc(r.cat))}</b>`}</p>${r.parceiroStatus === 'renova' ? `<p>🤝 Parceiro: <b>${esc(r.parceiro)}</b> (química ${r.quim}) — a parceria continua; se quiser trocar, é na Agenda.</p>` : r.parceiroStatus === 'saiu' ? `<p>🤝 <b>${esc(r.parceiroAntes)}</b> pediu para sair depois dos resultados ruins. Escolha um novo parceiro na Agenda.</p>` : r.parceiroStatus === 'aposentou' ? `<p>🤝 <b>${esc(r.parceiroAntes)}</b> se aposentou. Escolha um novo parceiro na Agenda.</p>` : ''}<p>Idade: ${r.idadeAntes} → <b>${r.idade}</b>${perd ? `<br><small>O corpo sente o tempo: ${perd}.</small>` : ''}</p>${r.sharkLiberado ? '<p>🦈 <b>Shark e Bloqueio liberados!</b></p>' : ''}${r.aposentaObrigatorio ? '<p><b>Aposentadoria obrigatória:</b> fim de carreira.</p>' : r.podeAposentar ? '<p><small>Você já pode se aposentar em Ajustes.</small></p>' : ''}${r.pat ? `<p>📣 <b>${esc(r.pat.nome)}</b>: ${r.pat.ok ? `meta cumprida! +${fc} FC${r.pat.primeira ? ' e bermuda da marca liberada no visual' : ''}` : `meta (${esc(r.pat.meta)}) não cumprida`}</p>` : ''}<p>Fama <b>${r.fama}</b> (+${r.famaTemp} da temporada)${r.rival ? ` · Rival: ${esc(r.rival.nome)} (${r.rival.v}×${r.rival.d})` : ''}</p><p class="note">${r.aposentados} atleta(s) do circuito se aposentaram e jovens entraram no Aprendiz.</p>`, [{ t: 'Continuar', fn: () => { carApp = 'agenda'; openMenu('secCar'); } }]);
+  showCard(`<p class="lead" style="margin:0">Temporada ${r.ano} encerrada</p><h1>${r.subiu ? 'Subiram de categoria! ⬆️' : r.desceu ? 'Desceram de categoria ⬇️' : 'Mesma categoria'}</h1><p>Você terminou em <b>${r.pos}º</b> com ${r.pts} pontos no ${esc(nc(r.catAntes))}.</p><p>${r.subiu || r.desceu ? `Nova categoria: <b>${esc(nc(r.cat))}</b>` : `Continua no <b>${esc(nc(r.cat))}</b>`}</p>${r.parceiroStatus === 'renova' ? `<p>🤝 Parceiro: <b>${esc(r.parceiro)}</b> (química ${r.quim}) — a parceria continua; se quiser trocar, é na Agenda.</p>` : r.parceiroStatus === 'saiu' ? `<p>🤝 <b>${esc(r.parceiroAntes)}</b> pediu para sair depois dos resultados ruins. Escolha um novo parceiro na Agenda.</p>` : r.parceiroStatus === 'aposentou' ? `<p>🤝 <b>${esc(r.parceiroAntes)}</b> se aposentou. Escolha um novo parceiro na Agenda.</p>` : ''}<p>Idade: ${r.idadeAntes} → <b>${r.idade}</b>${perd ? `<br><small>O corpo sente o tempo: ${perd}.</small>` : ''}</p>${r.sharkLiberado ? '<p>🦈 <b>Shark e Bloqueio liberados!</b></p>' : ''}${r.aposentaObrigatorio ? '<p><b>Aposentadoria obrigatória:</b> fim de carreira.</p>' : r.podeAposentar ? '<p><small>Você já pode se aposentar em Ajustes.</small></p>' : ''}${r.pat ? `<p>📣 <b>${esc(r.pat.nome)}</b>: ${r.pat.ok ? `meta cumprida! +${fc} FC${r.pat.primeira ? ' e bermuda da marca liberada no visual' : ''}` : `meta (${esc(r.pat.meta)}) não cumprida`}</p>` : ''}<p>Fama <b>${r.fama}</b> (+${r.famaTemp} da temporada)${r.rival ? ` · Rival: ${esc(r.rival.nome)} (${r.rival.v}×${r.rival.d})` : ''}</p>${r.lesCurada ? '<p>🩺 A lesão curou nas férias.</p>' : ''}${PROFILE.car.eq && PROFILE.car.eq.ano === r.ano && PROFILE.car.eq.ids.length ? '<p>🩺 Os contratos da equipe terminaram com a temporada: renove no app Equipe.</p>' : ''}<p class="note">${r.aposentados} atleta(s) do circuito se aposentaram e jovens entraram no Aprendiz.</p>`, [{ t: 'Continuar', fn: () => { carApp = 'agenda'; openMenu('secCar'); } }]);
 }
 
 /* ===== K6 (01/12/2026) — Rede social: fama, entrevistas, patrocínios e rival ===== */
@@ -10452,7 +10589,8 @@ function carMundHtml(C) {
     <div class="ptsBox">Prêmios: campeão ${PROG.circPremio('profissional', MU.fc.campeao)} FC · +${MU.fama.campeao} fama · +${MU.xp.campeao} XP<br><small>Vice ${PROG.circPremio('profissional', MU.fc.vice)} FC · semifinal ${PROG.circPremio('profissional', MU.fc.semi)} FC · quartas ${PROG.circPremio('profissional', MU.fc.quartas)} FC</small></div>`;
   const fim = M.cur && M.cur.fim ? `<button class="go cPlay top" id="mdFim" style="width:100%;margin:6px 0">Encerrar o Mundial · ${esc(COL_TXT[{ 1: 'campeao', 2: 'vice', 3: 'semi', 5: 'quartas' }[CIRC.colocacao(M, 'eu')]] || '')}</button>` : '';
   const rec = !M.cur ? `<button class="go ghost" id="mdRec" style="width:100%;margin-top:8px;font-size:15px">${carMdRec ? 'Toque de novo para recusar o convite' : 'Recusar o convite'}</button>` : '';
-  return top + fim + circChaveHtml(M) + rec;
+  const les = C.les ? carLesLinha(C) + (CAR.fora(C) && !M.cur ? '<p class="phS">Lesionado: jogar o Mundial assim tem −10 no físico e risco de piorar. Se preferir, recuse o convite.</p>' : '') : '';
+  return top + les + fim + circChaveHtml(M) + rec;
 }
 function carFecharMundial() {
   const C2 = JSON.parse(JSON.stringify(PROFILE.car)), ano = C2.mund && C2.mund.ano, r = CAR.fecharMundial(C2); if (!r) return;
@@ -10472,6 +10610,57 @@ function carHallHtml(C) {
   const L = (Array.isArray(PROFILE.hall) ? PROFILE.hall : []).slice().sort((a, b) => b.pts - a.pts);
   const cur = C && !C.fim ? `<b style="font-size:14px">Sua carreira até agora</b>${carLegHtml(CAR.legado(S, C), true)}` : '';
   return `<p class="phS">As carreiras encerradas ficam aqui para sempre, mesmo se você apagar o atleta e começar outro. Ordem: pontos de legado (títulos, acessos, categoria máxima, Mundiais e fama).</p>${cur}<b style="font-size:14px">Hall da Fama</b>${L.length ? L.map(h => carLegHtml(h, false)).join('') : '<p class="phS">Ainda vazio: quando um atleta se aposentar, ele entra aqui.</p>'}`;
+}
+
+/* ===== FASE A (07/12/2026) — despesas de viagem, equipe do atleta e lesões (app Equipe e viagem na Agenda) ===== */
+const carSaldo = () => (progAllowed() ? PROFILE.coins : null); // simulação/robô: não cobra (como também não paga)
+const fcTxt = v => `${v} ${PROG.ECON.sigla}`;
+function carLesLinha(C) {
+  const L = C.les; if (!L) return '';
+  return `<div class="ptsBox" style="border-color:#ff6b57">🩺 <b>${esc(CAR.NOME_LES[L.tipo])}</b> · ${CAR.fora(C) ? `fora por ${L.etapas} etapa${L.etapas > 1 ? 's' : ''} (jogar assim: −${CAR.LES.penFora} no físico e risco de piorar)` : `joga com −${CAR.LES.penLeve} em velocidade, impulsão e força por ${L.etapas} etapa${L.etapas > 1 ? 's' : ''}`}</div>`;
+}
+function carEquipeHtml(C) {
+  const sal = carSaldo(), pc = CAR.podeContratar(C), G = C.gas && C.gas.ano === C.ano ? C.gas : { viagem: 0, equipe: 0, trat: 0 };
+  const saldo = `<div class="ptsBox">Saldo: <b>${sal == null ? 'simulação (sem cobrança)' : fcTxt(sal)}</b><br><small>As mesmas FuteCoins da loja. Gastos na temporada ${C.ano}: viagens ${fcTxt(G.viagem)} · equipe ${fcTxt(G.equipe)} · tratamento ${fcTxt(G.trat)}</small></div>`;
+  let les = '';
+  if (C.les) { const pt = CAR.precoTrat(C); les = carLesLinha(C) + (C.les.trat ? '<p class="phS">Tratamento já feito nesta lesão.</p>' : `<button class="go ghost" id="carTrat" style="width:100%;margin:4px 0 8px;font-size:15px" ${sal != null && sal < pt ? 'disabled' : ''}>Tratamento intensivo · ${fcTxt(pt)} · volta 1 etapa antes</button>`); }
+  const lista = CAR.EQUIPE.map(x => { const tem = CAR.temEq(C, x.id), pr = CAR.precoEquipe(C, x.id), dis = tem || !pc.ok || (sal != null && sal < pr);
+    return `<button class="msgI wr ${tem ? 'nv ok' : ''}" data-eq="${x.id}" ${dis ? 'disabled' : ''}><span class="av">${x.ic}</span><span><b>${esc(x.n)}${tem ? ' · contratado ✓' : ` · ${fcTxt(pr)}`}</b><span>${esc(x.ef)}</span></span></button>`; }).join('');
+  const meio = C.temp && !C.temp.fim && C.temp.etapa > 0 ? ` Contratando agora, você paga só as ${CI_N() - C.temp.etapa} etapas que faltam.` : '';
+  const vb = CAR.VIAGEM_BASE[C.cat];
+  return saldo + les + `<b style="font-size:15px">Equipe da temporada ${C.ano}</b><p class="phS">Contrato válido até o fim da temporada. Ninguém compra atributo: a equipe ajuda a evoluir, recuperar e evitar lesões.${meio}${pc.ok ? '' : ` <b>${esc(pc.err)}</b>`}</p><div class="msgL">${lista}</div>
+    <b style="font-size:15px">Viagens (${esc(carCatNome(C.cat))})</b><p class="phS">Antes de cada etapa, na Agenda: Econômica grátis (condição −15%), Padrão ${fcTxt(vb)} e Conforto ${fcTxt(vb * 2)} (condição +10%). A Grande Final custa 1,5×. Sem saldo, só a Econômica.</p>`;
+}
+const CI_N = () => CIRC.ETAPAS.length;
+function carViagemHtml(C) {
+  const T = C.temp, E = CIRC.ETAPAS[T.etapa], sal = carSaldo(), cd = CAR.condDe(C), fo = CAR.fora(C);
+  const opts = CAR.VIAGENS.map(v => { const pr = CAR.precoViagem(C, v.id), dis = sal != null && sal < pr;
+    return `<button class="msgI wr" data-via="${v.id}" ${dis ? 'disabled' : ''}><span class="av">${v.id === 'eco' ? '🚌' : v.id === 'padrao' ? '🏨' : '✈️'}</span><span><b>${esc(v.n)} · ${pr ? fcTxt(pr) : 'grátis'}</b><span>${esc(v.desc)} · condição ${v.cond ? `${v.cond > 0 ? '+' : '−'}${Math.abs(v.cond)}% (${cd}% → ${Math.max(0, Math.min(100, cd + v.cond))}%)` : `mantida (${cd}%)`}${dis ? ' · saldo insuficiente' : ''}</span></span></button>`; }).join('');
+  const les = fo ? `${carLesLinha(C)}<button class="go ghost" id="carFora" style="width:100%;margin:4px 0;font-size:15px">Ficar de fora desta etapa (W.O. na estreia)</button><p class="phS">Ou jogue lesionado escolhendo a viagem: −${CAR.LES.penFora} no físico e ${Math.round(CAR.LES.piora * 100)}% de chance por jogo de a lesão piorar.</p>` : C.les ? carLesLinha(C) : '';
+  return `<div class="ptsBox"><b>✈️ Viagem para a ${esc(E.nome)}</b> · ${esc(E.praia)}<br><small>Saldo ${sal == null ? '— (simulação)' : fcTxt(sal)} · condição atual ${cd}%</small></div>${les}<div class="msgL">${opts}</div>`;
+}
+function carCobra(P, key, valor, motivo) { // devolve false se o saldo não der (a carreira não muda)
+  if (!valor || !progAllowed()) return true;
+  const g = PROG.gastar(P, key, valor, motivo, Date.now()); if (!g.ok) { toast('Saldo', g.erro); return false; } return true;
+}
+function carViajar(tipo) {
+  const C2 = JSON.parse(JSON.stringify(PROFILE.car)), e = C2.temp && C2.temp.etapa, E = CIRC.ETAPAS[e] || {}, r = CAR.viajar(C2, tipo, carSaldo()); if (!r.ok) { toast('Viagem', r.err); return; }
+  const P = JSON.parse(JSON.stringify(PROFILE)); if (!carCobra(P, `carV:${C2.seed}-${C2.ano}-${e}`, r.custo, `Carreira · viagem ${r.nome} (${E.nome})`)) return;
+  P.car = C2; if (!commitProfile(P)) return; toast(`Viagem ${r.nome}`, `${r.custo ? `−${fcTxt(r.custo)} · ` : ''}condição ${r.de}% → ${r.para}%`); carTab = 'chave'; carPhone();
+}
+function carContratar(id) {
+  const C2 = JSON.parse(JSON.stringify(PROFILE.car)), r = CAR.contratar(C2, id, carSaldo()); if (!r.ok) { toast('Equipe', r.err); return; }
+  const P = JSON.parse(JSON.stringify(PROFILE)); if (!carCobra(P, `carEq:${C2.seed}-${C2.ano}-${id}`, r.custo, `Carreira · ${r.nome} (temporada ${C2.ano})`)) return;
+  P.car = C2; if (!commitProfile(P)) return; toast('Contratado', `${r.nome} · −${fcTxt(r.custo)}`); carPhone();
+}
+function carTratar() {
+  const C2 = JSON.parse(JSON.stringify(PROFILE.car)), n = C2.lesN || 0, r = CAR.tratar(C2, carSaldo()); if (!r.ok) { toast('Tratamento', r.err); return; }
+  const P = JSON.parse(JSON.stringify(PROFILE)); if (!carCobra(P, `carTr:${C2.seed}-${C2.ano}-${n}`, r.custo, 'Carreira · tratamento intensivo')) return;
+  P.car = C2; if (!commitProfile(P)) return; toast('Tratamento', r.curou ? 'Recuperado: liberado para jogar!' : `Falta${r.etapas > 1 ? 'm' : ''} ${r.etapas} etapa${r.etapas > 1 ? 's' : ''}`); carPhone();
+}
+function carFicarFora() {
+  const C2 = JSON.parse(JSON.stringify(PROFILE.car)), r = CAR.ficarFora(S, C2, circRng()); if (!r.ok) { toast('Lesão', r.err); return; }
+  if (!carSaveC(C2)) return; carFecharEtapa();
 }
 
 /* ---------- 2 Câmeras Broadcast de TV com 2 Cinegrafistas SkinnedMesh PBR operando pan/tilt/foco ao vivo ---------- */

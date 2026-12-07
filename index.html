@@ -5423,7 +5423,8 @@ function gfxLevel() { return opts.gfx === 'alto' ? 'alto' : opts.gfx === 'leve' 
 function applyGfx(force) {
   const lv = gfxLevel(); if (lv === GFX.level && !force) return; GFX.level = lv; (GFX.cbs || []).forEach(f => f(lv));
   const dpr = window.devicePixelRatio || 1;
-  GFX.cap = IS_SW_GL ? 1 : lv === 'leve' ? Math.min(dpr, 1.5) : Math.min(dpr, 2); GFX.prMin = Math.min(1, GFX.cap); GFX.pr = GFX.cap;
+  // v73 (diagnóstico no iPhone 15 Pro): 1,5× → 60 FPS com folga; 2× fica no limite (16,7–25 ms). Celular passa a 1,75× e nunca desce abaixo de 1,25× (antes caía até 1×: era o "pixelado")
+  GFX.cap = IS_SW_GL ? 1 : lv === 'leve' ? Math.min(dpr, 1.75) : Math.min(dpr, 2); GFX.prMin = IS_SW_GL ? 1 : Math.min(1.25, GFX.cap); GFX.pr = GFX.cap;
   renderer.setPixelRatio(GFX.pr); resize();
   const st = THREE.PCFSoftShadowMap, en = lv !== 'leve', stChg = renderer.shadowMap.enabled !== en; renderer.shadowMap.type = st; renderer.shadowMap.enabled = en; sun.castShadow = en;
   const ms = 2048; if (sun.shadow.mapSize.x !== ms) { sun.shadow.mapSize.set(ms, ms); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }

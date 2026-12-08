@@ -60,12 +60,12 @@ body.noShark #bS,body.noShark #shkHud{display:none!important}
 #joyKnob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.8)}
 #btns{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:6;display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;gap:12px;align-items:end}
 #btns button{border:0;border-radius:50%;color:#fff;font:800 15px 'Barlow Condensed',sans-serif;letter-spacing:.3px;touch-action:none;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer}
-#bT{width:92px;height:92px;background:linear-gradient(0deg,#ffd23f var(--pw,0%),var(--sun) var(--pw,0%));grid-column:2;grid-row:1/3;font-size:19px}
-#bS{width:66px;height:66px;background:#1f5fbf;position:relative}#bS.tired{background:#5b6573}#shkHud{display:none;position:fixed;right:max(14px,env(safe-area-inset-right));bottom:180px;z-index:6;background:rgba(16,32,43,.82);border:2px solid rgba(255,210,63,.55);border-radius:12px;padding:6px 10px 8px;color:#fff;font:800 14px 'Barlow Condensed',sans-serif;width:168px;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.3)}#shkHud.on{display:block}
+#bT{width:106px;height:106px;background:linear-gradient(0deg,#ffd23f var(--pw,0%),var(--sun) var(--pw,0%));grid-column:2;grid-row:1/3;font-size:21px}
+#bS{width:73px;height:73px;background:#1f5fbf;position:relative}#bS.tired{background:#5b6573}#shkHud{display:none;position:fixed;right:max(14px,env(safe-area-inset-right));bottom:180px;z-index:6;background:rgba(16,32,43,.82);border:2px solid rgba(255,210,63,.55);border-radius:12px;padding:6px 10px 8px;color:#fff;font:800 14px 'Barlow Condensed',sans-serif;width:168px;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.3)}#shkHud.on{display:block}
 #shkHud .hd{display:flex;white-space:nowrap;gap:6px;justify-content:space-between;align-items:baseline;letter-spacing:.04em}#shkHud .hd b{color:#ffd23f}#shkHud .hd span{font-size:18px}
 #shkHud .bar{position:relative;height:12px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:4px}#shkHud .bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#ffb000,#ffd23f);border-radius:6px;transition:width .25s}#shkHud .bar s{position:absolute;top:0;bottom:0;width:2px;background:rgba(16,32,43,.85)}
 #shkHud.tired{border-color:#ff5a4a}#shkHud.tired .hd b{color:#ff8a7a}#shkHud.tired .bar i{background:#8a96a5}
-#bP{width:66px;height:66px;background:#1d8a5c}#btns #bS,#btns #bP{font-size:13px;letter-spacing:0;padding:0}
+#bP{width:73px;height:73px;background:#1d8a5c}#btns #bS,#btns #bP{font-size:14px;letter-spacing:0;padding:0}
 #bB{position:fixed;right:max(126px,calc(env(safe-area-inset-right) + 126px));bottom:max(126px,calc(env(safe-area-inset-bottom) + 126px));width:84px;height:84px;border-radius:50%;border:3px solid #fff;background:#7d3cc8;color:#fff;font:800 14px 'Barlow Condensed',sans-serif;letter-spacing:.3px;z-index:7;touch-action:none;box-shadow:0 4px 16px rgba(0,0,0,.35);opacity:0;transform:scale(.6);pointer-events:none;transition:opacity .12s,transform .12s}
 #bB.show{opacity:1;transform:scale(1);pointer-events:auto}#bB.on{filter:brightness(1.25)}
 .kb #bB{display:none}
@@ -178,7 +178,7 @@ body.noCtl #ctl,body.noCtl #joyHint,body.noCtl #btns small,body.noCtl #bB small{
 input[type=range]{width:100%;height:32px;accent-color:#ff6a2a}
 button:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
 #rot{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(8px,env(safe-area-inset-top)) + 92px);z-index:8;background:rgba(16,32,43,.8);color:#fff;text-align:center;font:600 13px Barlow,sans-serif;padding:5px 12px;border-radius:99px;display:none;pointer-events:none;width:max-content;max-width:90vw}
-@media(max-width:600px){.hud{justify-content:flex-start;padding-right:64px}.board{flex:1}.tm{font-size:12px;padding:5px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}.mid span:last-child{display:none}.mid{padding:0 6px}.sc{font-size:24px;min-width:40px;padding:0 8px}#bT{width:80px;height:80px}#bS,#bP{width:58px;height:58px}#feed{display:none}}
+@media(max-width:600px){.hud{justify-content:flex-start;padding-right:64px}.board{flex:1}.tm{font-size:12px;padding:5px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}.mid span:last-child{display:none}.mid{padding:0 6px}.sc{font-size:24px;min-width:40px;padding:0 8px}#bT{width:92px;height:92px}#bS,#bP{width:64px;height:64px}#feed{display:none}}
 
 /* ===== MISSÃO 07A: MOBILE ===== */
 #rotGate{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#10202b;color:#fff;text-align:center;padding:24px;font-family:Barlow,sans-serif}
@@ -202,8 +202,8 @@ body:has(.ov.show) :is(#shkHud,.hud,.pill,#feed,#toast,#btns,#joyHint,#ctl,#menu
  #feed{top:calc(max(4px,env(safe-area-inset-top)) + 4px);left:max(8px,env(safe-area-inset-left))}#feed div{font-size:11px;padding:2px 7px}#feed div:nth-child(n+3){display:none}
  #menuBtn{width:36px;height:36px;font-size:15px;right:max(8px,env(safe-area-inset-right));top:max(4px,env(safe-area-inset-top))}
  #btns{gap:16px;right:max(12px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom))} /* v55: botões maiores e mais afastados (pedido do Luiz) */
- #bT{width:84px;height:84px;font-size:18px}#bS,#bP{width:64px;height:64px;font-size:14px}
- #bB{width:62px;height:62px;font-size:12px;right:max(104px,calc(env(safe-area-inset-right) + 104px));bottom:max(166px,calc(env(safe-area-inset-bottom) + 166px))}
+ #bT{width:97px;height:97px;font-size:20px}#bS,#bP{width:70px;height:70px;font-size:15px} /* v112: toque +15%, shark e pingo +10% (pedido do Luiz) */
+ #bB{width:62px;height:62px;font-size:12px;right:max(104px,calc(env(safe-area-inset-right) + 104px));bottom:max(178px,calc(env(safe-area-inset-bottom) + 178px))}
  body.capDone #btns small,body.capDone #bB small,body.capDone #joyHint{display:none}
  #btns small,#bB small{font-size:8.5px}
  #joyHint{font-size:10.5px;padding:2px 7px;left:max(8px,env(safe-area-inset-left))}
@@ -391,7 +391,7 @@ html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-r
  .tm{font-size:17px}.sc{font-size:34px}.mid{font-size:13px}.pill{font-size:14px;top:calc(max(8px,env(safe-area-inset-top)) + 72px)}
  #feed div{font-size:14px}#ctl{font-size:14px}#joyHint{font-size:13px}
  #toast span{font-size:clamp(18px,2vw,26px)}
- #mtoast{zoom:1.2}.sheet{zoom:1.2}#serveUI{font-size:15px}#nextBall{font-size:18px}#dhInstr,#dhHint{font-size:18px}.dh-top b{font-size:20px}.dh-top span{font-size:17px}#shkHud .hd span{font-size:20px}#bT{font-size:21px}#bS,#bP{font-size:15px}#btns small,#bB small{font-size:11px}#labPanel{zoom:1.15}#ctlCtx{font-size:16px}
+ #mtoast{zoom:1.2}.sheet{zoom:1.2}#serveUI{font-size:15px}#nextBall{font-size:18px}#dhInstr,#dhHint{font-size:18px}.dh-top b{font-size:20px}.dh-top span{font-size:17px}#shkHud .hd span{font-size:20px}#bT{font-size:23px}#bS,#bP{font-size:16px}#btns small,#bB small{font-size:11px}#labPanel{zoom:1.15}#ctlCtx{font-size:16px}
  #indTag{font-size:19px}.ind[data-s=agora] #indTag{font-size:21px}#indSub,#indPart{font-size:16px}.indP div{font-size:15px}.indFb{font-size:20px}
 }
 @media (pointer:fine) and (min-width:900px) and (max-height:560px){.ov{zoom:1.1}}
@@ -714,7 +714,7 @@ body.tabsOn #elDet:not(:empty){position:fixed;left:50%;transform:translateX(-50%
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v111</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v112</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>

@@ -50,6 +50,11 @@ body.noShark #bS,body.noShark #shkHud{display:none!important}
 @keyframes tPulse{50%{box-shadow:0 0 0 9999px rgba(4,14,22,.68),0 0 30px rgba(255,255,255,.95)}}
 #tourOv .tBub{position:fixed;background:#fffaf0;color:#10202b;border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.45);cursor:default}#tourOv .tWho{display:flex;align-items:center;gap:8px;margin-bottom:4px}#tourOv .tAv{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#ff6a2a,#ffd23f);color:#fff;display:grid;place-items:center;font:800 16px 'Barlow Condensed',sans-serif}#tourOv .tWho b{font:800 17px 'Barlow Condensed',sans-serif}#tourOv .tWho em{margin-left:auto;font-style:normal;font-size:12px;opacity:.55}#tourOv p{margin:0 0 10px;font:500 15px/1.35 Barlow,sans-serif}#tourOv .tBts{display:flex;justify-content:flex-end;gap:8px}#tourOv button{border:0;border-radius:10px;font:800 16px 'Barlow Condensed',sans-serif;padding:8px 16px;cursor:pointer;min-height:40px}#tourOv .tGo{background:#ff6a2a;color:#fff}#tourOv .tSk{background:transparent;color:#10202b;opacity:.6}
 #cardOv.show{display:flex;flex-direction:column}#cardOv>#card{margin:auto}/* v93: cartões (avisos) centralizados na tela, no PC e no celular */
+@media (orientation:landscape) and (max-height:520px){ /* v95: celular deitado — falas numa coluna à direita; os dois personagens e o cenário ficam livres à esquerda */
+.cena{height:calc(100dvh - 64px)}
+.cnBox{left:auto!important;right:8px!important;top:auto!important;bottom:8px!important;width:min(44%,380px)!important;max-height:calc(100% - 16px)!important;justify-content:flex-end;overflow-y:auto;background:rgba(10,18,28,.74)!important;padding:8px 10px!important;gap:5px}
+.cnTxt{font-size:14.5px!important;line-height:1.3}.cnEsc{flex-basis:auto!important;flex:0 0 auto!important;min-height:34px!important;font-size:13px!important;padding:6px 9px!important}.cnBts{flex-direction:column}.cnGo{min-height:36px;font-size:15px}.cnTag b{font-size:14px}
+#tourOv .tBub{padding:9px 12px}#tourOv p{font-size:14px;margin:0 0 6px}#tourOv button{min-height:34px;padding:6px 14px}#tourOv .tAv{width:26px;height:26px}}
 #joy{position:fixed;left:0;bottom:0;width:45vw;height:60vh;z-index:4;touch-action:none}
 #joyBase{position:fixed;width:120px;height:120px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(16,32,43,.25);display:none;pointer-events:none;z-index:4}
 #joyKnob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.8)}
@@ -524,7 +529,7 @@ body{font-variant-numeric:tabular-nums}
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v94</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v95</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -11413,7 +11418,17 @@ function carTourPlace(o) { // v90b: posição recalculada a cada quadro (o círc
   if (ring && I) { const w = Math.max(I.width + 40, 100 * zz), h = I.height + 40 * zz, cx = I.left + I.width / 2, top = I.top - 8 * zz; Object.assign(ring.style, { left: `${cx - w / 2}px`, top: `${top}px`, width: `${w}px`, height: `${h}px` }); } // ícone + nome, centrado no ícone
   const below = !r || r.top + r.height / 2 < innerHeight * 0.55, s2 = r ? r.height / 2 + pad : 0, cy2 = r ? r.top + r.height / 2 : 0;
   bub.style.width = `${W}px`; bub.style.left = `${r ? Math.max(12, Math.min(innerWidth - W - 12, r.left + r.width / 2 - W / 2)) : (innerWidth - W) / 2}px`;
-  if (!r) { bub.style.top = `${Math.round(innerHeight * 0.3)}px`; bub.style.bottom = ''; } else if (below) { bub.style.top = `${Math.round(cy2 + s2 + 12)}px`; bub.style.bottom = ''; } else { bub.style.bottom = `${Math.round(innerHeight - (cy2 - s2) + 12)}px`; bub.style.top = ''; }
+  const H = bub.offsetHeight || 150, M = 8;
+  if (!r) { bub.style.top = `${Math.max(M, Math.round((innerHeight - H) / 2))}px`; bub.style.bottom = ''; return; }
+  const top = cy2 - s2, bot = cy2 + s2, cabeBaixo = bot + 12 + H <= innerHeight - M, cabeCima = top - 12 - H >= M;
+  if ((below && cabeBaixo) || (!cabeCima && cabeBaixo)) { bub.style.top = `${Math.round(bot + 12)}px`; bub.style.bottom = ''; }
+  else if (cabeCima) { bub.style.top = `${Math.round(top - 12 - H)}px`; bub.style.bottom = ''; }
+  else { // v95: celular deitado — não cabe nem em cima nem embaixo: balão ao lado do app, inteiro na tela
+    const rr = r.left + r.width, W2 = Math.min(W, Math.max(r.left - 24, innerWidth - rr - 24)); bub.style.width = `${W2}px`;
+    const H2 = bub.offsetHeight || H, esq = r.left - 24 >= innerWidth - rr - 24;
+    bub.style.left = `${Math.round(esq ? r.left - 12 - W2 : rr + 12)}px`;
+    bub.style.top = `${Math.round(Math.max(M, Math.min(innerHeight - H2 - M, cy2 - H2 / 2)))}px`; bub.style.bottom = '';
+  }
 }
 window.FTV.tour = () => ({ i: tourI, visto: !!PROFILE.prefs.carTour, start: carTourStart });
 function carPhone() {
@@ -11902,7 +11917,9 @@ function cnTam() { // ajusta ao tamanho real da tela (também se a tela girar ou
   const cv = CN_PV.cv, w = cv.clientWidth || 600, h = cv.clientHeight || 300; if (w === CN_PV.w && h === CN_PV.h) return; CN_PV.w = w; CN_PV.h = h;
   const cam = CN_PV.cam; CN_PV.ren.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); CN_PV.ren.setSize(w, h, false); cam.aspect = w / h;
   const asp = w / h, dist = asp >= 1.7 ? 3.35 : 3.35 * 1.7 / Math.max(0.6, asp); // enquadramento: os dois inteiros, da cintura para cima
-  cam.position.set(0, 1.5, dist); cam.lookAt(0, 1.33, 0); // cabeças com folga em cima; a caixa de texto cobre só as pernas
+  const lado = matchMedia('(orientation:landscape) and (max-height:520px)').matches; // v95: celular deitado → falas na direita, personagens à esquerda e de corpo quase inteiro
+  if (lado) { const dx = 0.95; cam.position.set(dx, 1.25, dist * 1.12); cam.lookAt(dx, 1.12, 0); }
+  else { cam.position.set(0, 1.5, dist); cam.lookAt(0, 1.33, 0); } // cabeças com folga em cima; a caixa de texto cobre só as pernas
   cam.updateProjectionMatrix();
 }
 function cnLoop(now) {

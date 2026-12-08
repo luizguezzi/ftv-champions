@@ -400,6 +400,29 @@ body{font-variant-numeric:tabular-nums}
 .ov{text-shadow:0 1px 2px rgba(0,0,0,.28)}
 .note{font-size:13px;opacity:.85}.cNote{font-size:14px;opacity:.9}
 .cRank th{font:800 13px Barlow,sans-serif;letter-spacing:.06em;text-transform:uppercase;opacity:.8}.cRank td{font:600 16px Barlow,sans-serif;padding-top:7px;padding-bottom:7px}.cRank td.n{font:800 19px 'Barlow Condensed',Barlow,sans-serif}.cRank tr.eu td{color:#ffb46a}
+
+/* v98 — intervalo entre sets */
+#ivBox{position:fixed;inset:0;z-index:9;display:none;pointer-events:none;font-family:'Barlow Condensed',system-ui,sans-serif;color:#fff}
+#ivBox.show{display:block}
+#ivBlack{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .32s}
+#ivBox.dark #ivBlack,#ivBox.fadeOut #ivBlack{opacity:1}
+#ivSet{position:absolute;left:50%;top:14%;transform:translateX(-50%) scale(.85);opacity:0;text-align:center;background:linear-gradient(180deg,rgba(8,28,56,.92),rgba(14,58,107,.92));border:2px solid #ffd23f;border-radius:18px;padding:10px 34px 12px;box-shadow:0 10px 30px rgba(0,0,0,.45);transition:opacity .35s,transform .35s}
+#ivBox.ph0 #ivSet{opacity:1;transform:translateX(-50%) scale(1)}
+.ivK{font:italic 800 20px 'Barlow Condensed',sans-serif;letter-spacing:2px;color:#ffd23f}
+.ivP{font:italic 900 64px/1 'Barlow Condensed',sans-serif;display:flex;gap:14px;justify-content:center;align-items:center}.ivP i{font-size:34px;opacity:.7}.ivP .w{color:#ffd23f}
+.ivR{font-size:17px;opacity:.92}
+#ivBanco{position:absolute;inset:0;opacity:0;transition:opacity .4s}
+#ivBox.ph2 #ivBanco{opacity:1}
+#ivFala{position:absolute;left:3%;top:5%;max-width:min(46%,430px);background:#fff;color:#14233a;border-radius:16px;padding:10px 14px;font:600 18px/1.25 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#ivFala b{display:block;font:italic 800 15px 'Barlow Condensed',sans-serif;color:#0f62b5;letter-spacing:.5px;text-transform:uppercase;margin-bottom:2px}
+#ivFala:after{content:'';position:absolute;right:26px;bottom:-12px;border:12px solid transparent;border-top-color:#fff;border-bottom:0}
+#ivStats{position:absolute;right:3%;top:5%;background:rgba(8,28,56,.88);border:1px solid rgba(255,210,63,.6);border-radius:14px;padding:8px 12px}
+#ivStats table{border-collapse:collapse;font:600 16px system-ui,sans-serif}#ivStats td{padding:2px 8px;text-align:center}#ivStats td:first-child{text-align:left;opacity:.9}
+#ivStats tr.h td{font:italic 800 15px 'Barlow Condensed',sans-serif;color:#ffd23f}
+#ivGo{position:absolute;right:3%;bottom:6%;pointer-events:auto;font:italic 800 22px 'Barlow Condensed',sans-serif;color:#14233a;background:#ffd23f;border:0;border-radius:14px;padding:10px 22px;box-shadow:0 6px 16px rgba(0,0,0,.35);cursor:pointer}
+#ivBox:not(.ph2) #ivGo{pointer-events:none}
+body.ivOn .hud,body.ivOn .pill,body.ivOn #feed,body.ivOn #btns,body.ivOn #menuBtn,body.ivOn #ctl,body.ivOn #joyHint,body.ivOn #joyBase,body.ivOn #joy,body.ivOn #bB,body.ivOn #shkHud,body.ivOn #serveUI,body.ivOn #ballArrow,body.ivOn #toast{display:none!important}
+@media (max-height:520px){#ivFala{font-size:15px;max-width:48%;padding:8px 11px}#ivStats table{font-size:13px}#ivStats{padding:6px 8px}.ivP{font-size:52px}#ivGo{font-size:19px;padding:8px 18px}}
 </style>
 </head>
 <body>
@@ -422,7 +445,7 @@ body{font-variant-numeric:tabular-nums}
 <div id="fade" style="position:fixed;inset:0;background:#10202b;opacity:0;pointer-events:none;z-index:9"></div>
 <div id="rotGate"><div class="ph"></div><b>Gire o aparelho</b><span>O jogo funciona com o celular deitado.<br>A partida fica pausada até você girar.</span></div>
 <div id="ballArrow"></div>
-<div id="cdown" aria-live="assertive"></div>
+<div id="ivBox"><div id="ivSet"></div><div id="ivBanco"><div id="ivFala"></div><div id="ivStats"></div><button id="ivGo">Continuar ▶</button></div><div id="ivBlack"></div></div><div id="cdown" aria-live="assertive"></div>
 <div id="labPanel"><div class="lh"><b>Laboratório</b><span id="labWin"></span><button id="labMin" aria-label="Recolher">▾</button><button id="labExit">Sair</button></div>
 <div class="lb">
  <div class="lr"><label>Fundamento</label><div class="lseg" id="labF"></div></div>
@@ -529,7 +552,7 @@ body{font-variant-numeric:tabular-nums}
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v97</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v98</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -2166,7 +2189,7 @@ const SIM = (() => {
         g.waitT = 0;
         const ev = g.pending;
         if (ev.matchEnd) { g.state = 'end'; emit(g, { type: 'end', winner: ev.winner, sets: [...g.rules.sets] }); return; }
-        if (ev.sideChange) { g.teams.forEach(t => (t.side *= -1)); emit(g, { type: 'msg', text: 'Troca de lado' }); }
+        if (ev.sideChange || ev.setEnd) { g.teams.forEach(t => (t.side *= -1)); emit(g, { type: 'msg', text: 'Troca de lado' }); } // v98: troca de lado também entre os sets
         if (ev.setEnd) emit(g, { type: 'msg', text: `Fim do set ${ev.setScore.join(' × ')}` });
         setupServe(g);
       }
@@ -9258,7 +9281,7 @@ function startGame(ov) { // ov (Circuito): { ids, cat, sets, circ }
   CROWD.fama(G.circ && G.circ.car && PROFILE.car ? CAR.famaFator(PROFILE.car) : 1); // carreira: arquibancada mais cheia com a fama
   { const E = G.circ && CIRC.ETAPAS[G.circ.e]; AMB.set(E ? E.hora : 'tarde'); BAN.draw(E ? (E.dobro ? `${E.nome} · ${E.praia}` : E.nome) : null); } // C5: horário e faixas da etapa
   matchCounted = false; lastMatchResult = null; matchTotalPts = 0; mpKey = ''; DIVE_BIRD.reset(); refAnim.whistleT = 0; refAnim.prevState = '';
-  human = G.players[0]; sharkBtnSync();
+  human = G.players[0]; sharkBtnSync(); IV.on = false; IV.done = -1; IV.fim = 0; ivReset(); $('ivBox').className = ''; document.body.classList.remove('ivOn');
   MT = newTracker();
   const nm = (a, b) => innerWidth < 600 ? `${a.nome[0]}. / ${b.nome[0]}.` : `${a.nome.split(' ')[0]} / ${b.nome.split(' ')[0]}`;
   $('nA').textContent = nm(G.players[0], G.players[1]); $('nB').textContent = nm(G.players[2], G.players[3]);
@@ -9282,6 +9305,137 @@ function startCountdown() {
   if (G && !session) { for (let i = 0; i < 600 && G.state === 'preServe'; i++) S.step(G); for (const p of G.players) { p._px = p.x; p._pz = p.z; } }
 }
 const CD_T = 3.4;
+/* v98 — INTERVALO ENTRE SETS: zoom + placar do set, a dupla sentada no banco conversando (fala do parceiro a partir
+   dos números reais do set), estatística rápida e troca de lado. A física fica parada durante o intervalo. */
+const IV = { on: false, t: 0, done: -1, st: null, last: null, ph: 0, cam0: null, sum: null, fim: 0 };
+function ivZ() { return { pts: 0, atkPts: 0, erros: 0, ataques: 0, defesas: 0, sharks: 0, tipo: {}, humPts: 0, humAtk: 0 }; }
+function ivReset() { IV.st = [ivZ(), ivZ()]; IV.last = null; }
+function ivStat(e) {
+  if (!G || !IV.st || IV.on) return;
+  if (e.type === 'attack') { const s = IV.st[e.team]; if (!s) return; s.ataques++; if (e.atk === 'shark') s.sharks++; if (human && e.who === human.nome) s.humAtk++; IV.last = e; }
+  else if (e.type === 'touch' && e.def && IV.st[e.team]) IV.st[e.team].defesas++;
+  else if (e.type === 'point' && e.winner != null && IV.st[e.winner]) {
+    const w = e.winner, s = IV.st[w], la = IV.last; s.pts++;
+    if (la && la.team === w && /chão/.test(e.reason || '')) { s.atkPts++; const k = la.atk === 'shark' ? 'shark' : la.atk === 'pingo' ? 'pingo' : 'porrada'; s.tipo[k] = (s.tipo[k] || 0) + 1; if (human && la.who === human.nome) s.humPts++; }
+    else if (!/^Ponto/.test(e.reason || '')) IV.st[1 - w].erros++;
+    IV.last = null;
+  }
+}
+function ivFala(sum) { // o parceiro comenta o set com base no que aconteceu de verdade
+  const me = sum.st[human.team], op = sum.st[1 - human.team], ganhou = sum.ganhou, fp = (k) => op.tipo[k] || 0, mp = (k) => me.tipo[k] || 0;
+  const abre = ganhou ? (sum.apertado ? `Ufa! Set nosso, ${sum.placar}. Foi no detalhe.` : `Boa! Set nosso, ${sum.placar}.`) : (sum.apertado ? `Perdemos por pouco, ${sum.placar}. Dá pra virar.` : `Perdemos esse, ${sum.placar}. Respira que dá pra virar.`);
+  let dica;
+  if (fp('pingo') >= 2 && fp('pingo') >= fp('shark')) dica = `Eles fizeram ${fp('pingo')} pontos de pingo. Fica mais perto da rede quando eles ameaçarem.`;
+  else if (fp('shark') >= 2) dica = `O shark deles entrou ${fp('shark')} vezes. Atenção na marcação e defende mais pra trás.`;
+  else if (me.erros >= 4 && me.erros >= op.erros) dica = `A gente errou ${me.erros} bolas. Menos pressa: bola segura no levantamento.`;
+  else if (me.humPts >= 3) dica = `Teu ataque tá encaixando: ${me.humPts} pontos teus. Segue assim!`;
+  else if (mp('shark') >= 2) dica = 'O shark tá entrando. Continua!';
+  else if (mp('pingo') >= 2) dica = 'O pingo tá funcionando, eles ficam lá atrás.';
+  else if (op.defesas >= 5) dica = `Eles defenderam ${op.defesas} bolas. Varia: pingo e porrada.`;
+  else if (op.erros >= 4) dica = `Eles erraram ${op.erros}. Bola em jogo que o erro vem deles.`;
+  else dica = ganhou ? 'Não relaxa: mesmo ritmo no próximo.' : 'Saque firme e cabeça no lugar. Vamos!';
+  return abre + ' ' + dica;
+}
+function ivStart() {
+  const r = G.rules, ev = G.pending, ht = human.team, sc = ev.setScore, nSet = r.set; // r.set já avançou para o próximo
+  const meu = sc[ht], deles = sc[1 - ht];
+  IV.sum = { st: IV.st, ganhou: ev.winner === ht, placar: `${meu} × ${deles}`, apertado: Math.abs(meu - deles) <= 2, nSet, sets: [r.sets[ht], r.sets[1 - ht]] };
+  const pt = G.players.find(p => p.team === ht && p !== human), pn = (pt ? pt.nome : 'Parceiro').split(' ')[0];
+  IV.on = true; IV.t = 0; IV.ph = 0; IV.done = r.set; IV.fim = 0; IV.cam0 = { p: camera.position.clone(), q: camera.quaternion.clone() };
+  const S_ = IV.sum, me = S_.st[ht], op = S_.st[1 - ht], sh = G.cat && G.cat.shark !== false && (me.sharks + op.sharks > 0);
+  const row = (n, a, b) => `<tr><td>${n}</td><td>${a}</td><td>${b}</td></tr>`;
+  $('ivSet').innerHTML = `<div class="ivK">FIM DO ${nSet}º SET</div><div class="ivP"><span class="${S_.ganhou ? 'w' : ''}">${meu}</span><i>×</i><span class="${S_.ganhou ? '' : 'w'}">${deles}</span></div><div class="ivR">${S_.ganhou ? 'Set da sua dupla' : 'Set dos adversários'} · Sets ${S_.sets[0]} × ${S_.sets[1]}</div>`;
+  $('ivStats').innerHTML = `<table><tr class="h"><td></td><td>Vocês</td><td>Eles</td></tr>${row('Pontos de ataque', me.atkPts, op.atkPts)}${row('Erros', me.erros, op.erros)}${row('Defesas', me.defesas, op.defesas)}${sh ? row('Sharks', me.sharks, op.sharks) : ''}${row('Seus pontos', me.humPts, '—')}</table>`;
+  $('ivFala').innerHTML = `<b>${esc(pn)}</b>${esc(ivFala(S_))}`;
+  $('ivBox').className = 'show ph0'; document.body.classList.add('ivOn');
+}
+function ivEnd() { if (!IV.on || IV.fim) return; IV.fim = 1; IV.ft = 0; $('ivBox').classList.add('fadeOut'); }
+function ivFrame(dt) {
+  if (!G) return false;
+  if (!IV.on) {
+    if (G.state === 'point' && G.pending && G.pending.setEnd && !G.pending.matchEnd && !G.demo && !G.training && !session && !LAB.on && human && human.human
+        && (G.pointT || 0) >= 1.9 && IV.done !== G.rules.set && IV.st) ivStart();
+    else return false;
+  }
+  IV.t += dt;
+  const box = $('ivBox');
+  if (IV.ph === 0 && IV.t >= 2.3) { IV.ph = 1; box.classList.add('dark'); }
+  if (IV.ph === 1 && IV.t >= 2.65) { IV.ph = 2; box.className = 'show ph2'; } // bastidor escuro: a dupla já está no banco
+  if (IV.ph === 2 && IV.t >= 16) ivEnd();
+  if (IV.fim) {
+    IV.ft += dt;
+    if (IV.fim === 1 && IV.ft >= 0.35) { IV.fim = 2; G.timer = 0; G.walkSet = false; G.waitT = 0; S.step(G); for (const p of G.players) { p._px = p.x; p._pz = p.z; } camState = CAM.create(); box.className = 'show dark'; } // troca de lado + lugares do saque, ainda no escuro
+    if (IV.fim === 2 && IV.ft >= 0.8) { IV.on = false; IV.fim = 0; box.className = ''; document.body.classList.remove('ivOn'); ivReset(); last = performance.now(); acc = 0; return false; }
+  }
+  return true;
+}
+const IV_BANCO = { x: 7.8, z: 7.35 }; // v98: duas cadeiras de praia e um guarda-sol, na frente do banco
+let IV_DECO = null;
+function ivStripes(a, b, n) { const c = document.createElement('canvas'); c.width = 128; c.height = 16; const x = c.getContext('2d'); for (let i = 0; i < n; i++) { x.fillStyle = i % 2 ? b : a; x.fillRect(i * 128 / n, 0, 128 / n + 1, 16); } const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; }
+function ivDeco() {
+  if (IV_DECO) return IV_DECO;
+  const g = new THREE.Group(), wood = new THREE.MeshStandardMaterial({ color: 0xb98a55, roughness: 0.75 });
+  const fab = new THREE.MeshStandardMaterial({ map: ivStripes('#1f6fd1', '#f4f1e8', 6), roughness: 0.85, side: THREE.DoubleSide });
+  const ch = (x, a) => { // cadeira de praia: assento baixo de lona e encosto reclinado (frente = +z local)
+    const c = new THREE.Group(); c.position.set(x, 0, IV_BANCO.z); c.rotation.y = Math.PI + a; c.userData.a = a;
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.03, 0.5), fab); seat.position.set(0, 0.25, 0.1); seat.rotation.x = 0.08;
+    const back = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.66, 0.03), fab); back.position.set(0, 0.55, -0.27); back.rotation.x = -0.42;
+    c.add(seat, back);
+    for (const sx of [-1, 1]) {
+      const leg1 = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.035, 0.72), wood); leg1.position.set(sx * 0.28, 0.2, 0.02); leg1.rotation.x = 0.55; // X lateral da armação
+      const leg2 = leg1.clone(); leg2.rotation.x = -0.55;
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, 0.5), wood); rail.position.set(sx * 0.28, 0.26, 0.1);
+      const bk = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.72, 0.035), wood); bk.position.set(sx * 0.28, 0.55, -0.28); bk.rotation.x = -0.42;
+      c.add(leg1, leg2, rail, bk);
+    }
+    g.add(c); return c;
+  };
+  g.userData.cad = [ch(IV_BANCO.x - 0.62, -0.85), ch(IV_BANCO.x + 0.62, 0.85)];
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 2.45, 8), new THREE.MeshStandardMaterial({ color: 0xeeeeee, roughness: 0.4, metalness: 0.4 }));
+  pole.position.set(IV_BANCO.x, 1.22, IV_BANCO.z + 0.55); pole.rotation.x = -0.08;
+  const can = new THREE.Mesh(new THREE.ConeGeometry(1.55, 0.5, 16, 1, true), new THREE.MeshStandardMaterial({ map: ivStripes('#ffd23f', '#e8452c', 16), roughness: 0.8, side: THREE.DoubleSide }));
+  can.position.set(IV_BANCO.x, 2.48, IV_BANCO.z + 0.45); can.rotation.x = -0.12;
+  const tip = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), wood); tip.position.set(IV_BANCO.x, 2.76, IV_BANCO.z + 0.42);
+  g.add(pole, can, tip); g.visible = false; scene.add(g); IV_DECO = g; return g;
+}
+function ivPose(dt) { // atletas: sentados nas cadeiras de praia (fase 2) ou parados na quadra (fase 0)
+  const ht = human.team, D = ivDeco(), on = IV.ph >= 2 && IV.fim !== 2; D.visible = on;
+  G.players.forEach((p, i) => {
+    const m = models[i];
+    if (!on) { poseAthlete(m, p, 0, G, null); return; }
+    if (p.team !== ht) { m.root.position.set(p.x, 0, p.z); return; }
+    const eu = p === human, cad = D.userData.cad[eu ? 0 : 1], t = IV.t;
+    m.root.position.set(cad.position.x, 0, cad.position.z); m.root.rotation.y = cad.rotation.y;
+    // quadril a ~0,36 m do chão (assento baixo); coxas subindo para o joelho, canelas descendo até a areia
+    m.body.rotation.set(0, 0, 0); m.body.position.set(0, -0.63, 0.02); m.pelvis.rotation.set(0, 0, 0);
+    m.lh.rotation.set(-2.0, 0, 0.16); m.rh.rotation.set(-2.0, 0, -0.16); m.lk.rotation.x = 1.72; m.rk.rotation.x = 1.72; m.lf.rotation.set(-0.25, 0, 0); m.rf.rotation.set(-0.25, 0, 0);
+    m.torso.rotation.set(-0.28, 0, 0); // encostado no encosto reclinado
+    // conversa: os dois se olham e se revezam — quem fala gesticula e mexe a cabeça, quem escuta concorda e às vezes responde com a mão
+    const yaw = eu ? -0.38 : 0.38, fala = (Math.floor((t + (eu ? 0 : 2.6)) / 2.6) % 2) === 0, ph = t * (eu ? 3.2 : 3.6), g1 = Math.sin(ph), g2 = Math.sin(ph * 0.71 + 1.3), g3 = Math.sin(ph * 0.43 + 2.1);
+    if (fala) {
+      m.head.rotation.set(0.18 + 0.08 * g2, yaw + 0.12 * g1, 0.07 * g3);
+      m.torso.rotation.set(-0.16 + 0.05 * g3, yaw * 0.35, 0); // inclina para frente ao falar
+      m.ra.rotation.set(-0.95 - 0.4 * Math.max(0, g1), 0.2 * g3, -0.25 - 0.15 * g2); m.re.rotation.set(-1.1 - 0.35 * Math.max(0, g2), 0, 0);
+      m.la.rotation.set(-0.8 - 0.35 * Math.max(0, -g1), -0.2 * g3, 0.25 + 0.15 * g1); m.le.rotation.set(-1.05 - 0.3 * Math.max(0, -g2), 0, 0);
+    } else {
+      const nod = Math.max(0, Math.sin(t * 2.6)), mao = Math.max(0, Math.sin(t * 0.9 + (eu ? 0 : 1.5)));
+      m.head.rotation.set(0.26 + 0.12 * nod, yaw + 0.05 * g3, 0.05 * g3);
+      m.ra.rotation.set(-0.3 - 0.55 * mao, 0, -0.14); m.re.rotation.set(-0.65 - 0.6 * mao, 0, 0); m.la.rotation.set(-0.3, 0, 0.14); m.le.rotation.set(-0.65, 0, 0); // mão nas coxas; às vezes ergue a direita
+    }
+  });
+}
+function ivCamera() {
+  if (!IV.on) return;
+  if (IV.ph === 0) { // zoom lento na quadra enquanto o placar do set aparece
+    const u0 = Math.min(1, IV.t / 2.3), u = u0 * u0 * (3 - 2 * u0), P0 = IV.cam0.p, sd = S.side(G, human.team);
+    const look = new THREE.Vector3(0, 1.0, 0), tgt = new THREE.Vector3(sd * 6.5, 2.6, 5.2);
+    camera.position.lerpVectors(P0, tgt, u * 0.55); camera.lookAt(look); return;
+  }
+  if (IV.fim === 2) return;
+  if (window.__IVCAM) { const c = window.__IVCAM; camera.position.set(c[0], c[1], c[2]); camera.lookAt(c[3], c[4], c[5]); return; } // teste: câmera livre
+  const t = IV.t - 2.65, dr = Math.min(1, t / 12); // banco: câmera de TV se aproximando devagar
+  camera.position.set(IV_BANCO.x - 0.3 + 0.2 * dr, 1.3 - 0.08 * dr, IV_BANCO.z - 3.0 + 0.5 * dr); camera.lookAt(IV_BANCO.x, 0.78, IV_BANCO.z + 0.1);
+}
 function introCamera() { // v22: varredura da câmera durante o 3-2-1: começa alta e de lado, mostrando as duas duplas, e termina na câmera de jogo
   if (CD.t <= 0 || !G) return;
   const u0 = Math.min(1, Math.max(0, (CD_T - CD.t) / (CD_T - 0.4))), u = u0 * u0 * (3 - 2 * u0);
@@ -9436,6 +9590,7 @@ function carEnd(venceu, wo) {
 function circWO() { if (!G || !G.circ || G.state === 'end') return; const car = G.circ.car; circEnd(false, true); exitToMenu(car ? 'secCar' : 'secCirc'); }
 let paused = false;
 function tryLandscape() { try { if (IS_TOUCH0 && screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (_) {} } // onde o navegador permite (Android); no iPhone vale a tela de girar
+$('ivGo').onclick = () => ivEnd(); // v98
 $('go').onclick = () => { tryLandscape(); paused = false; startGame(); };
 $('again').onclick = () => { paused = false; if (G && G.circ) { $('endOv').classList.remove('show'); exitToMenu(G.circ.car ? 'secCar' : 'secCirc'); } else startGame(); };
 $('toMenu').onclick = () => { $('endOv').classList.remove('show'); exitToMenu(); };
@@ -10500,7 +10655,8 @@ function frame(now) {
   if (document.querySelector('.ov.show')) { if (ovFrame++ % 15) return; } else ovFrame = 0;
   gfxAdapt(dt);
   const cdBlock = !paused && !$('menu').classList.contains('show') && countdownFrame(dt);
-  if (G && !paused && !cdBlock && !$('menu').classList.contains('show')) {
+  const ivBlock = !paused && !cdBlock && !$('menu').classList.contains('show') && ivFrame(dt); // v98: intervalo entre sets
+  if (G && !paused && !cdBlock && !ivBlock && !$('menu').classList.contains('show')) {
     readInput();
     const sdt = dt * SLOW.scale(dt); // Etapa 7: câmera lenta nos lances bonitos (a física é a mesma, só passa mais devagar)
     acc += sdt;
@@ -10512,7 +10668,7 @@ function frame(now) {
       for (const e of G.events) evq.push(e); G.events.length = 0;
     }
     pfE('sim'); pfS('ui'); if (PROF && evq.length) PROF.cur.ev = evq.map(e => e.type).join(',');
-    pfS('ind'); for (const e of evq) indicatorEvent(e); pfE('ind');
+    pfS('ind'); for (const e of evq) { indicatorEvent(e); ivStat(e); } pfE('ind');
     const animEv = {}; for (const e of evq) if (e.who && (e.type === 'touch' || e.type === 'attack')) animEv[e.who + (e.type === 'attack' ? '#atk' : '')] = e;
     pfS('hev'); handleEvents(); pfE('hev'); pfS('hud'); updHUD(); updServeUI(); pfE('hud'); pfE('ui'); pfS('markers'); updateMarkers(dt); pfE('markers');
     if (session) drillFrame(dt);
@@ -10578,8 +10734,9 @@ function frame(now) {
   if (toastT > 0) { toastT -= dt; if (toastT <= 0) toastEl.style.opacity = 0; }
   if (LAB.on) labFrame(dt);
   if (G && cdBlock) { G.players.forEach((p, i) => poseAthlete(models[i], p, dt, G, null)); ballMesh.position.set(G.ball.x, G.ball.y, G.ball.z); }
+  if (G && ivBlock) { ivPose(dt); ballMesh.visible = IV.ph < 2; for (const bl of blobs) if (bl) bl.visible = IV.ph < 2; }
   ENV.t += dt; for (const f of ENV.mats) f(ENV.t); SANDP.update(dt * (SLOW.t > 0 ? SLOW.k : 1)); DIVE_BIRD.update(dt); // mar, vento nas palmeiras, areia levantando e gaivota dando rasante!
-  pfS('cam'); updateCamera(dt); if (SLOW.shake > 0) { SLOW.shake -= dt; const a_ = SLOW.shake * 0.12; camera.position.x += (Math.random() - 0.5) * a_; camera.position.y += (Math.random() - 0.5) * a_; } /* tremidinha no impacto do shark */ if (cdBlock) introCamera(); labCamera();
+  pfS('cam'); updateCamera(dt); if (SLOW.shake > 0) { SLOW.shake -= dt; const a_ = SLOW.shake * 0.12; camera.position.x += (Math.random() - 0.5) * a_; camera.position.y += (Math.random() - 0.5) * a_; } /* tremidinha no impacto do shark */ if (cdBlock) introCamera(); if (ivBlock) ivCamera(); labCamera();
   if (!LAB.on) updBallArrow(); pfE('cam');
   if (sand.material === sandMatLeve) sandLeveSync();
   pfS('render'); renderer.render(scene, camera); if (DIAG.on && DIAG.k > 1) for (let i = 1; i < DIAG.k; i++) renderer.render(scene, camera); pfE('render');

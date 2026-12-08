@@ -562,6 +562,15 @@ body.tabsOn #elDet:not(:empty){position:fixed;left:50%;transform:translateX(-50%
 .step.tstep .go1{color:#ffd23f;font-size:18px}
 .step.tstep.opc{opacity:.75}
 #secTut #tutGo{width:100%}#secTut #tutReset{width:100%;margin-top:6px}
+
+/* v107 — estatística no fim de toda partida */
+.endSt{margin:12px auto 6px;max-width:440px;background:rgba(8,28,56,.7);border:1px solid rgba(255,210,63,.45);border-radius:14px;padding:8px 12px}
+.endSt table{width:100%;border-collapse:collapse;font:600 15px system-ui,sans-serif}.endSt td{padding:3px 6px;text-align:center}.endSt td:first-child{text-align:left;opacity:.9}
+.endSt tr.h td{font:italic 800 15px 'Barlow Condensed',sans-serif;color:#ffd23f}.endSt small{opacity:.6;font-size:12px}
+.endSt tr+tr td{border-top:1px solid rgba(255,255,255,.07)}
+.endMe{margin:6px 0 0;font-size:14px;opacity:.9}.endMe b{color:#ffd23f}
+@media (orientation:landscape) and (max-height:520px){#endOv .wrap{padding-top:10px!important;display:grid;grid-template-columns:1fr 1fr;column-gap:16px;align-items:start;max-width:820px}#endOv #endStats{grid-column:2;grid-row:1/6}#endOv .endSt{margin:0}#endOv h1{font-size:30px;margin:6px 0 0}.endSt table{font-size:13px}.endSt td{padding:2px 5px}}
+@media (orientation:landscape) and (max-height:520px){#endOv #again,#endOv #toMenu{display:inline-block;width:calc(50% - 6px);margin:8px 0 0;font-size:20px;min-height:48px}#endOv #endS{font-size:15px}}
 </style>
 </head>
 <body>
@@ -691,7 +700,7 @@ body.tabsOn #elDet:not(:empty){position:fixed;left:50%;transform:translateX(-50%
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v106</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v107</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -819,8 +828,8 @@ body.tabsOn #elDet:not(:empty){position:fixed;left:50%;transform:translateX(-50%
 <div id="ind" class="ind" style="display:none"><div id="indTag">SUA BOLA</div><div id="indSub"></div><div id="indPart"></div><i class="arr">▼</i></div>
 <div id="indP" class="ind indP" style="display:none"><div>PARCEIRO</div><i class="arr">▼</i></div><div id="callEl" class="ind" style="display:none"></div>
 <div id="indFb" class="ind indFb"></div>
-<div class="ov" id="endOv"><div class="wrap" style="text-align:center;padding-top:12vh">
-  <h1 id="endT">Fim de jogo</h1><p class="lead" id="endS" style="margin:8px auto 0"></p><div id="endR"></div>
+<div class="ov" id="endOv"><div class="wrap" style="text-align:center;padding-top:6vh">
+  <h1 id="endT">Fim de jogo</h1><p class="lead" id="endS" style="margin:8px auto 0"></p><div id="endStats"></div><div id="endR"></div>
   <button class="go" id="again">Jogar de novo</button> <button class="go" id="toMenu" style="background:#fff;color:var(--ink)">Menu</button>
 </div></div>
 
@@ -9474,7 +9483,7 @@ function startGame(ov) { // ov (Circuito): { ids, cat, sets, circ }
   CROWD.fama(G.circ && G.circ.car && PROFILE.car ? CAR.famaFator(PROFILE.car) : 1); // carreira: arquibancada mais cheia com a fama
   { const E = G.circ && CIRC.ETAPAS[G.circ.e]; AMB.set(E ? E.hora : 'tarde'); BAN.draw(E ? (E.dobro ? `${E.nome} · ${E.praia}` : E.nome) : null); } // C5: horário e faixas da etapa
   matchCounted = false; lastMatchResult = null; matchTotalPts = 0; mpKey = ''; DIVE_BIRD.reset(); refAnim.whistleT = 0; refAnim.prevState = '';
-  human = G.players[0]; sharkBtnSync(); IV.on = false; IV.done = -1; IV.fim = 0; ivReset(); $('ivBox').className = ''; document.body.classList.remove('ivOn');
+  human = G.players[0]; sharkBtnSync(); IV.on = false; IV.done = -1; IV.fim = 0; ivReset(); JOGO = [ivJZ(), ivJZ()]; jogoLast = null; $('ivBox').className = ''; document.body.classList.remove('ivOn');
   MT = newTracker();
   const nm = (a, b) => innerWidth < 600 ? `${a.nome[0]}. / ${b.nome[0]}.` : `${a.nome.split(' ')[0]} / ${b.nome.split(' ')[0]}`;
   $('nA').textContent = nm(G.players[0], G.players[1]); $('nB').textContent = nm(G.players[2], G.players[3]);
@@ -9503,6 +9512,34 @@ const CD_T = 3.4;
 const IV = { on: false, t: 0, done: -1, st: null, last: null, ph: 0, cam0: null, sum: null, fim: 0 };
 function ivZ() { return { pts: 0, atkPts: 0, erros: 0, ataques: 0, defesas: 0, sharks: 0, tipo: {}, humPts: 0, humAtk: 0 }; }
 function ivReset() { IV.st = [ivZ(), ivZ()]; IV.last = null; }
+/* v107 — estatística da PARTIDA inteira (aparece no fim de todo jogo) */
+const ivJZ = () => ({ pts: 0, atkPts: 0, erros: 0, def: 0, at: { porrada: 0, pingo: 0, shark: 0 }, pt: { porrada: 0, pingo: 0, shark: 0 }, rec: 0, recBoa: 0, lev: 0, levBoa: 0, humPts: 0, humAtk: 0, humErr: 0 });
+let JOGO = null, jogoLast = null;
+function jogoStat(e) {
+  if (!JOGO) return;
+  const tp = a => (a === 'shark' ? 'shark' : a === 'pingo' ? 'pingo' : 'porrada');
+  if (e.type === 'attack' && JOGO[e.team]) { const s = JOGO[e.team]; s.at[tp(e.atk)]++; if (human && e.who === human.nome) s.humAtk++; jogoLast = e; }
+  else if (e.type === 'touch' && JOGO[e.team]) { const s = JOGO[e.team];
+    if (e.def) s.def++;
+    if (e.kind === 'recepcao' && !e.def) { s.rec++; if (e.q >= 0.6) s.recBoa++; }
+    if (e.kind === 'levantamento') { s.lev++; if (e.q >= 0.6) s.levBoa++; } }
+  else if (e.type === 'point' && e.winner != null && JOGO[e.winner]) {
+    const w = e.winner, s = JOGO[w], la = jogoLast; s.pts++;
+    if (la && la.team === w && /chão/.test(e.reason || '')) { s.atkPts++; s.pt[tp(la.atk)]++; if (human && la.who === human.nome) s.humPts++; }
+    else if (!/^Ponto/.test(e.reason || '')) { JOGO[1 - w].erros++; }
+    jogoLast = null;
+  }
+}
+function jogoHtml() {
+  if (!JOGO || !human) return ''; const ht = human.team, me = JOGO[ht], op = JOGO[1 - ht];
+  const fr = (a, b) => `${a}<small>/${b}</small>`, pc = (a, b) => (b ? Math.round(100 * a / b) + '%' : '—');
+  const L = [['Pontos', me.pts, op.pts], ['Pontos de ataque', me.atkPts, op.atkPts]];
+  for (const [k, n] of [['porrada', 'Cabeceio / porrada'], ['pingo', 'Pingo'], ['shark', 'Shark']]) if (me.at[k] + op.at[k]) L.push([n, fr(me.pt[k], me.at[k]), fr(op.pt[k], op.at[k])]);
+  try { const bk = t => G.stats.blk.team[t]; const b0 = bk(ht), b1 = bk(1 - ht); if (b0 && b1 && (b0.tent || b1.tent)) L.push(['Bloqueios de shark', fr(b0.sucesso || 0, b0.tent || 0), fr(b1.sucesso || 0, b1.tent || 0)]); } catch (_) {}
+  L.push(['Recepções boas', `${pc(me.recBoa, me.rec)}`, `${pc(op.recBoa, op.rec)}`], ['Levantamentos bons', pc(me.levBoa, me.lev), pc(op.levBoa, op.lev)], ['Defesas', me.def, op.def], ['Erros', me.erros, op.erros]);
+  const mvp = me.humPts || me.humAtk ? `<p class="endMe">Você: <b>${me.humPts}</b> ponto${me.humPts === 1 ? '' : 's'} de ataque em ${me.humAtk} ataque${me.humAtk === 1 ? '' : 's'}</p>` : '';
+  return `<div class="endSt"><table><tr class="h"><td></td><td>Vocês</td><td>Eles</td></tr>${L.map(([n, a, b]) => `<tr><td>${n}</td><td>${a}</td><td>${b}</td></tr>`).join('')}</table>${mvp}</div>`;
+}
 function ivStat(e) {
   if (!G || !IV.st || IV.on) return;
   if (e.type === 'attack') { const s = IV.st[e.team]; if (!s) return; s.ataques++; if (e.atk === 'shark') s.sharks++; if (human && e.who === human.nome) s.humAtk++; IV.last = e; }
@@ -9745,8 +9782,9 @@ function showEnd(w) {
   if (G.circ) circEnd(w === 0);
   $('endT').textContent = w === 0 ? 'Vitória da sua dupla!' : 'Vitória dos adversários';
   $('endS').textContent = `Sets ${G.rules.sets[0]} × ${G.rules.sets[1]}`;
-  const bl = blkLine(G.stats.blk.team[0]); if (bl) $('endS').textContent += ' · Sua dupla — ' + bl;
+  // v107: o bloqueio de shark agora aparece na tabela de estatística (antes era uma linha longa aqui)
   $('endR').innerHTML = rewardsHtml(lastMatchResult);
+  $('endStats').innerHTML = jogoHtml(); // v107: estatística da partida em todo fim de jogo
   const ci = !!G.circ; $('again').textContent = ci ? (G.circ.car ? 'Continuar na Carreira' : 'Continuar no Circuito') : 'Jogar de novo';
   if (ci && circLast) { const L = circLast, T = G.circ.car ? (PROFILE.car && (G.circ.mund ? PROFILE.car.mund : PROFILE.car.temp)) : PROFILE.circ, nx = T && CIRC.proximoJogoMeu(T);
     const na = { 'Quartas de final': 'nas quartas de final', Semifinal: 'na semifinal', Final: 'na final' }[L.rodada] || 'no jogo';
@@ -10935,7 +10973,7 @@ function frame(now) {
       for (const e of G.events) evq.push(e); G.events.length = 0;
     }
     pfE('sim'); pfS('ui'); if (PROF && evq.length) PROF.cur.ev = evq.map(e => e.type).join(',');
-    pfS('ind'); for (const e of evq) { indicatorEvent(e); ivStat(e); } pfE('ind');
+    pfS('ind'); for (const e of evq) { indicatorEvent(e); ivStat(e); jogoStat(e); } pfE('ind');
     const animEv = {}; for (const e of evq) if (e.who && (e.type === 'touch' || e.type === 'attack')) animEv[e.who + (e.type === 'attack' ? '#atk' : '')] = e;
     pfS('hev'); handleEvents(); pfE('hev'); pfS('hud'); updHUD(); updServeUI(); pfE('hud'); pfE('ui'); pfS('markers'); updateMarkers(dt); pfE('markers');
     if (session) drillFrame(dt);

@@ -541,6 +541,27 @@ body.tabsOn #elDet:not(:empty){position:fixed;left:50%;transform:translateX(-50%
 #menu .secFit .opt,#menu .secFit .stc,#menu .secFit tr,#menu .secFit .mbox,#menu .secFit .et{break-inside:avoid}#menu .secFit #stTabs{margin-bottom:8px}
 #menu .secFit .scroll{overflow:visible!important}
 @media (orientation:landscape) and (max-height:520px){body #secPlay .pc img,body #secPlay .pc .av{height:clamp(70px,22vh,100px)!important;margin-top:4px!important}body #secPlay .pbar{margin-bottom:2px}}
+
+/* v106 — Treinos e Tutorial: cartões escuros com ícone colorido por grupo (sem poluir) */
+.trg h3{display:flex;align-items:baseline;gap:8px}.trg h3 i{align-self:center;width:10px;height:10px;border-radius:3px;background:var(--gc);box-shadow:0 0 10px var(--gc)}
+.ex.exN{display:grid!important;grid-template-columns:44px 1fr;grid-template-rows:auto auto auto;column-gap:12px;row-gap:1px;align-items:center;text-align:left;background:linear-gradient(135deg,rgba(255,255,255,.1),rgba(255,255,255,.04))!important;color:#fff!important;border:1px solid rgba(255,255,255,.12)!important;border-left:4px solid var(--gc,#19c2a0)!important;border-radius:14px!important;padding:10px 12px!important;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.ex.exN .ti{grid-row:1/4;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--gc,#19c2a0);color:#0b1e29;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 8px rgba(0,0,0,.25)}
+.ex.exN .ti svg{width:24px;height:24px}
+.ex.exN b{grid-column:2;color:#fff!important;font-size:17px}.ex.exN>span:not(.ti){grid-column:2;color:rgba(255,255,255,.72)!important;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ex.exN em{grid-column:2;color:var(--gc,#19c2a0)!important;font-style:normal;font-weight:700;font-size:12.5px}
+.ex.exN.lock{opacity:.55}.ex.exN.lock .ti{background:rgba(255,255,255,.25);color:#fff}
+.ex.exN:active{transform:scale(.98)}
+.tutProg{background:rgba(255,255,255,.08);border-radius:14px;padding:10px 12px;margin:4px 0 10px;font-size:14px}.tutProg b{color:#ffd23f;font-size:16px}
+.tutProg .tr{display:block;height:8px;border-radius:5px;background:rgba(255,255,255,.15);margin-top:7px;overflow:hidden}.tutProg .tr i{display:block;height:100%;background:linear-gradient(90deg,#19c2a0,#ffd23f);border-radius:5px}
+.step.tstep{display:grid!important;grid-template-columns:40px 1fr auto;align-items:center;gap:12px;text-align:left;background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.1)!important;border-radius:14px!important;padding:8px 12px!important;color:#fff!important;margin-bottom:7px;width:100%}
+.step.tstep .ti{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);color:#fff}.step.tstep .ti svg{width:21px;height:21px}
+.step.tstep .t b{display:block;font-size:16px}.step.tstep .t small{display:block;opacity:.7;font-size:12.5px}
+.step.tstep.ok .ti{background:#19c2a0;color:#0b1e29}.step.tstep.ok .t small{color:#5ef0c8;opacity:1}
+.step.tstep.cur{border-color:#ffd23f!important;background:linear-gradient(135deg,rgba(255,210,63,.22),rgba(255,138,0,.12))!important;box-shadow:0 0 0 1px #ffd23f,0 6px 18px rgba(255,170,0,.25)}
+.step.tstep.cur .ti{background:#ffd23f;color:#14233a}.step.tstep.cur .t small{color:#ffd23f;opacity:1;font-weight:700}
+.step.tstep .go1{color:#ffd23f;font-size:18px}
+.step.tstep.opc{opacity:.75}
+#secTut #tutGo{width:100%}#secTut #tutReset{width:100%;margin-top:6px}
 </style>
 </head>
 <body>
@@ -670,12 +691,12 @@ body.tabsOn #elDet:not(:empty){position:fixed;left:50%;transform:translateX(-50%
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v105</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v106</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
     <h2>Tutorial</h2>
-    <p class="lead">Você joga com o Davi Rocha (sabe dar shark) e o parceiro Juca Pereira. Cada etapa pede <span id="tutReqTxt">3</span> acertos. Dá para repetir ou pular qualquer etapa.</p>
+    <p class="lead" style="font-size:14px;opacity:.85">Com Davi Rocha e Juca Pereira · <span id="tutReqTxt">3</span> acertos por etapa · dá para repetir ou pular.</p>
     <div class="steps" id="tutList"></div>
     <button class="go" id="tutGo">Começar</button> <button class="go ghost" id="tutReset">Recomeçar do zero</button>
   </div>
@@ -10159,10 +10180,30 @@ $('mTut').onclick = () => openMenu('secTut');
 $('mTrain').onclick = () => openMenu('secTrain');
 document.querySelectorAll('[data-back]').forEach(b => (b.onclick = () => openMenu('home')));
 function updTutProg() { const B = DRILLS.TUTORIAL_BASIC(), n = B.filter(s => tutState.done[s.id]).length; $('tutProg').textContent = n ? `${n}/${B.length}` : 'NOVO'; const bar = $('tutBar'); if (bar) bar.style.width = Math.round(n / B.length * 100) + '%'; }
+/* v106 — Treinos e Tutorial mais bonitos: ícone e cor por fundamento */
+const DR_IC = {
+  mov: '<path d="M4 12h13M13 6l6 6-6 6"/><path d="M4 7h5M4 17h5" opacity=".55"/>',
+  pos: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
+  rec: '<circle cx="12" cy="8" r="4"/><path d="M5 21c1-4 4-6 7-6s6 2 7 6"/>',
+  def: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/>',
+  saque: '<circle cx="15" cy="9" r="5"/><path d="M3 21l7-7M4 15l3 1M8 19l-1-3"/>',
+  lev: '<circle cx="12" cy="6" r="3.5"/><path d="M12 21v-9M8 16l4-4 4 4"/>',
+  cab: '<path d="M13 2L5 14h6l-1 8 8-12h-6l1-8z"/>',
+  pingo: '<path d="M12 3c3 5 6 8 6 12a6 6 0 0 1-12 0c0-4 3-7 6-12z"/>',
+  shark: '<path d="M3 19c5-1 8-6 9-15 1 7 4 12 9 15z"/><path d="M2 21h20"/>',
+  blk: '<rect x="4" y="3" width="16" height="10" rx="2"/><path d="M8 21v-8M16 21v-8"/>',
+  tat: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+  jog: '<path d="M7 4h10v4a5 5 0 0 1-10 0V4zM5 4H3v2a3 3 0 0 0 3 3M19 4h2v2a3 3 0 0 1-3 3M12 13v4M8 21h8"/>',
+};
+const drIcon = id => DR_IC[id] || DR_IC[{ atq: 'cab', levPonta: 'lev', levMeio: 'lev', levEsc: 'lev', livre: 'jog', pontaA: 'tat', pontaB: 'tat', meioA: 'tat', meioB: 'tat', defL: 'tat', defX: 'tat' }[id]] || DR_IC.jog;
+const svgIc = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 function renderTut() {
   $('tutReqTxt').textContent = DRILLS.CONFIG.tutorialReq;
-  $('tutList').innerHTML = DRILLS.TUTORIAL.map((s, i) => { const d = tutState.done[s.id]; return `<button class="step ${d ? 'ok' : ''} ${i === tutState.cur ? 'cur' : ''}" data-i="${i}"><span class="n">${i + 1}</span><span class="t">${esc(s.titulo)}</span><span class="st">${d ? `✓ ${d.acertos}/${d.tentativas}` : s.opcional ? 'opcional' : i === tutState.cur ? 'próxima' : ''}</span></button>`; }).join('');
-  $('tutGo').textContent = Object.keys(tutState.done).length ? 'Continuar' : 'Começar';
+  const nT = DRILLS.TUTORIAL.filter(s => !s.opcional).length, feitos = DRILLS.TUTORIAL.filter(s => !s.opcional && tutState.done[s.id]).length;
+  $('tutList').innerHTML = `<div class="tutProg"><b>${feitos} de ${nT}</b> etapas concluídas<span class="tr"><i style="width:${Math.round(100 * feitos / nT)}%"></i></span></div>` + DRILLS.TUTORIAL.map((s, i) => { const d = tutState.done[s.id], cur = i === tutState.cur;
+    return `<button class="step tstep ${d ? 'ok' : ''} ${cur ? 'cur' : ''} ${s.opcional ? 'opc' : ''}" data-i="${i}"><span class="ti">${d ? svgIc('<path d="M5 12l5 5 9-10"/>') : svgIc(drIcon(s.drill))}</span><span class="t"><b>${esc(s.titulo.replace(' (avançado · opcional)', ''))}</b><small>${d ? `Feito · ${d.acertos}/${d.tentativas} acertos` : cur ? 'Próxima etapa' : s.opcional ? 'Opcional · avançado' : `Etapa ${i + 1}`}</small></span>${cur ? '<span class="go1">▶</span>' : ''}</button>`; }).join('');
+  const prox = DRILLS.TUTORIAL[Math.min(tutState.cur, DRILLS.TUTORIAL.length - 1)];
+  $('tutGo').textContent = Object.keys(tutState.done).length ? `Continuar: ${prox.titulo.split(' (')[0]}` : 'Começar o tutorial';
 }
 $('tutList').addEventListener('click', e => { const b = e.target.closest('.step'); if (b) startTutorial(+b.dataset.i); });
 $('tutGo').onclick = () => startTutorial(Math.min(tutState.cur, DRILLS.TUTORIAL.length - 1));
@@ -10176,12 +10217,13 @@ function renderTrain() {
   $('trMe').textContent = `${me.nome.split(' ')[0]} · ${S.overall(me.s)}`; $('trPar').textContent = `${pa.nome.split(' ')[0]} · ${S.overall(pa.s)}`;
   const card = id => {
     const d = DRILLS.D[id], rec = records[id + '|' + trOpts.int], lockB = d.needBlock && !S.blockOk(me.s), lock = (d.needShark && !S.canShark(me.s)) || lockB;
-    return `<button class="ex ${lock ? 'lock' : ''}" data-id="${id}"><b>${esc(d.nome)}${d.avancado ? ' <small>· avançado</small>' : ''}</b><span>${esc(d.objetivo)}</span><em>${lockB ? (S.canShark(me.s) ? 'Seu atleta não tem nível de bloqueio de shark' : 'Seu atleta não dá shark, então não bloqueia shark') : lock ? 'Seu atleta não dá shark' : rec ? `Recorde: ${rec.pct}% · sequência ${rec.best}` : 'Sem recorde ainda'}</em></button>`;
+    return `<button class="ex exN ${lock ? 'lock' : ''}" data-id="${id}"><span class="ti">${svgIc(lock ? '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>' : drIcon(id))}</span><b>${esc(d.nome)}${d.avancado ? ' <small>· avançado</small>' : ''}</b><span>${esc(d.objetivo)}</span><em>${lockB ? (S.canShark(me.s) ? 'Seu atleta não tem nível de bloqueio de shark' : 'Seu atleta não dá shark, então não bloqueia shark') : lock ? 'Seu atleta não dá shark' : rec ? `Recorde: ${rec.pct}% · sequência ${rec.best}` : 'Sem recorde ainda'}</em></button>`;
   };
   const TR_G = [['Fundamentos', 'o básico de cada toque', 'mov pos rec def saque'], ['Levantamento', 'preparar a bola para o ataque', 'lev levPonta levMeio levEsc'], ['Ataque', 'cabeçada, pingo e shark', 'cab atq pingo shark'], ['Táticas', 'planos de ataque, marcação e bloqueio', 'pontaA pontaB meioA meioB defL defX blk'], ['Jogo', 'tudo junto', 'jog livre']];
   const used = new Set(TR_G.flatMap(g => g[2].split(' '))), rest = DRILLS.ORDER.filter(id => !used.has(id));
   if (rest.length) TR_G[TR_G.length - 1][2] += ' ' + rest.join(' ');
-  $('trList').innerHTML = TR_G.map(([t, sub, ids]) => `<div class="trg"><h3>${t}<small>${sub}</small></h3><div class="grid">${ids.split(' ').filter(id => DRILLS.D[id]).map(card).join('')}</div></div>`).join('');
+  const TR_COR = { Fundamentos: '#19c2a0', Levantamento: '#3d9bff', Ataque: '#ff6b2e', 'Táticas': '#a77bff', Jogo: '#ffc52e' };
+  $('trList').innerHTML = TR_G.map(([t, sub, ids]) => `<div class="trg" style="--gc:${TR_COR[t] || '#19c2a0'}"><h3><i></i>${t}<small>${sub}</small></h3><div class="grid">${ids.split(' ').filter(id => DRILLS.D[id]).map(card).join('')}</div></div>`).join('');
 }
 $('trRoster').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; const id = b.dataset.id; if (id === trPick[0]) return; trPick = id === trPick[1] ? [id, trPick[0]] : [trPick[0], id]; renderTrain(); });
 for (const [id, k] of [['trInt', 'int'], ['trAuto', 'auto'], ['trAssist', 'assist']]) $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (k === 'assist') { setAssist(b.dataset.v); return; } trOpts[k] = b.dataset.v; sv('ftv-tropts', trOpts); renderTrain(); });

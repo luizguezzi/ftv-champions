@@ -538,6 +538,9 @@ body.tabsOn #elDet:not(:empty){position:fixed;left:50%;transform:translateX(-50%
 @media (orientation:landscape){body.tabsOn #elDet:not(:empty){bottom:8px;left:calc(50% + 40px)}}
 #elDet .detX{position:sticky;top:0;float:right;z-index:2;border:0;border-radius:50%;width:34px;height:34px;background:rgba(255,255,255,.15);color:#fff;font:800 18px system-ui;cursor:pointer}
 #menu .secFit .trw{display:block!important}#menu .secFit .trw>*{width:auto!important;max-width:none!important;position:static!important}#menu .secFit h2{break-after:avoid}
+#menu .secFit .opt,#menu .secFit .stc,#menu .secFit tr,#menu .secFit .mbox,#menu .secFit .et{break-inside:avoid}#menu .secFit #stTabs{margin-bottom:8px}
+#menu .secFit .scroll{overflow:visible!important}
+@media (orientation:landscape) and (max-height:520px){body #secPlay .pc img,body #secPlay .pc .av{height:clamp(70px,22vh,100px)!important;margin-top:4px!important}body #secPlay .pbar{margin-bottom:2px}}
 </style>
 </head>
 <body>
@@ -667,7 +670,7 @@ body.tabsOn #elDet:not(:empty){position:fixed;left:50%;transform:translateX(-50%
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v104</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v105</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -9637,7 +9640,7 @@ const TAB_DE = { secLoja: 'secLoja', secPers: 'secLoja', secElenco: 'secElenco',
 const SUBTABS = { secLoja: [['secLoja', 'Atletas'], ['secPers', 'Visual']], secPers: [['secLoja', 'Atletas'], ['secPers', 'Visual']], secTrain: [['secTrain', 'Treinos'], ['secTut', 'Tutorial']], secTut: [['secTrain', 'Treinos'], ['secTut', 'Tutorial']] };
 let tabAtual = 'home';
 /* v104 — Parte 2: Elenco, Treino, Tutorial e Partida cabem na tela: o conteúdo abaixo do cabeçalho vira páginas para o lado */
-const FIT_SECS = ['secElenco', 'secTrain', 'secTut', 'secPlay'];
+const FIT_SECS = ['secElenco', 'secTrain', 'secTut', 'secPlay', 'secCfg', 'secStats', 'secCirc']; // v105: + Configurações, Estatísticas, Circuito
 function secFit(sec) {
   document.querySelectorAll('.secFit').forEach(el => el.classList.remove('secFit'));
   if (!FIT_SECS.includes(sec)) return; const el = $(sec); if (!el) return;
@@ -9645,7 +9648,7 @@ function secFit(sec) {
   if (sec === 'secElenco' && document.body.classList.contains('tabsOn') && !el.classList.contains('secFit')) $('elDet').innerHTML = ''; // detalhe abre só ao tocar num atleta
   let B = el.querySelector(':scope > .secB');
   if (!B) { B = document.createElement('div'); B.className = 'secB';
-    const fica = c => c.matches('.back,[data-back],.pbar,.topbar,.subTabs,.playbar,h2:first-of-type,#elDet') && !B.childElementCount;
+    const fica = c => c.matches('.back,[data-back],.pbar,.topbar,.subTabs,.playbar,h2:first-of-type,#elDet,#stTabs') && !B.childElementCount;
     const kids = [...el.children]; let ini = 0; while (ini < kids.length && fica(kids[ini])) ini++;
     const fim = kids.findIndex(c => c.matches('.playbar')); const ate = fim < 0 ? kids.length : fim;
     el.insertBefore(B, kids[ini] || null); for (const c of kids.slice(ini, ate)) if (!c.matches('#elDet')) B.appendChild(c); }
@@ -11827,7 +11830,7 @@ function paginar(B, chave, host) { // v104: conteúdo que não cabe vira página
   if (!B || !host) return; let nav = host.querySelector(':scope > .phNav'); if (nav) nav.remove();
   B.classList.remove('pgOn'); B.style.removeProperty('--pgW'); B.scrollLeft = 0;
   if (B.scrollHeight <= B.clientHeight + 2) return;
-  const W = B.clientWidth, G = 24; B.style.setProperty('--pgW', (W > 560 ? (W - G) / 2 : W) + 'px'); B.classList.add('pgOn');
+  const W = B.clientWidth, G = 24; B.style.setProperty('--pgW', (W > 560 && !B.querySelector('table') ? (W - G) / 2 : W) + 'px'); B.classList.add('pgOn'); // tabelas ficam em coluna única (largura cheia)
   const n = Math.max(1, Math.round((B.scrollWidth + G) / (W + G))); if (n <= 1) return;
   PAGI[chave] = Math.min(PAGI[chave] || 0, n - 1);
   nav = document.createElement('div'); nav.className = 'phNav';

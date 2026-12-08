@@ -542,6 +542,19 @@ body.tabsOn #elDet:not(:empty){position:fixed;left:50%;transform:translateX(-50%
 #menu .secFit .scroll{overflow:visible!important}
 /* v115 — modo carreira isolado: sem a barra de abas; o celular da carreira ocupa a tela; botão "Sair" no topo */
 .carSairB{display:none}
+/* v116 — Escola do Shark no app Treino */
+.escBox{background:rgba(255,210,63,.08);border:1.5px solid rgba(255,210,63,.35);border-radius:12px;padding:8px 10px}
+.escL{display:flex;flex-direction:column;gap:4px;margin:8px 0}
+.escE{display:flex;gap:8px;align-items:flex-start;opacity:.55;font-size:13.5px}.escE.ok{opacity:.8}.escE.cur{opacity:1}
+.escE i{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:800 12px system-ui;font-style:normal;background:rgba(255,255,255,.14)}
+.escE.ok i{background:#2fbf71;color:#fff}.escE.cur i{background:#ffd23f;color:#14233a}
+.escE span{display:flex;flex-direction:column}.escE small{opacity:.8;font-size:12px}
+.escGo{width:100%;font-size:16px!important;padding:9px 10px!important;line-height:1.15}
+#carBody .phB .escTx{display:block;margin:6px 0 0;font-size:12px}
+#carBody .phB.pgOn .escG,#carBody .phB.pgOn .escBox{break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid}
+@media (orientation:landscape) and (max-height:520px){#carBody .escBox{padding:6px 8px}#carBody .escL{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;margin:6px 0}#carBody .escE{font-size:12px;gap:5px}#carBody .escE i{width:18px;height:18px;font-size:10.5px}#carBody .escE small{display:none}#carBody .escGo{font-size:14.5px!important;padding:7px 8px!important;margin:4px 0 0!important;min-height:0!important}#carBody .escBox .xpb{margin:0}#carBody .phB .escTx{display:none}}
+.escRes{margin:8px 0;padding:8px 10px;border-radius:10px;background:rgba(255,210,63,.1);border:1.5px solid rgba(255,210,63,.4)}
+.escRes .tr{display:block;height:8px;border-radius:5px;background:rgba(255,255,255,.15);overflow:hidden;margin:6px 0}.escRes .tr .vl{display:block;height:100%}
 #carLoad{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:radial-gradient(120% 90% at 50% 30%,rgba(255,150,60,.45),transparent 60%),linear-gradient(180deg,#0d5e7a,#0a1a24);color:#fff;opacity:1;transition:opacity .35s}
 #carLoad.show{display:flex;animation:clIn .18s ease-out}#carLoad.out{opacity:0}
 @keyframes clIn{from{opacity:0}to{opacity:1}}
@@ -742,7 +755,7 @@ body.carModo #secCar>.pbar>b{flex:1}
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v115</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v116</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -4318,7 +4331,32 @@ const CAR = (() => {
   const TETO = { foco: 97, sec: 91, outro: 83, completo: 90 }; // potencial máximo por atributo (geral máximo 90 — decisão do Luiz)
   // Shark e Bloqueio: travados até o Amador (sem pontos). Ao chegar no Amador o Shark é liberado com 60 (o mínimo para dar shark) — K3
   const TRAVADOS = ['shark', 'blk'], SHARK_LIB = 60;
-  const travado = (C, k) => TRAVADOS.includes(k) && !(C && C.eu && C.eu.sharkLib);
+  // v116 — Escola do Shark: no Amador o shark NÃO vem pronto; o atleta aprende numa série de treinos (e depois o bloqueio, numa série curta).
+  // e.esc = { shark: 0–100, blk: 0–100 } (progresso do aprendizado) · e.sharkLib = sabe dar shark · e.blkLib === false = ainda aprendendo o bloqueio
+  // carreiras antigas (sharkLib true e sem blkLib) continuam com os dois liberados.
+  const travado = (C, k) => { const e = C && C.eu; if (!TRAVADOS.includes(k)) return false; if (!e || !e.sharkLib) return true; return k === 'blk' && e.blkLib === false; };
+  const BLK_LIB = 50;
+  const ESC = {
+    shark: { nome: 'Escola do Shark', ic: '🦈', etapas: [
+      { n: 'Impulsão e tempo de salto', drill: 'atq', int: 'basico', dica: 'Subir no tempo certo da bola: é a base do shark.' },
+      { n: 'A tesoura: a perna no ar', drill: 'shark', int: 'basico', dica: 'Bola fácil, devagar: aprender o movimento da perna lá em cima.' },
+      { n: 'Shark na bola levantada', drill: 'shark', int: 'inter', dica: 'Bola levantada pelo parceiro, mirando os cantos.' },
+      { n: 'Shark em jogada de verdade', drill: 'shark', int: 'avancado', dica: 'Ritmo de jogo: decidir e bater.' }] },
+    blk: { nome: 'Bloqueio de shark', ic: '🧱', etapas: [
+      { n: 'Ler o atacante', drill: 'blk', int: 'basico', dica: 'Olhar o corpo de quem vai dar o shark e subir junto.' },
+      { n: 'Pé no tempo certo', drill: 'blk', int: 'inter', dica: 'Interceptar a bola no ponto mais alto.' }] },
+  };
+  const escAtivo = C => { const e = C && C.eu; if (!e || C.fim) return null; if (!e.sharkLib) return e.esc && Number.isFinite(e.esc.shark) ? 'shark' : null; return e.blkLib === false ? 'blk' : null; };
+  const escPct = (C, t) => (C.eu.esc && Number.isFinite(C.eu.esc[t]) ? C.eu.esc[t] : 0);
+  const escEtapaIdx = (C, t) => { const n = ESC[t].etapas.length; return Math.min(n - 1, Math.floor(escPct(C, t) / (100 / n))); };
+  const escEtapa = (C, t) => ({ i: escEtapaIdx(C, t), de: ESC[t].etapas.length, ...ESC[t].etapas[escEtapaIdx(C, t)] });
+  // quanto a sessão rende (em % do aprendizado): depende do aproveitamento e, no shark, da impulsão e da força.
+  // shark: 2 a 12,5 por sessão → 8 sessões no mínimo; ~10–12 num treino médio; errando muito demora bem mais. bloqueio: 3 a 5 sessões.
+  function escGanho(C, t, pct) {
+    const p = Math.max(0, Math.min(100, pct || 0)) / 100, s = C.eu.s;
+    if (t === 'shark') { const f = 0.85 + 0.3 * Math.max(0, Math.min(1, ((s.imp + s.forca) / 2 - 40) / 40)); return Math.round(Math.max(2, Math.min(12.5, (3 + 11 * p) * f)) * 10) / 10; }
+    return Math.round(Math.max(8, Math.min(34, 18 + 16 * p)) * 10) / 10;
+  }
   function inicial(estilo) {
     const E = estById(estilo), s = {};
     for (const k of KEYS) s[k] = BASE0 + (E.foco.includes(k) ? FOCO0 : E.id !== 'completo' && E.sec.includes(k) ? SEC0 : E.id === 'completo' ? 3 : 0);
@@ -4511,6 +4549,8 @@ const CAR = (() => {
       for (const k of KEYS) { const v = e.s && e.s[k], p = e.pot && e.pot[k]; if (!Number.isFinite(v) || !Number.isFinite(p) || v < 0 || p !== pot[k] || v > p) return false; }
       for (const k of ['xp', 'nivel', 'pts']) if (!Number.isInteger(e[k]) || e[k] < 0) return false;
       if (typeof e.sharkLib !== 'boolean') return false;
+      if (e.blkLib != null && typeof e.blkLib !== 'boolean') return false;
+      if (e.esc != null && (typeof e.esc !== 'object' || Object.entries(e.esc).some(([k, v]) => !['shark', 'blk'].includes(k) || !Number.isFinite(v) || v < 0 || v > 100))) return false;
       if (C.treino != null && (typeof C.treino !== 'object' || !Number.isInteger(C.treino.usadas) || C.treino.usadas < 0 || C.treino.usadas > TREINOS_INTERVALO)) return false;
       if (C.hist != null && !Array.isArray(C.hist)) return false;
       if (e.pts > 5000 || e.nivel < 1 || e.nivel > NIVEL_MAX || e.xp >= xpNivel(e.nivel) + (e.nivel >= NIVEL_MAX ? 1 : 0)) return false;
@@ -4563,9 +4603,10 @@ const CAR = (() => {
     { id: 'atq', drill: 'atq', attr: 'cab', n: 'Cabeceio e ataque', desde: 'intermediario' }, { id: 'pingo', drill: 'pingo', attr: 'toque', n: 'Pingo', desde: 'intermediario' },
     { id: 'jog', drill: 'jog', attr: 'leit', n: 'Jogada completa (leitura)', desde: 'intermediario' },
     { id: 'shark', drill: 'shark', attr: 'shark', n: 'Shark', desde: 'amador', shark: true }, { id: 'blk', drill: 'blk', attr: 'blk', n: 'Bloqueio de shark', desde: 'amador', shark: true },
+    { id: 'eshark', drill: 'esc', attr: null, n: 'Escola do Shark', desde: 'amador', esc: 'shark' }, { id: 'eblk', drill: 'esc', attr: null, n: 'Aprender o bloqueio de shark', desde: 'amador', esc: 'blk' },
   ];
   const treinoById = id => TREINOS.find(t => t.id === id) || null;
-  const treinoLiberado = (C, t) => CATS.indexOf(C.cat) >= CATS.indexOf(t.desde) && (!t.shark || !!(C.eu && C.eu.sharkLib));
+  const treinoLiberado = (C, t) => (t.esc ? escAtivo(C) === t.esc : CATS.indexOf(C.cat) >= CATS.indexOf(t.desde) && (!t.shark || !travado(C, t.attr)));
   const XP_ACADEMIA = 10, BONUS_PCT = 80; // treino excelente (80%+) dá +1 grátis no atributo do exercício (respeitando o limite)
   const xpTreino = pct => Math.round(4 + 10 * Math.max(0, Math.min(100, pct)) / 100);
   const intensidade = cat => (['aprendiz', 'iniciante'].includes(cat) ? 'basico' : ['intermediario', 'amador'].includes(cat) ? 'inter' : 'avancado');
@@ -4581,6 +4622,7 @@ const CAR = (() => {
   function registrarTreino(C, { tipo, pct }) {
     if (C.fim) return { ok: false, err: 'Carreira encerrada.' }; // revisão: atleta aposentado não treina
     const T = treinoById(tipo); if (!T) return { ok: false, err: 'Treino desconhecido.' };
+    if (T.esc && !treinoLiberado(C, T)) return { ok: false, err: `${T.n} não está aberta agora.` };
     if (!treinoLiberado(C, T)) return { ok: false, err: `${T.n} é liberado no ${T.desde === 'amador' ? 'Amador' : T.desde === 'intermediario' ? 'Intermediário' : 'Iniciante'}.` };
     if (treinosRestantes(C) <= 0) return { ok: false, err: 'Os treinos deste intervalo acabaram. Agora é jogar a próxima etapa.' };
     if (condDe(C) < COND.min) return { ok: false, err: 'Você está exausto: descanse antes de treinar.' };
@@ -4590,8 +4632,21 @@ const CAR = (() => {
     if (T.attr && p >= bonusPct(C) && !travado(C, T.attr) && C.eu.s[T.attr] < C.eu.pot[T.attr]) { C.eu.s[T.attr]++; bonus = T.attr; }
     xp = Math.round(xp * eqXP(C)); const niveis = ganharXP(C, xp); gastaCond(C, T.drill ? COND.drill : COND.academia);
     marcaDia(C, 'treino', tipo); C.treino = { int: (C.treino && C.treino.int) || 0, usadas: ((C.treino && C.treino.usadas) || 0) + 1 };
+    let esc = null;
+    if (T.esc) { // v116: aula da escola — soma no aprendizado; ao chegar a 100% o golpe é aprendido
+      const e = C.eu, t = T.esc, de = escPct(C, t), etDe = escEtapaIdx(C, t), g = escGanho(C, t, p);
+      e.esc = { ...(e.esc || {}) }; e.esc[t] = Math.min(100, Math.round((de + g) * 10) / 10);
+      esc = { tipo: t, de, para: e.esc[t], ganho: g, etapaDe: etDe, etapaPara: escEtapaIdx(C, t), concluiu: e.esc[t] >= 100 };
+      if (esc.concluiu && t === 'shark') {
+        e.sharkLib = true; e.s.shark = Math.max(e.s.shark, Math.min(e.pot.shark, SHARK_LIB)); if (e.s.imp < 55) e.s.imp = Math.min(e.pot.imp, 55);
+        e.blkLib = false; e.esc.blk = 0;
+        msg(C, TREINADOR, 'apito', 'Shark aprendido! 🦈', `Agora sim, ${e.nome.split(' ')[0]}! O shark entrou: ele já aparece nas partidas da carreira (Shark ${e.s.shark}). Daqui pra frente ele evolui com o treino de Shark. No Treino abriu a última parte: o bloqueio de shark.`);
+      }
+      if (esc.concluiu && t === 'blk') { e.blkLib = true; e.s.blk = Math.max(e.s.blk, Math.min(e.pot.blk, BLK_LIB));
+        msg(C, TREINADOR, 'apito', 'Bloqueio de shark aprendido! 🧱', `Escola completa! Agora você também bloqueia shark (Bloqueio ${e.s.blk}). Os dois evoluem com os treinos normais.`); }
+    }
     C.hist = (C.hist || []).concat([{ t: 'treino', tipo, pct: p, xp, bonus, ano: C.ano }]).slice(-60);
-    return { ok: true, xp, bonus, niveis };
+    return { ok: true, xp, bonus, niveis, esc };
   }
   function descansar(C) { // gasta 1 ação da semana e recupera a condição
     if (C.fim) return { ok: false, err: 'Carreira encerrada.' };
@@ -4814,9 +4869,9 @@ const CAR = (() => {
     equilibrar(S, C, r);
     if (C.rival && !C.mundo.some(a => a.id === C.rival.id)) C.rival = null; // o rival se aposentou
     const perdas = envelhecerAtleta(e); if (temEq(C, 'prep')) for (const k of Object.keys(perdas)) { e.s[k] += 1; if (--perdas[k] <= 0) delete perdas[k]; }
-    let sharkLiberado = false;
-    if (ci >= catIdx('amador') && !e.sharkLib) { e.sharkLib = true; e.s.shark = Math.max(e.s.shark, Math.min(e.pot.shark, SHARK_LIB)); sharkLiberado = true; }
-    const resumo = { ok: true, ano: C.ano, pos, pts: eu.pts, catAntes, cat: cat1, subiu: ci > ci0, desceu: ci < ci0, idade: e.idade, idadeAntes: idade0, perdas, sharkLiberado, aposentados: aposentados.length,
+    let sharkLiberado = false, escolaShark = false;
+    if (ci >= catIdx('amador') && !e.sharkLib && !(e.esc && Number.isFinite(e.esc.shark))) { e.esc = { ...(e.esc || {}), shark: 0 }; escolaShark = true; } // v116: abre a Escola do Shark (o shark não vem pronto)
+    const resumo = { ok: true, ano: C.ano, pos, pts: eu.pts, catAntes, cat: cat1, subiu: ci > ci0, desceu: ci < ci0, idade: e.idade, idadeAntes: idade0, perdas, sharkLiberado, escolaShark, aposentados: aposentados.length,
       parceiro: parceiro ? parceiro.nome : null, parceiroAntes: parAntes ? parAntes.nome : null, parceiroStatus: saiu ? 'saiu' : aposentou ? 'aposentou' : parceiro ? 'renova' : 'nenhum', quim: quimAntes, fama: famaDe(C), famaTemp, pat: patRes, rival: C.rival ? { nome: (rivalAtleta(C) || {}).nome, v: C.rival.v, d: C.rival.d } : null, aposentaObrigatorio: e.idade >= APOSENTA.obrigatoria, podeAposentar: e.idade >= APOSENTA.opcional };
     C.hist = (C.hist || []).concat([{ t: 'temporada', ano: C.ano, cat: catAntes, pos, pts: eu.pts, sobe: resumo.subiu, desce: resumo.desceu }]).slice(-60);
     { const L = leg(C); L.temp++; if (resumo.subiu) L.subidas++; L.melhorCat = Math.max(L.melhorCat, ci); L.famaMax = Math.max(L.famaMax, famaDe(C)); }
@@ -4827,7 +4882,7 @@ const CAR = (() => {
     if (patRes) msg(C, patRes.nome, 'doc', patRes.ok ? 'Meta cumprida!' : 'Meta não cumprida', patRes.ok ? `Parabéns! Você cumpriu a meta (${patRes.meta}). O prêmio já está a caminho${patRes.primeira ? ' e liberamos a bermuda da nossa marca no seu visual' : ''}.` : `Dessa vez a meta (${patRes.meta}) não saiu. Quem sabe na próxima temporada.`);
     if (saiu && parAntes) msg(C, parAntes.nome, 'msg', 'Vou procurar outra dupla', `Os resultados deste ano não vieram e eu preciso de um novo desafio. Valeu pela parceria, ${C.eu.nome.split(' ')[0]}! Escolha um novo parceiro na Agenda.`);
     else if (aposentou) msg(C, parAntes.nome, 'msg', 'Me aposentei', `Pendurei as chuteiras depois dessa temporada. Foi um prazer jogar com você! Escolha um novo parceiro na Agenda.`);
-    if (sharkLiberado) msg(C, TREINADOR, 'apito', 'Shark liberado!', 'Você chegou ao Amador: o Shark e o Bloqueio estão liberados e o seu Shark já está em 60. Agora é treinar para evoluir.');
+    if (escolaShark) msg(C, TREINADOR, 'apito', 'Agora é a hora do shark 🦈', `Parabéns por chegar no Amador, ${e.nome.split(' ')[0]}! Seu jogo amadureceu e você já pode aprender o shark. No app Treino abriu a Escola do Shark: são 4 etapas, uma por treino, e o aprendizado vai enchendo conforme você acerta. Não é de um dia pro outro: leva algumas semanas. Depois vem o bloqueio de shark.`);
     if (Object.keys(perdas).length) msg(C, TREINADOR, 'apito', 'O corpo sente o tempo', `Aos ${e.idade} anos, a parte física começa a cair (${Object.entries(perdas).map(([k, n]) => `${ATTRS.find(a => a.k === k).n} −${n}`).join(', ')}). A técnica continua.`);
     if (resumo.aposentaObrigatorio) { C.fim = { ano: resumo.ano, motivo: 'idade' }; msg(C, DIRETOR, 'doc', 'Fim de carreira', `Aos ${e.idade} anos, você se aposenta dos torneios. Foi uma grande carreira!`); }
     if (!C.fim && catAntes === 'profissional' && pos <= 2) { C.mund = criaMundial(S, C); resumo.mundial = true; msg(C, MUND.nome, 'trofeu', 'Convite para o Mundial!', `Sua dupla terminou em ${pos}º no Profissional e foi convidada para o ${MUND.nome}, em ${MUND.sede}: 8 duplas, as melhores do mundo. Jogue pela Agenda antes de começar a próxima temporada.`); }
@@ -5287,7 +5342,7 @@ const CAR = (() => {
     return true;
   }
   const naoLidas = C => (C && C.msgs ? C.msgs.filter(m => !m.lida).length : 0);
-  return { diaFeito, calTemporada, compromisso, acoesPendentes, dataTxt, diaSem, anoCal, MESES, CONF_ATTRS, confDe, mudarConf, histOk, somaQuim, CAMISAS_EST, BERMUDAS_EST, COMEMORACOES, CASAS, PRECO_CAMISA, PRECO_BERMUDA, estDe, temItem, bermudasDisp, camisasDisp, comemoracao, itemLoja, comprarEstilo, usarComemoracao, faseCOk, EV, OPENS, LENDAS, precoEv, premioEv, podeEvento, inscrever, jogoEvento, reiClassif, registrarEvento, desistirEvento, lendasLiberadas, clinica, clinBonus, faseBOk, VIAGENS, VIAGEM_BASE, VIAGEM_FINAL, EQUIPE, EQ_PRECO, EQ_EF, LES, NOME_LES, eqById, temEq, eqXP, bonusPct, descansoVal, etapaVal, precoEquipe, podeContratar, contratar, precoViagem, viajou, precisaViajar, viajar, fora, lesPen, chanceLesao, rolarLesao, precoTrat, tratar, abandonarEtapa, ficarFora, faseAOk, MUND, criaMundial, mundOk, recusarMundial, fecharMundial, legado, leg, pontosLegado, FAMA_NIV, FAMA, famaDe, famaNivel, famaFator, ganhaFama, PATS, patById, patProg, assinarPatrocinio, bermudasLiberadas, rivalAtleta, registrarConfronto, ENTR, ENTR_EFEITO, criaEntrevista, responderEntrevista, famaMinParceiro, COND, condDe, condPen, descansar, podeRacha, rachaAdversarios, registrarRacha, QUIM, quimDe, quimBonus, candidatos, trocarParceiro, extras, escolherParceiro, novaTemporada, abrirTemporada, registrarJogo, fecharEtapa, fecharTemporada, aposentar, tempOk, envelhecerAtleta, PERDA, APOSENTA, envelhecer, XP_NIVEL, xpNivel, NIVEL_MAX, PTS_NIVEL, TREINOS_INTERVALO, custo, XP, xpPartida, TREINOS, treinoById, treinoLiberado, XP_ACADEMIA, BONUS_PCT, xpTreino, intensidade, treinosRestantes, ganharXP, registrarTreino, custoPlano, aplicarPlano, atletaJogo, V, VIS, TRAVADOS, SHARK_LIB, travado, atualiza, visOk, ATTRS, KEYS, ESTILOS, estById, TETO, LOOK, CIDADES, CATS, POR_CAT, FAIXA, overall, inicial, potencial, rascunho, criarAtleta, gerarMundo, nova, valida, statsDe, naoLidas, nomeOk, lookOk };
+  return { diaFeito, calTemporada, compromisso, acoesPendentes, dataTxt, diaSem, anoCal, MESES, CONF_ATTRS, confDe, mudarConf, histOk, somaQuim, CAMISAS_EST, BERMUDAS_EST, COMEMORACOES, CASAS, PRECO_CAMISA, PRECO_BERMUDA, estDe, temItem, bermudasDisp, camisasDisp, comemoracao, itemLoja, comprarEstilo, usarComemoracao, faseCOk, EV, OPENS, LENDAS, precoEv, premioEv, podeEvento, inscrever, jogoEvento, reiClassif, registrarEvento, desistirEvento, lendasLiberadas, clinica, clinBonus, faseBOk, VIAGENS, VIAGEM_BASE, VIAGEM_FINAL, EQUIPE, EQ_PRECO, EQ_EF, LES, NOME_LES, eqById, temEq, eqXP, bonusPct, descansoVal, etapaVal, precoEquipe, podeContratar, contratar, precoViagem, viajou, precisaViajar, viajar, fora, lesPen, chanceLesao, rolarLesao, precoTrat, tratar, abandonarEtapa, ficarFora, faseAOk, MUND, criaMundial, mundOk, recusarMundial, fecharMundial, legado, leg, pontosLegado, FAMA_NIV, FAMA, famaDe, famaNivel, famaFator, ganhaFama, PATS, patById, patProg, assinarPatrocinio, bermudasLiberadas, rivalAtleta, registrarConfronto, ENTR, ENTR_EFEITO, criaEntrevista, responderEntrevista, famaMinParceiro, COND, condDe, condPen, descansar, podeRacha, rachaAdversarios, registrarRacha, QUIM, quimDe, quimBonus, candidatos, trocarParceiro, extras, escolherParceiro, novaTemporada, abrirTemporada, registrarJogo, fecharEtapa, fecharTemporada, aposentar, tempOk, envelhecerAtleta, PERDA, APOSENTA, envelhecer, XP_NIVEL, xpNivel, NIVEL_MAX, PTS_NIVEL, TREINOS_INTERVALO, custo, XP, xpPartida, TREINOS, treinoById, treinoLiberado, XP_ACADEMIA, BONUS_PCT, xpTreino, intensidade, treinosRestantes, ganharXP, registrarTreino, custoPlano, aplicarPlano, atletaJogo, V, VIS, TRAVADOS, SHARK_LIB, BLK_LIB, travado, ESC, escAtivo, escPct, escEtapa, escGanho, atualiza, visOk, ATTRS, KEYS, ESTILOS, estById, TETO, LOOK, CIDADES, CATS, POR_CAT, FAIXA, overall, inicial, potencial, rascunho, criarAtleta, gerarMundo, nova, valida, statsDe, naoLidas, nomeOk, lookOk };
 })();
 
 /* ===== FTV HISTÓRIA — cenas de conversa da Carreira (H1 motor · H2 primeiro ano · H3 arcos) — 07/12/2026 =====
@@ -5363,8 +5418,23 @@ const HIST = (() => {
       esc: [{ t: 'Uma semana? Eu volto em três dias.', ef: { conf: 1, rel: { trein: 1 } }, r: [['trein', 'Volta em sete. Descanso também é treino.']] },
         { t: 'Vou pra casa ver minha família.', ef: { rel: { fam: 2 } }, r: [['fam', 'Filho! A cidade inteira quer te ver.']] }] },
     /* ---------- H3: arcos da carreira ---------- */
+    /* v116 — Escola do Shark: o treinador avisa ao chegar no Amador; cenas quando aprende o shark e o bloqueio */
+    { id: 'escola_shark', lugar: 'praia', ev: 'escola', se: (C, d) => d.fase === 'inicio',
+      falas: [['trein', 'Parabéns por chegar no Amador, {eu}. Senta aqui que eu tenho uma notícia.'], ['trein', 'Seu jogo amadureceu. Recepção, levantamento, leitura... tá tudo no lugar. Agora você já pode aprender o shark.'], ['trein', 'Mas shark não se aprende num dia. Vai ser treino em etapas: primeiro o salto, depois a tesoura, depois a bola levantada e, por último, no ritmo do jogo.'], ['trein', 'Enquanto não estiver pronto, nada de shark nos jogos. Quando eu achar que tá bom, eu te libero.']],
+      esc: [{ t: 'Bora começar amanhã cedo!', ef: { conf: 1, rel: { trein: 1 } }, r: [['trein', 'Seis da manhã na areia. Traz água.']] },
+        { t: 'Vou ter paciência e fazer bem feito.', ef: { rel: { trein: 2 } }, r: [['trein', 'Essa é a resposta que eu queria ouvir.']] },
+        { t: 'Em uma semana eu já tô dando shark.', ef: { fama: 1 }, r: [['trein', 'Ha! Gosto da vontade. A areia vai te ensinar a ter calma.']] }] },
+    { id: 'shark_aprendido', lugar: 'praia', ev: 'escola', se: (C, d) => d.fase === 'shark',
+      falas: [['trein', 'PARA TUDO! Você viu isso, {eu}?!'], ['trein', 'Subiu no tempo, perna lá em cima, bola no chão. ISSO é shark.'], ['trein', 'Pode usar nos jogos a partir de agora. Mas lembra: shark cansa. Escolhe a hora certa.'], ['par', 'Finalmente, {eu}! Agora eu levanto e você crava.']],
+      esc: [{ t: 'Obrigado, professor. Foi suado.', ef: { rel: { trein: 2 } }, r: [['trein', 'Suado e merecido. Agora falta o bloqueio, que é o outro lado da moeda.']] },
+        { t: 'Agora ninguém me segura!', ef: { conf: 2, fama: 1 }, r: [['trein', 'Calma que ainda tem o bloqueio pra aprender. Quem dá shark tem que saber parar shark também.']] },
+        { t: '{par}, prepara o levantamento!', ef: { quim: 3, rel: { par: 1 } }, r: [['par', 'Bola alta na ponta pra você. Combinado!']] }] },
+    { id: 'blk_aprendido', lugar: 'praia', ev: 'escola', se: (C, d) => d.fase === 'blk',
+      falas: [['trein', 'Pegou o shark do cara no ar! Bloqueio limpo, {eu}.'], ['trein', 'Escola completa. Shark e bloqueio: agora você tem o pacote do Amador pra cima.']],
+      esc: [{ t: 'Valeu por cada treino, professor.', ef: { rel: { trein: 2 } }, r: [['trein', 'O mérito é seu. Eu só segurei a prancheta.']] },
+        { t: 'Agora é ganhar o Amador.', ef: { conf: 1, fama: 1 }, r: [['trein', 'É isso. Ferramenta você já tem.']] }] },
     { id: 'subiu', lugar: 'zona', ev: 'fimTemporada', chave: (C, d) => 'subiu:' + d.cat, se: (C, d) => d.subiu && d.ano > 1,
-      falas: (C, d) => [['trein', `Acesso! Próxima parada: ${NOME_CAT[d.cat]}.`], d.cat === 'amador' ? ['trein', 'E lá o shark é liberado. Quero ver esse pé subir lá em cima.'] : d.cat === 'profissional' ? ['trein', 'Profissional, {eu}. Lembra do Aprendiz? Olha onde a gente chegou.'] : ['trein', 'O nível sobe. Os caras lá não perdoam bola de graça.'], tem(C, 'imp:marrento') ? ['imp', 'Rede Praia! Você me disse lá no Aprendiz que ia chegar lá em cima. Tá cumprindo, hein?'] : tem(C, 'imp:recusou') ? ['imp', 'Rede Praia! Dessa vez vai me dar entrevista ou vai fugir de novo?'] : ['imp', 'Rede Praia aqui! Uma palavra para quem está acompanhando sua subida?']],
+      falas: (C, d) => [['trein', `Acesso! Próxima parada: ${NOME_CAT[d.cat]}.`], d.cat === 'amador' ? ['trein', 'E no Amador começa uma coisa que eu tava esperando: a Escola do Shark.'] : d.cat === 'profissional' ? ['trein', 'Profissional, {eu}. Lembra do Aprendiz? Olha onde a gente chegou.'] : ['trein', 'O nível sobe. Os caras lá não perdoam bola de graça.'], tem(C, 'imp:marrento') ? ['imp', 'Rede Praia! Você me disse lá no Aprendiz que ia chegar lá em cima. Tá cumprindo, hein?'] : tem(C, 'imp:recusou') ? ['imp', 'Rede Praia! Dessa vez vai me dar entrevista ou vai fugir de novo?'] : ['imp', 'Rede Praia aqui! Uma palavra para quem está acompanhando sua subida?']],
       esc: [{ t: 'Obrigado a todo mundo que acreditou.', ef: { fama: 2, rel: { imp: 1 } }, r: [['imp', 'Que classe. Sucesso na nova categoria!']] },
         { t: 'Isso é só o começo.', ef: { fama: 3, conf: 1 }, r: [['imp', 'Confiança lá em cima! O povo gosta.']] },
         { t: 'O mérito é da dupla. Valeu, {par}!', ef: { quim: 4, fama: 1, rel: { par: 2 } }, r: [['par', 'Tamo junto, irmão!']] }] },
@@ -10263,6 +10333,7 @@ function warmUp() {
 
 /* ========== Tutorial e Centro de treinamento ========== */
 let appMode = 'menu', session = null, drillInfo = null, targetMeshes = [];
+window.FTV._sess = () => session; window.FTV._trainSummary = () => trainSummary(); // testes (v116)
 window.FTV.state = () => ({ appMode, session: !!session, phase: session && session.phase, hits: session && session.hits, attempts: session && session.attempts, targets: targetMeshes.length, game: !!G, gameState: G && G.state, training: G && !!G.training });
 const isKb = () => document.body.classList.contains('kb');
 const ld = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (e) { return d; } };
@@ -10396,13 +10467,21 @@ function tutFinal() {
     [{ t: rc ? `Jogar no ${rc.nome}` : 'Jogar uma partida', fn: () => { if (rc) { opts.cat = rc.id; try { localStorage.setItem('ftv-opts', JSON.stringify({ opts, pick })); } catch (e) {} } exitToMenu('secPlay'); } }, { t: 'Lição avançada: Bloqueio de shark', ghost: true, fn: () => startTutorial(DRILLS.TUTORIAL.findIndex(s => s.opcional)) }, { t: 'Ir para o treinamento', ghost: true, fn: () => exitToMenu('secTrain') }, { t: 'Menu principal', ghost: true, fn: () => exitToMenu('home') }]);
 }
 // K2: treino da carreira — o próprio atleta (id 'eu'), toque manual, intensidade da categoria
-function startCarTraining(tipo, drillId, intensity) {
+function startCarTraining(tipo, drillId, intensity, ex) {
   const d = DRILLS.D[drillId]; appMode = 'treino';
   const par = PROFILE.sel && PROFILE.sel.par && PROFILE.sel.par !== 'eu' ? PROFILE.sel.par : 'juca';
   const ids = ['eu', par, ...restOf(['eu', par]).slice(0, 2)];
   buildDrillGame(ids, false, '16x8', false);
-  drillInfo = { mode: 'treino', id: drillId, d, car: { tipo, intensity } };
+  if (ex && ex.esc) { // v116: na aula da escola o atleta consegue fazer o golpe (só neste treino) — nos jogos ele continua travado até aprender
+    const h = G.players[0]; h.s = { ...h.s, shark: Math.max(h.s.shark, 60), imp: Math.max(h.s.imp, 55), blk: ex.esc === 'blk' ? Math.max(h.s.blk || 0, S.BLK.min) : h.s.blk };
+    h.shk = { n: S.shkCap(h.s), cap: S.shkCap(h.s), t: 0 }; sharkBtnSync();
+  }
+  drillInfo = { mode: 'treino', id: drillId, d, car: { tipo, intensity, esc: ex && ex.esc } };
   const I = DRILLS.INT[intensity];
+  if (ex && ex.esc) { const E = CAR.ESC[ex.esc];
+    showCard(`<p class="lead" style="margin:0">${E.ic} ${esc(E.nome)} · etapa ${ex.et.i + 1} de ${ex.et.de} · ${esc(I.nome)}</p><h1>${esc(ex.et.n)}</h1><p>${esc(ex.et.dica)}</p><div class="cmd">${cmdText(d)}</div><p><b>Valendo:</b> aprendizado ${ex.esc === 'shark' ? 'do shark' : 'do bloqueio'} (quanto mais acertos, mais sobe) e XP.</p>`,
+      [{ t: 'Começar', fn: () => beginSession(drillId, { intensity, auto: true, car: true }) }, { t: 'Voltar', ghost: true, fn: () => exitToMenu('secCar') }]);
+    return; }
   showCard(`<p class="lead" style="margin:0">Treino da carreira · ${esc(I.nome)} · toque manual</p><h1>${esc(d.nome)}</h1><p>${esc(d.desc)}</p><div class="cmd">${cmdText(d)}</div><p><b>Valendo:</b> XP para o seu atleta. Com 80% ou mais de acerto, +1 grátis no atributo.</p>`,
     [{ t: 'Começar', fn: () => beginSession(drillId, { intensity, auto: true, car: true }) }, { t: 'Voltar', ghost: true, fn: () => exitToMenu('secCar') }]);
 }
@@ -12102,8 +12181,19 @@ function carTreinoHtml(C) {
   const cpr = CAR.compromisso(C), hj = cpr && cpr.tipo === 'acao' ? `<div class="cHoje"><div class="hd">📅 Hoje · ${CAR.diaSem(cpr.t)}, ${CAR.dataTxt(cpr.t)}</div><b>Dia de ação ${cpr.n} de ${cpr.de}: escolha uma ação abaixo</b></div>` : '';
   const evs = carEventosHtml(C), evAnd = evs.startsWith('<div class="ptsBox"'); // v110: evento em andamento fica no topo; o resto em páginas por grupo
   return hj + cond + (evAnd ? evs : '') + `<div class="ptsBox">Treinos até a próxima etapa: <b>${r} de ${CAR.TREINOS_INTERVALO}</b><br><small>Intensidade ${esc(I.nome)} (pela sua categoria) · toque manual. Cada treino dá XP${CAR.temEq(C, 'trein') ? ' (+30% com o treinador particular)' : ''}; com ${CAR.bonusPct(C)}% ou mais, +1 grátis no atributo. A maior parte do XP vem dos jogos.</small></div>
-    <div class="msgL">${semana}</div><div class="pgGrupo"><b class="pgT">🏐 Treinos</b><div class="msgL">${CAR.TREINOS.filter(t => CAR.treinoLiberado(C, t)).map(t => { const a = t.attr, lib = CAR.treinoLiberado(C, t), v = a ? `${C.eu.s[a]} / ${C.eu.pot[a]}` : `+${CAR.XP_ACADEMIA} XP`; return `<button class="msgI" data-tr="${t.id}" ${r <= 0 || !lib ? 'disabled' : ''}><span class="av">${!lib ? '🔒' : t.drill ? '🏐' : '🏋️'}</span><span><b>${esc(t.n)}</b><span>${!lib ? `Liberado no ${esc(carCatNome(t.desde))}` : a ? esc(CAR.ATTRS.find(x => x.k === a).n) + ' ' + v : 'Treino físico sem minijogo · ' + v}</span></span></button>`; }).join('')}</div>${(() => { const bl = CAR.TREINOS.filter(t => !CAR.treinoLiberado(C, t)); if (!bl.length) return ''; const por = {}; bl.forEach(t => (por[t.desde] = por[t.desde] || []).push(t.n.split(' (')[0])); return `<p class="phS trBloq">🔒 Mais tarde: ${Object.entries(por).map(([c, L]) => `<b>${esc(carCatNome(c))}</b>: ${L.map(esc).join(', ')}`).join(' · ')}</p>`; })()}</div>${evAnd ? '' : evs}
+    <div class="msgL">${semana}</div>${carEscolaHtml(C, r)}<div class="pgGrupo"><b class="pgT">🏐 Treinos</b><div class="msgL">${CAR.TREINOS.filter(t => !t.esc && CAR.treinoLiberado(C, t)).map(t => { const a = t.attr, lib = CAR.treinoLiberado(C, t), v = a ? `${C.eu.s[a]} / ${C.eu.pot[a]}` : `+${CAR.XP_ACADEMIA} XP`; return `<button class="msgI" data-tr="${t.id}" ${r <= 0 || !lib ? 'disabled' : ''}><span class="av">${!lib ? '🔒' : t.drill ? '🏐' : '🏋️'}</span><span><b>${esc(t.n)}</b><span>${!lib ? `Liberado no ${esc(carCatNome(t.desde))}` : a ? esc(CAR.ATTRS.find(x => x.k === a).n) + ' ' + v : 'Treino físico sem minijogo · ' + v}</span></span></button>`; }).join('')}</div>${(() => { const bl = CAR.TREINOS.filter(t => !t.esc && !CAR.treinoLiberado(C, t) && !(t.shark && CAR.CATS.indexOf(C.cat) >= CAR.CATS.indexOf('amador'))); if (!bl.length) return ''; const por = {}; bl.forEach(t => (por[t.desde] = por[t.desde] || []).push(t.n.split(' (')[0])); return `<p class="phS trBloq">🔒 Mais tarde: ${Object.entries(por).map(([c, L]) => `<b>${esc(carCatNome(c))}</b>: ${L.map(esc).join(', ')}`).join(' · ')}</p>`; })()}</div>${evAnd ? '' : evs}
     ${r <= 0 ? '<p class="phS">Os treinos deste intervalo acabaram. Eles voltam depois da próxima etapa.</p>' : ''}`;
+}
+/* v116 — Escola do Shark: grupo próprio no app Treino (barra de aprendizado + etapas) */
+function carEscolaHtml(C, r) {
+  const t = CAR.escAtivo(C); if (!t) return '';
+  const E = CAR.ESC[t], pct = CAR.escPct(C, t), et = CAR.escEtapa(C, t), n = E.etapas.length;
+  const lista = E.etapas.map((x, i) => `<div class="escE ${i < et.i ? 'ok' : i === et.i ? 'cur' : ''}"><i>${i < et.i ? '✓' : i + 1}</i><span><b>${esc(x.n)}</b>${i === et.i ? `<small>${esc(x.dica)}</small>` : ''}</span></div>`).join('');
+  const dis = r <= 0 || CAR.condDe(C) < CAR.COND.min;
+  return `<div class="pgGrupo escG"><b class="pgT">${E.ic} ${esc(E.nome)}</b><div class="escBox"><div class="xpb"><span>Aprendizado</span><span class="tr"><i class="vl" style="width:${pct}%;background:linear-gradient(90deg,#ffb000,#ffd23f)"></i></span><span>${Math.floor(pct)}%</span></div>
+    <div class="escL">${lista}</div>
+    <button class="go cPlay escGo" data-tr="${t === 'shark' ? 'eshark' : 'eblk'}" ${dis ? 'disabled' : ''}>Treinar etapa ${et.i + 1} de ${n} · ${esc(et.n)}</button>
+    <p class="phS escTx">${t === 'shark' ? 'Enquanto não aprender, nada de shark nos jogos. Quanto mais você acerta, mais o aprendizado sobe; impulsão e força ajudam. Gasta 1 ação, como um treino.' : 'Última parte da escola: aprender a parar o shark do adversário. Gasta 1 ação, como um treino.'}${dis && r > 0 ? ' · Descanse antes: condição baixa.' : ''}</p></div></div>`;
 }
 function carTreinar(tipo) {
   const C = PROFILE.car; if (!C) return;
@@ -12117,6 +12207,7 @@ function carTreinar(tipo) {
   if (CAR.treinosRestantes(C) <= 0) { toast('Sem treinos', 'Os treinos deste intervalo acabaram.'); return; }
   if (!T.drill) { const C2 = JSON.parse(JSON.stringify(C)), r = CAR.registrarTreino(C2, { tipo }); if (!r.ok) { toast('Treino', r.err); return; } carSave(P => { P.car = C2; }); toast('Academia concluída', `+${r.xp} XP${r.niveis ? ` · subiu para o nível ${C2.eu.nivel}!` : ''}`); carPhone(); return; }
   S.setExtra(CAR.extras(C)); carPvStop(); carShirt = C.eu.cor;
+  if (T.esc) { const et = CAR.escEtapa(C, T.esc); startCarTraining(tipo, et.drill, et.int, { esc: T.esc, et }); return; } // v116: aula da escola
   startCarTraining(tipo, T.drill, CAR.intensidade(C.cat));
 }
 function carTrainSummary() {
@@ -12124,8 +12215,10 @@ function carTrainSummary() {
   let html = '', ok = false;
   if (PROFILE.car && progAllowed()) {
     const C2 = JSON.parse(JSON.stringify(PROFILE.car)), r = CAR.registrarTreino(C2, { tipo: car.tipo, pct: s.pct });
-    if (r.ok) { carSave(P => { P.car = C2; }); ok = true;
-      html = `<p class="lead">+${r.xp} XP${r.niveis ? ` · <b>subiu para o nível ${C2.eu.nivel}</b> (+${CAR.PTS_NIVEL * r.niveis} pontos para distribuir)` : ''}</p>${r.bonus ? `<p class="lead">Treino excelente: <b>+1 em ${esc(CAR.ATTRS.find(a => a.k === r.bonus).n)}</b></p>` : `<p class="note">Com ${CAR.bonusPct(C2)}% ou mais você ganha +1 grátis no atributo.</p>`}<p class="note">Treinos restantes até a próxima etapa: ${CAR.treinosRestantes(C2)}</p>`; }
+    if (r.ok) { if (r.esc && r.esc.concluiu) HIST.ev(C2, 'escola', { fase: r.esc.tipo }); carSave(P => { P.car = C2; }); ok = true;
+      const ex = r.esc, EN = ex && CAR.ESC[ex.tipo];
+      html = ex ? `<div class="escRes"><b>${EN.ic} ${esc(EN.nome)}: ${Math.floor(ex.de)}% → ${Math.floor(ex.para)}%</b><span class="tr"><i class="vl" style="width:${ex.para}%;background:linear-gradient(90deg,#ffb000,#ffd23f)"></i></span>${ex.concluiu ? `<p class="lead">${ex.tipo === 'shark' ? '🦈 <b>Shark aprendido!</b> Ele já aparece nas partidas da carreira.' : '🧱 <b>Bloqueio de shark aprendido!</b> Escola completa.'}</p>` : ex.etapaPara > ex.etapaDe ? `<p class="lead">Etapa concluída! Próxima: <b>${esc(EN.etapas[ex.etapaPara].n)}</b></p>` : `<p class="note">${s.pct >= 70 ? 'Bom treino: o aprendizado subiu bem.' : s.pct >= 40 ? 'Treino razoável. Acertando mais, o aprendizado sobe mais rápido.' : 'Treino difícil: rendeu pouco. Faz parte, continua.'}</p>`}</div>` : '';
+      html += `<p class="lead">+${r.xp} XP${r.niveis ? ` · <b>subiu para o nível ${C2.eu.nivel}</b> (+${CAR.PTS_NIVEL * r.niveis} pontos para distribuir)` : ''}</p>${r.bonus ? `<p class="lead">Treino excelente: <b>+1 em ${esc(CAR.ATTRS.find(a => a.k === r.bonus).n)}</b></p>` : `<p class="note">Com ${CAR.bonusPct(C2)}% ou mais você ganha +1 grátis no atributo.</p>`}<p class="note">Treinos restantes até a próxima etapa: ${CAR.treinosRestantes(C2)}</p>`; }
     else html = `<p class="lead">${esc(r.err)}</p>`;
   }
   showCard(`<p class="lead" style="margin:0">Treino da carreira · ${esc(s.nome)} · ${esc(s.intensidade)}</p><h1>${s.pct >= (PROFILE.car ? CAR.bonusPct(PROFILE.car) : CAR.BONUS_PCT) ? 'Treino excelente!' : 'Treino concluído'}</h1><span class="cls">${esc(s.classe)}</span><table><tr><td>Tentativas</td><td>${s.tentativas}</td></tr><tr><td>Acertos</td><td>${s.acertos}</td></tr><tr><td>Aproveitamento</td><td>${s.pct}%</td></tr></table>${html}`,
@@ -12248,6 +12341,7 @@ function carFecharTemp() {
   const C2 = JSON.parse(JSON.stringify(PROFILE.car)), r = CAR.fecharTemporada(S, C2); if (!r.ok) { toast('Temporada', r.err); return; }
   S.setExtra(CAR.extras(C2)); carTab = 'chave';
   HIST.ev(C2, 'fimTemporada', { ano: r.ano, pos: r.pos, cat: r.cat, catAntes: r.catAntes, subiu: r.subiu, desceu: r.desceu, parceiroStatus: r.parceiroStatus, parceiroAntes: r.parceiroAntes, mundial: !!r.mundial }); if (C2.fim) HIST.ev(C2, 'aposentadoria');
+  if (r.escolaShark) HIST.ev(C2, 'escola', { fase: 'inicio' }); // v116: o treinador chama para a Escola do Shark
   let P = JSON.parse(JSON.stringify(PROFILE)), fc = 0;
   if (r.pat && r.pat.ok && progAllowed()) { fc = PROG.circPremio(r.catAntes, r.pat.base); PROG.grantOnce(P, `carP:${C2.seed}-${r.ano}`, fc, `Patrocínio ${r.pat.nome}: meta cumprida`, Date.now()); }
   P.car = C2; if (C2.fim) carHallAdd(P, C2); if (!commitProfile(P)) return; renderCarCard();

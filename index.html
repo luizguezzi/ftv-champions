@@ -49,6 +49,7 @@ body.noShark #bS,body.noShark #shkHud{display:none!important}
 #tourOv{position:fixed;inset:0;z-index:80;cursor:pointer}#tourOv .tRing{position:fixed;border-radius:22px;border:3px solid #fff;box-shadow:0 0 0 9999px rgba(4,14,22,.68),0 0 18px rgba(255,255,255,.6);pointer-events:none;animation:tPulse 1.4s ease-in-out infinite}#tourOv .tDim{position:fixed;inset:0;background:rgba(4,14,22,.68)}
 @keyframes tPulse{50%{box-shadow:0 0 0 9999px rgba(4,14,22,.68),0 0 30px rgba(255,255,255,.95)}}
 #tourOv .tBub{position:fixed;background:#fffaf0;color:#10202b;border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.45);cursor:default}#tourOv .tWho{display:flex;align-items:center;gap:8px;margin-bottom:4px}#tourOv .tAv{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#ff6a2a,#ffd23f);color:#fff;display:grid;place-items:center;font:800 16px 'Barlow Condensed',sans-serif}#tourOv .tWho b{font:800 17px 'Barlow Condensed',sans-serif}#tourOv .tWho em{margin-left:auto;font-style:normal;font-size:12px;opacity:.55}#tourOv p{margin:0 0 10px;font:500 15px/1.35 Barlow,sans-serif}#tourOv .tBts{display:flex;justify-content:flex-end;gap:8px}#tourOv button{border:0;border-radius:10px;font:800 16px 'Barlow Condensed',sans-serif;padding:8px 16px;cursor:pointer;min-height:40px}#tourOv .tGo{background:#ff6a2a;color:#fff}#tourOv .tSk{background:transparent;color:#10202b;opacity:.6}
+#cardOv.show{display:flex;flex-direction:column}#cardOv>#card{margin:auto}/* v93: cartões (avisos) centralizados na tela, no PC e no celular */
 #joy{position:fixed;left:0;bottom:0;width:45vw;height:60vh;z-index:4;touch-action:none}
 #joyBase{position:fixed;width:120px;height:120px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(16,32,43,.25);display:none;pointer-events:none;z-index:4}
 #joyKnob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.8)}
@@ -523,7 +524,7 @@ body{font-variant-numeric:tabular-nums}
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v92</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v93</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -5645,7 +5646,7 @@ const sand = (() => {
       // relevo 3D bem orgânico dentro da quadra: bolsões pisoteados, pequenas cristas e ondulações fofas (seguro sob linhas e pés!)
       const raw = n * 0.024 + n2 * 0.022 + n3 * 0.014 + n4 * 0.008 - 0.014;
       y = raw * lineSafe - 0.002 * (1 - lineSafe);
-      y = Math.max(-0.056, Math.min(0.016, y));
+      y = Math.max(-0.056, Math.min(0.005, y)); // v93: topo do relevo dentro da quadra mais baixo, para os marcadores (anel, ponto de queda) ficarem rentes ao chão sem cobrir os pés
     } else if (z > -32.2) {
       // fora da quadra: bancos fofos de areia, montinhos irregulares e dunas costeiras
       const outer = Math.min(1, dc / 2.6);
@@ -8566,11 +8567,11 @@ function setBallColor(id) {
 }
 const ringM = (col, op) => new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, depthWrite: false, toneMapped: false });
 const ringEdge = (ring, r0, r1) => { const e = new THREE.Mesh(new THREE.RingGeometry(r0, r1, 40), new THREE.MeshBasicMaterial({ color: 0x1b1206, transparent: true, opacity: 0.45, depthWrite: false, toneMapped: false })); e.position.z = -0.001; ring.add(e); };
-const standRing = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.52, 40), ringM(0xffc400, 0.95)); standRing.rotation.x = -Math.PI / 2; standRing.position.y = 0.02; scene.add(standRing); ringEdge(standRing, 0.52, 0.58); { const e2 = new THREE.Mesh(new THREE.RingGeometry(0.36, 0.42, 40), standRing.children[0].material); standRing.add(e2); }
-const landDot = new THREE.Mesh(new THREE.CircleGeometry(0.16, 20), ringM(0xffffff, 0.55)); landDot.rotation.x = -Math.PI / 2; landDot.position.y = 0.021; scene.add(landDot);
-const meRing = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.4, 32), ringM(0xffc400, 0.95)); meRing.rotation.x = -Math.PI / 2; meRing.position.y = 0.015; scene.add(meRing); ringEdge(meRing, 0.4, 0.45);
+const standRing = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.52, 40), ringM(0xffc400, 0.95)); standRing.rotation.x = -Math.PI / 2; standRing.position.y = 0.009; scene.add(standRing); ringEdge(standRing, 0.52, 0.58); { const e2 = new THREE.Mesh(new THREE.RingGeometry(0.36, 0.42, 40), standRing.children[0].material); standRing.add(e2); }
+const landDot = new THREE.Mesh(new THREE.CircleGeometry(0.16, 20), ringM(0xffffff, 0.55)); landDot.rotation.x = -Math.PI / 2; landDot.position.y = 0.010; scene.add(landDot);
+const meRing = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.4, 32), ringM(0xffc400, 0.95)); meRing.rotation.x = -Math.PI / 2; meRing.position.y = 0.008; scene.add(meRing); ringEdge(meRing, 0.4, 0.45);
 const ZDIAG = /zonas|debug/.test(location.hash);
-const zoneRings = ZDIAG ? Array.from({ length: 5 }, () => { const m = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.7, 36), ringM(0x2c7be8, 0.85)); m.rotation.x = -Math.PI / 2; m.position.y = 0.018; m.visible = false; scene.add(m); return m; }) : [];
+const zoneRings = ZDIAG ? Array.from({ length: 5 }, () => { const m = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.7, 36), ringM(0x2c7be8, 0.85)); m.rotation.x = -Math.PI / 2; m.position.y = 0.009; m.visible = false; scene.add(m); return m; }) : [];
 let zoneT = 0, respLbl = '';
 function showZones(e) {
   if (!ZDIAG || !G) return;
@@ -8579,8 +8580,8 @@ function showZones(e) {
   S.zonesFor(G, e.team, o).forEach((Z, i) => { const m = zoneRings[i]; m.visible = true; m.position.x = Z.x; m.position.z = Z.zz; m.material.color.setHex(Z.plano === 'A' ? 0x2c7be8 : 0xd9822b); });
   zoneT = 3; toast(`Zonas · ${e.reg === 'M' || e.reg === 'emerg' ? 'meio' : 'ponta ' + e.reg}`, 'azul = plano A · laranja = plano B');
 }
-const respRing = new THREE.Mesh(new THREE.RingGeometry(0.7, 0.8, 40), ringM(0x7fe3ff, 0.45)); respRing.rotation.x = -Math.PI / 2; respRing.position.y = 0.012; respRing.visible = false; scene.add(respRing);
-const aimRing = new THREE.Mesh(new THREE.RingGeometry(0.35, 0.5, 32), ringM(0xff6a2a, 0.9)); aimRing.rotation.x = -Math.PI / 2; aimRing.position.y = 0.02; scene.add(aimRing);
+const respRing = new THREE.Mesh(new THREE.RingGeometry(0.7, 0.8, 40), ringM(0x7fe3ff, 0.45)); respRing.rotation.x = -Math.PI / 2; respRing.position.y = 0.007; respRing.visible = false; scene.add(respRing);
+const aimRing = new THREE.Mesh(new THREE.RingGeometry(0.35, 0.5, 32), ringM(0xff6a2a, 0.9)); aimRing.rotation.x = -Math.PI / 2; aimRing.position.y = 0.009; scene.add(aimRing);
 // montinho orgânico bem visível de areia moldado à mão para o saque (valeta úmida raspada ao redor + cone alto de areia fofa + covinha no topo para apoiar a bola elevada)
 const mound = (() => {
   const segR = 32, segH = 11, pos = [], uvs = [], cols = [], idx = [];
@@ -10896,7 +10897,7 @@ function precisaInicio() { // v83: conta nova sem nenhuma partida e sem o tutori
 function inicioCheck(primeira) {
   if (!precisaInicio()) return false;
   showCard(`<h1>${primeira ? `Bem-vindo, ${esc(PROFILE.nome)}!` : 'Falta pouco!'}</h1><p class="lead">Antes de jogar, 4 lições rapidinhas: andar, receber, atacar e sacar.</p><p>Leva uns 2 minutos e o toque é assistido.</p>`,
-    [{ t: primeira ? 'Vamos lá' : 'Continuar', fn: () => window.FTV.startInicio() }]);
+    [{ t: primeira ? 'Vamos lá' : 'Continuar', fn: () => window.FTV.startInicio() }, { t: 'Não quero fazer agora', ghost: true, fn: () => { const P = JSON.parse(JSON.stringify(PROFILE)); P.prefs.inicioOk = true; P.prefs.tutOferecido = true; commitProfile(P); toast('Tudo bem', 'O tutorial fica no menu quando quiser'); } }]); // v93: pedido do amigo do Luiz
   return true;
 }
 $('lEnter').onclick = () => { $('login').classList.remove('show'); lgStop(); openMenu('home'); inicioCheck(false); };

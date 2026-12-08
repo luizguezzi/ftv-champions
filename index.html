@@ -755,7 +755,7 @@ body.carModo #secCar>.pbar>b{flex:1}
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v117</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v118</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -5435,7 +5435,7 @@ const HIST = (() => {
       esc: [{ t: 'Defesa forte e paciência: ganhar no erro deles.', ef: { quim: 3, rel: { par: 1 }, flag: 'dupla:defesa' }, r: [['trein', 'Dupla chata de jogar contra. Gosto.']] },
         { t: 'Ataque o tempo todo: pressão desde o saque.', ef: { quim: 2, conf: 1, flag: 'dupla:ataque' }, r: [['par', 'Bola alta e pancada! Tô dentro.']] },
         { t: 'Variar sempre: ninguém lê a gente.', ef: { quim: 3, rel: { trein: 1 }, flag: 'dupla:variar' }, r: [['trein', 'O mais difícil de fazer, e o mais difícil de marcar.']] }] },
-    { id: 'int_proposta', lugar: 'noite', ev: 'etapa', se: (C, d) => C.cat === 'intermediario' && (d.col === 1 || d.col === 2 || (d.pos && d.pos <= 3)),
+    { id: 'int_proposta', lugar: 'noite', ev: 'etapa', se: (C, d) => C.cat === 'intermediario' && (d.col === 'campeao' || d.col === 'vice' || (d.pos && d.pos <= 3)),
       falas: [['bira', 'Ô {eu}, licença. Prof. Bira, da equipe Maré Alta. Acompanho você faz tempo.'], ['bira', 'Lá a gente tem academia, fisioterapeuta, viagem paga. Seu treinador é bom... mas eu te levo mais longe e mais rápido.'], ['bira', 'Pensa com carinho. Meu telefone tá aí.']],
       esc: [{ t: 'Obrigado, mas eu fico com o Prof. Silvano.', ef: { rel: { trein: 3 }, flag: 'int:fiel' }, r: [['trein', '(depois) Fiquei sabendo da conversa. Obrigado pela confiança, {eu}. Não vou esquecer.']] },
         { t: 'Vou pensar com calma.', ef: { conf: 1, flag: 'int:pensou' }, r: [['bira', 'É isso. Quem pensa, escolhe melhor.']] },
@@ -5445,6 +5445,32 @@ const HIST = (() => {
       esc: [{ t: 'Que venham. Pressão é privilégio.', ef: { conf: 2, fama: 1 }, r: [['trein', 'Frase de campeão. Agora tem que sustentar na areia.']] },
         { t: 'Vamos continuar humildes, jogo a jogo.', ef: { rel: { trein: 2 }, quim: 2 }, r: [['trein', 'É assim que se fica em primeiro.']] },
         { t: 'Confesso: dá um frio na barriga.', ef: { rel: { trein: 1, par: 2 } }, r: [['par', 'Em mim também. A gente segura junto.']] }] },
+    /* v118 — Parte 2: Qualify, Profissional e viagem */
+    { id: 'aero_viagem', lugar: 'aeroporto', ev: 'viagem', se: C => ['intermediario', 'amador', 'qualify', 'profissional'].includes(C.cat),
+      falas: [['par', 'Primeira vez que a gente pega avião pra jogar, {eu}! Próxima parada: {etapa}.'], ['trein', 'Viagem longa cansa. Dorme no voo e bebe água, que a areia de lá é diferente.']],
+      esc: [{ t: 'Vou dormir o voo inteiro.', ef: { rel: { trein: 1 } }, r: [['trein', 'Isso. Corpo descansado joga melhor.']] },
+        { t: 'Bora estudar os adversários no caminho.', ef: { conf: 1, quim: 2 }, r: [['par', 'Boa! Abre aí os vídeos que eu vejo junto.']] },
+        { t: 'Vou postar uma foto pra galera.', ef: { fama: 2 }, r: [['par', 'Me marca, hein!']] }] },
+    { id: 'qua_pressao', lugar: 'ct', ev: 'temporada', se: C => C.cat === 'qualify',
+      falas: [['trein', 'Qualify, {eu}. Daqui só dois sobem pro Profissional.'], ['trein', 'Aqui o patrocinador cobra, a torcida cobra, e o pior: você mesmo vai se cobrar.'], ['par', 'Eu senti o peso só de olhar a lista de duplas.']],
+      esc: [{ t: 'Pressão é o preço de chegar perto do topo.', ef: { conf: 2 }, r: [['trein', 'Isso. Usa a pressão como combustível.']] },
+        { t: 'Um jogo de cada vez. Sem olhar a tabela.', ef: { rel: { trein: 2 }, quim: 2 }, r: [['trein', 'Melhor conselho que eu poderia te dar. E você deu sozinho.']] },
+        { t: 'Confesso: tô com medo de não dar conta.', ef: { rel: { trein: 1, par: 2 } }, r: [['par', 'A gente não precisa dar conta sozinho. Dupla serve pra isso.']] }] },
+    { id: 'qua_duvida', lugar: 'noite', ev: 'etapa', se: (C, d) => C.cat === 'qualify' && !!C.par && d.pos && d.pos >= 6,
+      falas: [['trein', '{eu}, posso ser sincero? Tá difícil com o {par}.'], ['trein', 'Não é culpa só dele. Mas no Qualify a dupla precisa encaixar, e vocês não tão encaixando.'], ['trein', 'Você pode manter e insistir, ou procurar outro parceiro no fim da temporada. A decisão é sua.']],
+      esc: [{ t: 'Vou insistir. Confio no {par}.', ef: { quim: 4, rel: { par: 2 }, flag: 'qua:fiel' }, r: [['trein', 'Lealdade. Respeito. Então vamos treinar o entrosamento dobrado.']] },
+        { t: 'Vou conversar com ele antes de decidir.', ef: { rel: { par: 1, trein: 1 } }, r: [['trein', 'Conversa franca resolve mais que troca.']] },
+        { t: 'Acho que é hora de trocar.', ef: { quim: -3, flag: 'qua:trocar' }, r: [['trein', 'Então pensa bem em quem escolher na Agenda no fim do ano.']] }] },
+    { id: 'pro_coletiva', lugar: 'coletiva', ev: 'etapa', se: (C, d) => C.cat === 'profissional' && d.col === 'campeao',
+      falas: [['imp', 'Coletiva de imprensa! Campeões de etapa no Profissional!'], ['imp', '{eu}, o país inteiro tá falando de vocês. Já dá pra pensar em seleção?']],
+      esc: [{ t: 'Seleção é sonho. Trabalho pra merecer.', ef: { fama: 2, rel: { imp: 1 } }, r: [['imp', 'Humilde e ambicioso. A torcida gosta disso.']] },
+        { t: 'Se me chamarem, eu tô pronto.', ef: { fama: 3, conf: 1 }, r: [['imp', 'Recado dado! Vai ser manchete amanhã.']] },
+        { t: 'Hoje só quero comemorar com o {par}.', ef: { quim: 3, fama: 1 }, r: [['par', 'Bora! Açaí por minha conta.']] }] },
+    { id: 'pro_bira', lugar: 'aeroporto', ev: 'temporada', se: C => C.cat === 'profissional' && tem(C, 'int:tentado') && visto(C, 'pro_estreia'), // depois da estreia no Profissional
+      falas: [['bira', 'Olha quem chegou no Profissional! Lembra de mim, {eu}? Prof. Bira.'], ['bira', 'Lá no Intermediário você ficou curioso com a minha proposta. A oferta continua de pé... agora maior.'], ['trein', '(chegando) Bira. Quanto tempo.']],
+      esc: [{ t: 'Obrigado, Bira. Meu lugar é com o Prof. Silvano.', ef: { rel: { trein: 3 }, flag: 'pro:fiel' }, r: [['trein', 'Desde o Aprendiz. Até o fim.']] },
+        { t: 'Hoje eu sei o que quero: fico onde estou.', ef: { conf: 1, rel: { trein: 2 } }, r: [['bira', 'Respeito. Quem sabe numa próxima vida.']] },
+        { t: 'Não fecho porta nenhuma.', ef: { fama: 1, rel: { trein: -2 } }, r: [['trein', '(depois) Tudo bem. Só lembra que o atalho às vezes é o caminho mais longo.']] }] },
     /* v116 — Escola do Shark: o treinador avisa ao chegar no Amador; cenas quando aprende o shark e o bloqueio */
     { id: 'escola_shark', lugar: 'praia', ev: 'escola', se: (C, d) => d.fase === 'inicio',
       falas: [['trein', 'Parabéns por chegar no Amador, {eu}. Senta aqui que eu tenho uma notícia.'], ['trein', 'Seu jogo amadureceu. Recepção, levantamento, leitura... tá tudo no lugar. Agora você já pode aprender o shark.'], ['trein', 'Mas shark não se aprende num dia. Vai ser treino em etapas: primeiro o salto, depois a tesoura, depois a bola levantada e, por último, no ritmo do jogo.'], ['trein', 'Enquanto não estiver pronto, nada de shark nos jogos. Quando eu achar que tá bom, eu te libero.']],
@@ -5460,16 +5486,18 @@ const HIST = (() => {
       falas: [['trein', 'Pegou o shark do cara no ar! Bloqueio limpo, {eu}.'], ['trein', 'Escola completa. Shark e bloqueio: agora você tem o pacote do Amador pra cima.']],
       esc: [{ t: 'Valeu por cada treino, professor.', ef: { rel: { trein: 2 } }, r: [['trein', 'O mérito é seu. Eu só segurei a prancheta.']] },
         { t: 'Agora é ganhar o Amador.', ef: { conf: 1, fama: 1 }, r: [['trein', 'É isso. Ferramenta você já tem.']] }] },
-    { id: 'subiu', lugar: 'zona', ev: 'fimTemporada', chave: (C, d) => 'subiu:' + d.cat, se: (C, d) => d.subiu && d.ano > 1,
+    { id: 'subiu', lugar: 'zona', ev: 'fimTemporada', var: [(C, d) => [['par', `Subimos, {eu}! ${NOME_CAT[d.cat]}, aí vamos nós!`], ['trein', d.cat === 'amador' ? 'No Amador começa a Escola do Shark. Prepara as pernas.' : d.cat === 'profissional' ? 'Profissional. O sonho que começou lá no Aprendiz.' : 'Cada categoria é um degrau. E esse degrau é mais alto.'], ['imp', 'Rede Praia! Mais um acesso! Recado para a torcida?']]], chave: (C, d) => 'subiu:' + d.cat, se: (C, d) => d.subiu && d.ano > 1,
       falas: (C, d) => [['trein', `Acesso! Próxima parada: ${NOME_CAT[d.cat]}.`], d.cat === 'amador' ? ['trein', 'E no Amador começa uma coisa que eu tava esperando: a Escola do Shark.'] : d.cat === 'profissional' ? ['trein', 'Profissional, {eu}. Lembra do Aprendiz? Olha onde a gente chegou.'] : ['trein', 'O nível sobe. Os caras lá não perdoam bola de graça.'], tem(C, 'imp:marrento') ? ['imp', 'Rede Praia! Você me disse lá no Aprendiz que ia chegar lá em cima. Tá cumprindo, hein?'] : tem(C, 'imp:recusou') ? ['imp', 'Rede Praia! Dessa vez vai me dar entrevista ou vai fugir de novo?'] : ['imp', 'Rede Praia aqui! Uma palavra para quem está acompanhando sua subida?']],
       esc: [{ t: 'Obrigado a todo mundo que acreditou.', ef: { fama: 2, rel: { imp: 1 } }, r: [['imp', 'Que classe. Sucesso na nova categoria!']] },
         { t: 'Isso é só o começo.', ef: { fama: 3, conf: 1 }, r: [['imp', 'Confiança lá em cima! O povo gosta.']] },
         { t: 'O mérito é da dupla. Valeu, {par}!', ef: { quim: 4, fama: 1, rel: { par: 2 } }, r: [['par', 'Tamo junto, irmão!']] }] },
     { id: 'desceu', lugar: 'noite', ev: 'fimTemporada', chave: (C, d) => 'desceu:' + d.ano, se: (C, d) => d.desceu,
+      var: [[['trein', 'Caímos de novo, {eu}. Dói mais na segunda vez, eu sei.'], ['trein', 'Mas olha: da outra vez você voltou. O caminho você já conhece.']], [['par', 'Rebaixados... desculpa, {eu}. Eu também falhei.'], ['trein', 'Ninguém aqui vai apontar dedo. Amanhã cedo a gente recomeça.']]],
       falas: [['trein', 'Rebaixados. Não vou fingir que tá tudo bem, {eu}.'], ['trein', 'Mas eu já vi muito atleta cair e voltar mais forte. A pergunta é: você quer voltar?']],
       esc: [{ t: 'Quero. E vou voltar no primeiro ano.', ef: { conf: 2, rel: { trein: 1 } }, r: [['trein', 'Então amanhã às seis. Sem desculpa.']] },
         { t: 'Preciso entender o que deu errado.', ef: { conf: 1, rel: { trein: 2 } }, r: [['trein', 'Vamos ver os jogos juntos. A resposta tá lá.']] }] },
     { id: 'lesao', lugar: 'consultorio', ev: 'lesao', chave: (C, d) => 'lesao:' + C.ano + ':' + (C.lesN || 0), se: (C, d) => d.tipo === 'moderada' || d.tipo === 'grave',
+      var: [(C, d) => [['fisio', `De novo aqui, {eu}? Lesão ${d.tipo}.`], ['fisio', 'O corpo tá pedindo atenção. Alongamento e sono não são opcionais.'], ['trein', 'Usa esse tempo pra ver jogo, estudar adversário. Cabeça também treina.']], (C, d) => [['fisio', `Tá vendo esse inchaço? Lesão ${d.tipo}.`], ['fisio', 'Se fizer tudo certinho, você volta melhor do que estava.'], ['trein', 'E aí, como você quer encarar essa parada?']]],
       falas: (C, d) => [['fisio', `Lesão ${d.tipo}, {eu}. ${d.tipo === 'grave' ? 'Vai ter que ter paciência.' : 'Nada que a gente não resolva.'}`], ['fisio', 'O corpo é seu instrumento de trabalho. Se voltar antes da hora, piora.'], ['trein', 'O que você vai fazer com esse tempo fora?']],
       esc: [{ t: 'Seguir a recuperação à risca.', ef: { rel: { trein: 1 } }, r: [['fisio', 'É assim que se volta forte.']] },
         { t: 'Estudar os jogos e os adversários.', ef: { conf: 1 }, r: [['trein', 'Cabeça também se treina. Volta enxergando a quadra melhor.']] },
@@ -5488,6 +5516,7 @@ const HIST = (() => {
       esc: [{ t: '"Falei que a gente conversava na quadra."', ef: { fama: 2, conf: 1, rel: { riv: -1 } }, r: [['riv', 'Aproveita. Vai ter volta.']] },
         { t: 'Estender a mão: "Jogo duro. Respeito."', ef: { fama: 1, rel: { riv: 2 } }, r: [['riv', '...respeito também.']] }] },
     { id: 'parceiro_sai', lugar: 'cidade', ev: 'fimTemporada', chave: (C, d) => 'parsai:' + d.ano, se: (C, d) => d.parceiroStatus === 'saiu',
+      var: [(C, d) => [['trein', `Mais um que vai embora, {eu}: o ${d.parceiroAntes || 'seu parceiro'} saiu da dupla.`], ['trein', 'Talvez valha pensar no que a gente pode fazer diferente com o próximo.']], (C, d) => [['par', `(mensagem do ${d.parceiroAntes || 'ex-parceiro'}) Valeu por tudo, {eu}. Preciso de outro caminho.`], ['trein', 'Respeita a decisão dele. Agora é escolher bem o próximo.']]],
       falas: (C, d) => [['trein', `O ${d.parceiroAntes || 'seu parceiro'} pediu pra sair da dupla. Quer tentar outro caminho.`], ['trein', 'Isso faz parte. Dupla é casamento: às vezes não dá certo.']],
       esc: [{ t: 'Desejar boa sorte a ele.', ef: { fama: 1, rel: { trein: 1 } }, r: [['trein', 'Classe. No circuito todo mundo se encontra de novo.']] },
         { t: 'Ficar chateado. Eu dei tudo pela dupla.', ef: { conf: 1 }, r: [['trein', 'Usa isso como gasolina. Escolhe bem o próximo parceiro na Agenda.']] }] },
@@ -5526,6 +5555,7 @@ const HIST = (() => {
 
     /* ---------- conversas da semana: aparecem antes das etapas (no máximo 1 a cada 2 etapas) e dependem do que você escolheu antes ---------- */
     { id: 'cansado', lugar: 'consultorio', ev: 'semana', chave: C => 'cansado:' + Math.floor(C.ano / 4), /* no máximo 1 a cada 4 temporadas */ se: C => CARX.condDe(C) < 50,
+      var: [[['fisio', 'Olha essa cara de sono, {eu}. Condição lá embaixo de novo.'], ['fisio', 'Descanso também é treino. Quem não descansa, não evolui.']], [['trein', 'Te vi arrastando o pé no aquecimento, {eu}.'], ['fisio', 'Ele tá certo: seu corpo tá pedindo um dia de folga.']]],
       falas: [['fisio', '{eu}, seu corpo tá no limite. Condição lá embaixo.'], ['fisio', 'Jogar cansado é o caminho mais curto para uma lesão.']],
       esc: [{ t: 'Vou descansar antes da próxima etapa.', ef: { rel: { trein: 1 } }, r: [['fisio', 'Use a ação "Descansar" no app Treino. Seu joelho agradece.']] },
         { t: 'Aguento. Depois eu descanso.', ef: { conf: 1 }, r: [['fisio', 'Tô avisando...']] }] },
@@ -5538,6 +5568,7 @@ const HIST = (() => {
       esc: [{ t: 'Tenho. Desculpa por aquele dia.', ef: { fama: 2, rel: { imp: 3 }, unflag: 'imp:recusou' }, r: [['imp', 'Tudo certo! Todo mundo tem dia ruim.']] },
         { t: 'Hoje também não.', ef: { rel: { imp: -2, trein: -1 }, flag: 'imp:fechado' }, r: [['imp', 'Entendi. A imprensa vai lembrar disso.']] }] },
     { id: 'par_tensao', lugar: 'praia', ev: 'semana', chave: C => 'partensao:' + C.ano, se: C => !!C.par && (tem(C, 'culpou_par') || r(C, 'par') <= -2) && !tem(C, 'par:paz'),
+      var: [[['par', 'Ô {eu}, de novo aquele clima estranho entre a gente.'], ['par', 'Eu prefiro falar do que ficar remoendo. Tá tudo bem mesmo?']], [['trein', 'Vocês dois mal se olharam no treino hoje.'], ['par', 'É verdade, {eu}. A gente precisa acertar isso.']]],
       falas: [['par', '{eu}, precisamos conversar.'], ['par', 'Desde aquele dia que você me culpou, o clima não é o mesmo. Dentro da quadra eu sinto.']],
       esc: [{ t: 'Você tem razão. Me desculpa, de verdade.', ef: { quim: 6, rel: { par: 3 }, flag: 'par:paz', unflag: 'culpou_par' }, r: [['par', 'Valeu, irmão. Era só isso que eu precisava ouvir.']] },
         { t: 'Eu só falei a verdade.', ef: { quim: -4, rel: { par: -2, trein: -1 }, flag: 'par:tenso' }, r: [['par', 'Beleza. Cada um sabe o que fala.']] }] },
@@ -5577,11 +5608,13 @@ const HIST = (() => {
       esc: [{ t: 'Aceito! Vai viralizar.', ef: { fama: 4, conf: -1, flag: 'comercial' }, r: [['par', 'Eu vou assistir mil vezes. Mil.']] },
         { t: 'Passo. Quero ser lembrado pelo jogo.', ef: { conf: 1, rel: { trein: 1 } }, r: [['trein', 'Resposta de atleta.']] }] },
     { id: 'crise', lugar: 'noite', ev: 'semana', chave: C => 'crise:' + Math.floor(C.ano / 3), se: C => (st(C).seq || 0) <= -3,
+      var: [[['trein', 'Fase ruim de novo, {eu}. Já passamos por isso, lembra?'], ['trein', 'Da outra vez você saiu dela. O que funcionou daquela vez?']], [['par', 'Não tá entrando nada, {eu}... três seguidas.'], ['trein', 'Respira. Derrota em sequência é cansaço, cabeça ou detalhe. Qual é o nosso?']]],
       falas: [['trein', 'Três derrotas seguidas, {eu}.'], ['trein', 'Não vou te passar a mão na cabeça. Mas também não vou deixar você afundar.'], ['trein', 'O que você acha que tá faltando?']],
       esc: [{ t: 'Cabeça. Tô jogando com medo de errar.', ef: { conf: 2, rel: { trein: 1 } }, r: [['trein', 'Então vamos treinar o erro. Errar e seguir.']] },
         { t: 'Entrosamento com o {par}.', ef: { quim: 5 }, r: [['par', 'Bora resolver isso juntos.']] },
         { t: 'Não sei, professor.', ef: { rel: { trein: 1 } }, r: [['trein', '"Não sei" é honesto. A gente descobre junto.']] }] },
     { id: 'embalado', lugar: 'arena', ev: 'semana', chave: C => 'embalado:' + Math.floor(C.ano / 3), se: C => (st(C).seq || 0) >= 4,
+      var: [[['imp', 'Rede Praia! Quatro seguidas da dupla do {eu}! Tá voando, hein?'], ['trein', 'Aproveita, mas não se ilude: na areia a fase muda rápido.']], [['par', 'Mais uma sequência, {eu}! Tá virando costume!'], ['trein', 'Costume bom. Só não deixa virar preguiça.']]],
       falas: [['par', '{eu}, quatro vitórias seguidas! A gente tá voando!'], ['trein', 'Cuidado com o salto alto. É assim que se perde para quem não deveria.']],
       esc: [{ t: 'Pé no chão. Um jogo de cada vez.', ef: { conf: 1, rel: { trein: 1 } }, r: [['trein', 'Isso.']] },
         { t: 'Ninguém para a gente!', ef: { conf: 2, fama: 1 }, r: [['par', 'NINGUÉM!']] }] },
@@ -5610,7 +5643,8 @@ const HIST = (() => {
       if (!ok) continue; const k = chaveDe(s, C, d); if (visto(C, k) || H.fila.some(f => f.k === k)) continue;
       if (H.fila.length >= FILA_MAX) return null;
       const dd = {}; for (const [a, b] of Object.entries(d)) if (b == null || ['string', 'number', 'boolean'].includes(typeof b)) dd[a] = b; // só dados simples (vai para o save)
-      H.fila.push({ id: s.id, k, d: dd }); return s.id;
+      H.vc = H.vc || {}; const nv = 1 + (s.var ? s.var.length : 0), v = (H.vc[s.id] || 0) % nv; H.vc[s.id] = (H.vc[s.id] || 0) + 1; // v118: cenas que repetem alternam as falas
+      H.fila.push({ id: s.id, k, d: dd, v }); return s.id;
     }
     return null;
   }
@@ -5626,7 +5660,8 @@ const HIST = (() => {
     const H = C && C.hst; if (!H || !H.fila.length) return null;
     const f = H.fila[0], s = byId(f.id); if (!s) { H.fila.shift(); return atual(C); }
     const X = ctx(C, f.d), quem = q => quemDe(C, q);
-    const fl = (typeof s.falas === 'function' ? s.falas(C, f.d) : s.falas).map(([q, t]) => ({ q, ...quem(q), txt: sub(t, X) }));
+    const base = f.v && s.var && s.var[f.v - 1] ? s.var[f.v - 1] : s.falas;
+    const fl = (typeof base === 'function' ? base(C, f.d) : base).map(([q, t]) => ({ q, ...quem(q), txt: sub(t, X) }));
     return { id: s.id, lugar: s.lugar || 'praia', falas: fl, esc: s.esc.map((e, i) => ({ i, t: sub(e.t, X), r: (e.r || []).map(([q, t]) => ({ q, ...quem(q), txt: sub(t, X) })), ef: e.ef })) };
   }
   function quemDe(C, q) {
@@ -12619,7 +12654,7 @@ const CN_LUZ = { // exposição, luz principal (cor, força), céu/chão (cor, f
   noite: { exp: 0.82, key: [0xa8bcff, 0.85], hemi: [0x5a6f9a, 0x3a3020, 0.55], rimW: 0.9, rimC: 0.7 },
   dentro: { exp: 1.05, key: [0xfff0d8, 1.25], hemi: [0xfff4e6, 0xb89a7a, 0.9], rimW: 0.55, rimC: 0.4 },
 };
-const CN_LUGAR_LUZ = { ct: 'dentro', vestiario: 'dentro', praia: 'dia', arena: 'dia', zona: 'dentro', casa: 'dentro', consultorio: 'dentro', noite: 'noite', cidade: 'noite', por: 'por' };
+const CN_LUGAR_LUZ = { aeroporto: 'dentro', coletiva: 'dentro', ct: 'dentro', vestiario: 'dentro', praia: 'dia', arena: 'dia', zona: 'dentro', casa: 'dentro', consultorio: 'dentro', noite: 'noite', cidade: 'noite', por: 'por' };
 function cnFundo(lugar) {
   const pal = (x, y, s = 1, f = 1, c1 = '#2f8f4a', c2 = '#5cc06a', tr = '#8a6438') => `<g transform="translate(${x} ${y}) scale(${f * s} ${s})"><path d="M0 0 C5 -40 12 -90 2 -140" stroke="${tr}" stroke-width="12" fill="none" stroke-linecap="round"/>${[[-80, 20], [-62, -28], [-18, -56], [34, -52], [74, -16], [80, 26]].map(([dx, dy]) => `<path d="M2 -140 Q${dx * 0.5} ${-156 + dy * 0.3} ${dx} ${-140 + dy}" stroke="${c1}" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M2 -140 Q${dx * 0.5} ${-156 + dy * 0.3} ${dx} ${-140 + dy}" stroke="${c2}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`).join('')}</g>`;
   const nuv = (x, y, s, o = 0.9) => `<g fill="#fff" opacity="${o}"><ellipse cx="${x}" cy="${y}" rx="${46 * s}" ry="${14 * s}"/><ellipse cx="${x - 20 * s}" cy="${y - 9 * s}" rx="${22 * s}" ry="${15 * s}"/><ellipse cx="${x + 16 * s}" cy="${y - 12 * s}" rx="${25 * s}" ry="${18 * s}"/></g>`;
@@ -12638,6 +12673,8 @@ function cnFundo(lugar) {
   else if (lugar === 'casa') g = '<rect width="1000" height="500" fill="#efe3cf"/><rect y="0" width="1000" height="40" fill="#e4d6be"/><rect x="560" y="70" width="300" height="190" fill="#6fb6dc" stroke="#fff" stroke-width="10"/><rect x="560" y="200" width="300" height="60" fill="#2c9fd6"/><rect x="560" y="236" width="300" height="24" fill="#f2dca6"/><path d="M710 70 v190 M560 160 h300" stroke="#fff" stroke-width="6"/>'
     + '<rect x="90" y="110" width="220" height="10" fill="#8a5a33"/><rect x="90" y="190" width="220" height="10" fill="#8a5a33"/>' + [110, 160, 210].map((x, i) => `<path d="M${x} 110 v-18 h22 v18" fill="${['#ffd23f', '#c9a227', '#aeb4bb'][i]}"/><rect x="${x + 6}" y="76" width="10" height="16" fill="${['#ffd23f', '#c9a227', '#aeb4bb'][i]}"/>`).join('') + '<rect x="120" y="150" width="60" height="40" fill="#fff" stroke="#8a5a33" stroke-width="4"/><circle cx="240" cy="172" r="16" fill="#ffd21a" stroke="#161616" stroke-width="2"/>'
     + '<rect y="380" width="1000" height="120" fill="#b07a4a"/>' + Array.from({ length: 10 }, (_, i) => `<path d="M${i * 100} 380 v120" stroke="#9a6a3e" stroke-width="2"/>`).join('') + '<rect x="380" y="300" width="260" height="70" rx="16" fill="#4a6f9a"/><rect x="370" y="270" width="280" height="50" rx="18" fill="#5a82b0"/><path d="M930 380 q-20 -60 0 -120 q30 50 0 120" fill="#3f8a3a"/><rect x="915" y="370" width="30" height="20" fill="#b55a3a"/>';
+  else if (lugar === 'aeroporto') g = '<rect width="1000" height="500" fill="#e8edf1"/><rect x="0" y="30" width="1000" height="200" fill="#9fd3f2"/>' + Array.from({ length: 6 }, (_, i) => `<rect x="${i * 170}" y="30" width="10" height="200" fill="#c3ccd3"/>`).join('') + '<g fill="#fff"><path d="M520 120 l180 -10 l30 10 l-30 8 l-180 -4Z"/><path d="M610 113 l-40 -40 h22 l50 40Z"/><path d="M610 124 l-40 36 h22 l50 -34Z"/><path d="M700 112 l14 -22 h10 l-6 24Z"/></g><rect x="0" y="230" width="1000" height="10" fill="#c3ccd3"/><rect x="60" y="250" width="260" height="70" rx="6" fill="#14233a"/><text x="76" y="278" font-family="Arial" font-weight="700" font-size="18" fill="#ffd23f">PARTIDAS</text><text x="76" y="306" font-family="Arial" font-size="16" fill="#fff">FTV 2026 · PORTÃO 7</text><rect y="330" width="1000" height="170" fill="#cfd6dc"/>' + [700, 760, 820, 880].map(x => `<rect x="${x}" y="350" width="46" height="40" rx="6" fill="#2c6fb5"/><rect x="${x}" y="390" width="46" height="8" fill="#1c4f84"/>`).join('') + '<rect x="420" y="360" width="40" height="56" rx="6" fill="#e0562a"/><rect x="434" y="346" width="12" height="16" rx="3" fill="none" stroke="#333" stroke-width="3"/>';
+  else if (lugar === 'coletiva') g = '<rect width="1000" height="500" fill="#1d2f52"/>' + Array.from({ length: 4 }, (_, r) => Array.from({ length: 7 }, (_, c) => `<text x="${70 + c * 140}" y="${70 + r * 60}" font-family="Barlow Condensed,Arial" font-weight="800" font-size="20" fill="${(r + c) % 2 ? '#ffd23f' : '#fff'}" opacity=".35">${(r + c) % 2 ? 'REDE PRAIA' : 'FTV'}</text>`).join('')).join('') + '<rect x="0" y="290" width="1000" height="210" fill="#2a3b5e"/><rect x="100" y="300" width="800" height="40" rx="6" fill="#0f1a30"/>' + [260, 380, 500, 620, 740].map(x => `<rect x="${x}" y="270" width="8" height="34" fill="#888"/><ellipse cx="${x + 4}" cy="268" rx="9" ry="12" fill="#333"/><rect x="${x - 10}" y="288" width="28" height="10" rx="2" fill="${['#e8452c', '#2c7be8', '#2fbf71', '#ffd23f', '#fff'][(x / 120 | 0) % 5]}"/>`).join('') + Array.from({ length: 6 }, (_, i) => `<circle cx="${80 + i * 170}" cy="40" r="${6 + (i % 2) * 3}" fill="#fff" opacity=".7"/>`).join('');
   else if (lugar === 'vestiario') g = '<rect width="1000" height="500" fill="#d7dde2"/>' + Array.from({ length: 8 }, (_, i) => `<rect x="${30 + i * 120}" y="40" width="106" height="230" rx="4" fill="${i % 2 ? '#2c6fb5' : '#2f7fc8'}" stroke="#1c4f84" stroke-width="4"/><rect x="${70 + i * 120}" y="70" width="26" height="6" rx="3" fill="#1c4f84"/><rect x="${70 + i * 120}" y="84" width="26" height="6" rx="3" fill="#1c4f84"/><circle cx="${118 + i * 120}" cy="160" r="5" fill="#cfd8df"/>`).join('') + '<rect x="0" y="270" width="1000" height="230" fill="#b9c3ca"/>' + Array.from({ length: 10 }, (_, i) => `<path d="M${i * 100} 270 V500" stroke="#a9b3ba" stroke-width="3"/>`).join('') + '<rect x="120" y="300" width="760" height="26" rx="6" fill="#9a6b3e"/><rect x="150" y="326" width="14" height="60" fill="#6d4a2a"/><rect x="836" y="326" width="14" height="60" fill="#6d4a2a"/><rect x="300" y="286" width="90" height="16" rx="4" fill="#fff"/><circle cx="640" cy="290" r="14" fill="#fff8e6" stroke="#ff6a2a" stroke-width="3"/>';
   else if (lugar === 'ct') g = '<rect width="1000" height="500" fill="#dfe7ec"/><rect y="0" width="1000" height="34" fill="#c9d4db"/>' + Array.from({ length: 5 }, (_, i) => `<rect x="${60 + i * 190}" y="50" width="150" height="70" rx="6" fill="#b9d9ee" stroke="#fff" stroke-width="6"/>`).join('') + '<rect x="250" y="138" width="500" height="54" rx="8" fill="#14233a"/><text x="500" y="176" text-anchor="middle" font-family="Barlow Condensed,Arial" font-weight="800" font-size="34" fill="#ffd23f" letter-spacing="3">CT FTV CHAMPIONS</text><rect y="250" width="1000" height="250" fill="#ecd3a0"/><path d="M90 300 H910 L980 480 H20Z" fill="none" stroke="#fff" stroke-width="5" opacity=".8"/><rect x="497" y="215" width="6" height="90" fill="#555"/><rect x="380" y="215" width="240" height="38" fill="none" stroke="#333" stroke-width="2" opacity=".5"/>' + [140, 210, 800, 870].map((x, i) => `<path d="M${x} 300 l16 -34 l16 34Z" fill="#ff7a1a"/>`).join('') + [[860, 330], [890, 342], [120, 340]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="13" fill="#fff8e6" stroke="#ff6a2a" stroke-width="3"/>`).join('');
   else if (lugar === 'consultorio') g = '<rect width="1000" height="500" fill="#eef4f6"/><rect y="250" width="1000" height="6" fill="#cfdde3"/><rect x="80" y="90" width="160" height="120" fill="#fff" stroke="#9fb6c2" stroke-width="4"/><path d="M160 110 v80 M120 150 h80" stroke="#e8452c" stroke-width="16"/><rect x="700" y="80" width="200" height="170" fill="#d9e6ec" stroke="#9fb6c2" stroke-width="4"/>' + Array.from({ length: 3 }, (_, i) => `<rect x="712" y="${92 + i * 52}" width="176" height="40" fill="#fff"/>`).join('') + '<rect x="350" y="300" width="300" height="30" rx="8" fill="#2fbf71"/><rect x="370" y="330" width="10" height="70" fill="#9aa5ae"/><rect x="620" y="330" width="10" height="70" fill="#9aa5ae"/><rect y="400" width="1000" height="100" fill="#cfdde3"/>';

@@ -540,6 +540,11 @@ body.tabsOn #elDet:not(:empty){position:fixed;left:50%;transform:translateX(-50%
 #menu .secFit .trw{display:block!important}#menu .secFit .trw>*{width:auto!important;max-width:none!important;position:static!important}#menu .secFit h2{break-after:avoid}
 #menu .secFit .opt,#menu .secFit .stc,#menu .secFit tr,#menu .secFit .mbox,#menu .secFit .et{break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid}#menu .secFit #stTabs{margin-bottom:8px}
 #menu .secFit .scroll{overflow:visible!important}
+/* v114: chave no celular da carreira deitado — quartas | semifinal | final lado a lado, compacta */
+@media (orientation:landscape) and (max-height:520px){#carBody .bracket{grid-template-columns:1fr 1fr 1fr!important;gap:8px!important;margin-top:6px!important}#carBody .bcol{display:flex!important;flex-direction:column!important;justify-content:space-around!important;gap:5px!important}#carBody .bcol h4{grid-column:auto;text-align:center;margin:0;font-size:11px}#carBody .mbox{font-size:12px;padding:1px 7px;border-radius:7px;border-width:1.5px}#carBody .mbox .tbd{font-size:10.5px}#carBody .mbox .ln i{font-size:10px}#carBody .mbox .ln{line-height:1.16;min-height:0}#carBody .mbox .ln>*{line-height:1.16;padding-top:0;padding-bottom:0}#carBody .mbox .ln em{font-size:15px}#carBody .bcol{gap:4px!important}#carBody .bcol h4{line-height:1.1}
+ #carBody .chvW{display:grid;grid-template-columns:minmax(150px,30%) 1fr;grid-template-rows:auto auto 1fr;column-gap:12px;align-items:start}
+ #carBody .chvW>*{grid-column:1}#carBody .chvW>.bracket{grid-column:2;grid-row:1/-1;margin-top:0!important}
+ #carBody .chvW>.cPlay{font-size:15px;padding:9px 10px;line-height:1.15;margin:0}#carBody .chvW>.chvLeg{font-size:11.5px;margin-top:8px}}
 /* v113: tabelas no celular em pé — títulos curtos + legenda; tabela ainda larga desliza para o lado */
 .cst .tS,.tLeg{display:none}.tLeg{font-size:11.5px;opacity:.75;margin:4px 0 0;line-height:1.35}.tLeg b{opacity:1}
 @media (max-width:560px){.cst .tL{display:none}.cst .tS{display:inline}.tLeg{display:block}.cst th,.cst td{padding:5px 3px}.cst td:first-child{min-width:0!important;white-space:normal}}
@@ -718,7 +723,7 @@ body.tabsOn #elDet:not(:empty){position:fixed;left:50%;transform:translateX(-50%
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v113</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v114</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -11652,7 +11657,7 @@ function circChaveHtml(T) {
   let btn = '';
   if (m) btn = `<button class="go cPlay" id="circPlay">Jogar ${m.rodada.toLowerCase()} contra ${esc(CIRC.nomeDupla(S, m.adv))}${m.final ? ' · melhor de 3' : ''}</button>`;
   else if (cur.fim) btn = `<button class="go cPlay" id="circPlay">Encerrar a etapa · você ficou em ${{ 1: '1º lugar 🏆', 2: '2º lugar', 3: '3º lugar (semifinal)', 5: 'quartas de final' }[col_]}</button>`;
-  return head + btn.replace('cPlay', 'cPlay top') + `<div class="bracket" style="margin-top:10px">${col(0, 4, 'Quartas')}${col(1, 2, 'Semifinal')}${col(2, 1, 'Final')}</div>` + (cur.fim ? '' : `<p class="cNote">Laranja = sua dupla · tracejado = jogos que você pode ter se for ganhando.</p>`);
+  return `<div class="chvW">` + head + btn.replace('cPlay', 'cPlay top') + `<div class="bracket" style="margin-top:10px">${col(0, 4, 'Quartas')}${col(1, 2, 'Semifinal')}${col(2, 1, 'Final')}</div>` + (cur.fim ? '' : `<p class="cNote chvLeg">Laranja = sua dupla · tracejado = jogos que você pode ter se for ganhando.</p>`) + `</div>`; // v114: deitado → informações à esquerda, chave à direita
 }
 function circAction() {
   const T = PROFILE.circ; if (!T) return;
@@ -11942,7 +11947,7 @@ function paginar(B, chave, host) { // v104: conteúdo que não cabe vira página
   if (!B._pgTog) { B._pgTog = true; B.addEventListener('toggle', () => requestAnimationFrame(() => paginar(B, chave, host)), true); } // abrir/fechar "Mais ajustes" refaz as páginas
   if (B.scrollHeight <= B.clientHeight) return;
   { const Hp0 = B.clientHeight - 4, aberto = [...B.querySelectorAll('details[open]')].some(d => d.offsetHeight > Hp0 * 0.6);
-    if (aberto || (B.closest('#secStats, #carBody') && [...B.querySelectorAll('table')].some(t => t.rows.length >= 6 && t.offsetParent))) { B.classList.add('rolaV'); return; } } // tabela longa (estatísticas, ranking): rola para baixo, que fica mais legível do que partir a tabela em páginas // v108: com "Mais ajustes" aberto (lista longa), a página rola para baixo em vez de cortar
+    if (aberto || B.querySelector('.bracket') || (B.closest('#secStats, #carBody') && [...B.querySelectorAll('table')].some(t => t.rows.length >= 6 && t.offsetParent))) { B.classList.add('rolaV'); return; } } // v114: a chave (quartas → final) nunca é partida em páginas // tabela longa (estatísticas, ranking): rola para baixo, que fica mais legível do que partir a tabela em páginas // v108: com "Mais ajustes" aberto (lista longa), a página rola para baixo em vez de cortar
   const W = B.clientWidth, G = 24; B.style.setProperty('--pgW', (W > 560 && !B.querySelector('table') ? (W - G) / 2 : W) + 'px'); B.classList.add('pgOn'); // tabelas ficam em coluna única (largura cheia)
   // v108: um bloco mais alto que a página não pode ficar "inteiro": libera a quebra dele para não esconder o fim
   const Hp = B.clientHeight - 4; B.querySelectorAll('*').forEach(e => { if (e.offsetHeight > Hp && getComputedStyle(e).breakInside === 'avoid') e.style.breakInside = 'auto'; });

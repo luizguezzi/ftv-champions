@@ -568,7 +568,7 @@ body.ivOn .hud,body.ivOn .pill,body.ivOn #feed,body.ivOn #btns,body.ivOn #menuBt
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v100</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v101</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -3173,6 +3173,13 @@ const DRILLS = (() => {
     inter: { nome: 'Intermediário', spread: 1.9, apex: 4.3, defSpeed: 11.5, radius: 1.1, movR: 0.45, movT: 7, posR: 0.7, oppActive: false },
     avancado: { nome: 'Avançado', spread: 2.9, apex: 3.7, defSpeed: 14.5, radius: 0.8, movR: 0.35, movT: 5.5, posR: 0.55, oppActive: true },
   };
+  /* v101 — treinos da CARREIRA mais exigentes: a bola nunca cai onde você já está (minR), cai mais longe (spread),
+     alvos e anéis menores. Antes, no Básico (spread 0,8 m < anel 0,85 m), ficar parado no meio acertava tudo. */
+  const INT_CAR = {
+    basico: { nome: 'Básico', spread: 2.6, minR: 1.5, apex: 4.8, defSpeed: 8.5, radius: 1.2, movR: 0.45, movT: 7, posR: 0.7, oppActive: false },
+    inter: { nome: 'Intermediário', spread: 3.1, minR: 1.8, apex: 4.2, defSpeed: 11.5, radius: 0.95, movR: 0.38, movT: 6, posR: 0.6, oppActive: false },
+    avancado: { nome: 'Avançado', spread: 3.7, minR: 2.1, apex: 3.7, defSpeed: 14.5, radius: 0.7, movR: 0.32, movT: 5, posR: 0.5, oppActive: true },
+  };
   const CMD = {
     mover: { kb: 'W A S D ou setas', touch: 'arraste o dedo no lado esquerdo da tela' },
     toque: { kb: 'J ou Espaço', touch: 'botão TOQUE' },
@@ -3216,10 +3223,12 @@ const DRILLS = (() => {
     const G = geo(ctx), I = ctx.I;
     S.launch(ctx.g, { from: { x: G.so * (G.L - 0.8), y: 1.0, z: rnd(-1.5, 1.5) }, to: { x: to.x, y: S.R, z: to.z }, apex: I.apex + rnd(-0.3, 0.3), touch: { team: 1 - ctx.human.team, count: 3 }, recv });
   }
-  function nearHuman(ctx, minD, maxD) { // ponto de chegada aleatório no próprio campo, perto da base
-    const G = geo(ctx), I = ctx.I, b = ctx.base;
-    const a = rnd(0, Math.PI * 2), r = rnd(0, I.spread);
-    return { x: G.sd * clamp(Math.abs(b.x) + Math.cos(a) * r, minD || 2.2, maxD || G.L - 0.8), z: clamp(b.z + Math.sin(a) * r, -G.W + 0.7, G.W - 0.7) };
+  function nearHuman(ctx, minD, maxD, minMul = 1, spMul = 1) { // ponto de chegada aleatório no próprio campo, perto da base
+    const G = geo(ctx), I = ctx.I, b = ctx.base, h = ctx.human;
+    const mR = (I.minR || 0) * minMul, pt = () => { const a = rnd(0, Math.PI * 2), r = rnd(mR * 0.8, I.spread * (I.minR ? spMul : 1)); /* ajustes de spMul só valem na carreira */ return { x: G.sd * clamp(Math.abs(b.x) + Math.cos(a) * r, minD || 2.2, maxD || G.L - 0.8), z: clamp(b.z + Math.sin(a) * r, -G.W + 0.7, G.W - 0.7) }; };
+    let q = pt();
+    if (mR) for (let k = 0; k < 20 && Math.hypot(q.x - h.x, q.z - h.z) < mR; k++) q = pt(); // v101 carreira: longe de onde o atleta está
+    return q;
   }
   function feedPartner(ctx) { // bola levantada do fundo para o parceiro (que fará o 2º toque)
     const G = geo(ctx), p = ctx.partner;
@@ -3354,7 +3363,7 @@ const DRILLS = (() => {
     setup(ctx) { const G = geo(ctx); ctx.base = own(G, G.L * 0.62, 0); ctx.resetHuman = true; },
     start(ctx) {
       const G = geo(ctx), I = ctx.I, k = 1 + Math.min(ctx.attempts, 10) * 0.04; // velocidade cresce a cada bola
-      const to = nearHuman(ctx, 2.5, G.L - 0.6);
+      const to = nearHuman(ctx, 2.5, G.L - 0.6, 0.5, 0.55); // defesa: ataque rápido, distância menor
       S.launch(ctx.g, { from: { x: G.so * 0.7, y: 2.7, z: rnd(-G.W + 1, G.W - 1) }, to: { x: to.x, y: S.R, z: to.z }, speed: I.defSpeed * k, touch: { team: 1 - ctx.human.team, count: 3 }, recv: ctx.human });
     },
     onEvent(ctx, e) {
@@ -3596,7 +3605,7 @@ const DRILLS = (() => {
   function createSession(g, drillId, o = {}) {
     const def = D[drillId], human = g.players.find(p => p.human), partner = g.players.find(p => p.team === human.team && p !== human);
     const ctx = {
-      g, drillId, def, human, partner, I: INT[o.intensity || 'basico'], intensity: o.intensity || 'basico',
+      g, drillId, def, human, partner, I: (o.car ? INT_CAR : INT)[o.intensity || 'basico'], intensity: o.intensity || 'basico', car: !!o.car,
       total: o.req ? Infinity : def.free ? Infinity : (def.maxAttempts || o.total || CONFIG.sessionTotal), req: o.req || def.reqHits || 0, auto: o.auto !== false,
       phase: 'wait', timer: 0.6, attempts: 0, hits: 0, streak: 0, best: 0, react: [], precision: [], targets: [], instr: def.instr,
       out: [], log: [], t0: 0, reacted: false, timeout: CONFIG.attemptTimeout, blocked: null,
@@ -3621,7 +3630,10 @@ const DRILLS = (() => {
   function beginAttempt(ctx) {
     const g = ctx.g;
     if (ctx.def.noBall) parkBall(ctx);
-    if (ctx.resetHuman && ctx.base) S.placeAt(ctx.human, ctx.base.x, ctx.base.z);
+    if (ctx.resetHuman && ctx.base) {
+      if (ctx.car && ctx.drillId === 'lev') { const G = geo(ctx); S.placeAt(ctx.human, G.sd * clamp(Math.abs(ctx.base.x) + rnd(1.6, 3.2), 2.2, G.L - 1), clamp(ctx.base.z + rnd(-2.2, 2.2), -G.W + 0.8, G.W - 0.8)); } // v101: na carreira o levantador sai do fundo e corre até a bola
+      else S.placeAt(ctx.human, ctx.base.x, ctx.base.z);
+    }
     g.events.length = 0;
     ctx.timeout = CONFIG.attemptTimeout; ctx.badFeed = false;
     ctx.def.start(ctx);
@@ -3678,7 +3690,7 @@ const DRILLS = (() => {
   }
 
   const TUTORIAL_BASIC = () => TUTORIAL.filter(s => !s.opcional);
-  return { CONFIG, INT, CMD, D, ORDER, TUTORIAL, TUTORIAL_BASIC, INICIO, TUTORIAL_ATHLETES, createSession, update, next, summary, stop, classify, attackTargets: G => attackTargets(G), geo };
+  return { CONFIG, INT, INT_CAR, CMD, D, ORDER, TUTORIAL, TUTORIAL_BASIC, INICIO, TUTORIAL_ATHLETES, createSession, update, next, summary, stop, classify, attackTargets: G => attackTargets(G), geo };
 })();
 
 </script>
@@ -10098,7 +10110,7 @@ function startCarTraining(tipo, drillId, intensity) {
   drillInfo = { mode: 'treino', id: drillId, d, car: { tipo, intensity } };
   const I = DRILLS.INT[intensity];
   showCard(`<p class="lead" style="margin:0">Treino da carreira · ${esc(I.nome)} · toque manual</p><h1>${esc(d.nome)}</h1><p>${esc(d.desc)}</p><div class="cmd">${cmdText(d)}</div><p><b>Valendo:</b> XP para o seu atleta. Com 80% ou mais de acerto, +1 grátis no atributo.</p>`,
-    [{ t: 'Começar', fn: () => beginSession(drillId, { intensity, auto: true }) }, { t: 'Voltar', ghost: true, fn: () => exitToMenu('secCar') }]);
+    [{ t: 'Começar', fn: () => beginSession(drillId, { intensity, auto: true, car: true }) }, { t: 'Voltar', ghost: true, fn: () => exitToMenu('secCar') }]);
 }
 // treinamento
 function startTraining(id) {
@@ -11775,8 +11787,8 @@ function carCalPassar() { // v100: quando o "hoje" avança, os dias passam rapid
   const t1 = +el.dataset.t, t0 = carCalUlt; carCalUlt = t1;
   if (t0 == null || t1 <= t0 || t1 - t0 > 200 * 864e5) return;
   carCalM = null; carCalSel = null;
-  const n = Math.round((t1 - t0) / 864e5), passo = Math.max(1, Math.ceil(n / 24)), ms = Math.max(28, Math.min(90, 1100 / Math.ceil(n / passo)));
-  let t = t0; el.classList.add('corre');
+  const n = Math.round((t1 - t0) / 864e5), passo = 1, ms = Math.max(55, Math.min(170, 3400 / n)); // v101: dia a dia, mais devagar (até ~3,5 s); tocar pula
+  let t = t0; el.classList.add('corre'); el.onclick = () => { t = t1 - 864e5; };
   const tick = () => { if (!document.body.contains(el)) return; t = Math.min(t1, t + passo * 864e5); el.textContent = `📅 ${t < t1 ? '' : 'Hoje · '}${CAR.diaSem(t)}, ${CAR.dataTxt(t)}`; if (t < t1) setTimeout(tick, ms); else el.classList.remove('corre'); };
   el.textContent = `📅 ${CAR.diaSem(t0)}, ${CAR.dataTxt(t0)}`; setTimeout(tick, 250);
 }

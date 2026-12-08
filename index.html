@@ -540,6 +540,10 @@ body.tabsOn #elDet:not(:empty){position:fixed;left:50%;transform:translateX(-50%
 #menu .secFit .trw{display:block!important}#menu .secFit .trw>*{width:auto!important;max-width:none!important;position:static!important}#menu .secFit h2{break-after:avoid}
 #menu .secFit .opt,#menu .secFit .stc,#menu .secFit tr,#menu .secFit .mbox,#menu .secFit .et{break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid}#menu .secFit #stTabs{margin-bottom:8px}
 #menu .secFit .scroll{overflow:visible!important}
+/* v113: tabelas no celular em pé — títulos curtos + legenda; tabela ainda larga desliza para o lado */
+.cst .tS,.tLeg{display:none}.tLeg{font-size:11.5px;opacity:.75;margin:4px 0 0;line-height:1.35}.tLeg b{opacity:1}
+@media (max-width:560px){.cst .tL{display:none}.cst .tS{display:inline}.tLeg{display:block}.cst th,.cst td{padding:5px 3px}.cst td:first-child{min-width:0!important;white-space:normal}}
+#menu .scroll.xs,#menu .secFit .scroll.xs{overflow-x:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
 @media (orientation:landscape) and (max-height:520px){body #secPlay .pc img,body #secPlay .pc .av{height:clamp(70px,22vh,100px)!important;margin-top:4px!important}body #secPlay .pbar{margin-bottom:2px}}
 
 /* v106 — Treinos e Tutorial: cartões escuros com ícone colorido por grupo (sem poluir) */
@@ -714,7 +718,7 @@ body.tabsOn #elDet:not(:empty){position:fixed;left:50%;transform:translateX(-50%
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v112</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v113</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -11520,7 +11524,15 @@ function persStop() { if (pvRen) { pvRen.dispose(); try { pvRen.forceContextLoss
 let stTab = 'geral';
 $('stTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; stTab = b.dataset.v; renderStats(); });
 const pc = (a, b) => (b ? Math.round(a / b * 100) + '%' : '—');
-function tbl(head, rows) { return `<div class="scroll"><table class="cst">${'<tr>' + head.map(h => `<th>${h}</th>`).join('') + '</tr>'}${rows.map(r => '<tr>' + r.map(c => `<td>${c}</td>`).join('') + '</tr>').join('')}</table></div>`; }
+/* v113: celular em pé — títulos de coluna abreviados + legenda; se ainda não couber, a tabela desliza para o lado */
+const TB_AB = { 'Jogos': ['J', 'jogos'], 'Partidas': ['J', 'jogos'], 'Aprov.': ['%', 'aproveitamento'], 'Pontos': ['Pts', 'pontos feitos/sofridos'], 'Seq.': ['Seq', 'maior sequência de vitórias'], 'Aband.': ['Ab', 'abandonos'], 'Sessões': ['Ses', 'sessões'], 'Tentativas': ['Tent', 'tentativas'], 'Acertos': ['Ac', 'acertos'], 'Recordes': ['Rec', 'recordes'], 'Bons ou perfeitos': ['Bons', 'bons ou perfeitos'], 'Movimento': ['Mov.', 'movimento'] };
+function tbl(head, rows) {
+  const th = head.map(h => { const a = TB_AB[h]; return a ? `<th><span class="tL">${h}</span><span class="tS">${a[0]}</span></th>` : `<th>${h}</th>`; }).join('');
+  const leg = head.filter(h => TB_AB[h] && TB_AB[h][0] !== h).map(h => `<b>${TB_AB[h][0]}</b> ${TB_AB[h][1]}`);
+  return `<div class="scroll"><table class="cst">${'<tr>' + th + '</tr>'}${rows.map(r => '<tr>' + r.map(c => `<td>${c}</td>`).join('') + '</tr>').join('')}</table></div>${leg.length ? `<p class="tLeg">${leg.join(' · ')}</p>` : ''}`;
+}
+/* marca as tabelas que mesmo assim passam da largura: ganham deslizar para o lado (e o arrastar de página ignora o toque nelas) */
+function tbLargas(root) { (root || document).querySelectorAll('.scroll').forEach(w => { w.classList.remove('xs'); const t = w.firstElementChild; if (t && t.scrollWidth > w.clientWidth + 2) w.classList.add('xs'); }); }
 const NM_CAR = { carreira: 'Seu atleta (Carreira)', carreira_par: 'Parceiro (Carreira)', carreira_adv: 'Adversário (Carreira)' };
 const nm = id => { if (NM_CAR[id]) return NM_CAR[id]; const a = S.ROSTER.find(x => x.id === id) || (S.athById && S.athById(id)); return a ? esc(a.nome) : /^(eu|k\d+|w\d+)$/.test(id) ? 'Atleta da Carreira' : esc(id); };
 function renderStats() {
@@ -11550,7 +11562,9 @@ function renderStats() {
   if (stTab === 'coins') h = `<p>Saldo: <b>${PROFILE.coins} ${PROG.ECON.sigla}</b></p>` + tbl(['Data', 'Movimento', 'Valor', 'Saldo'], PROFILE.tx.slice().reverse().slice(0, 60).map(t => [new Date(t.t).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }), esc(t.motivo), (t.valor > 0 ? '+' : '') + t.valor, t.saldo]))
     + `<h3>Como ganhar ${PROG.ECON.moeda}</h3><p class="note">Partida concluída: ${PROG.ECON.partida.concluir} + ${PROG.ECON.partida.porPonto} por ponto da sua dupla + ${PROG.ECON.partida.porSet} por set vencido + ${PROG.ECON.partida.vitoria} pela vitória, multiplicado pela categoria (${S.CATEGORIES.map(c => `${c.nome} ×${PROG.ECON.catMult[c.id]}`).join(', ')}). Partida abandonada não paga. Tutorial completo: ${PROG.ECON.tutorial} (uma vez). Desafio de treino: ${PROG.ECON.treino.basico}/${PROG.ECON.treino.inter}/${PROG.ECON.treino.avancado} (básico/intermediário/avançado) na primeira vez que você faz ${PROG.ECON.treino.minPct}% ou mais em cada exercício — repetir não paga de novo. Conquistas pagam uma vez cada.</p>`;
   $('stBody').innerHTML = h || '<p class="note">Nada registrado ainda.</p>';
+  tbLargas($('stBody')); requestAnimationFrame(() => tbLargas($('stBody')));
 }
+addEventListener('resize', () => requestAnimationFrame(() => tbLargas($('stBody'))));
 
 /* ---------- Configurações e backup ---------- */
 let dlCap = null; try { if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { dlCap = d; }).catch(() => {}); } catch (_) {}
@@ -11941,7 +11955,7 @@ function paginar(B, chave, host) { // v104: conteúdo que não cabe vira página
   nav.querySelectorAll('[data-pg]').forEach(b => (b.onclick = () => ir(PAGI[chave] + +b.dataset.pg, true)));
   nav.querySelectorAll('[data-pgi]').forEach(b => (b.onclick = () => ir(+b.dataset.pgi, true)));
   if (!B._pgTouch) { B._pgTouch = true; let x0 = null, y0 = 0;
-    B.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    B.addEventListener('touchstart', e => { if (e.target.closest && e.target.closest('.scroll.xs')) { x0 = null; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
     B.addEventListener('touchend', e => { if (x0 == null || !B.classList.contains('pgOn')) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 40 && Math.abs(dx) > 1.5 * Math.abs(dy)) B._ir && B._ir((PAGI[B._chave] || 0) + (dx < 0 ? 1 : -1)); }, { passive: true }); }
   B._ir = k => ir(k, true); B._chave = chave;
   ir(PAGI[chave], false);

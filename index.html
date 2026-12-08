@@ -540,6 +540,25 @@ body.tabsOn #elDet:not(:empty){position:fixed;left:50%;transform:translateX(-50%
 #menu .secFit .trw{display:block!important}#menu .secFit .trw>*{width:auto!important;max-width:none!important;position:static!important}#menu .secFit h2{break-after:avoid}
 #menu .secFit .opt,#menu .secFit .stc,#menu .secFit tr,#menu .secFit .mbox,#menu .secFit .et{break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid}#menu .secFit #stTabs{margin-bottom:8px}
 #menu .secFit .scroll{overflow:visible!important}
+/* v115 — modo carreira isolado: sem a barra de abas; o celular da carreira ocupa a tela; botão "Sair" no topo */
+.carSairB{display:none}
+#carLoad{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:radial-gradient(120% 90% at 50% 30%,rgba(255,150,60,.45),transparent 60%),linear-gradient(180deg,#0d5e7a,#0a1a24);color:#fff;opacity:1;transition:opacity .35s}
+#carLoad.show{display:flex;animation:clIn .18s ease-out}#carLoad.out{opacity:0}
+@keyframes clIn{from{opacity:0}to{opacity:1}}
+#carLoad .clIn{display:flex;flex-direction:column;align-items:center;gap:14px;padding:20px;text-align:center}
+#carLoad .logo.big{margin:0;filter:drop-shadow(0 4px 14px rgba(0,0,0,.5))}#carLoad .logo.big .ball{animation:clGira 1.2s linear infinite}
+@keyframes clGira{to{transform:rotate(360deg)}}
+#carLoad .clTx{margin:0;font:700 19px Barlow,system-ui,sans-serif;letter-spacing:.04em;opacity:.92}
+#carLoad .clBar{width:min(260px,62vw);height:6px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden}
+#carLoad .clBar i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#ffb000,#ffd23f);animation:clBar 1.3s ease-in-out forwards}
+@keyframes clBar{to{width:100%}}
+@media (orientation:landscape) and (max-height:520px){#carLoad .clIn{gap:10px}#carLoad .clTx{font-size:17px}}
+body.carModo #tabBar{display:none!important}
+body.carModo #menu{padding-bottom:env(safe-area-inset-bottom)!important;padding-left:max(14px,env(safe-area-inset-left))!important}
+body.carModo #secCar>.pbar{display:flex;align-items:center;gap:10px}
+body.carModo .carSairB{display:inline-flex;align-items:center;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;border-radius:10px;padding:5px 12px;font:700 15px system-ui,sans-serif;cursor:pointer;flex:none}
+body.carModo #secCar>.pbar>b{flex:1}
+@media (orientation:portrait){body.carModo.tabsOn #secCar{height:calc(var(--mH,100dvh) - max(16px,env(safe-area-inset-top)) - 14px - env(safe-area-inset-bottom))}}
 /* v114: chave no celular da carreira deitado — quartas | semifinal | final lado a lado, compacta */
 @media (orientation:landscape) and (max-height:520px){#carBody .bracket{grid-template-columns:1fr 1fr 1fr!important;gap:8px!important;margin-top:6px!important}#carBody .bcol{display:flex!important;flex-direction:column!important;justify-content:space-around!important;gap:5px!important}#carBody .bcol h4{grid-column:auto;text-align:center;margin:0;font-size:11px}#carBody .mbox{font-size:12px;padding:1px 7px;border-radius:7px;border-width:1.5px}#carBody .mbox .tbd{font-size:10.5px}#carBody .mbox .ln i{font-size:10px}#carBody .mbox .ln{line-height:1.16;min-height:0}#carBody .mbox .ln>*{line-height:1.16;padding-top:0;padding-bottom:0}#carBody .mbox .ln em{font-size:15px}#carBody .bcol{gap:4px!important}#carBody .bcol h4{line-height:1.1}
  #carBody .chvW{display:grid;grid-template-columns:minmax(150px,30%) 1fr;grid-template-rows:auto auto 1fr;column-gap:12px;align-items:start}
@@ -723,7 +742,7 @@ body.tabsOn #elDet:not(:empty){position:fixed;left:50%;transform:translateX(-50%
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v114</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v115</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -751,7 +770,7 @@ body.tabsOn #elDet:not(:empty){position:fixed;left:50%;transform:translateX(-50%
     </div>
   </div>
   <div id="secCar" style="display:none">
-    <div class="pbar"><button class="back" data-back>← Menu</button><b>Carreira</b><span class="coins coinsNow"></span></div>
+    <div class="pbar"><button class="back" data-back>← Menu</button><button id="carSair" class="carSairB" onclick="carSair()">‹ Sair</button><b>Carreira</b><span class="coins coinsNow"></span></div>
     <div id="carBody"></div>
   </div>
   <div id="secCirc" style="display:none">
@@ -9704,7 +9723,24 @@ function countdownFrame(dt) {
   if (CD.t <= 0) { setTimeout(() => el.classList.remove('show'), 350); last = performance.now(); acc = 0; }
   return CD.t > 0.4; // "JÁ!" já libera o jogo
 }
+/* v115 — modo carreira isolado: ao entrar na carreira, o resto do jogo some (sem barra de abas); só sai pelo "Sair da carreira" */
+let carModo = false;
+/* v115 — tela de carregamento curta ao entrar e ao sair do modo carreira (logo + frase + barrinha) */
+function carLoad(txt) {
+  let el = $('carLoad');
+  if (!el) { el = document.createElement('div'); el.id = 'carLoad'; const lg = document.querySelector('#login .logo.big');
+    el.innerHTML = `<div class="clIn">${lg ? `<div class="logo big">${lg.innerHTML}</div>` : '<b>FTV Champions</b>'}<p class="clTx"></p><div class="clBar"><i></i></div></div>`; document.body.appendChild(el); }
+  el.querySelector('.clTx').textContent = txt; clearTimeout(el._t1); clearTimeout(el._t2);
+  el.classList.remove('out'); el.classList.add('show'); const bar = el.querySelector('.clBar i'); bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = '';
+  el._t1 = setTimeout(() => el.classList.add('out'), 1350); el._t2 = setTimeout(() => el.classList.remove('show', 'out'), 1700);
+}
+window.carLoad = carLoad;
+function carSair() { carModo = false; document.body.classList.remove('carModo'); carLoad('Voltando ao FTV Champions…'); openMenu('home'); }
+window.carSair = carSair;
 function openMenu(sec) { // menu principal (home) ou uma seção
+  if (sec === 'secCar' && !carModo) carLoad(typeof PROFILE !== 'undefined' && PROFILE && PROFILE.car ? 'Carregando modo carreira…' : 'Iniciando modo carreira…'); // toda vez que entra na carreira vindo de fora
+  if (sec === 'secCar') carModo = true; else if (carModo) sec = 'secCar'; // dentro do modo carreira, qualquer volta ao menu cai na carreira
+  document.body.classList.toggle('carModo', carModo);
   renderRoster(); renderCats(); syncCamUI(); $('resume').style.display = 'none'; $('go').textContent = 'Jogar';
   for (const id of ['home', 'secPlay', 'secTut', 'secTrain', 'secCirc', ...META_SECS]) $(id).style.display = id === (sec || 'home') ? '' : 'none';
   $('menu').classList.toggle('sub', (sec || 'home') !== 'home'); closePicker();
@@ -9757,7 +9793,7 @@ window.secFitAgain = () => { if ($('menu').classList.contains('show')) secFit(ta
 (() => { // arrastar para o lado troca de aba (como no Tennis Clash)
   let x0 = null, y0 = 0, t0 = 0;
   const livre = t => !t.closest('input,textarea,select,.seg,.sheet,.noSwipe,#pickSheet,.calG,.calAno,canvas');
-  $('menu').addEventListener('touchstart', e => { const t = e.touches[0]; x0 = livre(e.target) && document.body.classList.contains('tabsOn') ? t.clientX : null; y0 = t.clientY; t0 = performance.now(); }, { passive: true });
+  $('menu').addEventListener('touchstart', e => { const t = e.touches[0]; x0 = livre(e.target) && document.body.classList.contains('tabsOn') && !carModo ? t.clientX : null; y0 = t.clientY; t0 = performance.now(); }, { passive: true });
   $('menu').addEventListener('touchend', e => {
     if (x0 == null) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null;
     if (Math.abs(dx) < 70 || Math.abs(dx) < 2 * Math.abs(dy) || performance.now() - t0 > 700) return;
@@ -10428,6 +10464,7 @@ function openPause() {
   else if (appMode === 'match') { $('pauseSub').textContent = 'Partida em andamento'; btn.push(['Continuar', resumeGame], ['Nova partida', () => { $('pauseOv').classList.remove('show'); openMenu('secPlay'); }], ['Menu principal', () => exitToMenu('home')]); }
   else if (appMode === 'tutorial' && drillInfo.inicio) { $('pauseSub').textContent = `Primeiros passos · ${drillInfo.st.titulo}`; btn.push(['Continuar', resumeGame], ['Repetir lição', () => { $('pauseOv').classList.remove('show'); startTutorial(drillInfo.i, true); }]); }
   else if (appMode === 'tutorial') { $('pauseSub').textContent = `Tutorial · ${drillInfo.st.titulo}`; btn.push(['Continuar', resumeGame], ['Repetir etapa', () => { $('pauseOv').classList.remove('show'); startTutorial(drillInfo.i); }], ['Pular etapa', () => { $('pauseOv').classList.remove('show'); tutNext(false); }], ['Sair do tutorial', () => exitToMenu('secTut')]); }
+  else if (drillInfo && drillInfo.car) { $('pauseSub').textContent = `Treino da carreira · ${drillInfo.d.nome}`; btn.push(['Continuar', resumeGame], ['Voltar à carreira', () => exitToMenu('secCar')]); } // v115: treino da carreira não leva para o menu do jogo
   else { $('pauseSub').textContent = `Treinamento · ${drillInfo.d.nome}`; btn.push(['Continuar', resumeGame], ['Repetir exercício', () => { $('pauseOv').classList.remove('show'); startTraining(drillInfo.id); }], ...(session && session.attempts ? [['Encerrar e ver resultado', () => { $('pauseOv').classList.remove('show'); trainSummary(); }]] : []), ['Outro exercício', () => exitToMenu('secTrain')], ['Menu principal', () => exitToMenu('home')]); }
   btn.push(['Como jogar', () => openHelp()]);
   btn.push([document.body.classList.contains('noCtl') ? 'Mostrar comandos na tela' : 'Ocultar comandos na tela', () => { const off = !document.body.classList.contains('noCtl'); document.body.classList.toggle('noCtl', off); sv('ftv-ctl', off ? 0 : 1); openPause(); }]);
@@ -11993,7 +12030,7 @@ function carPhone() {
     else if (carApp === 'agenda') inner = carAgendaHtml(C);
     else if (carApp === 'rede') inner = carRedeHtml(C);
     else if (carApp === 'hall') inner = carHallHtml(C);
-    else if (carApp === 'ajustes') inner = `<p>Carreira criada em ${new Date(C.criado).toLocaleDateString('pt-BR')}.</p><button class="go ghost" id="carTourBtn" style="width:100%;margin:4px 0 8px;font-size:17px">Ver a explicação do celular de novo</button>${!C.fim && e.idade >= CAR.APOSENTA.opcional ? `<button class="go ghost" id="carApo" style="width:100%;margin-top:8px;font-size:18px">${carApo ? 'Toque de novo para se APOSENTAR' : 'Aposentar-se (opcional)'}</button><p class="phS">A aposentadoria é obrigatória aos ${CAR.APOSENTA.obrigatoria} anos.</p>` : ''}<button class="go ghost" id="carDel" style="width:100%;margin-top:8px;font-size:18px">${carDel ? 'Toque de novo para APAGAR de vez' : 'Apagar carreira'}</button><p class="phS">Apagar remove o atleta e o mundo da carreira. Moedas, atletas comprados e o resto do perfil não mudam.</p>`;
+    else if (carApp === 'ajustes') inner = `<button class="go" id="carSairAj" style="width:100%;margin:2px 0 6px;font-size:18px">Sair do modo carreira</button><p class="phS" style="display:block">Sair só volta para as telas do jogo. A carreira fica salva e continua de onde parou.</p><p>Carreira criada em ${new Date(C.criado).toLocaleDateString('pt-BR')}.</p><button class="go ghost" id="carTourBtn" style="width:100%;margin:4px 0 8px;font-size:17px">Ver a explicação do celular de novo</button>${!C.fim && e.idade >= CAR.APOSENTA.opcional ? `<button class="go ghost" id="carApo" style="width:100%;margin-top:8px;font-size:18px">${carApo ? 'Toque de novo para se APOSENTAR' : 'Aposentar-se (opcional)'}</button><p class="phS">A aposentadoria é obrigatória aos ${CAR.APOSENTA.obrigatoria} anos.</p>` : ''}<button class="go ghost" id="carDel" style="width:100%;margin-top:8px;font-size:18px">${carDel ? 'Tem certeza? Toque de novo para ENCERRAR de vez' : 'Encerrar carreira'}</button><p class="phS" style="display:block">Encerrar apaga este atleta e o mundo da carreira, para você começar outra do zero. Moedas, atletas comprados e o resto do perfil não mudam. Moedas, atletas comprados e o resto do perfil não mudam.</p>`;
     scr = `<div class="phH"><button id="carHome">‹ Início</button><b>${esc(A ? A.n : '')}</b></div><div class="phB">${inner}</div>`;
   }
   if (!carApp) scr = `<div class="phB">${scr}</div>`; // v103: corpo do celular em páginas (arrasta para o lado), sem rolar
@@ -12038,7 +12075,8 @@ function carPhone() {
   if ($('mdFim')) $('mdFim').onclick = carFecharMundial;
   if ($('mdRec')) $('mdRec').onclick = () => { if (!carMdRec) { carMdRec = true; carPhone(); return; } carMdRec = false; const C2 = JSON.parse(JSON.stringify(PROFILE.car)); if (CAR.recusarMundial(C2).ok) { carSave(P => { P.car = C2; }); toast('Mundial', 'Convite recusado'); } carPhone(); };
   if ($('carApo')) $('carApo').onclick = () => { if (!carApo) { carApo = true; carPhone(); return; } carApo = false; const C2 = JSON.parse(JSON.stringify(PROFILE.car)); if (CAR.aposentar(C2).ok) { HIST.ev(C2, 'aposentadoria'); carSave(P => { P.car = C2; carHallAdd(P, C2); }); toast('Aposentadoria', 'Seu nome entrou no Hall da Fama!'); } carPhone(); };
-  if ($('carDel')) $('carDel').onclick = () => { if (!carDel) { carDel = true; carPhone(); return; } carDel = false; carApp = null; carSave(P => { delete P.car; }); carPvStop(); toast('Carreira apagada', 'Você pode criar outro atleta quando quiser'); renderCar(); };
+  if ($('carSairAj')) $('carSairAj').onclick = () => carSair();
+  if ($('carDel')) $('carDel').onclick = () => { if (!carDel) { carDel = true; carPhone(); return; } carDel = false; carApp = null; carSave(P => { delete P.car; }); carPvStop(); toast('Carreira encerrada', 'Você pode criar outro atleta quando quiser'); renderCar(); };
 }
 $('mCar').onclick = () => { if (PROFILE.car && !PROFILE.car.fim) { carApp = 'agenda'; carTab = 'hoje'; } openMenu('secCar'); }; // v103: cai direto no Hoje da Agenda
 renderCarCard(); renderCircCard(); // cartões dos modos já atualizados ao abrir o jogo

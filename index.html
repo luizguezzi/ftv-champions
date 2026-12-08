@@ -529,7 +529,7 @@ body{font-variant-numeric:tabular-nums}
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v95</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v96</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -2066,7 +2066,7 @@ const SIM = (() => {
       const vmax = (3.7 + 2.3 * s.vel / 100) * (p.human ? 0.8 + 0.2 * HF(s.vel) : 1) * (p.jy > 0 ? 0.35 : 1) * (p.dive ? 0.2 : 1);
       const acc = TAT.move.acc * (0.6 + 0.4 * s.vel / 100) * (p.human ? 0.8 + 0.2 * HF(s.vel) : 1);
       let dvx, dvz;
-      const ap = p.human ? assistApproach(g, p, g.opt.leve ? LEVE.atk : g.opt.assist ? 4 : 1.6) : null;
+      const ap = p.human && g.opt.assist ? assistApproach(g, p, g.opt.leve ? LEVE.atk : 4) : null; // v96: no MANUAL o atleta nunca anda sozinho (antes ajustava até 1,6 m no ataque)
       const aimingServe = g.state === 'serving' && g.serve && g.serve.server === p; // no saque o direcional só mira
       if (aimingServe) { dvx = 0; dvz = 0; p.vx = 0; p.vz = 0; }
       else if (p.blk) { dvx = 0; dvz = 0; } // comprometido com o bloqueio: sem controle no ar e caído na areia
@@ -3468,7 +3468,7 @@ const DRILLS = (() => {
     const ORIG = ['E', 'D', 'M'];
     return {
       nome: `Posicionamento defensivo em ${form}`, tatico: true, cmd: ['mover', 'toque'], partner: 'active', instr: 'MARQUE',
-      desc: form === 'L' ? 'Marcação em L: um cobre a paralela (do curto ao fundo daquela faixa), o outro a diagonal e o fundo. Vá para o anel azul da sua responsabilidade antes do ataque e defenda se a bola for sua. Alterna lado direito/esquerdo e ataques das duas pontas e do meio.' : 'Marcação em X: um cobre a frente (pingos e curtas), o outro o fundo, cruzados em relação ao ataque. Vá para o anel azul antes do ataque e defenda se a bola for sua. Alterna lado direito/esquerdo e ataques das duas pontas e do meio.',
+      desc: form === 'L' ? 'Marcação em L: um cobre a paralela (do curto ao fundo daquela faixa), o outro a diagonal e o fundo. Vá para o anel rosa da sua responsabilidade antes do ataque e defenda se a bola for sua. Alterna lado direito/esquerdo e ataques das duas pontas e do meio.' : 'Marcação em X: um cobre a frente (pingos e curtas), o outro o fundo, cruzados em relação ao ataque. Vá para o anel rosa antes do ataque e defenda se a bola for sua. Alterna lado direito/esquerdo e ataques das duas pontas e do meio.',
       objetivo: 'Estar na sua responsabilidade no ataque e defender a bola que é sua.',
       setup(ctx) {
         const G = geo(ctx); ctx.base = own(G, G.L * 0.6, 0); ctx.resetHuman = true;
@@ -8585,7 +8585,7 @@ function showZones(e) {
   S.zonesFor(G, e.team, o).forEach((Z, i) => { const m = zoneRings[i]; m.visible = true; m.position.x = Z.x; m.position.z = Z.zz; m.material.color.setHex(Z.plano === 'A' ? 0x2c7be8 : 0xd9822b); });
   zoneT = 3; toast(`Zonas · ${e.reg === 'M' || e.reg === 'emerg' ? 'meio' : 'ponta ' + e.reg}`, 'azul = plano A · laranja = plano B');
 }
-const respRing = new THREE.Mesh(new THREE.RingGeometry(0.7, 0.8, 40), ringM(0x7fe3ff, 0.45)); respRing.rotation.x = -Math.PI / 2; respRing.position.y = 0.007; respRing.visible = false; scene.add(respRing);
+const respRing = new THREE.Mesh(new THREE.RingGeometry(0.66, 0.82, 40), ringM(0xff2e9a, 0.9)); respRing.rotation.x = -Math.PI / 2; respRing.position.y = 0.007; respRing.visible = false; ringEdge(respRing, 0.82, 0.88); /* v96: marcação em rosa forte com borda escura (o azul-claro sumia na areia) */ scene.add(respRing);
 const aimRing = new THREE.Mesh(new THREE.RingGeometry(0.35, 0.5, 32), ringM(0xff6a2a, 0.9)); aimRing.rotation.x = -Math.PI / 2; aimRing.position.y = 0.009; scene.add(aimRing);
 // montinho orgânico bem visível de areia moldado à mão para o saque (valeta úmida raspada ao redor + cone alto de areia fofa + covinha no topo para apoiar a bola elevada)
 const mound = (() => {
@@ -9252,7 +9252,7 @@ function startGame(ov) { // ov (Circuito): { ids, cat, sets, circ }
   if (!ov) setSel(pick);
   try { localStorage.setItem('ftv-opts', JSON.stringify({ opts, pick })); } catch (e) {}
   const rest = S.ROSTER.map(a => a.id).filter(id => !pick.includes(id)).sort(() => Math.random() - 0.5); // adversários: qualquer atleta, inclusive os da loja
-  G = S.createGame({ ids: ov && ov.ids ? ov.ids : [pick[0], pick[1], rest[0], rest[1]], human: ov && ov.demo ? -1 : 0, assist: opts.assist !== '0', leve: opts.assist === 'L', setsToWin: ov ? ov.sets : +opts.mode, setTarget: ov && ov.target ? ov.target : 0, court: opts.court, cat: ov ? ov.cat : opts.cat, marc: opts.marc || 'auto' });
+  G = S.createGame({ ids: ov && ov.ids ? ov.ids : [pick[0], pick[1], rest[0], rest[1]], human: ov && ov.demo ? -1 : 0, assist: ov && ov.circ && ov.circ.car ? false : opts.assist !== '0', leve: ov && ov.circ && ov.circ.car ? false : opts.assist === 'L', /* v96: carreira SEMPRE manual (antes usava o toque das Configurações, que vem como Assistido) */ setsToWin: ov ? ov.sets : +opts.mode, setTarget: ov && ov.target ? ov.target : 0, court: opts.court, cat: ov ? ov.cat : opts.cat, marc: opts.marc || 'auto' });
   G.circ = ov && ov.circ ? ov.circ : null; G.setHist = []; G.demo = !!(ov && ov.demo); // demo: os 4 atletas no automático (teste de nitidez)
   CROWD.fama(G.circ && G.circ.car && PROFILE.car ? CAR.famaFator(PROFILE.car) : 1); // carreira: arquibancada mais cheia com a fama
   { const E = G.circ && CIRC.ETAPAS[G.circ.e]; AMB.set(E ? E.hora : 'tarde'); BAN.draw(E ? (E.dobro ? `${E.nome} · ${E.praia}` : E.nome) : null); } // C5: horário e faixas da etapa

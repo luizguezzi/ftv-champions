@@ -581,6 +581,8 @@ body.tabsOn #elDet:not(:empty){position:fixed;left:50%;transform:translateX(-50%
 .secB.rolaV,.phB.rolaV{overflow-y:auto!important;overflow-x:hidden!important}
 .pgOn .pg,.pgOn .setup,.pgOn details.more{display:block!important}.pgOn .pg>*{margin-bottom:10px}
 .pgOn .acg>*,.pgOn .trg .grid>*,.pgOn .msgL>*,.pgOn #tutList>*,.pgOn .opts>*{width:100%!important;box-sizing:border-box}
+/* v109 — Treinos: cada grupo (Fundamentos, Levantamento, Ataque, Táticas, Jogo) começa numa página nova */.pgOn .trg{break-before:column;-webkit-column-break-before:always}.pgOn .trg h3{break-after:avoid;-webkit-column-break-after:avoid}
+.pgOn .trg .grid>.ex.exN{padding:7px 10px!important;margin-bottom:6px!important}.pgOn .trg .ex.exN .ti{width:38px;height:38px}.pgOn .trg .ex.exN{grid-template-columns:38px 1fr}.pgOn .trg .ex.exN b{font-size:16px}
 </style>
 </head>
 <body>
@@ -710,7 +712,7 @@ body.tabsOn #elDet:not(:empty){position:fixed;left:50%;transform:translateX(-50%
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v108</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v109</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>

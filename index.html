@@ -504,7 +504,7 @@ body.tabsOn #carBody .phone{display:flex;flex-direction:column;min-height:0;heig
 body.tabsOn #carBody .phH{flex:none}
 body.tabsOn #carBody .phB{flex:1;min-height:0;overflow:hidden;position:relative;display:block!important}
 body.tabsOn #carBody .phB.pgOn{column-width:var(--pgW);column-gap:24px;column-fill:auto;height:100%;overflow-x:hidden}
-body.tabsOn #carBody .phB.pgOn>*,body.tabsOn #carBody .phB.pgOn .msgI,body.tabsOn #carBody .phB.pgOn .cHoje,body.tabsOn #carBody .phB.pgOn .ptsBox,body.tabsOn #carBody .phB.pgOn .et,body.tabsOn #carBody .phB.pgOn tr,body.tabsOn #carBody .phB.pgOn .xpb,body.tabsOn #carBody .phB.pgOn .bubble{break-inside:avoid}
+body.tabsOn #carBody .phB.pgOn>*,body.tabsOn #carBody .phB.pgOn .msgI,body.tabsOn #carBody .phB.pgOn .cHoje,body.tabsOn #carBody .phB.pgOn .ptsBox,body.tabsOn #carBody .phB.pgOn .et,body.tabsOn #carBody .phB.pgOn tr,body.tabsOn #carBody .phB.pgOn .xpb,body.tabsOn #carBody .phB.pgOn .bubble{break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid}
 body.tabsOn #carBody .phB.pgOn .msgL,body.tabsOn #carBody .phB.pgOn .cCal,body.tabsOn #carBody .phB.pgOn table{break-inside:auto}
 .phNav{flex:none;display:flex;align-items:center;justify-content:center;gap:7px;padding-top:6px}
 .phNav button{border:0;background:rgba(255,255,255,.1);color:#fff;border-radius:9px;min-width:34px;min-height:28px;font:800 16px system-ui}.phNav button:disabled{opacity:.25}
@@ -529,7 +529,7 @@ body:not(.tabsOn) #menu .secFit{height:calc(var(--mH,100dvh) - max(16px,env(safe
 #menu .secFit>*{flex:none}
 #menu .secFit>.secB{flex:1;min-height:0;overflow:hidden;display:block;position:relative}
 #menu .secFit>.secB.pgOn{column-width:var(--pgW);column-gap:24px;column-fill:auto;height:100%}
-#menu .secFit>.secB.pgOn>p,#menu .secFit>.secB.pgOn>h2,#menu .secFit>.secB.pgOn>h3,#menu .secFit .seg,#menu .secFit .duoBox,#menu .secFit .ac,#menu .secFit .ex,#menu .secFit .q,#menu .secFit .steps>*,#menu .secFit .cat,#menu .secFit details{break-inside:avoid}
+#menu .secFit>.secB.pgOn>p,#menu .secFit>.secB.pgOn>h2,#menu .secFit>.secB.pgOn>h3,#menu .secFit .seg,#menu .secFit .duoBox,#menu .secFit .ac,#menu .secFit .ex,#menu .secFit .q,#menu .secFit .steps>*,#menu .secFit .cat{break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid}
 #menu .secFit>.playbar{position:static}
 #menu .secFit>.phNav{padding:6px 0 2px}
 @media (orientation:landscape){body #menu .secFit{height:calc(var(--mH,100dvh) - max(10px,env(safe-area-inset-top)) - 14px)}}
@@ -538,7 +538,7 @@ body.tabsOn #elDet:not(:empty){position:fixed;left:50%;transform:translateX(-50%
 @media (orientation:landscape){body.tabsOn #elDet:not(:empty){bottom:8px;left:calc(50% + 40px)}}
 #elDet .detX{position:sticky;top:0;float:right;z-index:2;border:0;border-radius:50%;width:34px;height:34px;background:rgba(255,255,255,.15);color:#fff;font:800 18px system-ui;cursor:pointer}
 #menu .secFit .trw{display:block!important}#menu .secFit .trw>*{width:auto!important;max-width:none!important;position:static!important}#menu .secFit h2{break-after:avoid}
-#menu .secFit .opt,#menu .secFit .stc,#menu .secFit tr,#menu .secFit .mbox,#menu .secFit .et{break-inside:avoid}#menu .secFit #stTabs{margin-bottom:8px}
+#menu .secFit .opt,#menu .secFit .stc,#menu .secFit tr,#menu .secFit .mbox,#menu .secFit .et{break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid}#menu .secFit #stTabs{margin-bottom:8px}
 #menu .secFit .scroll{overflow:visible!important}
 @media (orientation:landscape) and (max-height:520px){body #secPlay .pc img,body #secPlay .pc .av{height:clamp(70px,22vh,100px)!important;margin-top:4px!important}body #secPlay .pbar{margin-bottom:2px}}
 
@@ -571,6 +571,16 @@ body.tabsOn #elDet:not(:empty){position:fixed;left:50%;transform:translateX(-50%
 .endMe{margin:6px 0 0;font-size:14px;opacity:.9}.endMe b{color:#ffd23f}
 @media (orientation:landscape) and (max-height:520px){#endOv .wrap{padding-top:10px!important;display:grid;grid-template-columns:1fr 1fr;column-gap:16px;align-items:start;max-width:820px}#endOv #endStats{grid-column:2;grid-row:1/6}#endOv .endSt{margin:0}#endOv h1{font-size:30px;margin:6px 0 0}.endSt table{font-size:13px}.endSt td{padding:2px 5px}}
 @media (orientation:landscape) and (max-height:520px){#endOv #again,#endOv #toMenu{display:inline-block;width:calc(50% - 6px);margin:8px 0 0;font-size:20px;min-height:48px}#endOv #endS{font-size:15px}}
+
+/* v108 — páginas mais robustas (iPhone/WebKit): listas em grade viram blocos dentro das páginas, para o "não partir o cartão" funcionar */
+.pgOn .opts,.pgOn .acg,.pgOn .trg .grid,.pgOn .msgL,.pgOn .steps,.pgOn #tutList{display:block!important}
+.pgOn .opts>.opt,.pgOn .acg>*,.pgOn .trg .grid>*,.pgOn .msgL>*,.pgOn #tutList>*{display:block;margin:0 0 8px!important;width:auto!important}
+.pgOn .trg .grid>.ex.exN{display:grid!important}.pgOn #tutList>.tstep{display:grid!important}.pgOn .acg>.ac{display:flex!important}
+.pgOn .msgL>.msgI{display:flex!important}
+.pgOn .opt,.pgOn .ac,.pgOn .ex,.pgOn .msgI,.pgOn .step,.pgOn .cHoje,.pgOn .ptsBox,.pgOn .q,.pgOn .seg,.pgOn .et,.pgOn .calG,.pgOn .calNav,.pgOn .xpb,.pgOn tr,.pgOn .tutProg{break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid}
+.secB.rolaV,.phB.rolaV{overflow-y:auto!important;overflow-x:hidden!important}
+.pgOn .pg,.pgOn .setup,.pgOn details.more{display:block!important}.pgOn .pg>*{margin-bottom:10px}
+.pgOn .acg>*,.pgOn .trg .grid>*,.pgOn .msgL>*,.pgOn #tutList>*,.pgOn .opts>*{width:100%!important;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -679,7 +689,7 @@ body.tabsOn #elDet:not(:empty){position:fixed;left:50%;transform:translateX(-50%
       <div class="opt"><label>Som</label><div class="seg" data-k="som"><button data-v="0">Desligado</button><button data-v="1">Baixo</button><button data-v="2" class="on">Médio</button><button data-v="3">Alto</button></div></div>
       <div class="opt"><label>Bola</label><div class="seg" data-k="bola"><button data-v="amarela" class="on">Amarela</button><button data-v="branca">Branca</button><button data-v="rosa">Rosa</button></div></div>
       <div class="opt"><label>Música</label><div class="seg" data-k="mus"><button data-v="0">Desligada</button><button data-v="1" class="on">Só nos menus</button><button data-v="2">Menus e partida</button></div></div>
-      <div class="opt"><label>Vibração <small style="opacity:.7">(Android; o iPhone não permite pela web)</small></label><div class="seg" data-k="vib"><button data-v="1" class="on">Sim</button><button data-v="0">Não</button></div></div>
+      <div class="opt" id="optVib"><label>Vibração <small style="opacity:.7">(Android; o iPhone não permite pela web)</small></label><div class="seg" data-k="vib"><button data-v="1" class="on">Sim</button><button data-v="0">Não</button></div></div>
       <div class="opt"><label>Câmera lenta no shark <small style="opacity:.7">(desacelera o jogo por um instante)</small></label><div class="seg" data-k="slowmo"><button data-v="1">Sim</button><button data-v="0" class="on">Não</button></div></div>
     </div>
     <div id="devBox" style="display:none">
@@ -700,7 +710,7 @@ body.tabsOn #elDet:not(:empty){position:fixed;left:50%;transform:translateX(-50%
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v107</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v108</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -9726,6 +9736,7 @@ function tabsSync(sec) {
 }
 document.querySelectorAll('#tabBar [data-tab]').forEach(b => (b.onclick = () => { if (TAB_DE[tabAtual] === b.dataset.tab && b.dataset.tab !== 'home') return; openMenu(b.dataset.tab === 'home' ? undefined : b.dataset.tab); }));
 $('hStats').onclick = () => openMenu('secStats');
+{ const iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); if (iOS || !('vibrate' in navigator)) { const v = $('optVib'); if (v) v.style.display = 'none'; } } // v108: no iPhone a vibração não existe pela web — a opção some (antes aparecia sem efeito)
 { const lb = $('mLab'); if (lb) { lb.classList.add('ib'); $('hStats').before(lb); } } // Laboratório (modo desenvolvedor) vai para a barra de cima
 tabsSync('home'); // menu inicial já com a barra de abas
 addEventListener('resize', () => { if ($('menu').classList.contains('show')) tabsSync(tabAtual); });
@@ -11909,8 +11920,14 @@ const PAGI = {}; // página atual por tela
 function paginar(B, chave, host) { // v104: conteúdo que não cabe vira páginas lado a lado (colunas CSS) com ‹ bolinhas › e arrastar
   if (!B || !host) return; let nav = host.querySelector(':scope > .phNav'); if (nav) nav.remove();
   B.classList.remove('pgOn'); B.style.removeProperty('--pgW'); B.scrollLeft = 0;
-  if (B.scrollHeight <= B.clientHeight + 2) return;
+  B.classList.remove('rolaV');
+  if (!B._pgTog) { B._pgTog = true; B.addEventListener('toggle', () => requestAnimationFrame(() => paginar(B, chave, host)), true); } // abrir/fechar "Mais ajustes" refaz as páginas
+  if (B.scrollHeight <= B.clientHeight) return;
+  { const Hp0 = B.clientHeight - 4, aberto = [...B.querySelectorAll('details[open]')].some(d => d.offsetHeight > Hp0 * 0.6);
+    if (aberto || (B.closest('#secStats, #carBody') && [...B.querySelectorAll('table')].some(t => t.rows.length >= 6 && t.offsetParent))) { B.classList.add('rolaV'); return; } } // tabela longa (estatísticas, ranking): rola para baixo, que fica mais legível do que partir a tabela em páginas // v108: com "Mais ajustes" aberto (lista longa), a página rola para baixo em vez de cortar
   const W = B.clientWidth, G = 24; B.style.setProperty('--pgW', (W > 560 && !B.querySelector('table') ? (W - G) / 2 : W) + 'px'); B.classList.add('pgOn'); // tabelas ficam em coluna única (largura cheia)
+  // v108: um bloco mais alto que a página não pode ficar "inteiro": libera a quebra dele para não esconder o fim
+  const Hp = B.clientHeight - 4; B.querySelectorAll('*').forEach(e => { if (e.offsetHeight > Hp && getComputedStyle(e).breakInside === 'avoid') e.style.breakInside = 'auto'; });
   const n = Math.max(1, Math.round((B.scrollWidth + G) / (W + G))); if (n <= 1) return;
   PAGI[chave] = Math.min(PAGI[chave] || 0, n - 1);
   nav = document.createElement('div'); nav.className = 'phNav';

@@ -423,6 +423,7 @@ body{font-variant-numeric:tabular-nums}
 #ivBox:not(.ph2) #ivGo{pointer-events:none}
 body.ivOn .hud,body.ivOn .pill,body.ivOn #feed,body.ivOn #btns,body.ivOn #menuBtn,body.ivOn #ctl,body.ivOn #joyHint,body.ivOn #joyBase,body.ivOn #joy,body.ivOn #bB,body.ivOn #shkHud,body.ivOn #serveUI,body.ivOn #ballArrow,body.ivOn #toast{display:none!important}
 @media (max-height:520px){#ivFala{font-size:15px;max-width:48%;padding:8px 11px}#ivStats table{font-size:13px}#ivStats{padding:6px 8px}.ivP{font-size:52px}#ivGo{font-size:19px;padding:8px 18px}}
+.cHoje{background:linear-gradient(135deg,rgba(224,86,42,.28),rgba(255,210,63,.16));border:1px solid rgba(255,210,63,.55);border-radius:14px;padding:9px 12px;margin:6px 0 8px;display:flex;flex-direction:column;gap:2px}.cHoje .hd{font:italic 800 13px 'Barlow Condensed',sans-serif;letter-spacing:.6px;color:#ffd23f;text-transform:uppercase}.cHoje b{font:800 17px 'Barlow Condensed',sans-serif}.cHoje small{opacity:.85;font-size:12px}
 </style>
 </head>
 <body>
@@ -552,7 +553,7 @@ body.ivOn .hud,body.ivOn .pill,body.ivOn #feed,body.ivOn #btns,body.ivOn #menuBt
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v98</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v99</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -4394,7 +4395,7 @@ const CAR = (() => {
   function descansar(C) { // gasta 1 ação da semana e recupera a condição
     if (C.fim) return { ok: false, err: 'Carreira encerrada.' };
     if (treinosRestantes(C) <= 0) return { ok: false, err: 'As ações da semana acabaram. Agora é jogar a próxima etapa.' };
-    if (condDe(C) >= COND.max) return { ok: false, err: 'Você já está com a condição máxima.' };
+    // v99: com o calendário, descansar vale sempre (com a condição cheia vira um dia de folga) — o dia de ação nunca trava
     const antes = condDe(C); C.cond = Math.min(COND.max, antes + descansoVal(C));
     C.treino = { int: (C.treino && C.treino.int) || 0, usadas: ((C.treino && C.treino.usadas) || 0) + 1 };
     C.hist = (C.hist || []).concat([{ t: 'descanso', ano: C.ano }]).slice(-60); return { ok: true, de: antes, para: C.cond };
@@ -4525,7 +4526,7 @@ const CAR = (() => {
     C.treino = { int: ((C.treino && C.treino.int) || 0) + 1, usadas: 0 }; somaQuim(C, QUIM.etapa); C.cond = Math.min(COND.max, condDe(C) + etapaVal(C)); passaLesao(C, 'T' + C.ano + ':' + h.e);
     { const L = leg(C); L.etapas++; if (h.minha === 'campeao') L.titulos++; if (h.minha === 'campeao' || h.minha === 'vice') L.finais++; L.famaMax = Math.max(L.famaMax, famaDe(C)); }
     C.hist = (C.hist || []).concat([{ t: 'etapa', ano: C.ano, e: h.e, col: h.minha, xp }]).slice(-60);
-    if (!T.fim) msg(C, ORG, 'trofeu', `${E.nome}: ${NOME_COL[h.minha]}`, `Sua dupla fez ${h.pts} pontos no ranking. Seus 4 treinos foram renovados para a próxima etapa (${CI().ETAPAS[T.etapa].nome}).`);
+    if (!T.fim) msg(C, ORG, 'trofeu', `${E.nome}: ${NOME_COL[h.minha]}`, `Sua dupla fez ${h.pts} pontos no ranking. Próxima: ${CI().ETAPAS[T.etapa].nome}, em ${dataTxt(calTemporada(C).etapas[T.etapa])}. Antes dela, ${TREINOS_INTERVALO} dias de ação na agenda.`);
     return { h, xp, niveis };
   }
   // ---------- virada de temporada ----------
@@ -4877,6 +4878,41 @@ const CAR = (() => {
     return true;
   }
 
+
+  /* ===== v99 — CALENDÁRIO com datas de verdade (pedido do Luiz, 08/12/2026) =====
+     Temporada 1 = 2026, temporada 2 = 2027… Etapas 1–5 em sábados sorteados (mês e dia mudam todo ano, sempre em ordem);
+     a Grande Final é sempre num sábado de dezembro (o dia muda). Entre uma etapa e outra há 4 dias de AÇÃO com data
+     (as mesmas 4 ações de antes: treino, racha, descanso, evento). Cada dia de ação é obrigatório: a etapa só começa
+     depois dos 4. Determinístico pela semente da temporada (não precisa salvar nada). */
+  const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  const DIAS_SEM = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+  const CAL_JAN = [[1, 1, 2, 28], [3, 1, 4, 28], [5, 1, 6, 28], [7, 1, 8, 28], [9, 1, 10, 14]]; // fev–mar, abr–mai, jun–jul, ago–set, out–meados de nov // janelas (mês 0-11, dia) das etapas 1–5
+  const anoCal = C => 2025 + (C.ano || 1);
+  const dUTC = (a, m, d) => Date.UTC(a, m, d);
+  const DIA = 86400000;
+  function sabadoEntre(r, ini, fim) { const L = []; for (let t = ini; t <= fim; t += DIA) if (new Date(t).getUTCDay() === 6) L.push(t); return L[Math.floor(r() * L.length)]; }
+  function calTemporada(C) {
+    const a = anoCal(C), r = rngOf(sementeTemp(C) + 4241), et = [];
+    for (const [m1, d1, m2, d2] of CAL_JAN) et.push(sabadoEntre(r, dUTC(a, m1, d1), dUTC(a, m2, d2)));
+    et.push(sabadoEntre(r, dUTC(a, 11, 5), dUTC(a, 11, 20))); // Grande Final: sempre em dezembro
+    const acoes = et.map((t, i) => { // 4 dias de ação antes de cada etapa, entre o dia seguinte à etapa anterior (ou 12/jan) e 2 dias antes desta
+      const ini = i ? et[i - 1] + 2 * DIA : dUTC(a, 0, 12), fim = t - 2 * DIA, n = Math.round((fim - ini) / DIA), pos = new Set();
+      while (pos.size < TREINOS_INTERVALO && pos.size < n + 1) pos.add(Math.floor(r() * (n + 1)));
+      return [...pos].sort((x, y) => x - y).map(k => ini + k * DIA);
+    });
+    return { ano: a, etapas: et, acoes };
+  }
+  const dataTxt = (t, curto) => { const d = new Date(t); return curto ? `${d.getUTCDate()} ${MESES[d.getUTCMonth()].slice(0, 3)}` : `${d.getUTCDate()} de ${MESES[d.getUTCMonth()]} de ${d.getUTCFullYear()}`; };
+  const diaSem = t => DIAS_SEM[new Date(t).getUTCDay()];
+  // o próximo compromisso da temporada: um dia de ação (obrigatório) ou o dia da etapa
+  function compromisso(C) {
+    const T = C.temp; if (!T || T.fim || C.fim) return null;
+    const K = calTemporada(C), i = T.etapa, u = (C.treino && C.treino.usadas) || 0;
+    if (T.cur) return { tipo: 'etapa', e: i, t: K.etapas[i], andamento: true };
+    if (u < TREINOS_INTERVALO) return { tipo: 'acao', e: i, n: u + 1, de: TREINOS_INTERVALO, t: K.acoes[i][u], etapaT: K.etapas[i] };
+    return { tipo: 'etapa', e: i, t: K.etapas[i] };
+  }
+  const acoesPendentes = C => { const c = compromisso(C); return c && c.tipo === 'acao' ? TREINOS_INTERVALO - c.n + 1 : 0; };
   /* ===== FASE B (07/12/2026, autorizada pelo Luiz) — torneio aberto, desafio Rei da Praia e clínica com lenda =====
      Eventos da semana (gastam 1 ação, entre as etapas). Inscrição e prêmios em FuteCoins: quem chama cobra/paga (PROG); aqui só a regra.
      Valores são estimativas calibradas por simulação (test_econ_faseB.js). Lendas e torneios têm nomes fictícios. */
@@ -5043,7 +5079,7 @@ const CAR = (() => {
     return true;
   }
   const naoLidas = C => (C && C.msgs ? C.msgs.filter(m => !m.lida).length : 0);
-  return { CONF_ATTRS, confDe, mudarConf, histOk, somaQuim, CAMISAS_EST, BERMUDAS_EST, COMEMORACOES, CASAS, PRECO_CAMISA, PRECO_BERMUDA, estDe, temItem, bermudasDisp, camisasDisp, comemoracao, itemLoja, comprarEstilo, usarComemoracao, faseCOk, EV, OPENS, LENDAS, precoEv, premioEv, podeEvento, inscrever, jogoEvento, reiClassif, registrarEvento, desistirEvento, lendasLiberadas, clinica, clinBonus, faseBOk, VIAGENS, VIAGEM_BASE, VIAGEM_FINAL, EQUIPE, EQ_PRECO, EQ_EF, LES, NOME_LES, eqById, temEq, eqXP, bonusPct, descansoVal, etapaVal, precoEquipe, podeContratar, contratar, precoViagem, viajou, precisaViajar, viajar, fora, lesPen, chanceLesao, rolarLesao, precoTrat, tratar, abandonarEtapa, ficarFora, faseAOk, MUND, criaMundial, mundOk, recusarMundial, fecharMundial, legado, leg, pontosLegado, FAMA_NIV, FAMA, famaDe, famaNivel, famaFator, ganhaFama, PATS, patById, patProg, assinarPatrocinio, bermudasLiberadas, rivalAtleta, registrarConfronto, ENTR, ENTR_EFEITO, criaEntrevista, responderEntrevista, famaMinParceiro, COND, condDe, condPen, descansar, podeRacha, rachaAdversarios, registrarRacha, QUIM, quimDe, quimBonus, candidatos, trocarParceiro, extras, escolherParceiro, novaTemporada, abrirTemporada, registrarJogo, fecharEtapa, fecharTemporada, aposentar, tempOk, envelhecerAtleta, PERDA, APOSENTA, envelhecer, XP_NIVEL, xpNivel, NIVEL_MAX, PTS_NIVEL, TREINOS_INTERVALO, custo, XP, xpPartida, TREINOS, treinoById, treinoLiberado, XP_ACADEMIA, BONUS_PCT, xpTreino, intensidade, treinosRestantes, ganharXP, registrarTreino, custoPlano, aplicarPlano, atletaJogo, V, VIS, TRAVADOS, SHARK_LIB, travado, atualiza, visOk, ATTRS, KEYS, ESTILOS, estById, TETO, LOOK, CIDADES, CATS, POR_CAT, FAIXA, overall, inicial, potencial, rascunho, criarAtleta, gerarMundo, nova, valida, statsDe, naoLidas, nomeOk, lookOk };
+  return { calTemporada, compromisso, acoesPendentes, dataTxt, diaSem, anoCal, MESES, CONF_ATTRS, confDe, mudarConf, histOk, somaQuim, CAMISAS_EST, BERMUDAS_EST, COMEMORACOES, CASAS, PRECO_CAMISA, PRECO_BERMUDA, estDe, temItem, bermudasDisp, camisasDisp, comemoracao, itemLoja, comprarEstilo, usarComemoracao, faseCOk, EV, OPENS, LENDAS, precoEv, premioEv, podeEvento, inscrever, jogoEvento, reiClassif, registrarEvento, desistirEvento, lendasLiberadas, clinica, clinBonus, faseBOk, VIAGENS, VIAGEM_BASE, VIAGEM_FINAL, EQUIPE, EQ_PRECO, EQ_EF, LES, NOME_LES, eqById, temEq, eqXP, bonusPct, descansoVal, etapaVal, precoEquipe, podeContratar, contratar, precoViagem, viajou, precisaViajar, viajar, fora, lesPen, chanceLesao, rolarLesao, precoTrat, tratar, abandonarEtapa, ficarFora, faseAOk, MUND, criaMundial, mundOk, recusarMundial, fecharMundial, legado, leg, pontosLegado, FAMA_NIV, FAMA, famaDe, famaNivel, famaFator, ganhaFama, PATS, patById, patProg, assinarPatrocinio, bermudasLiberadas, rivalAtleta, registrarConfronto, ENTR, ENTR_EFEITO, criaEntrevista, responderEntrevista, famaMinParceiro, COND, condDe, condPen, descansar, podeRacha, rachaAdversarios, registrarRacha, QUIM, quimDe, quimBonus, candidatos, trocarParceiro, extras, escolherParceiro, novaTemporada, abrirTemporada, registrarJogo, fecharEtapa, fecharTemporada, aposentar, tempOk, envelhecerAtleta, PERDA, APOSENTA, envelhecer, XP_NIVEL, xpNivel, NIVEL_MAX, PTS_NIVEL, TREINOS_INTERVALO, custo, XP, xpPartida, TREINOS, treinoById, treinoLiberado, XP_ACADEMIA, BONUS_PCT, xpTreino, intensidade, treinosRestantes, ganharXP, registrarTreino, custoPlano, aplicarPlano, atletaJogo, V, VIS, TRAVADOS, SHARK_LIB, travado, atualiza, visOk, ATTRS, KEYS, ESTILOS, estById, TETO, LOOK, CIDADES, CATS, POR_CAT, FAIXA, overall, inicial, potencial, rascunho, criarAtleta, gerarMundo, nova, valida, statsDe, naoLidas, nomeOk, lookOk };
 })();
 
 /* ===== FTV HISTÓRIA — cenas de conversa da Carreira (H1 motor · H2 primeiro ano · H3 arcos) — 07/12/2026 =====
@@ -9540,6 +9576,7 @@ function carJogar() { // próximo jogo da sua dupla na temporada da carreira
   const C = JSON.parse(JSON.stringify(PROFILE.car)); if (!C) return false; const mund = !!C.mund; // K7: o Mundial é jogado antes da próxima temporada
   if (!mund && (!C.temp || C.temp.fim)) return false;
   if (C.ev) { toast(CAR.EV[C.ev.tipo].n, 'Termine primeiro o evento (app Treino).'); return false; } // Fase B
+  if (!mund && !C.temp.cur && CAR.acoesPendentes(C)) { toast('Agenda', `Antes da etapa: faltam ${CAR.acoesPendentes(C)} dia(s) de ação.`); return false; } // v99: calendário
   if (!mund && CAR.precisaViajar(C)) { toast('Viagem', 'Escolha a viagem da etapa na Agenda.'); return false; } // Fase A
   const T = mund ? C.mund : C.temp; S.setExtra(CAR.extras(C)); if (!T.cur) CIRC.iniciarEtapa(S, T, circRng());
   const m = CIRC.proximoJogoMeu(T); carSaveC(C); if (!m) return false;
@@ -11338,10 +11375,10 @@ function circAction() {
   }
   if (!circJogar()) renderCirc();
 }
-function circCalHtml(T) {
+function circCalHtml(T, K) { // v99: K = calendário da carreira (datas); no Circuito não há datas
   return `<div class="cCal">${CIRC.ETAPAS.map((E, i) => { const h = T.hist.find(x => x.e === i), cur = i === T.etapa && !T.fim;
     const st = h ? `${COL_NOME[h.minha]} · +${h.pts} pts${h.fc ? ` · +${h.fc} FC` : ''}<br><small>campeã: ${esc(dNome(T, h.campeao))}</small>` : cur ? (T.cur ? 'em andamento' : 'próxima') : '';
-    return `<div class="et ${cur ? 'cur' : ''}"><span style="font-size:22px">${h ? (h.minha === 'campeao' ? '🏆' : '✓') : cur ? '▶' : '·'}</span><span><b>${E.nome}</b><br><small>${E.praia} · ${HORA_NOME[E.hora]}${E.dobro ? ' · pontos em dobro' : ''}</small></span><span class="st">${st}</span></div>`; }).join('')}</div>`;
+    return `<div class="et ${cur ? 'cur' : ''}"><span style="font-size:22px">${h ? (h.minha === 'campeao' ? '🏆' : '✓') : cur ? '▶' : '·'}</span><span><b>${E.nome}</b><br><small>${K ? `📅 ${CAR.diaSem(K.etapas[i])}, ${CAR.dataTxt(K.etapas[i])} · ` : ''}${E.praia} · ${HORA_NOME[E.hora]}${E.dobro ? ' · pontos em dobro' : ''}</small></span><span class="st">${st}</span></div>`; }).join('')}</div>`;
 }
 function circRankHtml(T) {
   const R = CIRC.ranking(T);
@@ -11595,7 +11632,7 @@ function carPhone() {
   S.setExtra(CAR.extras(C));
   let scr = '';
   if (!carApp) scr = `<div class="apps">${CAR_APPS.map(a => `<button class="app ${a.off ? 'off' : ''}" data-app="${a.id}"><i style="background-color:${a.bg}">${carIc(a)}</i>${esc(a.n)}${a.id === 'msgs' && n ? `<span class="bd">${n}</span>` : ''}${a.id === 'equipe' && C.les ? '<span class="bd">!</span>' : ''}</button>`).join('')}</div>
-    <p class="phS">Temporada ${C.ano} · ${esc(carCatNome(C.cat))} · ${C.seguidores} seguidores</p>`;
+    <p class="phS">${(() => { const c = CAR.compromisso(C); return c ? `📅 ${CAR.dataTxt(c.t)} · ${c.tipo === 'acao' ? `dia de ação ${c.n} de ${c.de}` : 'dia de etapa'}<br>` : ''; })()}Temporada ${CAR.anoCal(C)} · ${esc(carCatNome(C.cat))} · ${C.seguidores} seguidores</p>`;
   else {
     const A = CAR_APPS.find(a => a.id === carApp);
     let inner = '';
@@ -11616,7 +11653,7 @@ function carPhone() {
     scr = `<div class="phH"><button id="carHome">‹ Início</button><b>${esc(A ? A.n : '')}</b></div>${inner}`;
   }
   $('carBody').innerHTML = `<div class="carHub"><div class="carMe"><canvas id="carMeCv" aria-label="Seu atleta (arraste para girar)"></canvas><b>${esc(carNome(e))}</b><div>${esc(carCatNome(C.cat))} · ${e.idade} anos</div><span class="ovr">${CAR.overall(e.s)}</span></div>
-    <div class="phone"><div class="phSt"><span>${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}</span><span>Ano ${C.ano} · FTV</span></div>${scr}</div></div>`;
+    <div class="phone"><div class="phSt"><span>${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}</span><span>${(() => { const c = CAR.compromisso(C); return c ? CAR.dataTxt(c.t, 1) + " " + CAR.anoCal(C) : CAR.anoCal(C); })()} · FTV</span></div>${scr}</div></div>`;
   const cv = $('carMeCv'), A2 = () => PROFILE.car.eu; carView = 'corpo';
   requestAnimationFrame(() => carPreview(cv, A2(), 'corpo')); carDrag(cv, A2);
   const B = $('carBody');
@@ -11645,6 +11682,7 @@ function carPhone() {
   if ($('carVisIr')) $('carVisIr').onclick = () => { const E = PROFILE.car.eu; carDraft = JSON.parse(JSON.stringify({ ...CAR.rascunho(), ...E })); carEdit = true; carStep = 1; carView = 'corpo'; renderCar(); };
   if ($('carFora')) $('carFora').onclick = carFicarFora;
   if ($('circPlay')) $('circPlay').onclick = carAcao;
+  if ($('carHojeIr')) $('carHojeIr').onclick = () => { carApp = 'treino'; carPhone(); }; // v99
   if ($('tpFim')) $('tpFim').onclick = carFecharTemp;
   if ($('mdFim')) $('mdFim').onclick = carFecharMundial;
   if ($('mdRec')) $('mdRec').onclick = () => { if (!carMdRec) { carMdRec = true; carPhone(); return; } carMdRec = false; const C2 = JSON.parse(JSON.stringify(PROFILE.car)); if (CAR.recusarMundial(C2).ok) { carSave(P => { P.car = C2; }); toast('Mundial', 'Convite recusado'); } carPhone(); };
@@ -11671,8 +11709,9 @@ function carTreinoHtml(C) {
   const r = CAR.treinosRestantes(C), I = DRILLS.INT[CAR.intensidade(C.cat)];
   const cd = CAR.condDe(C), pen = CAR.condPen(C), rest = CAR.COND.max - cd;
   const cond = `<div class="xpb"><span>Condição</span><span class="tr"><i class="vl" style="width:${cd}%;background:${cd < 30 ? '#ff6b57' : cd < 70 ? '#ffd23f' : '#5ef0c8'}"></i></span><span>${cd}%</span></div><div class="phS">${pen ? `Cansaço: −${pen} em velocidade, impulsão e força nos jogos e treinos. ` : 'Em forma: sem perda de desempenho. '}Treino gasta ${CAR.COND.drill}%, academia ${CAR.COND.academia}%, jogo da etapa ${CAR.COND.partida}%, racha ${CAR.COND.racha}%. Descansar recupera ${CAR.descansoVal(C)}% e cada etapa concluída +${CAR.etapaVal(C)}%.${CAR.temEq(C, 'prep') ? ' Com o preparador físico, jogos e treinos gastam 25% menos.' : ''} Abaixo de ${CAR.COND.min}% você não treina nem joga racha.</div>`;
-  const semana = `<button class="msgI" data-tr="descansar" ${r <= 0 || !rest ? 'disabled' : ''}><span class="av">😴</span><span><b>Descansar</b><span>Recupera ${CAR.descansoVal(C)}% de condição · gasta 1 ação</span></span></button><button class="msgI" data-tr="racha" ${r <= 0 || cd < CAR.COND.min || C.fim || CAR.fora(C) ? 'disabled' : ''}><span class="av">🏖️</span><span><b>Racha na praia</b><span>1 set curto (até 10 pontos) com seu parceiro contra 2 atletas da categoria · XP e química · gasta 1 ação</span></span></button>`;
-  return cond + carEventosHtml(C) + `<div class="ptsBox">Treinos até a próxima etapa: <b>${r} de ${CAR.TREINOS_INTERVALO}</b><br><small>Intensidade ${esc(I.nome)} (pela sua categoria) · toque manual. Cada treino dá XP${CAR.temEq(C, 'trein') ? ' (+30% com o treinador particular)' : ''}; com ${CAR.bonusPct(C)}% ou mais, +1 grátis no atributo. A maior parte do XP vem dos jogos.</small></div>
+  const semana = `<button class="msgI" data-tr="descansar" ${r <= 0 ? 'disabled' : ''}><span class="av">😴</span><span><b>${rest ? 'Descansar' : 'Dia de folga'}</b><span>${rest ? `Recupera ${CAR.descansoVal(C)}% de condição` : 'Condição já está cheia: só descansa'} · gasta 1 ação</span></span></button><button class="msgI" data-tr="racha" ${r <= 0 || cd < CAR.COND.min || C.fim || CAR.fora(C) ? 'disabled' : ''}><span class="av">🏖️</span><span><b>Racha na praia</b><span>1 set curto (até 10 pontos) com seu parceiro contra 2 atletas da categoria · XP e química · gasta 1 ação</span></span></button>`;
+  const cpr = CAR.compromisso(C), hj = cpr && cpr.tipo === 'acao' ? `<div class="cHoje"><div class="hd">📅 Hoje · ${CAR.diaSem(cpr.t)}, ${CAR.dataTxt(cpr.t)}</div><b>Dia de ação ${cpr.n} de ${cpr.de}: escolha uma ação abaixo</b></div>` : '';
+  return hj + cond + carEventosHtml(C) + `<div class="ptsBox">Treinos até a próxima etapa: <b>${r} de ${CAR.TREINOS_INTERVALO}</b><br><small>Intensidade ${esc(I.nome)} (pela sua categoria) · toque manual. Cada treino dá XP${CAR.temEq(C, 'trein') ? ' (+30% com o treinador particular)' : ''}; com ${CAR.bonusPct(C)}% ou mais, +1 grátis no atributo. A maior parte do XP vem dos jogos.</small></div>
     <div class="msgL">${semana}${CAR.TREINOS.map(t => { const a = t.attr, lib = CAR.treinoLiberado(C, t), v = a ? `${C.eu.s[a]} / ${C.eu.pot[a]}` : `+${CAR.XP_ACADEMIA} XP`; return `<button class="msgI" data-tr="${t.id}" ${r <= 0 || !lib ? 'disabled' : ''}><span class="av">${!lib ? '🔒' : t.drill ? '🏐' : '🏋️'}</span><span><b>${esc(t.n)}</b><span>${!lib ? `Liberado no ${esc(carCatNome(t.desde))}` : a ? esc(CAR.ATTRS.find(x => x.k === a).n) + ' ' + v : 'Treino físico sem minijogo · ' + v}</span></span></button>`; }).join('')}</div>
     ${r <= 0 ? '<p class="phS">Os treinos deste intervalo acabaram. Eles voltam depois da próxima etapa.</p>' : ''}`;
 }
@@ -11704,23 +11743,37 @@ function carTrainSummary() {
 }
 
 /* ===== K3 (01/12/2026) — temporadas da carreira: Agenda com chave, calendário e ranking de duplas ===== */
+/* v99 — calendário da carreira: o "hoje" é o próximo compromisso (dia de ação obrigatório ou dia da etapa) */
+function carHojeHtml(C) {
+  const c = CAR.compromisso(C); if (!c) return '';
+  const E = CIRC.ETAPAS[c.e];
+  if (c.tipo === 'acao') return `<div class="cHoje"><div class="hd">📅 Hoje · ${CAR.diaSem(c.t)}, ${CAR.dataTxt(c.t)}</div><b>Dia de ação ${c.n} de ${c.de}</b><small>Escolha o que fazer hoje: treinar, jogar um racha, um evento ou descansar. A ${esc(E.nome)} é em ${CAR.dataTxt(c.etapaT)} e só começa depois dos ${c.de} dias de ação.</small><button class="go cPlay" id="carHojeIr" style="width:100%;margin-top:6px">Escolher a ação de hoje</button></div>`;
+  return `<div class="cHoje et"><div class="hd">📅 Hoje · ${CAR.diaSem(c.t)}, ${CAR.dataTxt(c.t)}</div><b>${c.andamento ? 'Etapa em andamento' : 'Dia de etapa'}: ${esc(E.nome)}</b><small>${esc(E.praia)}${E.dobro ? ' · pontos em dobro' : ''}</small></div>`;
+}
+function carProxDiasHtml(C) { // os dias de ação que faltam antes da próxima etapa
+  const T = C.temp; if (!T || T.fim || T.cur) return '';
+  const K = CAR.calTemporada(C), i = T.etapa, u = (C.treino && C.treino.usadas) || 0, E = CIRC.ETAPAS[i];
+  return `<div class="cCal" style="margin-bottom:8px">${K.acoes[i].map((t, k) => `<div class="et ${k === u ? 'cur' : ''}"><span style="font-size:20px">${k < u ? '✓' : k === u ? '▶' : '·'}</span><span><b>Dia de ação ${k + 1}</b><br><small>${CAR.diaSem(t)}, ${CAR.dataTxt(t)}</small></span></div>`).join('')}<div class="et"><span style="font-size:20px">${E.dobro ? '🏆' : '🏖️'}</span><span><b>${esc(E.nome)}</b><br><small>${CAR.diaSem(K.etapas[i])}, ${CAR.dataTxt(K.etapas[i])}</small></span></div></div>`;
+}
 function carAgendaHtml(C) {
   const T = C.temp, e = C.eu, nc = carCatNome(C.cat);
   if (C.mund && !C.fim) return carMundHtml(C);
   if (C.fim) return carLegadoHtml(C) + `<b>Carreira encerrada</b><div class="bubble">${esc(e.nome)} se aposentou ${C.fim.motivo === 'idade' ? `aos ${e.idade} anos (limite da carreira)` : 'por escolha'} depois de ${C.fim.ano} temporada${C.fim.ano > 1 ? 's' : ''}. Última categoria: ${esc(nc)}.</div><p class="phS">Moedas e atletas comprados continuam seus. Você pode apagar a carreira em Ajustes e criar outro atleta.</p>`;
   if (!T) { const L = CAR.candidatos(S, C), par = L.find(x => x.atual), q = CAR.quimDe(C);
-    const cal = `<div class="cCal">${CIRC.ETAPAS.map((E, i) => `<div class="et"><span style="font-size:22px">${E.dobro ? '🏆' : '🏖️'}</span><span><b>${i + 1}. ${esc(E.nome)}</b><br><small>${esc(E.praia)} · ${HORA_NOME[E.hora]}${E.dobro ? ' · pontos em dobro' : ''}</small></span></div>`).join('')}</div>`;
+    const K0 = CAR.calTemporada(C), cal = `<b style="font-size:14px">Calendário de ${K0.ano}</b><div class="cCal">${CIRC.ETAPAS.map((E, i) => `<div class="et"><span style="font-size:22px">${E.dobro ? '🏆' : '🏖️'}</span><span><b>${i + 1}. ${esc(E.nome)}</b><br><small>📅 ${CAR.dataTxt(K0.etapas[i])} · ${esc(E.praia)} · ${HORA_NOME[E.hora]}${E.dobro ? ' · pontos em dobro' : ''}</small></span></div>`).join('')}</div>`;
     const lista = `<div class="msgL">${L.map(x => `<button class="msgI ${x.atual ? 'nv' : ''}" data-par="${x.id}"><span class="av">${x.bloqueado ? '🔒' : x.atual ? '🤝' : '🏐'}</span><span><b>${esc(x.nome)}${x.atual ? ' · seu parceiro' : x.convite ? ' · convidou você' : ''}</b><span>${x.idade} anos · ${esc(x.estilo)} · Over ${x.over}${x.atual ? ` · química ${x.quim}/${CAR.QUIM.max}` : ''}${x.bloqueado ? ` · exige fama ${x.famaMin}` : ''}</span></span></button>`).join('')}</div>`;
-    return `<b>Temporada ${C.ano} · ${esc(nc)}</b><p class="phS">8 duplas, 6 etapas em mata-mata. No fim, as 2 melhores duplas sobem de categoria e as 2 últimas descem.</p>
+    return `<b>Temporada ${CAR.anoCal(C)} · ${esc(nc)}</b><p class="phS">8 duplas, 6 etapas em mata-mata. No fim, as 2 melhores duplas sobem de categoria e as 2 últimas descem.</p>
       <div class="ptsBox">Parceiro: <b>${esc(par.nome)}</b> · química <b>${q}/${CAR.QUIM.max}</b><br><small>A química cresce a cada jogo e etapa que vocês fazem juntos e dá um pequeno bônus de levantamento e leitura de jogo (até +${CAR.QUIM.bonusMax}). Trocar de parceiro zera a química. A dupla fica fixa durante a temporada.</small></div>
-      <button class="go cPlay" id="tpAbrir" style="width:100%;margin:8px 0">Começar a temporada ${C.ano} com ${esc(par.nome.split(' ')[0])}</button>
+      <button class="go cPlay" id="tpAbrir" style="width:100%;margin:8px 0">Começar a temporada ${CAR.anoCal(C)} com ${esc(par.nome.split(' ')[0])}</button>
       <b style="font-size:14px">Escolher parceiro (${esc(nc)})</b>${lista}${cal}`; }
   const tabs = [['chave', 'Chave'], ['cal', 'Calendário'], ['rank', 'Ranking']].filter(t => !(T.fim && t[0] === 'chave'));
   const tab = tabs.some(t => t[0] === carTab) ? carTab : tabs[0][0];
-  let body = tab === 'chave' ? circChaveHtml(T) : tab === 'cal' ? circCalHtml(T) : circRankHtml(T);
-  if (CAR.precisaViajar(C)) body = carViagemHtml(C) + body.replace(/<button class="go cPlay" id="circPlay">Começar a etapa<\/button>/, '<p class="phS">Escolha a viagem acima para começar a etapa.</p>');
+  let body = tab === 'chave' ? circChaveHtml(T) : tab === 'cal' ? carProxDiasHtml(C) + circCalHtml(T, CAR.calTemporada(C)) : circRankHtml(T);
+  const hoje = carHojeHtml(C), pend = CAR.acoesPendentes(C); // v99: calendário — os dias de ação vêm antes da etapa
+  if (pend && tab === 'chave') body = body.replace(/<button class="go cPlay" id="circPlay">Começar a etapa<\/button>/, `<p class="phS">A etapa começa depois dos dias de ação (faltam ${pend}).</p>`);
+  if (CAR.precisaViajar(C) && !pend) body = carViagemHtml(C) + body.replace(/<button class="go cPlay" id="circPlay">Começar a etapa<\/button>/, '<p class="phS">Escolha a viagem acima para começar a etapa.</p>');
   if (T.fim) { const me = CIRC.ranking(T).find(r => r.eu); body = `<button class="go cPlay top" id="tpFim" style="width:100%">Encerrar a temporada · você ficou em ${me.pos}º</button>` + body; }
-  return `<b>Temporada ${C.ano} · ${esc(nc)}</b><div class="phS">Dupla: ${esc(dNome(T, 'eu'))} · química ${CAR.quimDe(C)}/${CAR.QUIM.max}${CAR.quimBonus(C) ? ` (+${CAR.quimBonus(C)} levantamento e leitura)` : ''}</div><div class="seg" style="margin:6px 0">${tabs.map(t => `<button data-ct="${t[0]}" class="${t[0] === tab ? 'on' : ''}" style="min-height:34px;font-size:12px;padding:4px 6px">${t[1]}</button>`).join('')}</div>${body}`;
+  return `<b>Temporada ${CAR.anoCal(C)} · ${esc(nc)}</b>${hoje}<div class="phS">Dupla: ${esc(dNome(T, 'eu'))} · química ${CAR.quimDe(C)}/${CAR.QUIM.max}${CAR.quimBonus(C) ? ` (+${CAR.quimBonus(C)} levantamento e leitura)` : ''}</div><div class="seg" style="margin:6px 0">${tabs.map(t => `<button data-ct="${t[0]}" class="${t[0] === tab ? 'on' : ''}" style="min-height:34px;font-size:12px;padding:4px 6px">${t[1]}</button>`).join('')}</div>${body}`;
 }
 function carAbrirTemp() {
   const C2 = JSON.parse(JSON.stringify(PROFILE.car));
@@ -11741,7 +11794,7 @@ function carFecharEtapa() {
   if (progAllowed()) { res = PROG.onCirc(PROFILE, { key: `car${C2.seed}-${C2.ano}`, num: C2.ano, cat: C2.cat, e: h.e, etapa: E.nome, minha: h.minha, dobro: !!E.dobro, temp: me ? { pos: me.pos } : null, carreira: true }); P = JSON.parse(JSON.stringify(res.P)); }
   P.car = C2; if (!commitProfile(P)) return;
   const tit = C2.via && C2.via.tipo === 'fora' && C2.via.e === h.e ? 'Fora da etapa 🩺' : h.minha === 'campeao' ? 'Campeões! 🏆' : COL_NOME[h.minha];
-  const prox = (T.fim ? '<p>Última etapa da temporada concluída: encerre a temporada na Agenda para ver se sua dupla sobe.</p>' : `<p>Próxima: <b>${esc(CIRC.ETAPAS[T.etapa].nome)}</b> · ${esc(CIRC.ETAPAS[T.etapa].praia)}<br><small>Seus ${CAR.TREINOS_INTERVALO} treinos foram renovados. A viagem você escolhe na Agenda.</small></p>`) + (C2.les ? `<p>🩺 ${esc(CAR.NOME_LES[C2.les.tipo])}: ${CAR.fora(C2) ? `fora por mais ${C2.les.etapas} etapa${C2.les.etapas > 1 ? 's' : ''}` : `−${CAR.LES.penLeve} no físico por mais ${C2.les.etapas} etapa${C2.les.etapas > 1 ? 's' : ''}`}</p>` : (lesAntes ? '<p>🩺 Recuperado da lesão!</p>' : ''));
+  const prox = (T.fim ? '<p>Última etapa da temporada concluída: encerre a temporada na Agenda para ver se sua dupla sobe.</p>' : `<p>Próxima: <b>${esc(CIRC.ETAPAS[T.etapa].nome)}</b> · ${esc(CIRC.ETAPAS[T.etapa].praia)}<br><small>${(() => { const K = CAR.calTemporada(C2), t = K.acoes[T.etapa][0]; return `📅 Etapa em ${CAR.dataTxt(K.etapas[T.etapa])}. Antes dela, ${CAR.TREINOS_INTERVALO} dias de ação (o primeiro é ${CAR.diaSem(t)}, ${CAR.dataTxt(t)}). A viagem você escolhe na Agenda.`; })()}</small></p>`) + (C2.les ? `<p>🩺 ${esc(CAR.NOME_LES[C2.les.tipo])}: ${CAR.fora(C2) ? `fora por mais ${C2.les.etapas} etapa${C2.les.etapas > 1 ? 's' : ''}` : `−${CAR.LES.penLeve} no físico por mais ${C2.les.etapas} etapa${C2.les.etapas > 1 ? 's' : ''}`}</p>` : (lesAntes ? '<p>🩺 Recuperado da lesão!</p>' : ''));
   showCard(`<p class="lead" style="margin:0">${esc(E.nome)} · ${esc(c.nome)}</p><h1>${tit}</h1><p>Campeã da etapa: <b>${esc(dNome(T, h.campeao))}</b></p><p>Sua dupla: <b>+${h.pts} pontos</b> no ranking · <b>+${r.xp} XP</b>${r.niveis ? ` · subiu para o nível ${C2.eu.nivel}!` : ''}</p>${prox}${rewardsHtml(res)}`, [{ t: 'Continuar', fn: () => { carApp = 'agenda'; carTab = T.fim ? 'rank' : 'chave'; openMenu('secCar'); } }]);
 }
 function carFecharTemp() {

@@ -524,7 +524,7 @@ body{font-variant-numeric:tabular-nums}
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v93</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v94</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -2840,7 +2840,7 @@ const ANIM = (() => {
     if (mode === 'parado') { // base esportiva: joelhos flexionados, peso à frente, braços prontos; respiração discreta
       const br = Math.sin((A.t || 0) * 2.2) * 0.015;
       P.lk = P.rk = 0.22 + 0.33 * ready; P.lhx = P.rhx = -0.08 - 0.12 * ready; P.lhz = 0.05 * ready; P.rhz = -0.05 * ready;
-      P.tx = 0.08 + 0.14 * ready + br; P.crouch = 0.02 + 0.08 * ready; P.lax = -0.15 * ready + br; P.rax = -0.15 * ready + br; P.laz = 0.2 + 0.18 * ready; P.raz = -P.laz; P.le = P.re = -0.45 - 0.45 * ready;
+      P.tx = 0.08 + 0.14 * ready + br; P.crouch = 0.02 + 0.08 * ready; P.lax = -0.15 * ready + br; P.rax = -0.15 * ready + br; P.laz = 0.26 + 0.22 * ready; P.raz = -P.laz; P.le = P.re = -0.35 - 0.3 * ready; /* v94: braços um pouco mais abertos e cotovelo menos dobrado — de costas (câmera atrás) o antebraço sumia atrás do corpo e parecia 'cortado' */
     } else if (mode === 'lateral') { // passos laterais curtos sem cruzar as pernas
       const k = Math.min(1, sp / 2.2), dir = Math.sign(lat) || 1, o = Math.max(0, s), u = Math.max(0, -s);
       P.lhz = (0.1 + 0.22 * (dir > 0 ? o : u)) * k; P.rhz = -(0.1 + 0.22 * (dir > 0 ? u : o)) * k;

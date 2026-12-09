@@ -792,7 +792,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v121</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v122</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -4430,7 +4430,7 @@ const CAR = (() => {
   const BERMUDA_EST = BERMUDAS_EST.map(b => b.c);
   const visOk = v => !!v && VIS.modelo.includes(v.modelo) && (VIS.bermuda.includes(v.bermuda) || BERMUDA_EST.includes(v.bermuda)) && VIS.accCor.includes(v.accCor) && !!v.acc && typeof v.acc === 'object'
     && Object.entries(v.acc).every(([k, b]) => VIS.acc.includes(k) && typeof b === 'boolean') && !(v.acc.faixa && v.acc.bone);
-  const CIDADES = ['Florianópolis', 'Balneário Camboriú', 'Itajaí', 'Porto Alegre', 'Santos', 'Rio de Janeiro', 'Niterói', 'Vitória', 'Salvador',
+  const CIDADES = ['Florianópolis', 'Balneário Camboriú', 'Itajaí', 'Criciúma', 'Içara', 'Porto Alegre', 'Santos', 'Rio de Janeiro', 'Niterói', 'Vitória', 'Salvador',
     'Aracaju', 'Maceió', 'Recife', 'João Pessoa', 'Natal', 'Fortaleza', 'São Luís', 'Belém', 'Brasília', 'São Paulo', 'Belo Horizonte'];
   const has = (arr, v) => arr.some(o => (o && typeof o === 'object' ? (o.id != null ? o.id : o.c) : o) === v);
   const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -5431,7 +5431,7 @@ const HIST = (() => {
         { t: 'O {par} errou muito hoje.', ef: { quim: -4, conf: 1, rel: { par: -2, trein: -2 }, flag: 'culpou_par' }, r: [['par', '...sério isso? Beleza. Anotado.']] },
         { t: 'Vou treinar dobrado essa semana.', ef: { conf: 1, rel: { trein: 1 } }, r: [['trein', 'Dobrado não. Certo. Treino certo é melhor que treino muito.']] }] },
     { id: 'imprensa_1', lugar: 'zona', ev: 'etapa', se: C => C.ano === 1,
-      falas: [['imp', 'Marcão Rocha, Rede Praia! {eu}, uma palavrinha? Tem gente comentando da sua dupla aqui na {praia}.'], ['imp', 'Como foi essa primeira etapa no circuito?']],
+      falas: [['imp', 'Marcão Rocha, Rede Praia! {eu}, uma palavrinha? Tem gente comentando da sua dupla aqui na {praia}.'], ['imp', 'Como tá sendo esse começo de vocês no circuito?']],
       esc: [{ t: 'Muito aprendizado. Ainda tô começando.', ef: { fama: 1, rel: { imp: 1 }, flag: 'imp:humilde' }, r: [['imp', 'Humildade, gostei. O público gosta disso.']] },
         { t: 'Podem anotar meu nome: vou chegar lá em cima.', ef: { fama: 3, conf: 1, rel: { imp: 1 }, flag: 'imp:marrento' }, r: [['imp', 'Vou cobrar, hein! Manchete garantida.']] },
         { t: 'Sem entrevista hoje, desculpa.', ef: { rel: { imp: -2 }, flag: 'imp:recusou' }, r: [['imp', 'Tudo bem... fica pra próxima.']] }] },
@@ -12750,7 +12750,7 @@ function cnCena3D(cv, Aeu, Aout, quem, qOut, lugar) {
     if (kE !== CN_PV.keyEu) { if (CN_PV.eu) CN_PV.sc.remove(CN_PV.eu.root); const m = cnModelo(Aeu); m.root.position.set(-0.56, 0, 0); m.root.rotation.y = 0.8; CN_PV.sc.add(m.root); CN_PV.eu = m; CN_PV.keyEu = kE; }
     if (kO !== CN_PV.keyOut) { if (CN_PV.out) CN_PV.sc.remove(CN_PV.out.root); const m = cnModelo(Aout); m.root.position.set(0.56, 0, 0); m.root.rotation.y = -0.8; CN_PV.sc.add(m.root); CN_PV.out = m; CN_PV.keyOut = kO;
       CN_PV.mic = null; if (qOut === 'imp') { const g = new THREE.Group(), b = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.011, 0.17, 12), new THREE.MeshStandardMaterial({ color: 0x1b1b1b, roughness: 0.4 })), hd = new THREE.Mesh(new THREE.SphereGeometry(0.03, 16, 12), new THREE.MeshStandardMaterial({ color: 0x777b80, roughness: 0.35, metalness: 0.6 })), tag = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.035, 0.05), new THREE.MeshStandardMaterial({ color: 0x2c7be8 }));
-        hd.position.y = 0.1; tag.position.y = 0.05; g.add(b, hd, tag); g.position.set(0, -0.06, 0.03); g.rotation.x = -1.2; m.rw.add(g); CN_PV.mic = g; } }
+        hd.position.y = -0.1; tag.position.y = -0.05; g.add(b, hd, tag); /* v122: cabeça do microfone para cima (estava de ponta-cabeça) */ g.position.set(0, -0.06, 0.03); g.rotation.x = -1.2; m.rw.add(g); CN_PV.mic = g; } }
     if (CN_PV.quem !== quem) CN_PV.fala = performance.now(); CN_PV.quem = quem; CN_PV.qOut = qOut;
     if (!CN_PV.raf) CN_PV.raf = requestAnimationFrame(cnLoop);
   } catch (e) { /* sem WebGL: a conversa continua só com texto */ }

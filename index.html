@@ -629,6 +629,43 @@ body.carModo #secCar>.pbar>b{flex:1}
 </style>
 </head>
 <body>
+<!-- v119 — tela de abertura (modelo 1 · pôr do sol): logo no céu, sol livre no horizonte, rede/bola/texto na areia -->
+<style>
+#boot{position:fixed;inset:0;z-index:100;overflow:hidden;color:#fff;font-family:system-ui,-apple-system,sans-serif;transition:opacity .45s;background:linear-gradient(180deg,#4b3f86 0%,#8a5a8e 22%,#e07a5f 40%,#ffb26b 52%,#ffcf8a 56%)}
+#boot.out{opacity:0;pointer-events:none}
+#boot .bSol{position:absolute;left:50%;top:56%;width:min(42vw,34vh);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-58%);background:radial-gradient(circle,#fff1b8 0%,#ffd27a 55%,#ffb14e 100%);box-shadow:0 0 70px 30px rgba(255,200,110,.45)}
+#boot .bMar{position:absolute;left:0;right:0;top:56%;height:12%;background:linear-gradient(180deg,#2f7fb5,#1d5f8c)}
+#boot .bMar i{position:absolute;left:50%;height:3px;border-radius:2px;background:rgba(255,220,150,.75);transform:translateX(-50%)}
+#boot .bAreia{position:absolute;left:0;right:0;top:68%;bottom:0;background:linear-gradient(180deg,#ecd29b,#d9b273)}
+#boot .bAreia:before{content:'';position:absolute;left:0;right:0;top:-10px;height:20px;border-radius:50%;background:#ecd29b}
+#boot .bLogo{position:absolute;left:0;right:0;top:max(9vh,calc(env(safe-area-inset-top) + 24px));display:flex;justify-content:center;align-items:center;gap:12px}
+#boot .bLogo svg{width:min(15vw,11vh);height:auto;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
+#boot .bLogo .t{display:flex;flex-direction:column;line-height:.82;transform:skewX(-8deg)}
+#boot .bLogo b{font:900 min(17vw,12vh) 'Barlow Condensed',Impact,sans-serif;letter-spacing:.02em;text-shadow:0 4px 0 #2b2350}
+#boot .bLogo em{font:900 min(7vw,5vh) 'Barlow Condensed',Impact,sans-serif;font-style:normal;letter-spacing:.2em;color:#ffd23f;text-shadow:0 3px 0 #2b2350}
+#boot .bChao{position:absolute;left:0;right:0;top:73%;display:flex;flex-direction:column;align-items:center}
+#boot .bRede{position:relative;width:min(70vw,320px);height:58px}
+#boot .bRede .fio{position:absolute;bottom:0;left:0;right:0;height:18px;border:2px solid #fff;border-radius:3px;background:repeating-linear-gradient(90deg,transparent 0 8px,rgba(255,255,255,.55) 8px 9px),repeating-linear-gradient(0deg,transparent 0 5px,rgba(255,255,255,.55) 5px 6px);box-shadow:0 3px 8px rgba(0,0,0,.15)}
+#boot .bRede .enche{position:absolute;left:2px;top:2px;bottom:2px;width:0;background:rgba(255,190,40,.9);border-radius:1px;animation:bEnche 3.2s cubic-bezier(.2,.7,.3,1) forwards}
+#boot .bRede .pau{position:absolute;bottom:-14px;width:4px;height:34px;background:#fff}
+#boot .bBola{position:absolute;left:0;bottom:22px;width:28px;height:28px;margin-left:-14px;animation:bAnda 3.2s cubic-bezier(.2,.7,.3,1) forwards}
+#boot .bBola svg{width:100%;height:100%;animation:bQuica .55s cubic-bezier(.3,0,.7,1) infinite alternate}
+#boot.ok .enche,#boot.ok .bBola{animation-duration:.35s}
+#boot.ok .enche{width:calc(100% - 4px)!important}
+@keyframes bEnche{to{width:85%}}
+@keyframes bAnda{to{left:85%}}
+@keyframes bQuica{from{transform:translateY(0) rotate(0)}to{transform:translateY(-26px) rotate(160deg)}}
+#boot .bTx{margin-top:22px;font:700 17px system-ui,sans-serif;letter-spacing:.04em;color:#5a3a1a}
+#boot .bVer{position:absolute;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));text-align:center;font:600 12px system-ui;color:#7a5a32;opacity:.75}
+@media (orientation:landscape) and (max-height:520px){#boot .bLogo{top:6vh}#boot .bChao{top:71%}#boot .bRede{height:48px}#boot .bTx{margin-top:12px;font-size:15px}}
+</style>
+<div id="boot" aria-label="Carregando FTV Champions"><div class="bSol"></div><div class="bMar"><i style="top:30%;width:22%"></i><i style="top:58%;width:13%"></i></div><div class="bAreia"></div>
+<div class="bLogo"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#fff8e6" stroke="#10202b" stroke-width="2.5"/><path d="M20 2c-5 6-6 12-3 18s3 12-2 18M3 15c7 2 13 1 17-3s10-6 17-4M4 27c6-3 12-3 17 1s11 4 16 1" fill="none" stroke="#ff6a2a" stroke-width="2.4" stroke-linecap="round"/></svg><div class="t"><b>FTV</b><em>CHAMPIONS</em></div></div>
+<div class="bChao"><div class="bRede"><span class="pau" style="left:-2px"></span><span class="pau" style="right:-2px"></span><div class="fio"><div class="enche"></div></div><div class="bBola"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#fff8e6" stroke="#10202b" stroke-width="2.5"/><path d="M20 2c-5 6-6 12-3 18s3 12-2 18M3 15c7 2 13 1 17-3s10-6 17-4M4 27c6-3 12-3 17 1s11 4 16 1" fill="none" stroke="#ff6a2a" stroke-width="2.4" stroke-linecap="round"/></svg></div></div><div class="bTx">Carregando FTV Champions…</div></div>
+<div class="bVer" id="bootVer"></div></div>
+<script>(function(){var t0=Date.now(),feito=false;document.addEventListener('DOMContentLoaded',function(){try{var m=/v\d+/.exec(document.getElementById('verTag').textContent);if(m)document.getElementById('bootVer').textContent=m[0]}catch(e){}});window.addEventListener('load',function(){setTimeout(function(){window.__bootDone&&window.__bootDone()},1500)});
+window.__bootDone=function(){if(feito)return;feito=true;var el=document.getElementById('boot');if(!el)return;var esp=Math.max(0,1000-(Date.now()-t0));setTimeout(function(){el.classList.add('ok');setTimeout(function(){el.classList.add('out');setTimeout(function(){el.remove()},500)},380)},esp)};
+setTimeout(function(){window.__bootDone()},12000);})();</script>
 <canvas id="c"></canvas>
 <div class="hud"><div class="board">
   <div class="tm" id="tA"><i class="dot" style="background:var(--a)"></i><span id="nA">Sua dupla</span><i class="srv"></i></div>
@@ -755,7 +792,7 @@ body.carModo #secCar>.pbar>b{flex:1}
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v118</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v119</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -11547,6 +11584,7 @@ function showLogin() {
   if (has) { $('lInfo').innerHTML = lgInfo(); $('lHello').textContent = `Bem-vindo de volta, ${PROFILE.nome}!`; const hu = portrait(PROFILE.sel.me); $('lAv').innerHTML = hu ? `<img src="${hu}" alt="">` : ''; $('lWhere2').textContent = whereText(); }
   else { $('lAth').innerHTML = PROG.FREE.map(id => `<button data-id="${id}" class="${id === lAthSel ? 'on' : ''}">${avatarHtml(id)}${esc(S.ROSTER.find(a => a.id === id).nome.split(' ')[0])}</button>`).join(''); $('lWhere').textContent = whereText(); }
   $('login').classList.add('show'); requestAnimationFrame(lgHero);
+  try { if (window.__bootDone) requestAnimationFrame(() => window.__bootDone()); } catch (_) {} // v119: some a tela de abertura quando a entrada está pronta
   try { AUD.init(); if (AC && AC.state === 'suspended') AC.resume(); if (MUS.level() > 0) MUS.start(); } catch (_) {} // v83: música do menu já na entrada (o navegador só libera o som no 1º toque na tela)
 }
 $('lAth').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; lAthSel = b.dataset.id; showLogin(); });

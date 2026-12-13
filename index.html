@@ -5775,7 +5775,7 @@ const HIST = (() => {
 const NAKIT = (() => {
   const MORPHS = ['musculo', 'peso', 'mand', 'macas', 'nariz', 'queixo'];
   const BASE_HSV = { pele: [0.058, 0.44, 0.69], azul: [0.585, 0.89, 0.36], friso: [0.129, 0.69, 0.93], lat: [0.59, 0.07, 0.57], cabelo: [0.08, 0.45, 0.16] };
-  const PADRAO = { altura: 0, musculo: 0, peso: 0, ombro: 0, mand: 0, macas: 0, nariz: 0, queixo: 0, pele: null, cabelo: null, olhos: null, barba: 'nenhuma', cam: null, lat: null, friso: null, bermuda: null, num: null };
+  const PADRAO = { sobr: null, altura: 0, musculo: 0, peso: 0, ombro: 0, mand: 0, macas: 0, nariz: 0, queixo: 0, pele: null, cabelo: null, olhos: null, barba: 'nenhuma', cam: null, lat: null, friso: null, bermuda: null, num: null };
   const g = (x, c, s) => Math.exp(-((x - c) * (x - c)) / (2 * s * s));
   const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const hsv = hex => { const c = new THREE.Color(hex); const r = c.r, gg = c.g, b = c.b; // hex já em sRGB (Color guarda como veio)
@@ -5827,7 +5827,7 @@ const NAKIT = (() => {
     geo.morphTargetsRelative = true;
     mesh.updateMorphTargets();
     // olhos: dois pontos na frente do rosto, na altura ~0,47 da cabeça
-    F.eyeY = hy + hh * 0.47; F.eyeX = Math.max(0.028, hw * 0.37); F.eyeZ = F.zF - 0.022;
+    F.eyeY = hy + hh * 0.47 + 0.056; /* calibrado nas fotos de perto (centro da íris) */ F.eyeX = Math.max(0.028, hw * 0.37); F.eyeZ = F.zF - 0.022;
     return { gltf, sc, mesh, B, P, F, geo, mat: mesh.material };
   }
 
@@ -5837,18 +5837,18 @@ const NAKIT = (() => {
     const U = {
       uPele: { value: new THREE.Vector3(...BASE_HSV.pele) }, uAzul: { value: new THREE.Vector3(...BASE_HSV.azul) }, uFriso: { value: new THREE.Vector3(...BASE_HSV.friso) },
       uLat: { value: new THREE.Vector3(...BASE_HSV.lat) }, uBerm: { value: new THREE.Vector3(...BASE_HSV.azul) }, uCab: { value: new THREE.Vector3(...BASE_HSV.cabelo) },
-      uOlho: { value: new THREE.Vector3(0.07, 0.6, 0.18) }, uBarba: { value: new THREE.Vector3(0, 0, 0) }, uBarbaC: { value: new THREE.Vector3(0.08, 0.45, 0.12) },
+      uOlho: { value: new THREE.Vector3(0.07, 0.6, 0.18) }, uSobr: { value: new THREE.Vector3(...BASE_HSV.cabelo) }, uBarba: { value: new THREE.Vector3(0, 0, 0) }, uBarbaC: { value: new THREE.Vector3(0.08, 0.45, 0.12) },
       uF: { value: new THREE.Vector4(base.F.hy, base.F.hh, base.F.zF, base.F.cx) }, uCabY: { value: new THREE.Vector3(base.P.head.y - 0.045, base.P.head.y - 0.015, base.F.hw) }, uEye: { value: new THREE.Vector3(base.F.eyeX, base.F.eyeY, base.F.eyeZ) }, uQuad: { value: base.P.hips.y + 0.07 },
     };
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, U);
       sh.vertexShader = 'varying vec3 vKitP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vKitP = position;');
       sh.fragmentShader = `varying vec3 vKitP;
-uniform vec3 uPele, uAzul, uFriso, uLat, uBerm, uCab, uOlho, uBarba, uBarbaC, uEye, uCabY; uniform vec4 uF; uniform float uQuad;
+uniform vec3 uSobr, uPele, uAzul, uFriso, uLat, uBerm, uCab, uOlho, uBarba, uBarbaC, uEye, uCabY; uniform vec4 uF; uniform float uQuad;
 vec3 kRgb2hsv(vec3 c){ vec4 K=vec4(0.,-1./3.,2./3.,-1.); vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g)); vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r));
  float d=q.x-min(q.w,q.y); float e=1e-10; return vec3(abs(q.z+(q.w-q.y)/(6.*d+e)),d/(q.x+e),q.x); }
 vec3 kHsv2rgb(vec3 c){ vec3 p=abs(fract(c.xxx+vec3(1.,2./3.,1./3.))*6.-3.); return c.z*mix(vec3(1.),clamp(p-1.,0.,1.),c.y); }
-vec3 kTroca(vec3 h, vec3 de, vec3 para){ float hh=fract(h.x+(para.x-de.x)); float s=clamp(h.y*(para.y/max(de.y,.02)),0.,1.); float v=clamp(h.z*(para.z/max(de.z,.02)),0.,1.); return vec3(hh,s,v); }
+vec3 kTroca(vec3 h, vec3 de, vec3 para){ float hh=fract(h.x+(para.x-de.x)); float s=clamp(h.y*(para.y/max(de.y,.02)),0.,1.); float vr = h.z*(para.z/max(de.z,.02)); float v = para.z <= de.z ? vr : mix(min(vr,1.), 1.-(1.-h.z)*(1.-para.z)/max(1.-de.z,.02), .45); return vec3(hh,s,clamp(v,0.,1.)); }
 float kHash(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453); }
 ` + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
  {
@@ -5856,19 +5856,27 @@ float kHash(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453)
   float hy=uF.x, hh=uF.y, zF=uF.z, cx=uF.w; float v=(vKitP.y-hy)/hh; float cab=smoothstep(hy-.01,hy+.03,vKitP.y);
   float cabR = smoothstep(uCabY.x,uCabY.y,vKitP.y)*(1.-smoothstep(uCabY.z*1.05,uCabY.z*1.45,abs(vKitP.x-cx))); // só a cabeça (a gola da camisa fica de fora)
   float dh = abs(h.x-.585); dh=min(dh,1.-dh);
-  float wAzul = (1.-smoothstep(.07,.12,dh))*smoothstep(.25,.4,h.y)*(1.-cabR);
+  float wAzul = (1.-smoothstep(.09,.15,dh))*smoothstep(.25,.4,h.y)*(1.-cabR);
   float dhy = abs(h.x-.13); float wFriso = (1.-smoothstep(.035,.06,dhy))*smoothstep(.35,.5,h.y)*smoothstep(.45,.6,h.z)*(1.-cabR);
   float wLat = (1.-smoothstep(.12,.2,h.y))*smoothstep(.3,.45,h.z)*(1.-cabR)*(1.-wAzul);
   float dps = abs(h.x-.058); dps=min(dps,1.-dps); float wPele = (1.-smoothstep(.06,.1,dps))*smoothstep(.12,.22,h.y)*(1.-smoothstep(.8,.92,h.y))*smoothstep(.22,.32,h.z);
-  float wCab = cab*(1.-smoothstep(.22,.34,h.z))*smoothstep(.36,.5,v + (vKitP.z<zF-.07?.3:0.));
+  float ax0 = abs(vKitP.x-cx); float dEye = length(vec2(ax0-uEye.x, vKitP.y-uEye.y));
+  float frE = smoothstep(zF-.11,zF-.08,vKitP.z); /* olhos ficam ~4–5 cm atrás da ponta do nariz */
+  float zRedor = (1.-smoothstep(.013,.018,dEye))*frE;              /* olho inteiro: fica fora da cor do cabelo */
+  float acima = smoothstep(uEye.y+.004,uEye.y+.0075,vKitP.y);        /* acima disso é sobrancelha */
+  float zOlho = zRedor*(1.-acima);
+  float zSobr = (1.-smoothstep(.016,.024,length(vec2((ax0-uEye.x)*.62, (vKitP.y-uEye.y-.018)*1.6))))*frE*acima;
+  float wCab = cab*(1.-smoothstep(.22,.34,h.z))*smoothstep(.36,.5,v + (vKitP.z<zF-.07?.3:0.))*(1.-zRedor)*(1.-zSobr);
+  float wSobr = cab*(1.-smoothstep(.2,.32,h.z))*zSobr;
   // mistura em RGB (misturar matizes em HSV criava um arco-íris nas bordas)
   vec3 cn = cs;
   vec3 cAz = kHsv2rgb(kTroca(h,vec3(.585,.89,.36), vKitP.y < uQuad ? uBerm : uAzul));
   cn = mix(cn, cAz, wAzul);
   cn = mix(cn, kHsv2rgb(kTroca(h,vec3(.129,.69,.93),uFriso)), wFriso);
   cn = mix(cn, kHsv2rgb(kTroca(h,vec3(.59,.07,.57),uLat)), wLat);
-  cn = mix(cn, kHsv2rgb(kTroca(h,vec3(.058,.44,.69),uPele)), wPele*(1.-wCab));
+  cn = mix(cn, kHsv2rgb(kTroca(h,vec3(.058,.44,.69),vec3(uPele.x, min(1., uPele.y*1.12), min(uPele.z, .87)))), wPele*(1.-wCab)); /* peles muito claras: limita o brilho para não “estourar” */
   cn = mix(cn, kHsv2rgb(kTroca(h,vec3(.08,.45,.16),uCab)), wCab);
+  cn = mix(cn, kHsv2rgb(kTroca(h,vec3(.08,.45,.16),uSobr)), wSobr);
   // barba: x = rala, y = cavanhaque, z = cheia (frente do rosto, abaixo do nariz)
   float fr = smoothstep(zF-.075,zF-.03,vKitP.z); float ax = abs(vKitP.x-cx);
   float zBoca = (1.-smoothstep(.24,.29,v))*smoothstep(.02,.06,v);
@@ -5880,9 +5888,9 @@ float kHash(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453)
   float wB = clamp(uBarba.x*cheia*.45 + uBarba.y*cav + uBarba.z*cheia, 0., 1.)*(1.-boca)*cab*wPele*pelo;
   cn = mix(cn, kHsv2rgb(vec3(uBarbaC.x,uBarbaC.y,uBarbaC.z*(.75+.25*pelo))), wB*.92);
   // olhos (íris): mancha escura pequena nos dois pontos dos olhos
-  float dE = min(length(vec2(vKitP.x-cx-uEye.x, vKitP.y-uEye.y)), length(vec2(vKitP.x-cx+uEye.x, vKitP.y-uEye.y)));
-  float wO = (1.-smoothstep(.0045,.0065,dE))*smoothstep(uEye.z-.012,uEye.z,vKitP.z)*(1.-smoothstep(.3,.45,h.z))*cab;
-  cn = mix(cn, kHsv2rgb(vec3(uOlho.x,uOlho.y,uOlho.z*(.6+.8*h.z))), wO);
+  // íris: dentro da região do olho, só o que é escuro (a pupila fica preta, o branco do olho não muda)
+  float wIris = zOlho*(1.-smoothstep(.28,.42,h.z))*smoothstep(.04,.1,h.z)*cab;
+  cn = mix(cn, kHsv2rgb(kTroca(h,vec3(.07,.6,.18),uOlho)), wIris);
   diffuseColor.rgb = pow(cn, vec3(2.2));
  }`);
     };
@@ -5933,7 +5941,7 @@ float kHash(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453)
     const om = 1 + 0.05 * cl(p.ombro);
     for (const k of ['LeftArm', 'RightArm']) if (at.restPos[k]) at.B[k].position.copy(at.restPos[k]).multiplyScalar(om);
     const set = (u, hex) => { if (hex != null) u.value.copy(hsv(hex)); };
-    set(U.uPele, p.pele); set(U.uCab, p.cabelo); set(U.uOlho, p.olhos); set(U.uAzul, p.cam); set(U.uLat, p.lat); set(U.uFriso, p.friso); set(U.uBerm, p.bermuda != null ? p.bermuda : p.cam);
+    set(U.uPele, p.pele); set(U.uCab, p.cabelo); set(U.uSobr, p.sobr != null ? p.sobr : p.cabelo); set(U.uOlho, p.olhos); set(U.uAzul, p.cam); set(U.uLat, p.lat); set(U.uFriso, p.friso); set(U.uBerm, p.bermuda != null ? p.bermuda : p.cam);
     const bc = hsv(p.cabelo != null ? p.cabelo : 0x2b1a10); U.uBarbaC.value.set(bc.x, Math.min(1, bc.y * 1.05), Math.max(0.05, bc.z * 0.9));
     U.uBarba.value.set(p.barba === 'rala' ? 1 : 0, p.barba === 'cavanhaque' ? 1 : 0, p.barba === 'cheia' ? 1 : 0);
     const nc = p.numCor != null ? '#' + new THREE.Color(p.numCor).getHexString() : '#ffffff';
@@ -5949,7 +5957,7 @@ float kHash(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453)
       altura: k.altura != null ? k.altura : h(id + 'a') * 0.7, musculo: k.musculo != null ? k.musculo : Math.max(-1, Math.min(1, (build - 1) * 6 + h(id + 'm') * 0.3)),
       peso: k.peso != null ? k.peso : h(id + 'p') * 0.35, ombro: k.ombro != null ? k.ombro : (build - 1) * 5,
       mand: k.mand != null ? k.mand : h(id + 'j') * 0.8, macas: k.macas != null ? k.macas : h(id + 'c') * 0.8, nariz: k.nariz != null ? k.nariz : h(id + 'n') * 0.8, queixo: k.queixo != null ? k.queixo : h(id + 'q') * 0.8,
-      pele: L.skin != null ? L.skin : null, cabelo: L.hair != null ? L.hair : null, olhos: L.eye != null ? L.eye : null, barba,
+      pele: L.skin != null ? L.skin : null, cabelo: L.hair != null ? L.hair : null, sobr: L.brow != null ? L.brow : null, olhos: L.eye != null ? L.eye : null, barba,
     }, extra && extra.cores || {});
   }
   return { prepara, cria, aplica, deLook, MORPHS, PADRAO };

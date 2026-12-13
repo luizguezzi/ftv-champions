@@ -780,6 +780,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
       <div class="opt"><label>Som</label><div class="seg" data-k="som"><button data-v="0">Desligado</button><button data-v="1">Baixo</button><button data-v="2" class="on">Médio</button><button data-v="3">Alto</button></div></div>
       <div class="opt"><label>Bola</label><div class="seg" data-k="bola"><button data-v="amarela" class="on">Amarela</button><button data-v="branca">Branca</button><button data-v="rosa">Rosa</button></div></div>
       <div class="opt"><label>Música</label><div class="seg" data-k="mus"><button data-v="0">Desligada</button><button data-v="1" class="on">Só nos menus</button><button data-v="2">Menus e partida</button></div></div>
+      <div class="opt" id="optNA"><label>Atleta novo <small style="opacity:.7">(experimental · só o seu atleta · vale na próxima partida)</small></label><div class="seg" data-k="na"><button data-v="1">Ligado</button><button data-v="0" class="on">Desligado</button></div></div>
       <div class="opt" id="optVib"><label>Vibração <small style="opacity:.7">(Android; o iPhone não permite pela web)</small></label><div class="seg" data-k="vib"><button data-v="1" class="on">Sim</button><button data-v="0">Não</button></div></div>
       <div class="opt"><label>Câmera lenta no shark <small style="opacity:.7">(desacelera o jogo por um instante)</small></label><div class="seg" data-k="slowmo"><button data-v="1">Sim</button><button data-v="0" class="on">Não</button></div></div>
     </div>
@@ -801,7 +802,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v123</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v124</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -5800,6 +5801,7 @@ document.querySelectorAll('.seg[data-k]').forEach(sg => sg.addEventListener('cli
   if (sg.dataset.k === 'gfx' && typeof applyGfx === 'function') applyGfx(); if (sg.dataset.k === 'som') { AUD.setVol(); AUD.ui(true); } if (sg.dataset.k === 'vib' && opts.vib === '1') VIB.go(30);
   if (sg.dataset.k === 'mus' && typeof MUS !== 'undefined') { MUS.start(); MUS.update(); }
   if (sg.dataset.k === 'bola' && typeof setBallColor === 'function') setBallColor(opts.bola);
+  if (sg.dataset.k === 'na' && window.FTV_NA) window.FTV_NA.set(b.dataset.v === '1');
   if (['gfx', 'fps', 'som', 'vib', 'slowmo', 'mus', 'bola'].includes(sg.dataset.k)) { try { const sv = JSON.parse(localStorage.getItem('ftv-opts') || '{}'); sv.opts = { ...(sv.opts || {}), gfx: opts.gfx, fps: opts.fps, som: opts.som, vib: opts.vib, slowmo: opts.slowmo, mus: opts.mus, bola: opts.bola }; localStorage.setItem('ftv-opts', JSON.stringify(sv)); } catch (_) {} }
 }));
 try { const sv = JSON.parse(localStorage.getItem('ftv-opts') || 'null'); if (sv) {
@@ -8935,6 +8937,75 @@ function makeAthlete(teamColor, accent, skinI, look, vis) {
   return { root, body, pelvis, torso, head, lh, lk, rh, rk, rf, lf, la, le, ra, re, lw, rw, look: L0, phase: clothU.uPh.value, clothU };
 }
 const lerp = (a, b, t) => a + (b - a) * t;
+/* ===== v124 — ATLETA NOVO (experimental · Meshy Flagship 7.5) =====
+   Só VISUAL: o atleta continua sendo o mesmo objeto do jogo (ossos invisíveis animados pelo ANIM, física e controles intactos).
+   A malha antiga do atleta do JOGADOR fica invisível e o esqueleto Mixamo do modelo novo copia a pose dos 15 ossos a cada quadro.
+   Liga em Configurações → "Atleta novo (experimental)". Se o arquivo não carregar, nada muda. */
+const NA = { on: (() => { try { return localStorage.getItem('ftv-na') === '1'; } catch (_) { return false; } })(), g: null, carregando: null, falhou: false, rig: null, uso: null };
+function naArq() { const touch = (typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches) || /iP(hone|ad|od)|Android/.test(navigator.userAgent); return touch ? 'atleta2_flagship_mobile_1k' : 'atleta2_flagship_pc_2k'; }
+function naScript(src) { return new Promise((ok, err) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = err; document.head.appendChild(sc); }); }
+function naCarrega() {
+  if (NA.g) return Promise.resolve(NA.g); if (NA.carregando) return NA.carregando;
+  const nome = naArq(), base = (window.__NA_BASE || 'meshy/');
+  NA.carregando = (THREE.GLTFLoader ? Promise.resolve() : naScript(base + 'GLTFLoader.js'))
+    .then(() => (window.__GLB && window.__GLB[nome]) ? null : naScript(base + nome + '.glb.js'))
+    .then(() => new Promise((ok, err) => { const b = atob(window.__GLB[nome]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); delete window.__GLB[nome];
+      new THREE.GLTFLoader().parse(u.buffer, '', g => { NA.g = g; naPrepara(g); ok(g); }, err); }))
+    .catch(e => { NA.falhou = true; console.warn('Atleta novo: não carregou', e); return null; });
+  return NA.carregando;
+}
+// pares osso-do-jogo → osso Mixamo (o filho dá a direção do osso para alinhar a pose T do Mixamo com a pose de repouso do jogo)
+const NA_MAP = [['pelvis', 'Hips', [0, 1, 0]], ['torso', 'Spine', [0, 1, 0]], ['head', 'Head', [0, 1, 0]],
+  ['la', 'LeftArm', [0, -1, 0]], ['le', 'LeftForeArm', [0, -1, 0]], ['lw', 'LeftHand', [0, -1, 0]],
+  ['ra', 'RightArm', [0, -1, 0]], ['re', 'RightForeArm', [0, -1, 0]], ['rw', 'RightHand', [0, -1, 0]],
+  ['lh', 'LeftUpLeg', [0, -1, 0]], ['lk', 'LeftLeg', [0, -1, 0.11]], ['lf', 'LeftFoot', null],
+  ['rh', 'RightUpLeg', [0, -1, 0]], ['rk', 'RightLeg', [0, -1, 0.11]], ['rf', 'RightFoot', null]];
+const NA_FILHO = { Hips: 'Spine', Spine: 'Spine1', LeftArm: 'LeftForeArm', LeftForeArm: 'LeftHand', RightArm: 'RightForeArm', RightForeArm: 'RightHand', LeftUpLeg: 'LeftLeg', LeftLeg: 'LeftFoot', RightUpLeg: 'RightLeg', RightLeg: 'RightFoot', LeftHand: 'LeftHandMiddle4', RightHand: 'RightHandMiddle4' };
+function naPrepara(g) {
+  const sc = g.scene, B = {}; sc.traverse(o => { if (o.isBone) B[o.name.replace(/^mixamorig:?/, '')] = o; if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } });
+  sc.position.set(0, 0, 0); sc.scale.setScalar(1); sc.updateMatrixWorld(true);
+  const wp = b => new THREE.Vector3().setFromMatrixPosition(b.matrixWorld);
+  // escala: comprimento da perna (quadril → tornozelo) igual ao do atleta do jogo (0,04 + 0,44 + 0,455 m)
+  const perna = wp(B.LeftUpLeg).distanceTo(wp(B.LeftLeg)) + wp(B.LeftLeg).distanceTo(wp(B.LeftFoot)), s = 0.895 / perna;
+  sc.scale.setScalar(s); sc.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(sc); sc.position.y = -box.min.y; sc.updateMatrixWorld(true); // sola do pé no chão
+  const ordem = []; B.Hips.traverse(o => { if (o.isBone) ordem.push(o); });
+  const restLocal = new Map(ordem.map(b => [b, b.quaternion.clone()]));
+  const map = {}, mixRest = {}, align = {};
+  for (const [gk, mk, dg] of NA_MAP) { const b = B[mk]; if (!b) continue; map[mk] = gk; mixRest[mk] = b.getWorldQuaternion(new THREE.Quaternion());
+    const f = B[NA_FILHO[mk]]; align[mk] = new THREE.Quaternion();
+    if (f && dg) { const dm = wp(f).sub(wp(b)).normalize(); align[mk].setFromUnitVectors(dm, new THREE.Vector3(...dg).normalize()); } }
+  NA.rig = { sc, B, ordem, restLocal, map, mixRest, align, hips0: wp(B.Hips), pelvis0: new THREE.Vector3(0, 0.92, 0), s };
+}
+function naVeste(m, p) { // troca o visual de UM atleta (o do jogador)
+  if (!NA.on || !m || NA.falhou) return;
+  naCarrega().then(g => { if (!g || !m.root.parent) return;
+    if (NA.uso && NA.uso !== m) naDespe(NA.uso);
+    m.body.traverse(o => { if (o.isMesh && o.visible) { o.visible = false; (m.naHid = m.naHid || []).push(o); } });
+    m.root.add(NA.rig.sc); m.na = true; NA.uso = m; naSync(m); });
+}
+function naDespe(m) { if (!m) return; (m.naHid || []).forEach(o => { o.visible = true; }); m.naHid = null; m.na = false; if (NA.rig && NA.rig.sc.parent === m.root) m.root.remove(NA.rig.sc); if (NA.uso === m) NA.uso = null; }
+const _naQ = new THREE.Quaternion(), _naR = new THREE.Quaternion(), _naP = new THREE.Quaternion(), _naV = new THREE.Vector3(), _naT = new THREE.Quaternion();
+function naSync(m) {
+  const R = NA.rig; if (!R || !m.na || R.sc.parent !== m.root) return;
+  m.root.updateMatrixWorld(true);
+  m.root.getWorldQuaternion(_naR); const rInv = _naR.clone().invert();
+  for (const b of R.ordem) {
+    const mk = b.name.replace(/^mixamorig:?/, ''), gk = R.map[mk];
+    if (!gk) { b.quaternion.copy(R.restLocal.get(b)); b.updateMatrixWorld(true); continue; }
+    m[gk].getWorldQuaternion(_naQ); _naQ.premultiply(rInv);               // rotação do osso do jogo (o repouso dele é identidade)
+    _naT.copy(_naQ).multiply(R.align[mk]).multiply(R.mixRest[mk]);       // alvo no espaço do atleta
+    b.parent.getWorldQuaternion(_naP); _naP.premultiply(rInv).invert();
+    b.quaternion.copy(_naP.multiply(_naT));
+    if (mk === 'Hips') { // posição do quadril segue a pelve do jogo (agachar, saltar, mergulhar)
+      m.pelvis.getWorldPosition(_naV); m.root.worldToLocal(_naV); _naV.sub(R.pelvis0).add(R.hips0);
+      m.root.localToWorld(_naV); b.parent.worldToLocal(_naV); b.position.copy(_naV); }
+    b.updateMatrixWorld(true);
+  }
+}
+function naModelos(lista, players) { if (!NA.on) return; const i = players.findIndex(p => p.human); if (i >= 0) naVeste(lista[i], players[i]); }
+try { const sg = document.querySelector('.seg[data-k="na"]'); if (sg) sg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.v === (NA.on ? '1' : '0'))); } catch (_) {}
+window.FTV_NA = { _na: NA, _sync: m => naSync(m), on: () => NA.on, set: v => { NA.on = !!v; try { localStorage.setItem('ftv-na', v ? '1' : '0'); } catch (_) {} if (!v && NA.uso) naDespe(NA.uso); }, pronto: () => !!NA.g, falhou: () => NA.falhou, uso: () => !!NA.uso, carrega: naCarrega };
 function animCat(p, g) { if (p.human) return 'jogador'; if (g.cat && (p.team === 1 || g.noHuman)) return g.cat.id; return 'qualify'; }
 function bodyTf(m, P, jy) {
   const ax = P.brx || 0, az = P.brz || 0; m.body.rotation.set(ax, 0, az);
@@ -9712,7 +9783,7 @@ function startGame(ov) { // ov (Circuito): { ids, cat, sets, circ }
   const nm = (a, b) => innerWidth < 600 ? `${a.nome[0]}. / ${b.nome[0]}.` : `${a.nome.split(' ')[0]} / ${b.nome.split(' ')[0]}`;
   $('nA').textContent = nm(G.players[0], G.players[1]); $('nB').textContent = nm(G.players[2], G.players[3]);
   models.forEach(m => scene.remove(m.root));
-  models = G.players.map((p, i) => { const m = makeAthlete(teamColor(p.team), p.r.cor, 0, ATH_LOOK[p.r.id] || p.r.look, teamVis(p)); scene.add(m.root); return m; }); athPhysSync();
+  models = G.players.map((p, i) => { const m = makeAthlete(teamColor(p.team), p.r.cor, 0, ATH_LOOK[p.r.id] || p.r.look, teamVis(p)); scene.add(m.root); return m; }); athPhysSync(); naModelos(models, G.players);
   buildCourt(S.CFG.L, S.CFG.W);
   camState = CAM.create(); // enquadra a nova partida sem atravessar a arena
   warmUp(); HUDC.key = ''; serveShown = null; shkKey = ''; $('shkHud').classList.remove('on');
@@ -10528,7 +10599,7 @@ function buildDrillGame(ids, assist, court, leve) {
   G = S.createGame({ ids, human: 0, assist, leve: !!leve, setsToWin: 1, court });
   human = G.players[0]; sharkBtnSync();
   models.forEach(m => scene.remove(m.root));
-  models = G.players.map((p, i) => { const m = makeAthlete(teamColor(p.team), p.r.cor, 0, ATH_LOOK[p.r.id] || p.r.look, teamVis(p)); scene.add(m.root); return m; }); athPhysSync();
+  models = G.players.map((p, i) => { const m = makeAthlete(teamColor(p.team), p.r.cor, 0, ATH_LOOK[p.r.id] || p.r.look, teamVis(p)); scene.add(m.root); return m; }); athPhysSync(); naModelos(models, G.players);
   buildCourt(S.CFG.L, S.CFG.W); camState = CAM.create(); warmUp(); HUDC.key = ''; serveShown = null; shkKey = ''; $('shkHud').classList.remove('on');
   document.body.classList.add('drill');
   $('menu').classList.remove('show'); $('endOv').classList.remove('show');
@@ -10755,7 +10826,7 @@ function startLab() {
   S.trainingInit(labG); for (const p of labG.players.slice(1)) { S.park(labG, p, true); S.placeAt(p, p.park.x, p.park.z); }
   G = labG; human = labG.players[0]; sharkBtnSync();
   models.forEach(m => scene.remove(m.root));
-  models = labG.players.map((p, i) => { const m = makeAthlete(teamColor(p.team), p.r.cor, 0, ATH_LOOK[p.r.id] || p.r.look, teamVis(p)); scene.add(m.root); m.root.visible = i === 0; return m; });
+  models = labG.players.map((p, i) => { const m = makeAthlete(teamColor(p.team), p.r.cor, 0, ATH_LOOK[p.r.id] || p.r.look, teamVis(p)); scene.add(m.root); m.root.visible = i === 0; return m; }); if (NA.on) naVeste(models[0]);
   buildCourt(S.CFG.L, S.CFG.W); camState = CAM.create();
   if (!labJoints) {
     const jm = new THREE.MeshBasicMaterial({ color: 0x00e0ff, depthTest: false }), cm = new THREE.MeshBasicMaterial({ color: 0xff2bd6, depthTest: false, transparent: true, opacity: 0.85 });
@@ -11303,6 +11374,7 @@ function frame(now) {
   pfS('cam'); updateCamera(dt); if (SLOW.shake > 0) { SLOW.shake -= dt; const a_ = SLOW.shake * 0.12; camera.position.x += (Math.random() - 0.5) * a_; camera.position.y += (Math.random() - 0.5) * a_; } /* tremidinha no impacto do shark */ if (cdBlock) introCamera(); if (ivBlock) ivCamera(); labCamera();
   if (!LAB.on) updBallArrow(); pfE('cam');
   if (sand.material === sandMatLeve) sandLeveSync();
+  if (NA.uso && NA.uso.na) naSync(NA.uso); // v124: atleta novo copia a pose final do quadro
   pfS('render'); renderer.render(scene, camera); if (DIAG.on && DIAG.k > 1) for (let i = 1; i < DIAG.k; i++) renderer.render(scene, camera); pfE('render');
   if (DIAG.on) diagFrame(dt);
 }

@@ -353,7 +353,7 @@ body:has(#login.show) .ov:not(#login){visibility:hidden!important}
 .carSteps{display:flex;gap:4px;margin-bottom:10px}.carSteps button{flex:1;min-height:40px;border:0;border-radius:9px;background:rgba(255,255,255,.1);color:#fff;font:700 13px Barlow,sans-serif;cursor:pointer;padding:4px}.carSteps button.on{background:#19c2a0;color:#10202b}
 .carF{display:grid;gap:12px}.carF label.l{display:block;font:800 12px Barlow,sans-serif;letter-spacing:.1em;text-transform:uppercase;opacity:.75;margin-bottom:5px}
 .carF input[type=text],.carF input[type=number],.carF select{width:100%;min-height:44px;border-radius:10px;border:2px solid rgba(255,255,255,.3);background:rgba(0,0,0,.25);color:#fff;font:600 16px Barlow,sans-serif;padding:6px 10px;box-sizing:border-box}
-.carF input[type=range]{width:100%}.kitBox{border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.04)}.kitR{display:grid;grid-template-columns:7.5em 1fr;column-gap:10px;align-items:center;margin:4px 0}.kitR span{font-weight:700;font-size:13px}.kitR em{grid-column:2;font-style:normal;font-size:11px;opacity:.6;margin-top:-4px}.carF .sw small{display:none}.swl{display:flex;gap:6px;flex-wrap:wrap}.swl .sw{position:relative}
+.carF input[type=range]{width:100%}.arw{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;gap:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:5px}.arw button{height:46px;border-radius:11px;border:0;background:#ffd23f;color:#14233a;font:900 30px/1 system-ui;cursor:pointer;touch-action:manipulation}.arw button:active{transform:scale(.94)}.arwT{text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:46px;position:relative}.arwT span{font-weight:800;font-size:15px}.arwT small{font-size:11.5px;opacity:.65}.arwC{display:inline-block;width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.7);margin-bottom:2px}.kitBox{border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.04)}.kitR{display:grid;grid-template-columns:7.5em 1fr;column-gap:10px;align-items:center;margin:4px 0}.kitR span{font-weight:700;font-size:13px}.kitR em{grid-column:2;font-style:normal;font-size:11px;opacity:.6;margin-top:-4px}.carF .sw small{display:none}.swl{display:flex;gap:6px;flex-wrap:wrap}.swl .sw{position:relative}
 .carNav{display:flex;gap:10px;margin-top:14px}.carNav .go{margin:0;flex:1}.carNav .ghost{background:transparent;border:2px solid rgba(255,255,255,.4)}
 .carNav .go:disabled{opacity:.45;cursor:not-allowed}.carErr{color:#ffb4a8;font-weight:700;margin-top:8px}
 .estG{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.est{border:2px solid rgba(255,255,255,.25);border-radius:12px;padding:10px;background:rgba(0,0,0,.18);color:#fff;text-align:left;cursor:pointer;font:inherit}.est.on{border-color:#19c2a0;background:rgba(25,194,160,.18)}.est b{display:block;font:900 20px 'Barlow Condensed',sans-serif}.est span{font-size:13px;opacity:.8}
@@ -802,7 +802,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v125</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v126</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -5775,7 +5775,7 @@ const HIST = (() => {
 const NAKIT = (() => {
   const MORPHS = ['musculo', 'peso', 'mand', 'macas', 'nariz', 'queixo'];
   const BASE_HSV = { pele: [0.058, 0.44, 0.69], azul: [0.585, 0.89, 0.36], friso: [0.129, 0.69, 0.93], lat: [0.59, 0.07, 0.57], cabelo: [0.08, 0.45, 0.16] };
-  const PADRAO = { sobr: null, altura: 0, musculo: 0, peso: 0, ombro: 0, mand: 0, macas: 0, nariz: 0, queixo: 0, pele: null, cabelo: null, olhos: null, barba: 'nenhuma', cam: null, lat: null, friso: null, bermuda: null, num: null };
+  const PADRAO = { corte: null, sobr: null, altura: 0, musculo: 0, peso: 0, ombro: 0, mand: 0, macas: 0, nariz: 0, queixo: 0, pele: null, cabelo: null, olhos: null, barba: 'nenhuma', cam: null, lat: null, friso: null, bermuda: null, num: null };
   const g = (x, c, s) => Math.exp(-((x - c) * (x - c)) / (2 * s * s));
   const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const hsv = hex => { const c = new THREE.Color(hex); const r = c.r, gg = c.g, b = c.b; // hex já em sRGB (Color guarda como veio)
@@ -5828,7 +5828,8 @@ const NAKIT = (() => {
     mesh.updateMorphTargets();
     // olhos: dois pontos na frente do rosto, na altura ~0,47 da cabeça
     F.eyeY = hy + hh * 0.47 + 0.056; /* calibrado nas fotos de perto (centro da íris) */ F.eyeX = Math.max(0.028, hw * 0.37); F.eyeZ = F.zF - 0.022;
-    return { gltf, sc, mesh, B, P, F, geo, mat: mesh.material };
+    const headRel = new THREE.Matrix4().copy(B.Head.matrixWorld).invert().multiply(mesh.matrixWorld); // peça de cabelo: malha → osso Head (vale para qualquer escala)
+    return { gltf, sc, mesh, B, P, F, geo, mat: mesh.material, headRel };
   }
 
   // ---------- shader de cores (pele, cabelo, olhos, barba, uniforme) ----------
@@ -5837,18 +5838,19 @@ const NAKIT = (() => {
     const U = {
       uPele: { value: new THREE.Vector3(...BASE_HSV.pele) }, uAzul: { value: new THREE.Vector3(...BASE_HSV.azul) }, uFriso: { value: new THREE.Vector3(...BASE_HSV.friso) },
       uLat: { value: new THREE.Vector3(...BASE_HSV.lat) }, uBerm: { value: new THREE.Vector3(...BASE_HSV.azul) }, uCab: { value: new THREE.Vector3(...BASE_HSV.cabelo) },
-      uOlho: { value: new THREE.Vector3(0.07, 0.6, 0.18) }, uSobr: { value: new THREE.Vector3(...BASE_HSV.cabelo) }, uBarba: { value: new THREE.Vector3(0, 0, 0) }, uBarbaC: { value: new THREE.Vector3(0.08, 0.45, 0.12) },
+      uOlho: { value: new THREE.Vector3(0.07, 0.6, 0.18) }, uSobr: { value: new THREE.Vector3(...BASE_HSV.cabelo) }, uRasp: { value: 0 }, uBarba: { value: new THREE.Vector3(0, 0, 0) }, uBarbaC: { value: new THREE.Vector3(0.08, 0.45, 0.12) },
       uF: { value: new THREE.Vector4(base.F.hy, base.F.hh, base.F.zF, base.F.cx) }, uCabY: { value: new THREE.Vector3(base.P.head.y - 0.045, base.P.head.y - 0.015, base.F.hw) }, uEye: { value: new THREE.Vector3(base.F.eyeX, base.F.eyeY, base.F.eyeZ) }, uQuad: { value: base.P.hips.y + 0.07 },
     };
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, U);
       sh.vertexShader = 'varying vec3 vKitP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vKitP = position;');
       sh.fragmentShader = `varying vec3 vKitP;
-uniform vec3 uSobr, uPele, uAzul, uFriso, uLat, uBerm, uCab, uOlho, uBarba, uBarbaC, uEye, uCabY; uniform vec4 uF; uniform float uQuad;
+uniform float uRasp; uniform vec3 uSobr, uPele, uAzul, uFriso, uLat, uBerm, uCab, uOlho, uBarba, uBarbaC, uEye, uCabY; uniform vec4 uF; uniform float uQuad;
 vec3 kRgb2hsv(vec3 c){ vec4 K=vec4(0.,-1./3.,2./3.,-1.); vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g)); vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r));
  float d=q.x-min(q.w,q.y); float e=1e-10; return vec3(abs(q.z+(q.w-q.y)/(6.*d+e)),d/(q.x+e),q.x); }
 vec3 kHsv2rgb(vec3 c){ vec3 p=abs(fract(c.xxx+vec3(1.,2./3.,1./3.))*6.-3.); return c.z*mix(vec3(1.),clamp(p-1.,0.,1.),c.y); }
 vec3 kTroca(vec3 h, vec3 de, vec3 para){ float hh=fract(h.x+(para.x-de.x)); float s=clamp(h.y*(para.y/max(de.y,.02)),0.,1.); float vr = h.z*(para.z/max(de.z,.02)); float v = para.z <= de.z ? vr : mix(min(vr,1.), 1.-(1.-h.z)*(1.-para.z)/max(1.-de.z,.02), .45); return vec3(hh,s,clamp(v,0.,1.)); }
+vec3 kTrocaCab(vec3 h, vec3 de, vec3 para, float k){ /* cabelo: brilho perto do alvo (loiro/grisalho não viram ruído) */ float v = para.z*k*clamp(.7+.3*h.z/max(de.z,.02), .45, 1.35); return vec3(para.x, clamp(para.y*clamp(h.y/max(de.y,.02),.6,1.3),0.,1.), clamp(v,0.,1.)); }
 float kHash(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453); }
 ` + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
  {
@@ -5875,8 +5877,9 @@ float kHash(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453)
   cn = mix(cn, kHsv2rgb(kTroca(h,vec3(.129,.69,.93),uFriso)), wFriso);
   cn = mix(cn, kHsv2rgb(kTroca(h,vec3(.59,.07,.57),uLat)), wLat);
   cn = mix(cn, kHsv2rgb(kTroca(h,vec3(.058,.44,.69),vec3(uPele.x, min(1., uPele.y*1.12), min(uPele.z, .87)))), wPele*(1.-wCab)); /* peles muito claras: limita o brilho para não “estourar” */
-  cn = mix(cn, kHsv2rgb(kTroca(h,vec3(.08,.45,.16),uCab)), wCab);
-  cn = mix(cn, kHsv2rgb(kTroca(h,vec3(.08,.45,.16),uSobr)), wSobr);
+  vec3 cRasp = kHsv2rgb(vec3(uPele.x, min(1., uPele.y*1.2), min(uPele.z, .87)*(.8+.06*kHash(floor(vKitP*700.)))));
+  cn = mix(cn, uRasp > 1.5 ? kHsv2rgb(kTrocaCab(h,vec3(.08,.45,.16),uCab,.7)) : mix(kHsv2rgb(kTrocaCab(h,vec3(.08,.45,.16),uCab,1.)), cRasp, uRasp), wCab); /* uRasp 2: raiz escura por baixo da peça */ /* v126: com peça de cabelo, o corte original vira couro raspado */
+  cn = mix(cn, kHsv2rgb(kTrocaCab(h,vec3(.08,.45,.16),uSobr,1.)), wSobr);
   // barba: x = rala, y = cavanhaque, z = cheia (frente do rosto, abaixo do nariz)
   float fr = smoothstep(zF-.075,zF-.03,vKitP.z); float ax = abs(vKitP.x-cx);
   float zBoca = (1.-smoothstep(.24,.29,v))*smoothstep(.02,.06,v);
@@ -5945,6 +5948,7 @@ float kHash(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453)
     const bc = hsv(p.cabelo != null ? p.cabelo : 0x2b1a10); U.uBarbaC.value.set(bc.x, Math.min(1, bc.y * 1.05), Math.max(0.05, bc.z * 0.9));
     U.uBarba.value.set(p.barba === 'rala' ? 1 : 0, p.barba === 'cavanhaque' ? 1 : 0, p.barba === 'cheia' ? 1 : 0);
     const nc = p.numCor != null ? '#' + new THREE.Color(p.numCor).getHexString() : '#ffffff';
+    poeCabelo(at, p.corte && at.base.cabelos && at.base.cabelos[p.corte] ? p.corte : null); corCabelo(at);
     const chave = [p.num, nc, (+p.peso || 0).toFixed(2), (+p.musculo || 0).toFixed(2)].join('|'); if (chave !== at._numK) { at._numK = chave; numeros(at, p.num, nc); }
     return at;
   }
@@ -5957,10 +5961,67 @@ float kHash(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453)
       altura: k.altura != null ? k.altura : h(id + 'a') * 0.7, musculo: k.musculo != null ? k.musculo : Math.max(-1, Math.min(1, (build - 1) * 6 + h(id + 'm') * 0.3)),
       peso: k.peso != null ? k.peso : h(id + 'p') * 0.35, ombro: k.ombro != null ? k.ombro : (build - 1) * 5,
       mand: k.mand != null ? k.mand : h(id + 'j') * 0.8, macas: k.macas != null ? k.macas : h(id + 'c') * 0.8, nariz: k.nariz != null ? k.nariz : h(id + 'n') * 0.8, queixo: k.queixo != null ? k.queixo : h(id + 'q') * 0.8,
-      pele: L.skin != null ? L.skin : null, cabelo: L.hair != null ? L.hair : null, sobr: L.brow != null ? L.brow : null, olhos: L.eye != null ? L.eye : null, barba,
+      pele: L.skin != null ? L.skin : null, corte: L.hairStyle || null, cabelo: L.hair != null ? L.hair : null, sobr: L.brow != null ? L.brow : null, olhos: L.eye != null ? L.eye : null, barba,
     }, extra && extra.cores || {});
   }
-  return { prepara, cria, aplica, deLook, MORPHS, PADRAO };
+  // ---------- v126 · peças de cabelo 3D (Meshy) presas ao osso Head ----------
+  // A peça é ajustada UMA vez à cabeça da base (largura na testa, profundidade e topo medidos na malha).
+  function preparaCabelo(base, gltf, nome, aj) {
+    aj = Object.assign({ larg: 1.1, prof: 1.08, alt: 1, sobe: 0.03, tras: 0.006, desce: 0, rasp: 0, corte: null }, aj || {});
+    let m = null; gltf.scene.updateMatrixWorld(true); gltf.scene.traverse(o => { if (o.isMesh && !m) m = o; });
+    const geo = m.geometry.clone(); geo.applyMatrix4(m.matrixWorld); geo.computeBoundingBox(); const bb = geo.boundingBox;
+    const pos = base.geo.attributes.position, F = base.F, yL = F.eyeY + 0.035, yH = F.eyeY + 0.07;
+    let xw = 0, zf = -9, zb = 9, top = -9;
+    for (let i = 0; i < pos.count; i++) { const y = pos.getY(i), x = pos.getX(i) - F.cx, z = pos.getZ(i);
+      if (y > F.hy + 0.1 && Math.abs(x) < 0.13 && z > -0.3 && z < 0.3) top = Math.max(top, y);
+      if (y > yL && y < yH && Math.abs(x) < 0.13) { xw = Math.max(xw, Math.abs(x)); zf = Math.max(zf, z); zb = Math.min(zb, z); } }
+    const w = (bb.max.x - bb.min.x) / 2, d = (bb.max.z - bb.min.z) / 2, sx = xw * aj.larg / w, sz = (zf - zb) / 2 * aj.prof / d, sy = (sx + sz) / 2 * aj.alt;
+    geo.translate(-(bb.max.x + bb.min.x) / 2, -bb.max.y, -(bb.max.z + bb.min.z) / 2); geo.scale(sx, sy, sz);
+    geo.translate(F.cx, top + aj.sobe - aj.desce, (zf + zb) / 2 - aj.tras);
+    if (aj.corte != null && geo.index) { // tira a faixa de baixo da peça (laterais lisas): ali aparece o degradê original da cabeça
+      const cy = F.eyeY + aj.corte, ix = geo.index.array, p = geo.attributes.position, ok = [];
+      for (let f = 0; f < ix.length; f += 3) { const y = (p.getY(ix[f]) + p.getY(ix[f + 1]) + p.getY(ix[f + 2])) / 3; if (y >= cy) ok.push(ix[f], ix[f + 1], ix[f + 2]); }
+      geo.setIndex(ok); }
+    geo.computeBoundingBox(); normaisSuaves(geo);
+    base.cabelos = base.cabelos || {}; base.cabelos[nome] = { rasp: aj.rasp, geo, map: m.material && m.material.map || null, medidas: { xw, zf, zb, top, sx, sy, sz } };
+    return base.cabelos[nome];
+  }
+  // normais suaves: soma as normais das faces por POSIÇÃO (as costuras de UV duplicam vértices e deixavam as mechas facetadas)
+  function normaisSuaves(geo) {
+    const pos = geo.attributes.position, idx = geo.index, n = pos.count, key = new Map(), grp = new Int32Array(n);
+    for (let i = 0; i < n; i++) { const k = Math.round(pos.getX(i) * 1e5) + ',' + Math.round(pos.getY(i) * 1e5) + ',' + Math.round(pos.getZ(i) * 1e5); let g = key.get(k); if (g == null) { g = key.size; key.set(k, g); } grp[i] = g; }
+    const acc = new Float32Array(key.size * 3), a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), t = idx ? idx.count : n;
+    for (let f = 0; f < t; f += 3) { const i0 = idx ? idx.getX(f) : f, i1 = idx ? idx.getX(f + 1) : f + 1, i2 = idx ? idx.getX(f + 2) : f + 2;
+      a.fromBufferAttribute(pos, i0); b.fromBufferAttribute(pos, i1); c.fromBufferAttribute(pos, i2); c.sub(b); a.sub(b); c.cross(a); // área já pondera
+      for (const i of [i0, i1, i2]) { const g = grp[i] * 3; acc[g] += c.x; acc[g + 1] += c.y; acc[g + 2] += c.z; } }
+    const nor = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const g = grp[i] * 3, l = Math.hypot(acc[g], acc[g + 1], acc[g + 2]) || 1; nor[i * 3] = acc[g] / l; nor[i * 3 + 1] = acc[g + 1] / l; nor[i * 3 + 2] = acc[g + 2] / l; }
+    geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  }
+  function matCabelo(peca) {
+    const m = new THREE.MeshStandardMaterial({ color: 0x2b1a10, roughness: 0.78, metalness: 0, map: peca.map || null });
+    m.onBeforeCompile = sh => { // fios: variação de tom por posição + fundo das mechas mais escuro (dá volume sem textura)
+      sh.vertexShader = 'varying vec3 vCabP; varying vec3 vCabN;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vCabP = position; vCabN = normal;');
+      sh.fragmentShader = 'varying vec3 vCabP; varying vec3 vCabN;\nfloat cbH(vec3 p){ return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453); }\n' +
+        sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+  { float n1 = cbH(floor(vCabP*420.)), n2 = cbH(floor(vCabP*90.)); float fio = .72 + .22*n1 + .16*n2;
+    float cima = clamp(vCabN.y*.5+.5, 0., 1.); diffuseColor.rgb *= fio * (.78 + .32*cima); }`);
+    };
+    m.customProgramCacheKey = () => 'nakitCab1'; return m;
+  }
+  function poeCabelo(at, nome) {
+    const base = at.base, peca = nome && base.cabelos && base.cabelos[nome];
+    if (at.cab && at.cab.userData.nome === nome) return;
+    if (at.cab) { at.cab.parent && at.cab.parent.remove(at.cab); at.cab.material.dispose(); at.cab = null; }
+    at.mesh.material.userData.U.uRasp.value = peca ? peca.rasp : 0; // 0: o corte original vira a base/degradê por baixo da peça; 1: raspa
+    if (!peca) return;
+    const hd = at.B.Head, cab = new THREE.Mesh(peca.geo, matCabelo(peca)); cab.castShadow = true; cab.receiveShadow = true; cab.frustumCulled = false; cab.userData.nome = nome;
+    base.headRel.decompose(cab.position, cab.quaternion, cab.scale); hd.add(cab); at.cab = cab;
+    corCabelo(at);
+  }
+  function corCabelo(at) { if (!at.cab) return; const c = new THREE.Color(at.p.cabelo != null ? at.p.cabelo : 0x2b1a10); c.convertSRGBToLinear(); at.cab.material.color.copy(c); }
+  // cortes com peça 3D (id = estilo de cabelo da carreira). Ajuste conferido nas fotos de perto (frente, lado, costas).
+  const CORTES = { cacheado: { arq: 'cabelo_cacheado', aj: { larg: 1.1, prof: 1.09, sobe: 0.022, corte: 0.06, rasp: 2 } } };
+  return { prepara, cria, aplica, deLook, MORPHS, PADRAO, preparaCabelo, poeCabelo, CORTES };
 })();
 
 {
@@ -9159,9 +9220,17 @@ function naCarrega() {
     .then(() => THREE.SkeletonUtils ? null : naScript(base + 'SkeletonUtils.js'))
     .then(() => (window.__GLB && window.__GLB[nome]) ? null : naScript(base + nome + '.glb.js'))
     .then(() => new Promise((ok, err) => { const b = atob(window.__GLB[nome]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); delete window.__GLB[nome];
-      new THREE.GLTFLoader().parse(u.buffer, '', g => { NA.g = g; NA.base = NAKIT.prepara(g); naPrepara(NA.base); ok(NA.base); }, err); }))
+      new THREE.GLTFLoader().parse(u.buffer, '', g => { NA.g = g; const K = NAKIT.prepara(g); naPrepara(K); ok(K); }, err); }))
+    .then(K => naCortes(K, base).then(() => { NA.base = K; return K; }))
     .catch(e => { NA.falhou = true; console.warn('Atleta novo: não carregou', e); return null; });
   return NA.carregando;
+}
+// v126: peças de cabelo 3D (Meshy). Se uma falhar, o atleta usa o corte original (nada quebra).
+function naCortes(K, base) {
+  return Promise.all(Object.entries(NAKIT.CORTES).map(([id, c]) => ((window.__GLB && window.__GLB[c.arq]) ? Promise.resolve() : naScript(base + c.arq + '.glb.js'))
+    .then(() => new Promise(ok => { const b = atob(window.__GLB[c.arq]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); delete window.__GLB[c.arq];
+      new THREE.GLTFLoader().parse(u.buffer, '', g => { NAKIT.preparaCabelo(K, g, id, c.aj); ok(); }, e => { console.warn('Cabelo ' + id + ' não carregou', e); ok(); }); }))
+    .catch(e => console.warn('Cabelo ' + id + ' não carregou', e))));
 }
 // pares osso-do-jogo → osso Mixamo (o filho dá a direção do osso para alinhar a pose T do Mixamo com a pose de repouso do jogo)
 const NA_MAP = [['pelvis', 'Hips', [0, 1, 0]], ['torso', 'Spine', [0, 1, 0]], ['head', 'Head', [0, 1, 0]],
@@ -9226,7 +9295,7 @@ function naSyncTodos() { for (const m of NA.usos) { if (!m.root.parent) { naDesp
 function naModelos(lista, players) { if (!NA.on) return; lista.forEach((m, i) => naVeste(m, players[i] && players[i].r && players[i].r.id)); }
 try { const sg = document.querySelector('.seg[data-k="na"]'); if (sg) sg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.v === (NA.on ? '1' : '0'))); } catch (_) {}
 window.FTV_NA = { _na: NA, _sync: m => naSync(m), on: () => NA.on, set: v => { NA.on = !!v; try { localStorage.setItem('ftv-na', v ? '1' : '0'); } catch (_) {} if (!v) [...NA.usos].forEach(naDespe); },
-  pronto: () => !!NA.base, falhou: () => NA.falhou, uso: () => NA.usos.size, carrega: naCarrega, veste: naVeste, despe: naDespe, ajusta: naAjusta, params: naParams };
+  pronto: () => !!NA.base, falhou: () => NA.falhou, uso: () => NA.usos.size, carrega: naCarrega, temCabelo: id => !!(NA.base && NA.base.cabelos && NA.base.cabelos[id]), veste: naVeste, despe: naDespe, ajusta: naAjusta, params: naParams };
 function animCat(p, g) { if (p.human) return 'jogador'; if (g.cat && (p.team === 1 || g.noHuman)) return g.cat.id; return 'qualify'; }
 function bodyTf(m, P, jy) {
   const ax = P.brx || 0, az = P.brz || 0; m.body.rotation.set(ax, 0, az);
@@ -12277,10 +12346,12 @@ function carPreview(cv, A, view) {
     const w = cv.clientWidth || 260, h = cv.clientHeight || 320;
     CAR_PV.ren.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); CAR_PV.ren.setSize(w, h, false); CAR_PV.cam.aspect = w / h;
     const key = JSON.stringify([{ ...A.look, kit: undefined }, A.vis, A.cor]); // v125: o kit (corpo/rosto) só ajusta, não recria
+    const naRapido = CAR_PV.m && CAR_PV.m.naAt && CAR_PV.m.na && CAR_PV.keyNA === JSON.stringify([A.vis, A.cor]); // v126: atleta novo: pele, olhos, barba, cabelo… só ajustam (troca instantânea)
+    if (naRapido && key !== CAR_PV.key) { Object.assign(CAR_PV.m.look, A.look); CAR_PV.key = key; }
     if (key !== CAR_PV.key) {
       if (CAR_PV.m) CAR_PV.sc.remove(CAR_PV.m.root);
       const v = A.vis, m = makeAthlete(A.cor, A.cor, 0, A.look, { modelo: v.modelo, bermuda: hex(v.bermuda), accCor: hex(v.accCor), acc: v.acc });
-      athPose(m, 'relax'); if (!CAR_PV.sh) { poseShadow(CAR_PV.sc); const rw = new THREE.DirectionalLight(0xffc58a, 0.7); rw.position.set(-2.2, 2.0, -2.2); CAR_PV.sc.add(rw); CAR_PV.sh = true; } CAR_PV.sc.add(m.root); CAR_PV.m = m; CAR_PV.key = key; // v84: pose natural
+      athPose(m, 'relax'); if (!CAR_PV.sh) { poseShadow(CAR_PV.sc); const rw = new THREE.DirectionalLight(0xffc58a, 0.7); rw.position.set(-2.2, 2.0, -2.2); CAR_PV.sc.add(rw); CAR_PV.sh = true; } CAR_PV.sc.add(m.root); CAR_PV.m = m; CAR_PV.key = key; CAR_PV.keyNA = JSON.stringify([A.vis, A.cor]); // v84: pose natural
     }
     CAR_PV.m.root.rotation.y = carRot; CAR_PV.m.head.rotation.y = view === 'rosto' ? 0 : -0.12;
     const NAo = window.FTV_NA, mm = CAR_PV.m; // v125: com o "Atleta novo" ligado, a prévia mostra o atleta novo com o kit
@@ -12322,6 +12393,13 @@ function carEditor() {
   if (!L.kit) L.kit = CAR.kitLimpo(typeof NAKIT !== 'undefined' ? NAKIT.deLook(L, 'eu') : {}); // v125: perfis antigos ganham o kit (partindo do que o jogo já mostrava)
   const sw = (list, cur, attr) => `<div class="swl">${list.map(o => { const c = typeof o === 'object' ? o.c : o, n = typeof o === 'object' ? o.n : ''; return `<button class="sw ${cur === c ? 'on' : ''}" ${attr}="${c}" style="background:${typeof c === 'number' ? hx6(c) : c}" aria-label="${esc(n || (typeof c === 'number' ? hx6(c) : c))}" title="${esc(n)}"></button>`; }).join('')}</div>`;
   const seg = (list, cur, attr) => `<div class="seg">${list.map(o => `<button data-${attr}="${o.id}" class="${cur === o.id ? 'on' : ''}">${esc(o.n)}</button>`).join('')}</div>`;
+  // v126: seletor com setas ‹ › (cabelo, barba, sobrancelha, olhos, pele): cada toque troca e a prévia mostra na hora
+  const ARW = { hs: [CAR.LOOK.cabelo, () => L.hairStyle, v => (L.hairStyle = v)], bd: [CAR.LOOK.barba, () => L.beard, v => (L.beard = v)],
+    brow: [CAR.LOOK.corCabelo, () => L.brow, v => (L.brow = v)], eye: [CAR.LOOK.olhos, () => L.eye, v => (L.eye = v)], skin: [CAR.LOOK.pele, () => L.skin, v => (L.skin = v)] };
+  const arwVal = o => (typeof o === 'object' ? (o.id != null ? o.id : o.c) : o), arwNome = (k, o, i) => (typeof o === 'object' ? o.n : `Tom ${i + 1}`);
+  const arwTxt = k => { const [list, get] = ARW[k], i = Math.max(0, list.findIndex(o => arwVal(o) === get())), o = list[i], c = typeof o === 'object' ? o.c : o;
+    return `${c != null ? `<i class="arwC" style="background:${hx6(c)}"></i>` : ''}<span>${esc(arwNome(k, o, i))}</span><small>${i + 1} de ${list.length}${k === 'hs' && window.FTV_NA && FTV_NA.on() && FTV_NA.temCabelo && !FTV_NA.temCabelo(arwVal(o)) ? ' · no atleta novo: corte padrão' : ''}</small>`; };
+  const arw = (k, n) => `<div class="arwR"><label class="l">${n}</label><div class="arw" data-arw="${k}" tabindex="-1"><button data-d="-1" aria-label="${n} anterior">‹</button><div class="arwT" aria-live="polite">${arwTxt(k)}</div><button data-d="1" aria-label="Próximo ${n.toLowerCase()}">›</button></div></div>`;
   const steps = carEdit ? [1] : [0, 1, 2, 3];
   let body = '';
   if (carStep === 0) body = `<div class="carF">
@@ -12331,12 +12409,9 @@ function carEditor() {
       <div><label class="l" for="carNum">Número da camisa</label><input type="number" id="carNum" min="1" max="99" value="${L.num}"></div>
       <div><label class="l">Cor do atleta (camisa)</label>${sw(CAR.LOOK.corAtleta, D.cor, 'data-cor')}</div></div>`;
   if (carStep === 1) body = `<div class="carF">
-      <div><label class="l">Tom de pele</label>${sw(CAR.LOOK.pele, L.skin, 'data-skin')}</div>
-      <div><label class="l">Olhos</label>${sw(CAR.LOOK.olhos, L.eye, 'data-eye')}</div>
-      <div><label class="l">Cabelo</label>${seg(CAR.LOOK.cabelo, L.hairStyle, 'hs')}</div>
+      ${arw('hs', 'Cabelo')}
       <div><label class="l">Cor do cabelo</label>${sw(CAR.LOOK.corCabelo, L.hair, 'data-hair')}</div>
-      <div><label class="l">Sobrancelha</label>${sw(CAR.LOOK.corCabelo, L.brow, 'data-brow')}</div>
-      <div><label class="l">Barba</label>${seg(CAR.LOOK.barba, L.beard, 'bd')}</div>
+      ${arw('bd', 'Barba')}${arw('brow', 'Sobrancelha')}${arw('eye', 'Olhos')}${arw('skin', 'Tom de pele')}
       <div><label class="l" for="carBuild">Físico: <span id="carBuildT">${L.build < 0.99 ? 'magro' : L.build < 1.07 ? 'atlético' : 'forte'}</span></label><input type="range" id="carBuild" min="${CAR.LOOK.build[0]}" max="${CAR.LOOK.build[1]}" step="0.01" value="${L.build}"></div>
       <div><label class="l">Modelo</label>${seg([{ id: 'camiseta', n: 'Camiseta' }, { id: 'regata', n: 'Regata' }], D.vis.modelo, 'mod')}</div>
       ${carEdit ? `<div><label class="l">Cor da camisa</label>${sw(CAR.camisasDisp(PROFILE.car), D.cor, 'data-cor')}</div>` : ''}
@@ -12376,6 +12451,12 @@ function carEditor() {
   B.querySelectorAll('[data-rot]').forEach(b => (b.onclick = () => { carRot += 0.6 * +b.dataset.rot; upd(); }));
   B.querySelectorAll('[data-step]').forEach(b => (b.onclick = () => { carStep = +b.dataset.step; renderCar(); }));
   const on = (sel, fn) => B.querySelectorAll(sel).forEach(b => (b.onclick = () => { fn(b); carEditor(); }));
+  const arwGo = (box, d) => { const k = box.dataset.arw, [list, get, set] = ARW[k], n = list.length; let i = list.findIndex(o => arwVal(o) === get()); if (i < 0) i = 0;
+    set(arwVal(list[(i + d + n) % n]));
+    if (k !== 'skin') carView = 'rosto'; box.querySelector('.arwT').innerHTML = arwTxt(k);
+    B.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('on', x.dataset.view === carView)); upd(); };
+  B.querySelectorAll('.arw').forEach(box => { box.querySelectorAll('button').forEach(b => (b.onclick = () => arwGo(box, +b.dataset.d)));
+    box.onkeydown = e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); arwGo(box, e.key === 'ArrowLeft' ? -1 : 1); } }; });
   on('[data-cor]', b => (D.cor = +b.dataset.cor)); on('[data-skin]', b => (L.skin = +b.dataset.skin)); on('[data-eye]', b => { L.eye = +b.dataset.eye; carView = 'rosto'; });
   on('[data-hs]', b => (L.hairStyle = b.dataset.hs)); on('[data-hair]', b => { const old = L.hair; L.hair = +b.dataset.hair; if (L.brow === old) L.brow = L.hair === 0xece6d0 || L.hair === 0x8f8a86 ? 0x5a3a22 : L.hair; });
   on('[data-brow]', b => { L.brow = +b.dataset.brow; carView = 'rosto'; }); on('[data-bd]', b => (L.beard = b.dataset.bd));

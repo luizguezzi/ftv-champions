@@ -542,6 +542,15 @@ body.tabsOn #elDet:not(:empty){position:fixed;left:50%;transform:translateX(-50%
 #menu .secFit .scroll{overflow:visible!important}
 /* v115 — modo carreira isolado: sem a barra de abas; o celular da carreira ocupa a tela; botão "Sair" no topo */
 .carSairB{display:none}
+/* v123 — calendário com o celular deitado: controles/legenda/dia à esquerda, mês inteiro à direita; número e emoji lado a lado (o emoji não sai do quadradinho) */
+@media (orientation:landscape) and (max-height:520px){
+ #carBody .calW{display:grid;grid-template-columns:minmax(190px,36%) 1fr;grid-template-rows:auto auto 1fr;column-gap:14px;align-items:start}
+ #carBody .calW>*{grid-column:1}#carBody .calW>.calG,#carBody .calW>.calAno{grid-column:2;grid-row:1/-1;margin:0}
+ #carBody .calW .calLeg{font-size:11.5px;gap:4px 10px;margin-top:6px}#carBody .calW .calSel{font-size:12px;margin-top:4px;padding:5px 8px;line-height:1.25}#carBody .calW .calSel b{font-size:14px}#carBody .calW .calNav{margin-bottom:0}
+ #carBody .calW .calG{gap:3px}#carBody .calW .calG .wd{padding:0;font-size:11px}
+ body.tabsOn #carBody .calW .calG .d{height:26px;flex-direction:row;justify-content:center;align-items:center;gap:3px;padding:0;font-size:12.5px;border-radius:7px}
+ #carBody .calW .calG .d em{font-size:12px;line-height:1}
+}
 /* v116 — Escola do Shark no app Treino */
 .escBox{background:rgba(255,210,63,.08);border:1.5px solid rgba(255,210,63,.35);border-radius:12px;padding:8px 10px}
 .escL{display:flex;flex-direction:column;gap:4px;margin:8px 0}
@@ -792,7 +801,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v122</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v123</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -5421,11 +5430,11 @@ const HIST = (() => {
       esc: [{ t: 'Respirar fundo e jogar simples.', ef: { conf: 1 }, r: [['trein', 'Isso. Bola no meio, recepção alta, e deixa o jogo vir.']] },
         { t: 'Admitir: tô nervoso pra caramba.', ef: { rel: { trein: 2 } }, r: [['trein', 'Quem fala do medo já venceu metade dele. Tô do seu lado da quadra.']] },
         { t: 'Nervoso nada. Vou atropelar.', ef: { conf: 2, fama: 1 }, r: [['trein', 'Confiança é bom. Só não confunde com pressa, hein.']] }] },
-    { id: 'prim_vitoria', lugar: 'arena', ev: 'jogo', se: (C, d) => d.venceu && !d.mund,
+    { id: 'prim_vitoria', lugar: 'arena', ev: 'jogo', se: (C, d) => d.venceu && !d.mund && (st(C).jv || 0) <= 1,
       falas: [['par', 'É NOSSA! Primeira vitória, {eu}!'], ['par', 'Você viu aquela bola no último ponto? Achei que não ia chegar.']],
       esc: [{ t: 'Foi tudo nosso. Bora pra próxima!', ef: { quim: 3 }, r: [['par', 'Isso aí! Dupla é dupla.']] },
         { t: 'Valeu, mas ainda erramos demais.', ef: { conf: 1, rel: { trein: 1 } }, r: [['trein', 'Ouvi isso daqui. Comemora hoje, corrige amanhã.']] }] },
-    { id: 'prim_derrota', lugar: 'noite', ev: 'jogo', se: (C, d) => !d.venceu && !d.wo && !d.mund,
+    { id: 'prim_derrota', lugar: 'noite', ev: 'jogo', se: (C, d) => !d.venceu && !d.wo && !d.mund && (st(C).jd || 0) <= 1,
       falas: [['trein', 'Senta aqui, {eu}. Perder dói. A primeira dói mais.'], ['trein', 'Agora me diz com sinceridade: o que aconteceu ali?']],
       esc: [{ t: 'A culpa foi minha. Errei bolas fáceis.', ef: { quim: 2, rel: { trein: 1, par: 1 } }, r: [['trein', 'Assumir é o primeiro treino. O {par} ouviu e gostou.']] },
         { t: 'O {par} errou muito hoje.', ef: { quim: -4, conf: 1, rel: { par: -2, trein: -2 }, flag: 'culpou_par' }, r: [['par', '...sério isso? Beleza. Anotado.']] },
@@ -5539,12 +5548,12 @@ const HIST = (() => {
       esc: [{ t: 'Seguir a recuperação à risca.', ef: { rel: { trein: 1 } }, r: [['fisio', 'É assim que se volta forte.']] },
         { t: 'Estudar os jogos e os adversários.', ef: { conf: 1 }, r: [['trein', 'Cabeça também se treina. Volta enxergando a quadra melhor.']] },
         { t: 'Quero voltar o quanto antes.', ef: { conf: 1, rel: { trein: -1 } }, r: [['fisio', 'Entendo a vontade... mas não me faz arrepender.']] }] },
-    { id: 'prim_titulo', lugar: 'arena', ev: 'etapa', se: (C, d) => d.col === 'campeao',
+    { id: 'prim_titulo', lugar: 'arena', ev: 'etapa', se: (C, d) => d.col === 'campeao' && (!C.leg || C.leg.titulos <= 1), // v123: só no 1º título de verdade
       falas: [['par', 'CAMPEÕES! {eu}, a gente é campeão de etapa!'], ['imp', 'Rede Praia! Primeiro título da dupla! O que passa na cabeça agora?']],
       esc: [{ t: 'Dedico pra minha família lá em {cidade}.', ef: { fama: 2, rel: { fam: 2 } }, r: [['fam', '(no telefone, mais tarde) Chorei igual criança, filho.']] },
         { t: 'Esse troféu é do {par} também.', ef: { quim: 5, fama: 1, rel: { par: 2 } }, r: [['par', 'Para que eu vou chorar aqui na frente da câmera...']] },
         { t: 'Quero o próximo. E o outro.', ef: { fama: 3, conf: 1 }, r: [['imp', 'Fome de título! Vem coisa grande aí.']] }] },
-    { id: 'final_perdida', lugar: 'noite', ev: 'etapa', se: (C, d) => d.col === 'vice',
+    { id: 'final_perdida', lugar: 'noite', ev: 'etapa', se: (C, d) => d.col === 'vice' && (!C.leg || C.leg.finais - C.leg.titulos >= 2), // v123: a fala diz "de novo uma final"
       falas: [['par', 'Bateu na trave... de novo uma final, e nada.'], ['trein', 'Vice não é derrota, é sinal de que vocês estão perto. Muito perto.']],
       esc: [{ t: 'Na próxima final a gente fecha.', ef: { conf: 1, quim: 2 }, r: [['par', 'Promessa. Na próxima é nossa.']] },
         { t: 'Faltou cabeça no fim.', ef: { rel: { trein: 1 } }, r: [['trein', 'Faltou. E dá pra treinar isso. Ponto decisivo começa no treino.']] }] },
@@ -5668,14 +5677,18 @@ const HIST = (() => {
     if (typeof window !== 'undefined' && window.__FTV_SEM_HIST) return null; // testes antigos do navegador (anteriores à história)
     if (interno) return evUm(C, tipo, d);
     const H = st(C);
+    if (tipo === 'jogo' && !d.mund) { H.jv = (H.jv || 0) + (d.venceu ? 1 : 0); H.jd = (H.jd || 0) + (d.venceu || d.wo ? 0 : 1); } // v123: contagem real p/ as cenas de "primeira vez"
     if (tipo === 'jogo' && !d.wo) H.seq = d.venceu ? Math.max(0, H.seq || 0) + 1 : Math.min(0, H.seq || 0) - 1; // sequência de vitórias (+) ou derrotas (−)
     const pega = ev(C, tipo, d, true); if (pega || tipo !== 'viagem') return pega;
     H.nv = (H.nv || 0) + 1; if (H.nv - (H.up || -9) < 2) return null; // conversa da semana: no máximo 1 a cada 2 etapas
     const id = ev(C, 'semana', d, true); if (id) H.up = H.nv; return id;
   }
+  // v123: cenas que só fazem sentido no exato momento ("primeira vez") têm prioridade sobre as que podem esperar
+  const URG = ['prim_vitoria', 'prim_derrota', 'prim_titulo', 'rival_vitoria', 'rival_1', 'final_perdida', 'subiu', 'desceu', 'pro_coletiva'];
+  let ORDEM = null; const ordem = () => ORDEM || (ORDEM = [...CENAS.filter(s => URG.includes(s.id)), ...CENAS.filter(s => !URG.includes(s.id))]);
   function evUm(C, tipo, d) {
     const H = st(C);
-    for (const s of CENAS) {
+    for (const s of ordem()) {
       if (s.ev !== tipo) continue; let ok = false; try { ok = !!s.se(C, d); } catch (_) { ok = false; }
       if (!ok) continue; const k = chaveDe(s, C, d); if (visto(C, k) || H.fila.some(f => f.k === k)) continue;
       if (H.fila.length >= FILA_MAX) return null;
@@ -9762,19 +9775,26 @@ function ivStat(e) {
     IV.last = null;
   }
 }
+/* v123: falas do intervalo com várias versões; não repete a mesma frase da vez anterior */
+const IV_ULT = {};
+function ivPick(k, arr) { const ult = IV_ULT[k]; const ops = arr.length > 1 ? arr.filter(x => x !== ult) : arr; const x = ops[Math.floor(Math.random() * ops.length)]; IV_ULT[k] = x; return x; }
 function ivFala(sum) { // o parceiro comenta o set com base no que aconteceu de verdade
-  const me = sum.st[human.team], op = sum.st[1 - human.team], ganhou = sum.ganhou, fp = (k) => op.tipo[k] || 0, mp = (k) => me.tipo[k] || 0;
-  const abre = ganhou ? (sum.apertado ? `Ufa! Set nosso, ${sum.placar}. Foi no detalhe.` : `Boa! Set nosso, ${sum.placar}.`) : (sum.apertado ? `Perdemos por pouco, ${sum.placar}. Dá pra virar.` : `Perdemos esse, ${sum.placar}. Respira que dá pra virar.`);
+  const me = sum.st[human.team], op = sum.st[1 - human.team], ganhou = sum.ganhou, fp = (k) => op.tipo[k] || 0, mp = (k) => me.tipo[k] || 0, P = sum.placar;
+  const abre = ganhou ? (sum.apertado ? ivPick('ga', [`Ufa! Set nosso, ${P}. Foi no detalhe.`, `${P}! Sofrido, mas é nosso.`, `Coração na boca... ${P} pra gente!`, `No sufoco, ${P}. Valeu a garra!`])
+      : ivPick('gf', [`Boa! Set nosso, ${P}.`, `${P}! Começamos bem.`, `Isso aí! ${P} pra gente.`, `Set tranquilo, ${P}. Mas jogo não acabou.`]))
+    : (sum.apertado ? ivPick('pa', [`Perdemos por pouco, ${P}. Dá pra virar.`, `${P}... escapou no detalhe.`, `Foi quase, ${P}. Tá ali, a gente vira.`, `Bateu na trave: ${P}. Próximo é nosso.`])
+      : ivPick('pf', [`Perdemos esse, ${P}. Respira que dá pra virar.`, `${P} pra eles. Bora acordar!`, `Set deles, ${P}. Cabeça fria agora.`, `${P}... não foi nosso set. Vamos ajustar.`]));
   let dica;
-  if (fp('pingo') >= 2 && fp('pingo') >= fp('shark')) dica = `Eles fizeram ${fp('pingo')} pontos de pingo. Fica mais perto da rede quando eles ameaçarem.`;
-  else if (fp('shark') >= 2) dica = `O shark deles entrou ${fp('shark')} vezes. Atenção na marcação e defende mais pra trás.`;
-  else if (me.erros >= 4 && me.erros >= op.erros) dica = `A gente errou ${me.erros} bolas. Menos pressa: bola segura no levantamento.`;
-  else if (me.humPts >= 3) dica = `Teu ataque tá encaixando: ${me.humPts} pontos teus. Segue assim!`;
-  else if (mp('shark') >= 2) dica = 'O shark tá entrando. Continua!';
-  else if (mp('pingo') >= 2) dica = 'O pingo tá funcionando, eles ficam lá atrás.';
-  else if (op.defesas >= 5) dica = `Eles defenderam ${op.defesas} bolas. Varia: pingo e porrada.`;
-  else if (op.erros >= 4) dica = `Eles erraram ${op.erros}. Bola em jogo que o erro vem deles.`;
-  else dica = ganhou ? 'Não relaxa: mesmo ritmo no próximo.' : 'Saque firme e cabeça no lugar. Vamos!';
+  if (fp('pingo') >= 2 && fp('pingo') >= fp('shark')) dica = ivPick('d1', [`Eles fizeram ${fp('pingo')} pontos de pingo. Fica mais perto da rede quando eles ameaçarem.`, `${fp('pingo')} pingos deles entraram. Olha o corpo de quem ataca: se travar, é pingo.`, `Tão pingando muito (${fp('pingo')}). Encurta a defesa um passo.`]);
+  else if (fp('shark') >= 2) dica = ivPick('d2', [`O shark deles entrou ${fp('shark')} vezes. Atenção na marcação e defende mais pra trás.`, `${fp('shark')} sharks deles. Quando subirem alto, recua e lê o pé.`, `Esse shark tá machucando (${fp('shark')}). Bloqueia ou defende fundo.`]);
+  else if (me.erros >= 4 && me.erros >= op.erros) dica = ivPick('d3', [`A gente errou ${me.erros} bolas. Menos pressa: bola segura no levantamento.`, `${me.erros} erros nossos. Calma no primeiro toque, o resto vem.`, `Tá sobrando erro (${me.erros}). Joga a bola pra dentro e deixa eles errarem.`, `Erramos ${me.erros}. Levantamento mais alto me dá tempo de bater.`]);
+  else if (me.humPts >= 3) dica = ivPick('d4', [`Teu ataque tá encaixando: ${me.humPts} pontos teus. Segue assim!`, `${me.humPts} pontos teus! Vou continuar levantando pra você.`, `Tá voando hoje: ${me.humPts} pontos. Não muda nada.`]);
+  else if (mp('shark') >= 2) dica = ivPick('d5', ['O shark tá entrando. Continua!', 'Eles não leem teu shark. Usa mais!', 'Shark tá matador hoje. Mas escolhe a hora, que cansa.']);
+  else if (mp('pingo') >= 2) dica = ivPick('d6', ['O pingo tá funcionando, eles ficam lá atrás.', 'Eles tão muito fundo: mais pingo!', 'Pingo é ouro hoje. Alterna pra não ficar previsível.']);
+  else if (op.defesas >= 5) dica = ivPick('d7', [`Eles defenderam ${op.defesas} bolas. Varia: pingo e porrada.`, `${op.defesas} defesas deles. Mira nas linhas, não no meio.`, `Eles tão buscando tudo (${op.defesas}). Bola na diagonal curta.`]);
+  else if (op.erros >= 4) dica = ivPick('d8', [`Eles erraram ${op.erros}. Bola em jogo que o erro vem deles.`, `${op.erros} erros deles. Paciência, não precisa arriscar.`, `Eles tão nervosos: ${op.erros} erros. Saque no meio que complica.`]);
+  else dica = ganhou ? ivPick('d9', ['Não relaxa: mesmo ritmo no próximo.', 'Agora é fechar. Foco no saque.', 'Mantém a cabeça, que eles vão voltar com tudo.', 'Água, respira e vamos pro próximo.'])
+    : ivPick('d10', ['Saque firme e cabeça no lugar. Vamos!', 'Um ponto de cada vez. A gente conhece o caminho.', 'Esquece o set passado. Começa do zero agora.', 'Fala comigo na quadra: mais comunicação!']);
   return abre + ' ' + dica;
 }
 function ivStart() {
@@ -12163,7 +12183,7 @@ function paginar(B, chave, host) { // v104: conteúdo que não cabe vira página
   if (!B._pgTog) { B._pgTog = true; B.addEventListener('toggle', () => requestAnimationFrame(() => paginar(B, chave, host)), true); } // abrir/fechar "Mais ajustes" refaz as páginas
   if (B.scrollHeight <= B.clientHeight) return;
   { const Hp0 = B.clientHeight - 4, aberto = [...B.querySelectorAll('details[open]')].some(d => d.offsetHeight > Hp0 * 0.6);
-    if (aberto || B.querySelector('.bracket') || (B.closest('#secStats, #carBody') && [...B.querySelectorAll('table')].some(t => t.rows.length >= 6 && t.offsetParent))) { B.classList.add('rolaV'); return; } } // v114: a chave (quartas → final) nunca é partida em páginas // tabela longa (estatísticas, ranking): rola para baixo, que fica mais legível do que partir a tabela em páginas // v108: com "Mais ajustes" aberto (lista longa), a página rola para baixo em vez de cortar
+    if (aberto || B.querySelector('.bracket, .calW') || (B.closest('#secStats, #carBody') && [...B.querySelectorAll('table')].some(t => t.rows.length >= 6 && t.offsetParent))) { B.classList.add('rolaV'); return; } } // v114: a chave (quartas → final) nunca é partida em páginas // tabela longa (estatísticas, ranking): rola para baixo, que fica mais legível do que partir a tabela em páginas // v108: com "Mais ajustes" aberto (lista longa), a página rola para baixo em vez de cortar
   const W = B.clientWidth, G = 24; B.style.setProperty('--pgW', (W > 560 && !B.querySelector('table') ? (W - G) / 2 : W) + 'px'); B.classList.add('pgOn'); // tabelas ficam em coluna única (largura cheia)
   // v108: um bloco mais alto que a página não pode ficar "inteiro": libera a quebra dele para não esconder o fim
   const Hp = B.clientHeight - 4; B.querySelectorAll('*').forEach(e => { if (e.offsetHeight > Hp && getComputedStyle(e).breakInside === 'avoid') e.style.breakInside = 'auto'; });
@@ -12386,7 +12406,7 @@ function carCalHtml(C) {
     else det = `<b>${x.ic} Dia de ação ${x.k + 1} de 4</b> <small>(antes da ${esc(CIRC.ETAPAS[x.i].nome)})</small><br><small>${quando}${rot}</small><br><small>${x.feito ? `Feito: <b>${esc(carCalFeitoTxt(x.feito))}</b>` : x.passou ? 'Feito.' : sel === hoje ? 'Escolha a ação de hoje na aba Hoje.' : 'Você vai escolher a ação quando chegar o dia.'}</small>`;
   }
   const leg = carCalV === 'ano' ? `<div class="calLeg"><span><i class="lc" style="background:#e0562a"></i>dia de ação</span><span><i class="lc" style="background:#5ef0c8"></i>ação feita</span><span><i class="lc" style="background:#3d9bff"></i>etapa</span><span><i class="lc" style="background:#ffb300"></i>Grande Final</span><span><i class="lc" style="background:#ffd23f"></i>hoje</span></div>` : `<div class="calLeg"><span><em>📌</em>dia de ação</span><span><em>🏖️</em>etapa</span><span><em>🏆</em>Grande Final</span><span><i class="lh"></i>hoje</span></div>`;
-  return nav + corpo + leg + (det ? `<div class="calSel">${det}</div>` : '');
+  return `<div class="calW">` + nav + corpo + leg + (det ? `<div class="calSel">${det}</div>` : '') + `</div>`; // v123: deitado → controles à esquerda, mês à direita
 }
 function carAgendaHtml(C) {
   const T = C.temp, e = C.eu, nc = carCatNome(C.cat);

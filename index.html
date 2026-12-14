@@ -802,7 +802,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v143</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v144</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -5532,7 +5532,7 @@ const HIST = (() => {
     /* ---------- H3: arcos da carreira ---------- */
     /* v117 — arcos por categoria (Parte 1): Iniciante e Intermediário */
     { id: 'ini_patrocinio', lugar: 'escritorio', ev: 'temporada', se: C => C.cat === 'iniciante',
-      falas: [['trein', '{eu}, tenho novidade. O Seu Zé da loja de surf lá de {cidade} ligou.'], ['trein', 'Ele viu vocês subirem e quer estampar a marca dele na camisa. Coisa pequena, mas é o primeiro apoio.'], ['par', 'Patrocínio, {eu}! Mesmo que seja só a camiseta, já é alguma coisa!']],
+      falas: [['trein', '{eu}, tenho novidade. O Valdir, dono da loja de surf lá de {cidade}, ligou.'], ['trein', 'Ele viu vocês subirem e quer estampar a marca dele na camisa. Coisa pequena, mas é o primeiro apoio.'], ['par', 'Patrocínio, {eu}! Mesmo que seja só a camiseta, já é alguma coisa!']],
       esc: [{ t: 'Aceito com orgulho. Quem apoia no começo não se esquece.', ef: { fama: 1, rel: { trein: 1 }, flag: 'ini:zé' }, r: [['trein', 'Isso. Lealdade com quem acreditou primeiro.']] },
         { t: 'Bora, mas o foco continua no treino.', ef: { conf: 1, rel: { trein: 2 } }, r: [['trein', 'Cabeça boa. Patrocínio vem e vai; o jogo fica.']] },
         { t: 'Só uma loja? Eu mereço mais que isso.', ef: { fama: 1, rel: { trein: -1 }, flag: 'ini:marra' }, r: [['par', 'Calma, {eu}... todo mundo começa de algum lugar.']] }] },
@@ -5711,9 +5711,9 @@ const HIST = (() => {
       esc: [{ t: 'Topo. Seis da manhã.', ef: { conf: 2, rel: { riv: 2 }, flag: 'riv:amigo' }, r: [['riv', 'Fechado. E na quadra continua valendo tudo, hein.']] },
         { t: 'Melhor não misturar as coisas.', ef: { conf: 1 }, r: [['riv', 'Justo. Respeito.']] }] },
     { id: 'fa_crianca', lugar: 'arena', ev: 'semana', se: C => CARX.famaNivel(C) >= 1,
-      falas: [['fam', '(um menino de uns 8 anos puxa sua camisa)'], ['fam', '"Tio {eu}! Eu treino futevôlei na escolinha. Quando crescer quero ser igual você!"']],
-      esc: [{ t: 'Dar a sua munhequeira pra ele.', ef: { fama: 3, conf: 1 }, r: [['fam', '(ele sai correndo mostrando para todo mundo)']] },
-        { t: 'Tirar uma foto e assinar o boné.', ef: { fama: 2 }, r: [['fam', '"Valeu, tio!"']] }] },
+      falas: [['fam', 'Filho, olha esse menino de uns 8 anos puxando a sua camisa.'], ['fam', 'Ele veio me contar, todo animado: "Tio {eu}! Eu treino futevôlei na escolinha. Quando crescer quero ser igual você!"']], /* v144: o pai narra a fala da criança (antes parecia que o Seu Roberto era o menino) */
+      esc: [{ t: 'Dar a sua munhequeira pra ele.', ef: { fama: 3, conf: 1 }, r: [['fam', 'Ele saiu correndo mostrando pra todo mundo. Que orgulho, filho.']] },
+        { t: 'Tirar uma foto e assinar o boné.', ef: { fama: 2 }, r: [['fam', 'Ele agradeceu: "Valeu, tio!"']] }] },
     { id: 'propaganda', lugar: 'zona', ev: 'semana', se: C => CARX.famaNivel(C) >= 2,
       falas: [['imp', 'Ô {eu}, recado de uma marca de protetor solar: querem você num comercial.'], ['imp', 'Detalhe: o roteiro tem você dançando na areia de sunga.']],
       esc: [{ t: 'Aceito! Vai viralizar.', ef: { fama: 4, conf: -1, flag: 'comercial' }, r: [['par', 'Eu vou assistir mil vezes. Mil.']] },
@@ -5746,7 +5746,7 @@ const HIST = (() => {
           esc: [E('Sei, pai... areia pela tela.', { rel: { fam: 2 } }, [['fam', 'Ha! Não conta pra ninguém. Tô muito orgulhoso de você.']]), E('Esse título é de vocês dois.', { rel: { fam: 2 }, conf: 1 }, [['fam', 'Ô, filho... para que agora quem chora sou eu mesmo.']])] },
         { f: [['imp', 'Marcão Rocha, Rede Praia! {eu}, {titulos} títulos na carreira. Já dá pra falar em dinastia?'], ['imp', 'O público quer saber: qual o segredo da dupla?']],
           esc: [E('O segredo é o {par}. Sem ele não tem nada.', { quim: 3, fama: 1 }, [['par', 'Para, que eu fico sem graça na TV...']]), E('Treino. Muito treino, todo dia às seis.', { rel: { trein: 1 }, fama: 1 }, [['trein', 'Isso, fala pro Brasil inteiro que eu sou chato!']]), E('Dinastia? Tô só começando.', { fama: 2, conf: 1 }, [['imp', 'Anotado! Vai pra manchete, hein.']])] },
-        { f: [['tor', 'ZÉ! Sou o Zeca, lembra? A gente jogava bola na rua lá em {cidade}!'], ['tor', 'Vim de ônibus só pra ver a final. Doze horas! Valeu cada minuto.']],
+        { f: [['tor', '{eu}! Sou o Zeca, lembra? A gente jogava bola na rua lá em {cidade}!'], ['tor', 'Vim de ônibus só pra ver a final. Doze horas! Valeu cada minuto.']],
           esc: [E('Zeca! Fica pro churrasco da equipe hoje.', { rel: { fam: 1 }, conf: 1 }, [['tor', 'Sério?! Vou contar pra rua inteira que comi com o campeão!']]), E('Toma, fica com a minha camisa.', { fama: 1 }, [['tor', 'Vou emoldurar. Minha mãe vai achar que eu tô mentindo.']])] },
         { f: [['emp', 'Parabéns pelo título, {eu}! Aqui é o Léo. Tenho três marcas querendo falar com você.'], ['emp', 'Mas aviso logo: dinheiro rápido costuma cobrar caro depois.']],
           esc: [E('Só marca que combina comigo. Sem pressa.', { rel: { trein: 1 }, conf: 1 }, [['emp', 'Resposta de atleta de carreira longa. Vamos com calma, então.']]), E('Pode marcar as reuniões.', { fama: 2 }, [['emp', 'Ótimo. Só não falta treino por causa de foto, combinado?']])] },
@@ -14891,8 +14891,9 @@ function cnFundo(lugar) {
   const img = (n, x, y, w, h) => `<image href="meshy/cena_${n}.webp" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMax meet"/>`;
   const parede = (c1, c2) => `<defs><linearGradient id="cfPar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="1000" height="500" fill="url(#cfPar)"/>`;
   const piso = (c1, c2, y = 300) => `<defs><linearGradient id="cfPiso" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect y="${y}" width="1000" height="${500 - y}" fill="url(#cfPiso)"/><rect y="${y}" width="1000" height="6" fill="#000" opacity=".12"/>`;
-  if (lugar === 'quiosque') g = ceu('#4aa8e6', '#d2eefc') + '<circle cx="140" cy="64" r="30" fill="#fff3b0"/><circle cx="140" cy="64" r="58" fill="#ffe066" opacity=".3"/>' + nuv(420, 58, 0.9) + nuv(760, 80, 0.7)
-    + mar('#1e8fc7', '#46c3d9', '') + areia('#f2dcaa', '#dcbd84') + pal(60, 330, 1.05) + pal(960, 345, 0.95, -1) + img('quiosque', 560, 90, 420, 250)
+  /* v144 (A9): cenários externos com imagens renderizadas do próprio jogo 3D (praia, mar, morros, coqueiros) */
+  if (lugar === 'praia' || lugar === 'por' || lugar === 'noite' || lugar === 'arena') g = `<image href="meshy/cena_bg_${lugar}.webp" width="1000" height="500" preserveAspectRatio="xMidYMid slice"/>`;
+  else if (lugar === 'quiosque') g = '<image href="meshy/cena_bg_quiosque.webp" width="1000" height="500" preserveAspectRatio="xMidYMid slice"/>' + img('quiosque', 600, 120, 380, 260)
     + Array.from({ length: 14 }, (_, i) => `<circle cx="${40 + i * 36}" cy="${96 + Math.sin(i / 2) * 10}" r="4" fill="#ffd98a"/>`).join('') + '<path d="M40 96 Q270 120 520 96" stroke="#5a4630" stroke-width="1.5" fill="none" opacity=".6"/>'
     + '<rect x="70" y="300" width="90" height="10" rx="3" fill="#7a5530"/><rect x="108" y="310" width="12" height="40" fill="#6a4628"/><circle cx="96" cy="292" r="9" fill="#5aa83a"/><circle cx="130" cy="290" r="9" fill="#5aa83a"/>';
   else if (lugar === 'hotel') g = parede('#e9dcc8', '#d8c6ab') + '<rect x="590" y="60" width="330" height="200" rx="6" fill="#16264a"/><rect x="590" y="60" width="330" height="200" rx="6" fill="none" stroke="#f4efe6" stroke-width="10"/>'
@@ -14912,7 +14913,7 @@ function cnFundo(lugar) {
     + '<rect y="200" width="1000" height="8" fill="#3b2a1e"/>' + Array.from({ length: 21 }, (_, i) => `<rect x="${i * 50}" y="200" width="6" height="58" fill="#3b2a1e"/>`).join('') + '<rect y="250" width="1000" height="8" fill="#3b2a1e"/>'
     + '<path d="M0 40 Q250 80 500 40 T1000 40" stroke="#3b2a1e" stroke-width="1.5" fill="none"/>' + Array.from({ length: 20 }, (_, i) => `<circle cx="${25 + i * 50}" cy="${40 + Math.sin((i / 20) * Math.PI * 4) * 18 + 8}" r="5" fill="#ffd98a"/><circle cx="${25 + i * 50}" cy="${40 + Math.sin((i / 20) * Math.PI * 4) * 18 + 8}" r="16" fill="#ffd98a" opacity=".18"/>`).join('')
     + img('restaurante', 30, 230, 300, 190) + img('restaurante', 700, 250, 280, 170) + '<rect y="0" width="1000" height="500" fill="#ff9a4a" opacity=".06"/>';
-  else if (lugar === 'noite') g = ceu('#0b1530', '#27406e') + Array.from({ length: 40 }, (_, i) => `<circle cx="${(i * 97) % 1000}" cy="${(i * 53) % 190}" r="${i % 3 ? 1.2 : 2}" fill="#fff" opacity="${0.4 + (i % 5) * 0.12}"/>`).join('') + '<circle cx="780" cy="70" r="26" fill="#f4f1dc"/><circle cx="770" cy="64" r="26" fill="#0b1530" opacity=".15"/>'
+  else if (lugar === 'noite_svg') g = ceu('#0b1530', '#27406e') + Array.from({ length: 40 }, (_, i) => `<circle cx="${(i * 97) % 1000}" cy="${(i * 53) % 190}" r="${i % 3 ? 1.2 : 2}" fill="#fff" opacity="${0.4 + (i % 5) * 0.12}"/>`).join('') + '<circle cx="780" cy="70" r="26" fill="#f4f1dc"/><circle cx="770" cy="64" r="26" fill="#0b1530" opacity=".15"/>'
     + mar('#0d2446', '#173a63', '<path d="M760 222 h40 M770 232 h22 M752 242 h52" stroke="#f4f1dc" stroke-width="3" opacity=".55"/>') + areia('#6d6450', '#4a4235') + Array.from({ length: 16 }, (_, i) => `<circle cx="${40 + i * 62}" cy="${150 + 18 * Math.sin(i * 0.9)}" r="4" fill="#ffd98a"/>`).join('') + '<path d="M0 140 Q500 190 1000 140" stroke="#33302a" stroke-width="1.5" fill="none"/>' + pal(70, 330, 1.1, 1, '#1f3b2a', '#2f5a3e', '#3a2c1c') + pal(940, 340, 1, -1, '#1f3b2a', '#2f5a3e', '#3a2c1c');
   else if (lugar === 'por') g = ceu('#5b4b8a', '#ffb070') + '<circle cx="500" cy="212" r="60" fill="#ffd27a" opacity=".95"/><circle cx="500" cy="212" r="95" fill="#ffd27a" opacity=".25"/>' + nuv(220, 90, 1.2, 0.5) + nuv(780, 70, 1, 0.45)
     + mar('#6a4f8f', '#d9826a', '<path d="M460 224 h80 M475 236 h50 M450 248 h100" stroke="#ffe2a8" stroke-width="4" opacity=".7"/>') + areia('#e8b98a', '#c9946a') + pal(90, 340, 1.15, 1, '#3a4a2a', '#5a6e3a', '#5a3c22') + pal(910, 350, 1.05, -1, '#3a4a2a', '#5a6e3a', '#5a3c22');

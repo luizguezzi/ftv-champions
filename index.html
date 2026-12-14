@@ -802,7 +802,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v144</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v145</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -14892,7 +14892,7 @@ function cnFundo(lugar) {
   const parede = (c1, c2) => `<defs><linearGradient id="cfPar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="1000" height="500" fill="url(#cfPar)"/>`;
   const piso = (c1, c2, y = 300) => `<defs><linearGradient id="cfPiso" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect y="${y}" width="1000" height="${500 - y}" fill="url(#cfPiso)"/><rect y="${y}" width="1000" height="6" fill="#000" opacity=".12"/>`;
   /* v144 (A9): cenários externos com imagens renderizadas do próprio jogo 3D (praia, mar, morros, coqueiros) */
-  if (lugar === 'praia' || lugar === 'por' || lugar === 'noite' || lugar === 'arena') g = `<image href="meshy/cena_bg_${lugar}.webp" width="1000" height="500" preserveAspectRatio="xMidYMid slice"/>`;
+  if (lugar === 'praia' || lugar === 'por' || lugar === 'noite' || lugar === 'arena' || lugar === 'ct' || lugar === 'cidade') g = (lugar === 'cidade' ? '<rect width="1000" height="500" fill="#0b1430"/>' : '') + `<image href="meshy/cena_bg_${lugar}.webp" width="1000" height="500" preserveAspectRatio="xMidYMid slice"/>` + (lugar === 'cidade' ? '<rect width="1000" height="500" fill="#0a1636" opacity=".62"/>' + Array.from({ length: 40 }, (_, i) => `<rect x="${(i * 97) % 1000}" y="${20 + (i * 53) % 200}" width="5" height="7" fill="#ffd98a" opacity=".8"/>`).join('') : ''); /* v145: CT = quadra coberta do jogo; cidade = orla urbana do jogo à noite */
   else if (lugar === 'quiosque') g = '<image href="meshy/cena_bg_quiosque.webp" width="1000" height="500" preserveAspectRatio="xMidYMid slice"/>' + img('quiosque', 600, 120, 380, 260)
     + Array.from({ length: 14 }, (_, i) => `<circle cx="${40 + i * 36}" cy="${96 + Math.sin(i / 2) * 10}" r="4" fill="#ffd98a"/>`).join('') + '<path d="M40 96 Q270 120 520 96" stroke="#5a4630" stroke-width="1.5" fill="none" opacity=".6"/>'
     + '<rect x="70" y="300" width="90" height="10" rx="3" fill="#7a5530"/><rect x="108" y="310" width="12" height="40" fill="#6a4628"/><circle cx="96" cy="292" r="9" fill="#5aa83a"/><circle cx="130" cy="290" r="9" fill="#5aa83a"/>';

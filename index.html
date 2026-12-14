@@ -802,7 +802,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v131</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v132</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -6077,17 +6077,17 @@ const NAKIT = (() => {
       uPele: { value: new THREE.Vector3(...base.cal.pele) }, uAzul: { value: new THREE.Vector3(...base.cal.azul) }, uFriso: { value: new THREE.Vector3(...base.cal.friso) },
       uLat: { value: new THREE.Vector3(...base.cal.lat) }, uBerm: { value: new THREE.Vector3(...base.cal.azul) }, uCab: { value: new THREE.Vector3(...base.cal.cabelo) },
       uOlho: { value: new THREE.Vector3(0.07, 0.6, 0.18) }, uSobr: { value: new THREE.Vector3(...base.cal.cabelo) }, uRasp: { value: 0 }, uModo: { value: 0 }, uFade: { value: 0 }, uLin: { value: new THREE.Vector4(0, 0, 0, 0) }, uEar: { value: new THREE.Vector3(base.F.earZ, base.F.zF, base.F.cranX) }, uBarba: { value: new THREE.Vector3(0, 0, 0) }, uRosto: { value: new THREE.Vector4(base.F.sub, base.F.boca, base.F.men, base.F.earX) }, uBar: { value: new THREE.Vector4(0, 0, 0, 0) }, uQz: { value: base.F.queixoZ }, uBar2: { value: new THREE.Vector4(0, 0, 0, 0) }, uDbgM: { value: 0 }, uBarbaC: { value: new THREE.Vector3(0.08, 0.45, 0.12) },
-      uF: { value: new THREE.Vector4(base.F.hy, base.F.hh, base.F.zF, base.F.cx) }, uCabY: { value: new THREE.Vector3(base.P.head.y - 0.045, base.P.head.y - 0.015, base.F.hw) }, uEye: { value: new THREE.Vector3(base.F.eyeX, base.F.eyeY, base.F.eyeZ) }, uQuad: { value: base.P.hips.y + 0.005 }, /* v131: a camisa vai até o quadril (antes a parte de baixo da camisa saía na cor da bermuda) */ uUni: { value: new THREE.Vector4(0, 0, 0, 0) }, uCorpo: { value: new THREE.Vector4(base.P.hips.y, base.P.sp2.y, base.P.neck.y, base.P.upleg.y) }, uBraco: { value: base.P.arm.clone() }, uCot: { value: base.P.fore.clone() },
+      uF: { value: new THREE.Vector4(base.F.hy, base.F.hh, base.F.zF, base.F.cx) }, uCabY: { value: new THREE.Vector3(base.P.head.y - 0.045, base.P.head.y - 0.015, base.F.hw) }, uEye: { value: new THREE.Vector3(base.F.eyeX, base.F.eyeY, base.F.eyeZ) }, uQuad: { value: base.P.hips.y + (base.cal.quad != null ? base.cal.quad : -0.075) }, /* v131: a camisa vai até o quadril (antes a parte de baixo da camisa saía na cor da bermuda) */ uUni: { value: new THREE.Vector4(0, 0, 0, 0) }, uCorpo: { value: new THREE.Vector4(base.P.hips.y, base.P.sp2.y, base.P.neck.y, base.P.upleg.y) }, uBraco: { value: base.P.arm.clone() }, uPesc: { value: base.P.neck.clone() }, uCot: { value: base.P.fore.clone() },
     };
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, U);
       sh.vertexShader = 'varying vec3 vKitP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vKitP = position;');
       sh.fragmentShader = `varying vec3 vKitP;
-uniform vec3 uDPele, uDAzul, uDFriso, uDLat, uDCab; uniform float uRasp, uModo, uFade; uniform vec4 uLin; float kRgh = 0.; uniform vec4 uRosto; uniform float uDbgM; uniform vec4 uBar, uBar2; uniform float uQz; uniform vec4 uUni, uCorpo; uniform vec3 uBraco, uCot; uniform vec3 uEar; uniform vec3 uSobr, uPele, uAzul, uFriso, uLat, uBerm, uCab, uOlho, uBarba, uBarbaC, uEye, uCabY; uniform vec4 uF; uniform float uQuad;
+uniform vec3 uDPele, uDAzul, uDFriso, uDLat, uDCab; uniform float uRasp, uModo, uFade; uniform vec4 uLin; float kRgh = 0.; uniform vec4 uRosto; uniform float uDbgM; uniform vec4 uBar, uBar2; uniform float uQz; uniform vec4 uUni, uCorpo; uniform vec3 uBraco, uCot, uPesc; uniform vec3 uEar; uniform vec3 uSobr, uPele, uAzul, uFriso, uLat, uBerm, uCab, uOlho, uBarba, uBarbaC, uEye, uCabY; uniform vec4 uF; uniform float uQuad;
 vec3 kRgb2hsv(vec3 c){ vec4 K=vec4(0.,-1./3.,2./3.,-1.); vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g)); vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r));
  float d=q.x-min(q.w,q.y); float e=1e-10; return vec3(abs(q.z+(q.w-q.y)/(6.*d+e)),d/(q.x+e),q.x); }
 vec3 kHsv2rgb(vec3 c){ vec3 p=abs(fract(c.xxx+vec3(1.,2./3.,1./3.))*6.-3.); return c.z*mix(vec3(1.),clamp(p-1.,0.,1.),c.y); }
-vec3 kTroca(vec3 h, vec3 de, vec3 para){ float hh=fract(h.x+(para.x-de.x)); float s=clamp(h.y*(para.y/max(de.y,.02)),0.,1.); float vr = h.z*(para.z/max(de.z,.02)); float v = para.z <= de.z ? vr : mix(min(vr,1.), 1.-(1.-h.z)*(1.-para.z)/max(1.-de.z,.02), .45); return vec3(hh,s,clamp(v,0.,1.)); }
+vec3 kTroca(vec3 h, vec3 de, vec3 para){ float hh=fract(h.x+(para.x-de.x)); float s=clamp(mix(para.y, h.y*(para.y/max(de.y,.02)), .45),0.,1.); /* v132: saturação perto da cor escolhida (reflexos da textura desbotavam o peito) */ float vr = h.z*(para.z/max(de.z,.02)); float v = para.z <= de.z ? vr : mix(min(vr,1.), 1.-(1.-h.z)*(1.-para.z)/max(1.-de.z,.02), .45); return vec3(hh,s,clamp(v,0.,1.)); }
 vec3 kTrocaCab(vec3 h, vec3 de, vec3 para, float k){ /* cabelo: brilho perto do alvo (loiro/grisalho não viram ruído) */ float v = para.z*k*clamp(.7+.3*h.z/max(de.z,.02), .45, 1.35); return vec3(para.x, clamp(para.y*clamp(h.y/max(de.y,.02),.6,1.3),0.,1.), clamp(v,0.,1.)); }
 vec3 kTrocaPele(vec3 h, vec3 de, vec3 para){ /* pele: tom e saturação puxados para o alvo (as ilhas de textura da Meshy têm tons diferentes) + relevo relativo */ float kk = mix(.85, .75, clamp(abs(log(max(para.z,.02)/max(de.z,.02)))*3., 0., 1.)); float v = para.z*pow(clamp(h.z/max(de.z,.02),0.,2.), kk); float dx = h.x-de.x; dx -= floor(dx+.5); float hh=fract(para.x+dx*.3); float s = para.y*clamp(.75+.25*h.y/max(de.y,.02),.4,1.4); return vec3(hh, clamp(s,0.,1.), clamp(v,0.,1.)); }
 float kHash(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453); }
@@ -6146,22 +6146,49 @@ vec4 kBarbaZ(vec3 P, float cx, float zF, vec4 R, float E, vec3 EA, float Qz, out
   vec3 cAc = kHsv2rgb(kTroca(h,uDAzul, uFriso));
   cn = mix(cn, mix(cAz, cAc, pat), wAzul);
   cn = mix(cn, kHsv2rgb(kTroca(h,uDFriso,uFriso)), wFriso);
+  kRgh = max(kRgh, max(wAzul, wLat)*.85); /* v132: tecido fosco (o brilho da textura virava mancha clara no peito) */
   { /* v131: o branco da base só é painel lateral nas laterais; no meio da camisa/bermuda são riscos da textura (apareciam com o corpo mais forte) → cor da peça */
     float ladoOk = smoothstep(.07, .085, abs(vKitP.x - cx)) + (1.-smoothstep(.3, .5, vKitP.y));
     vec3 Tr = ehBerm ? uBerm : uAzul; float wRisco = wLat*(1.-clamp(ladoOk, 0., 1.));
     cn = mix(cn, kHsv2rgb(vec3(Tr.x, Tr.y, clamp(Tr.z*.92, 0., 1.))), wRisco);
-    cn = mix(cn, kHsv2rgb(vec3(uLat.x, uLat.y, clamp(uLat.z*(h.z/max(.05,uDLat.z)), 0., 1.))), wLat*clamp(ladoOk, 0., 1.)); } /* v131: painel lateral com o matiz do destaque (o branco da base não tem matiz: dava arco-íris) */
+    cn = mix(cn, kHsv2rgb(vec3(uLat.x, uLat.y, clamp(min(uLat.z, .9)*pow(clamp(h.z/max(.05,uDLat.z), 0., 1.3), 1.5)*(.9+.14*kVn(vKitP*vec3(18., 9., 18.))), 0., 1.))), wLat*clamp(ladoOk, 0., 1.)); } /* v132: dobras do tecido aparecem (antes era um branco chapado) */ /* v131: painel lateral com o matiz do destaque (o branco da base não tem matiz: dava arco-íris) */
   cn = mix(cn, kHsv2rgb(kTrocaPele(h,uDPele,vec3(uPele.x, min(1., uPele.y*1.12), min(uPele.z, .87)))), wPele*(1.-wCab)); /* peles muito claras: limita o brilho para não “estourar” */
-  if (uUni.x > .5) { /* v130 · camiseta: manga curta desenhada no braço (base veste regata) */
+  vec3 kCamC = vec3(0.); float kCamW = 0.;
+  { /* v132 · camiseta e regata: acabamento da gola/cavas, manga contínua desde o ombro, costuras */
     vec3 pl = vKitP; if (sign(pl.x - cx) != sign(uBraco.x - cx)) pl.x = 2.*cx - pl.x;
     vec3 ax = normalize(uCot - uBraco); float t = dot(pl - uBraco, ax), r = length((pl - uBraco) - ax*t), L = length(uCot - uBraco);
-    float mg = smoothstep(-.045, -.03, t)*(1.-smoothstep(L*.6, L*.62, t))*(1.-smoothstep(.07, .08, r))*(1.-cab);
-    float bainha = smoothstep(L*.56, L*.59, t)*(1.-smoothstep(L*.6, L*.62, t));
-    float sh = clamp(.75 + .25*h.z/max(.05, uDPele.z), .7, 1.02)*.9; /* tom igual ao da camisa, sombreado suave (o claro do ombro da pele virava mancha) */
-    float pm = 0.; if (uUni.y > .5 && uUni.y < 1.5) { float f = fract((vKitP.y - uCorpo.x)*9.); pm = smoothstep(.0,.03,f)*(1.-smoothstep(.33,.36,f)); } else if (uUni.y > 4.5) pm = 1.;
-    vec3 cM = mix(kHsv2rgb(vec3(uAzul.x, uAzul.y, clamp(uAzul.z*sh, 0., 1.))), kHsv2rgb(vec3(uFriso.x, uFriso.y, clamp(uFriso.z*sh, 0., 1.))), max(pm, bainha*.85));
-    cn = mix(cn, cM*(1.-.06*kVn(vKitP*500.)), mg*wPele);
-    kRgh = max(kRgh, mg*wPele*.7); }
+    float dPesc = length(vec2(vKitP.x - cx, vKitP.z - uPesc.z));
+    float naoPainel = 1. - wLat*(1.-smoothstep(uBraco.y-.11, uBraco.y-.08, vKitP.y)); /* painel lateral (abaixo da axila) continua painel */
+    float faixaAlta = smoothstep(uBraco.y-.2, uBraco.y-.15, vKitP.y)*(1.-smoothstep(uPesc.y+.07, uPesc.y+.09, vKitP.y))*(1.-cabR)*smoothstep(uCorpo.x, uCorpo.x+.05, vKitP.y);
+    vec3 Tr = uAzul; float sh = clamp(.75 + .25*h.z/max(.05, uDPele.z), .7, 1.02)*.84;
+    if (uUni.x > .5) {
+      float noBraco = smoothstep(-.004, .004, t);
+      float dGola = min(.054 - dPesc, vKitP.y - (uPesc.y - .03)); /* >0: dentro da gola (pescoço); gola careca rente */
+      float decote = 1.-smoothstep(-.003, .002, dGola);
+      float rL = mix(.13, .078, clamp(t/(L*.45), 0., 1.));                     /* deltoide é mais grosso perto do ombro */
+      float braco = noBraco*(1.-smoothstep(rL, rL+.01, r));
+      float tronco = (1.-braco)*decote*faixaAlta*(1.-smoothstep(L*.6, L*.62, t)); /* antebraço/mão fora do eixo não entram */
+      float manga = braco*(1.-smoothstep(L*.6, L*.62, t))*(1.-cabR); /* cab (por altura) cortava o alto do ombro */
+      float mg = max(tronco, manga)*(1.-wAzul*(1.-manga))*naoPainel;
+      float bainha = smoothstep(L*.56, L*.59, t)*(1.-smoothstep(L*.6, L*.62, t))*manga;
+      float pm = 0.; if (uUni.y > 4.5) pm = 1.; /* v132: listras não descem na manga (faziam curva no ombro) */
+      float rib = decote*(1.-smoothstep(.008, .012, -dGola))*(1.-noBraco);   /* gola careca: ribana de ~1 cm */
+      float cost = (1.-smoothstep(.0, .005, abs(t)))*(1.-smoothstep(rL, rL+.01, r));                                 /* costura do ombro (raglan simples) */
+      vec3 cM = mix(kHsv2rgb(vec3(Tr.x, Tr.y, clamp(Tr.z*sh, 0., 1.))), kHsv2rgb(vec3(uFriso.x, uFriso.y, clamp(uFriso.z*sh, 0., 1.))), max(pm*manga, bainha*.85));
+      cM *= (1.-.06*kVn(vKitP*500.))*(1.-.12*cost)*(1.-.1*rib*(uUni.y > 3.5 && uUni.y < 4.5 ? 0. : 1.));
+      if (uUni.y > 3.5 && uUni.y < 4.5) cM = mix(cM, kHsv2rgb(vec3(uFriso.x, uFriso.y, clamp(uFriso.z*sh, 0., 1.))), rib);
+      { float shT = mix(.9, clamp(h.z/max(.05, uDPele.z), .6, 1.04), wPele); vec3 cT2 = kHsv2rgb(vec3(Tr.x, Tr.y, clamp(Tr.z*.8*shT*(.94+.06*kVn(vKitP*60.)), 0., 1.))); /* sombreado da pele por baixo: o colo iluminado não estoura */ cM = mix(cM, cT2*(1.-.1*rib*(uUni.y > 3.5 && uUni.y < 4.5 ? 0. : 1.)), tronco*(1.-manga)*(1.-rib*(uUni.y > 3.5 && uUni.y < 4.5 ? 1. : 0.))); } /* peito/ombro: tom da camisa sem herdar o claro da pele (mancha no colo) */
+      cn = mix(cn, cM, mg);
+      { float debG = (1.-wPele)*(1.-wAzul)*faixaAlta*smoothstep(.045, .055, dPesc)*(1.-decote)*(1.-noBraco); /* debrum antigo da regata dentro da gola nova → ribana */
+        cn = mix(cn, (uUni.y > 3.5 && uUni.y < 4.5) ? kHsv2rgb(vec3(uFriso.x, uFriso.y, clamp(uFriso.z*.9, 0., 1.))) : kHsv2rgb(vec3(Tr.x, Tr.y, clamp(Tr.z*.8, 0., 1.))), debG);
+        kCamC = cn; kCamW = max(mg, debG); }
+      kRgh = max(kRgh, mg*.7);
+    } else {
+      /* regata: o debrum da gola e das cavas na textura é cinza e serrilhado → debrum na cor da peça, um pouco mais escuro */
+      float deb = faixaAlta*(1.-wAzul)*(1.-wPele)*naoPainel*smoothstep(.04, .06, dPesc);
+      cn = mix(cn, kHsv2rgb(vec3(Tr.x, Tr.y, clamp(Tr.z*.78, 0., 1.))), deb);
+    }
+  }
   vec3 cRasp = kHsv2rgb(vec3(uPele.x, min(1., uPele.y*1.2), min(uPele.z, .87)*(.8+.06*kHash(floor(vKitP*700.)))));
   /* v129 · cortes por código: uModo 0 natural, 1 raspado (barba por fazer no couro), 2 careca; uFade = altura do degradê (0 = sem) */
   float nzC = kHash(floor(vKitP*900.));
@@ -6197,6 +6224,8 @@ vec4 kBarbaZ(vec3 P, float cx, float zF, vec4 R, float E, vec3 EA, float Qz, out
     float lig, lab; vec4 zb = kBarbaZ(vKitP, cx, zF, uRosto, uEye.y, uEar, uQz, lig, lab);
     float reg = max(max(zb.x*max(uBar.x, uBar.y), zb.y*max(max(uBar.x, uBar.y), uBar.z)), max(zb.z*max(max(uBar.x, uBar.y), uBar.w), lig*uBar2.x));
     reg *= (1.-lab)*cab*(1.-wAzul);
+    { float lym = vKitP.y - (uRosto.y - .002), eB = length(vec2(abs(vKitP.x-cx)/.026, lym/(lym > 0. ? .0068 : .0095)));
+      reg *= mix(1., smoothstep(1.35, 1.6, eB), uBar2.z*step(zF-.09, vKitP.z)); } /* v132: com a peça 3D, a pintura não invade o vão da boca da peça */
     float irr = kVn(vKitP*300.), mch = kVn(vKitP*70.);
     float fio = kVn(vec3((vKitP.x-cx)*750., vKitP.y*110., vKitP.z*750.)), fio2 = kVn(vec3((vKitP.x-cx)*1500.+7., vKitP.y*220., vKitP.z*1500.));
     float f = mix(fio, fio2, .4);
@@ -6218,6 +6247,7 @@ vec4 kBarbaZ(vec3 P, float cx, float zF, vec4 R, float E, vec3 EA, float Qz, out
   // íris: dentro da região do olho, só o que é escuro (a pupila fica preta, o branco do olho não muda)
   float wIris = zOlho*(1.-smoothstep(min(.28,uDPele.z*.55),min(.42,uDPele.z*.75),h.z))*smoothstep(.04,.1,h.z)*cab;
   cn = mix(cn, kHsv2rgb(kTroca(h,vec3(.07,.6,.18),uOlho)), wIris);
+  cn = mix(cn, kCamC, kCamW); /* v132: a camiseta fica por cima do que vem depois (o cabelo/pele do pescoço repintava o colo) */
   diffuseColor.rgb = pow(cn, vec3(2.2));
  }`);
     };
@@ -6260,8 +6290,8 @@ vec4 kBarbaZ(vec3 P, float cx, float zF, vec4 R, float E, vec3 EA, float Qz, out
     bigode: { z: [0, 0, 1, 0], dens: 0.85 },
     cavanhaque: { z: [0, 0, 0, 1], dens: 0.85 },
     cav_bigode: { z: [0, 0, 1, 1], dens: 0.85 },
-    media: { z: [0, 1, 0, 0], dens: 0.78, esp: 0.0028, peca: 'media3d', densP: 0.45 },  /* com a peça 3D: por baixo fica só a sombra dos fios (densP) */
-    cheia: { z: [0, 1, 0, 0], dens: 1, esp: 0.0055, peca: 'cheia3d', densP: 0.5 },
+    media: { z: [0, 1, 0, 0], dens: 0.78, esp: 0.0028, peca: 'media3d', densP: 0.6 },  /* com a peça 3D: por baixo fica só a sombra dos fios (densP) */
+    cheia: { z: [0, 1, 0, 0], dens: 1, esp: 0.0055, peca: 'cheia3d', densP: 0.85 }, /* v132: por baixo da peça a pintura é mais densa (os vãos entre mechas mostram fio, não pele) */
   };
   const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   function zonasBarba(F, X, Y, Z) { /* igual a kBarbaZ no shader (região de média/cheia) */
@@ -6334,7 +6364,7 @@ vec4 kBarbaZ(vec3 P, float cx, float zF, vec4 R, float E, vec3 EA, float Qz, out
     U.uBarba.value.set(0, 0, 0);
     U.uUni.value.set(p.modelo === 'camiseta' ? 1 : 0, ESTAMPAS.indexOf(p.est) > 0 ? ESTAMPAS.indexOf(p.est) : 0, ESTAMPAS.indexOf(p.estB) > 0 ? ESTAMPAS.indexOf(p.estB) : 0, 0);
     const BB = BARBAS[p.barba === 'rala' ? 'por_fazer' : p.barba] || BARBAS.nenhuma, temB = BB.peca && at.base.barbas && at.base.barbas[BB.peca];
-    U.uBar.value.set(...BB.z); U.uBar2.value.set(BB.lig || 0, temB ? BB.densP : BB.dens, 0, 0);
+    U.uBar.value.set(...BB.z); U.uBar2.value.set(BB.lig || 0, temB ? BB.densP : BB.dens, temB ? 1 : 0, 0);
     poeBarba(at, temB ? BB.peca : null); casca(at, temB ? 0 : (BB.esp || 0)); /* sem a peça carregada: casca por código */
     const nc = p.numCor != null ? '#' + new THREE.Color(p.numCor).getHexString() : '#ffffff';
     const est = ESTILOS[p.corte] || {}, temP = !(p.acc && p.acc.bone) && est.peca && at.base.cabelos && at.base.cabelos[est.peca] ? est.peca : null; /* boné: a peça de cabelo sai (fica o corte rente por baixo) */
@@ -6439,7 +6469,8 @@ vec4 kBarbaZ(vec3 P, float cx, float zF, vec4 R, float E, vec3 EA, float Qz, out
 #ifdef BORDA
     { float fs = cbN(vec3(vCabP.x*1100., vCabP.y*260., vCabP.z*1100.)), fs2 = cbH(floor(vec3(vCabP.x*1600., vCabP.y*380., vCabP.z*1600.)));
       if (vBorda + (fs-.5)*.9 < .42) discard;          /* borda: só fios soltos, a pele aparece entre eles */
-      if (fs2 > DENS + (1.-DENS)*smoothstep(.0,.5,vRaiz)*0.) discard; }  /* média: mais rala */
+      if (fs2 > DENS + (1.-DENS)*smoothstep(.0,.5,vRaiz)*0.) discard;   /* média: mais rala */
+      float fio2 = cbN(vec3(vCabP.x*1500., vCabP.y*240., vCabP.z*1500.)); diffuseColor.rgb *= .8 + .34*fio2 + .1*fs; } /* v132: fios finos (riscos ao longo do fio) */
 #endif
   }`)
         .replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );', `{ vec3 V = normalize(vViewPosition), Nn = normalize(normal), T = normalize(vFioV - Nn*dot(vFioV,Nn)); vec3 L = normalize(vec3(.3,.9,.45)); vec3 H = normalize(L+V);
@@ -6463,9 +6494,9 @@ vec4 kBarbaZ(vec3 P, float cx, float zF, vec4 R, float E, vec3 EA, float Qz, out
      depois a camada de dentro "encosta" na pele (como fio nascendo) mantendo a espessura, e a boca/orelhas ficam livres */
   /* v130 · peças de barba 3D: a média sai da mesma peça da cheia (mais curta, mais rala, bigode menor) */
   const PECAS_BARBA = { cheia3d: { arq: 'barba3_cheia', aj: {} }, media3d: { arq: 'barba3_cheia', aj: { esp: 0.2, baixo: -0.006, dens: 1, bigode: 0.3, topo: -0.034, borda: 0.034, larg: 1.02, cq: 0.006 } } };
-  const BARBA_BASE = { a: { baixo: 0.006, cq: 0.07 } }; /* retoque por base (Rosto 2: queixo mais longo) */
+  const BARBA_BASE = { a: { baixo: 0.006, cq: 0.07 }, c: { bigode: 0.12, labio: 1.5 }, d: { bigode: 0.12, labio: 1.5 } }; /* v132: Rostos 4 e 5 — bigode mais rente (as mechas longas viravam presas) */ /* retoque por base (Rosto 2: queixo mais longo) */
   function preparaBarba(base, gltf, nome, aj) {
-    aj = Object.assign({}, BARBA_BASE[base.id] ? Object.assign({}, aj || {}, BARBA_BASE[base.id]) : aj || {}); aj = Object.assign({ larg: 1.06, topo: -0.018, baixo: 0.018, frente: 0.008, tras: 0.012, folga: 0.0012, esp: 0.62, labio: 1.4, bigode: 0.3, borda: 0.02, dens: 1, cq: 0.04 }, aj || {});
+    aj = Object.assign({}, BARBA_BASE[base.id] ? Object.assign({}, aj || {}, BARBA_BASE[base.id]) : aj || {}); aj = Object.assign({ larg: 1.06, topo: -0.018, baixo: 0.018, frente: 0.008, tras: 0.012, folga: 0.0012, esp: 0.5, labio: 1.4, bigode: 0.3, borda: 0.02, dens: 1, cq: 0.04, liso: 6 }, aj || {});
     let m = null; gltf.scene.updateMatrixWorld(true); gltf.scene.traverse(o => { if (o.isMesh && !m) m = o; });
     const geo = m.geometry.clone(); geo.applyMatrix4(m.matrixWorld); geo.computeBoundingBox(); const bb = geo.boundingBox, F = base.F, hp = base.geo.attributes.position, hn = base.geo.attributes.normal;
     let W = 0; for (let i = 0; i < hp.count; i++) { const y = hp.getY(i), z = hp.getZ(i); if (Math.abs(y - (F.boca + F.eyeY) / 2) < 0.006 && z > F.earZ + 0.012) W = Math.max(W, Math.abs(hp.getX(i) - F.cx)); }
@@ -6502,12 +6533,20 @@ vec4 kBarbaZ(vec3 P, float cx, float zF, vec4 R, float E, vec3 EA, float Qz, out
       p.setXYZ(i, p.getX(i) - hn.getX(j) * d, p.getY(i) - hn.getY(j) * d, p.getZ(i) - hn.getZ(j) * d);
       raiz[i] = Math.min(1, Math.max(0, (Math.max(si, aj.folga) - aj.folga) / 0.008)); fio[i * 3 + 1] = -1;
       skinI[i] = j; off[i * 3] = p.getX(i) - hp.getX(j); off[i * 3 + 1] = p.getY(i) - hp.getY(j); off[i * 3 + 2] = p.getZ(i) - hp.getZ(j); }
+    /* v132: superfície mais macia — a altura de cada ponto sobre a pele é suavizada pela malha (tufos e pontas da escultura viram volume contínuo;
+       o detalhe de fio fica no material). Mantém o ponto sobre a mesma normal da pele */
+    if (aj.liso > 0) { const ixA = geo.index.array, nb = Array.from({ length: n }, () => []); for (let f = 0; f < ixA.length; f += 3) for (let q = 0; q < 3; q++) { const u = ixA[f + q], v = ixA[f + (q + 1) % 3]; nb[u].push(v); nb[v].push(u); }
+      const hgt = new Float32Array(n); for (let i = 0; i < n; i++) { const j = viz[i]; if (j >= 0) hgt[i] = (p.getX(i) - hp.getX(j)) * hn.getX(j) + (p.getY(i) - hp.getY(j)) * hn.getY(j) + (p.getZ(i) - hp.getZ(j)) * hn.getZ(j); }
+      let H = hgt; for (let it = 0; it < aj.liso; it++) { const nh = new Float32Array(n); for (let i = 0; i < n; i++) { let t = H[i], c = 1; for (const v of nb[i]) if (viz[v] >= 0) { t += H[v]; c++; } nh[i] = t / c; } H = nh; }
+      for (let i = 0; i < n; i++) { const j = viz[i]; if (j < 0) continue; const d = Math.max(aj.folga, H[i] * 0.85 + hgt[i] * 0.15) - hgt[i];
+        p.setXYZ(i, p.getX(i) + hn.getX(j) * d, p.getY(i) + hn.getY(j) * d, p.getZ(i) + hn.getZ(j) * d);
+        off[i * 3] = p.getX(i) - hp.getX(j); off[i * 3 + 1] = p.getY(i) - hp.getY(j); off[i * 3 + 2] = p.getZ(i) - hp.getZ(j); } }
     /* boca: os pontos que cairiam sobre os lábios vão para fora da elipse da boca (contorno liso, sem serrilhado) */
     { const M0 = F.boca - 0.002; for (let i = 0; i < n; i++) { if (viz[i] < 0) continue; const z = p.getZ(i); if (z < F.zF - 0.09) continue;
         const x = p.getX(i) - F.cx, ly = p.getY(i) - M0, ry = ly > 0 ? 0.0068 : 0.0095, e = Math.hypot(x / 0.026, ly / ry), L = aj.labio;
         if (e < L && e > 1e-4) { const f = L / e; p.setX(i, F.cx + x * f); p.setY(i, M0 + ly * f); } } }
     const sF = i => { const j = viz[i]; return (p.getX(i) - hp.getX(j)) * hn.getX(j) + (p.getY(i) - hp.getY(j)) * hn.getY(j) + (p.getZ(i) - hp.getZ(j)) * hn.getZ(j); };
-    const ponta = i => { const x = Math.abs(p.getX(i) - F.cx), y = p.getY(i); return x > 0.022 && x < 0.056 && y > F.boca - 0.022 && y < F.boca + 0.006 && p.getZ(i) > F.zF - 0.085 && sF(i) > 0.007; }; /* pontas do bigode penduradas nos cantos da boca */
+    const ponta = i => { const x = Math.abs(p.getX(i) - F.cx), y = p.getY(i); return x > 0.022 && x < 0.056 && y > F.boca - 0.022 && y < F.boca + 0.006 && p.getZ(i) > F.zF - 0.085 && sF(i) > (aj.pontaS != null ? aj.pontaS : 0.007); }; /* pontas do bigode penduradas nos cantos da boca */
     const dentroBoca = i => { const x = p0[i * 3] - F.cx, ly = p0[i * 3 + 1] - (F.boca - 0.002), e = Math.hypot(x / 0.026, ly / (ly > 0 ? 0.0068 : 0.0095)); return e < 1.05 && p0[i * 3 + 2] > F.zF - 0.09; }; /* pontas do bigode que caíam na boca */
     // orelhas livres e nada pendurado no pescoço
     const ix = geo.index.array, ok = [], M = F.boca;
@@ -6515,6 +6554,9 @@ vec4 kBarbaZ(vec3 P, float cx, float zF, vec4 R, float E, vec3 EA, float Qz, out
       return (e < 0.9 && z > F.zF - 0.09) || y < F.men - aj.cq || (x > F.earX - 0.03 && Math.abs(z - F.earZ) < 0.04 && y > F.eyeY - 0.08); };
     const PA = p.array, lado = (u, v, A) => Math.hypot(A[u * 3] - A[v * 3], A[u * 3 + 1] - A[v * 3 + 1], A[u * 3 + 2] - A[v * 3 + 2]);
     for (let f = 0; f < ix.length; f += 3) { const a = ix[f], b = ix[f + 1], c = ix[f + 2]; if (viz[a] < 0 || viz[b] < 0 || viz[c] < 0 || fora(viz[a]) + fora(viz[b]) + fora(viz[c]) >= 2 || dentroBoca(a) || dentroBoca(b) || dentroBoca(c) || (ponta(a) && ponta(b)) || (ponta(b) && ponta(c)) || (ponta(a) && ponta(c))) continue;
+      { const gx = Math.abs((PA[a * 3] + PA[b * 3] + PA[c * 3]) / 3 - F.cx), gy = (PA[a * 3 + 1] + PA[b * 3 + 1] + PA[c * 3 + 1]) / 3 - (F.boca - 0.002), gz = (PA[a * 3 + 2] + PA[b * 3 + 2] + PA[c * 3 + 2]) / 3;
+        if (gz > F.zF - 0.09 && Math.hypot(gx / 0.026, gy / (gy > 0 ? 0.0068 : 0.0095)) < aj.labio * 1.02) continue;
+        if (gz > F.zF - 0.09 && gx < 0.06 && gy > -0.012 && gy < F.sub - F.boca + 0.006 && Math.max(lado(a, b, PA), lado(b, c, PA), lado(c, a, PA)) > 0.0065) continue; } /* lascas grandes no bigode (presas penduradas) */ /* v132: lascas que atravessam a boca (pontas penduradas do bigode) */
       const est = Math.max(lado(a, b, PA) / (lado(a, b, p0) + 1e-5), lado(b, c, PA) / (lado(b, c, p0) + 1e-5), lado(c, a, PA) / (lado(c, a, p0) + 1e-5));
       if (est > 2.6 && Math.max(lado(a, b, PA), lado(b, c, PA), lado(c, a, PA)) > 0.004 && hp.getY(viz[a]) > F.men + 0.01) continue; /* fio esticado pelo ajuste (pontas do bigode na boca) */
       ok.push(a, b, c); }
@@ -6541,6 +6583,8 @@ vec4 kBarbaZ(vec3 P, float cx, float zF, vec4 R, float E, vec3 EA, float Qz, out
         p.setXYZ(i, p.getX(i) - hn.getX(j) * dd, p.getY(i) - hn.getY(j) * dd, p.getZ(i) - hn.getZ(j) * dd); raiz[i] *= w; }
       geo.setAttribute('aBorda', new THREE.BufferAttribute(borda, 1)); }
     normaisSuaves(geo);
+    /* v132: a barba é iluminada como um volume (normal da pele por baixo + um pouco da própria malha): some o aspecto de lascas com sombras soltas */
+    { const NN = geo.attributes.normal; for (let i = 0; i < n; i++) { const j = viz[i]; if (j < 0) continue; let nx = hn.getX(j) * 0.7 + NN.getX(i) * 0.3, ny = hn.getY(j) * 0.7 + NN.getY(i) * 0.3, nz = hn.getZ(j) * 0.7 + NN.getZ(i) * 0.3; const l = Math.hypot(nx, ny, nz) || 1; NN.setXYZ(i, nx / l, ny / l, nz / l); } NN.needsUpdate = true; }
     geo.setAttribute('aRaiz', new THREE.BufferAttribute(raiz, 1)); geo.setAttribute('aFio', new THREE.BufferAttribute(fio, 3));
     base.barbas = base.barbas || {}; base.barbas[nome] = { geo, skinI, off, borda: true, dens: aj.dens, rasp: 0, ganho: aj.ganho || 1.0, brilho: 0.8, rough: 0.84, map: m.material && m.material.map || null, nmap: m.material && m.material.normalMap || null, rmap: null };
     return base.barbas[nome];
@@ -6593,6 +6637,39 @@ vec4 kBarbaZ(vec3 P, float cx, float zF, vec4 R, float E, vec3 EA, float Qz, out
     const bt = new THREE.SphereGeometry(0.008, 8, 6); bt.translate(F.cx, cy + ry, cz);
     return juntaGeos([g, aba, bt]);
   }
+  /* v132 · boné 3D (Meshy 7.1, gomos/costuras/botão/ilhoses na geometria) ajustado à cabeça de cada base.
+     A peça vem com a aba para +z; inclina um pouco para trás (a nuca fica mais baixa que a testa), escala a copa pela cabeça medida
+     e empurra para fora o que ficar dentro da cabeça (nada fura). Se não carregar, fica o boné por código (geoBone). */
+  const BONE_AJ = { incl: 0.14, folgaL: 0.012, folgaF: 0.012, folgaT: 0.01, banda: 0.022, aba: 0.92, folgaP: 0.003, nuca: 0.034 };
+  function preparaBone(base, gltf, aj) {
+    aj = Object.assign({}, BONE_AJ, aj || {});
+    let m = null; gltf.scene.updateMatrixWorld(true); gltf.scene.traverse(o => { if (o.isMesh && !m) m = o; }); if (!m) return null;
+    const geo = m.geometry.clone(); geo.applyMatrix4(m.matrixWorld); geo.deleteAttribute('normal'); if (geo.attributes.uv) geo.deleteAttribute('uv');
+    geo.applyMatrix4(new THREE.Matrix4().makeRotationX(-aj.incl)); /* aba sobe, nuca desce */
+    const A = geo.attributes.position, n = A.count;
+    let yB = 9, yT = -9, xW = 0; for (let i = 0; i < n; i++) { const y = A.getY(i), z = A.getZ(i); yT = Math.max(yT, y); if (z < 0) yB = Math.min(yB, y); }
+    for (let i = 0; i < n; i++) if (A.getY(i) > yB) xW = Math.max(xW, Math.abs(A.getX(i)));
+    const yM = yB + (yT - yB) * 0.45; let zF = -9, zK = 9; for (let i = 0; i < n; i++) { if (Math.abs(A.getY(i) - yM) > (yT - yB) * 0.04 || Math.abs(A.getX(i)) > xW * 0.2) continue; zF = Math.max(zF, A.getZ(i)); zK = Math.min(zK, A.getZ(i)); }
+    /* cabeça (mesmas medidas do geoBone) */
+    const F = base.F, p = base.geo.attributes.position; let zf = -9, zb = 9, xw = 0, top = 0;
+    for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (y < F.eyeY + 0.01) continue; const x = Math.abs(p.getX(i) - F.cx), z = p.getZ(i); if (x > 0.14 || z < F.zF - 0.3) continue;
+      xw = Math.max(xw, x); top = Math.max(top, y); if (x < 0.03 && y > F.eyeY + 0.04) { zf = Math.max(zf, z); zb = Math.min(zb, z); } }
+    const yb = F.eyeY + aj.banda, cz = (zf + zb) / 2, sx = (xw + aj.folgaL) / xW, sz = ((zf - zb) / 2 + aj.folgaF) / ((zF - zK) / 2), sy = (top + aj.folgaT - yb) / (yT - yB), czM = (zF + zK) / 2;
+    for (let i = 0; i < n; i++) { let z = A.getZ(i) - czM; if (z > (zF - czM)) z = (zF - czM) + (z - (zF - czM)) * aj.aba; /* aba um pouco mais curta que a escala da copa */
+      const hN = Math.min(1, Math.max(0, (A.getY(i) - yB) / (yT - yB))), tr = Math.min(1, Math.max(0, -z / ((zF - zK) / 2))), desce = aj.nuca * Math.pow(tr, 1.3) * Math.pow(1 - hN, 1.6); /* a parte de trás desce até a nuca (boné de verdade cobre o occipital) */
+      A.setXYZ(i, F.cx + A.getX(i) * sx, yb + (A.getY(i) - yB) * sy - desce, cz + z * sz); }
+    /* nada dentro da cabeça: fator radial necessário por vértice (raio da pele + folga), suavizado na malha (sem amassar) e só na copa (aba fica como está) */
+    const NY = 16, y0 = F.eyeY - 0.04, y1 = top + 0.01, RR = []; for (let k = 0; k < NY; k++) RR.push(raioCabeca(base, null, y0 + (y1 - y0) * k / NY, y0 + (y1 - y0) * (k + 1) / NY));
+    const hz = base.P.head.z, fat = new Float32Array(n).fill(1), aba = new Uint8Array(n);
+    for (let i = 0; i < n; i++) { if (A.getZ(i) > cz + (zF - czM) * sz - 0.004 && A.getY(i) < yb + (yT - yB) * sy * 0.35) { aba[i] = 1; continue; }
+      const y = A.getY(i); if (y < y0 || y > y1) continue; const x = A.getX(i) - F.cx, z = A.getZ(i) - hz, r = Math.hypot(x, z); if (r < 0.02) continue;
+      const k = Math.min(NY - 1, Math.floor((y - y0) / (y1 - y0) * NY)), a = Math.floor(((Math.atan2(x, z) / (Math.PI * 2)) + 1) % 1 * 64), rh = RR[k][a] + aj.folgaP;
+      if (rh > 0.03) fat[i] = Math.min(1.1, Math.max(1, rh / r)); } /* limite: ruído da medida não vira aba solta */
+    const viz = Array.from({ length: n }, () => []), I = geo.index.array; for (let f = 0; f < I.length; f += 3) for (let q = 0; q < 3; q++) { const u = I[f + q], v = I[f + (q + 1) % 3]; viz[u].push(v); viz[v].push(u); }
+    let F2 = fat; for (let it = 0; it < 6; it++) { const nf = new Float32Array(n); for (let i = 0; i < n; i++) { let s2 = F2[i], c = 1; for (const j of viz[i]) { s2 += F2[j]; c++; } nf[i] = Math.max(fat[i] * 0.985, s2 / c); } F2 = nf; }
+    for (let i = 0; i < n; i++) { if (aba[i] || F2[i] <= 1.0005) continue; const x = A.getX(i) - F.cx, z = A.getZ(i) - hz; A.setX(i, F.cx + x * F2[i]); A.setZ(i, hz + z * F2[i]); }
+    normaisSuaves(geo); base.boneG = geo; return geo;
+  }
   function geoOculos(base) {
     const F = base.F, L = [], z = F.eyeZ + 0.011, y = F.eyeY + 0.002, ex = F.eyeX;
     const push = (g, x, yy, zz, ry) => { g.rotateY(ry || 0); g.translate(x, yy, zz); L.push(g); };
@@ -6621,7 +6698,7 @@ vec4 kBarbaZ(vec3 P, float cx, float zF, vec4 R, float E, vec3 EA, float Qz, out
     for (const o of at.accs || []) { o.parent && o.parent.remove(o); o.material.dispose(); } at.accs = [];
     const C = base.accG = base.accG || {}, poeH = (g, mat) => { const m = new THREE.Mesh(g, mat); base.headRel.decompose(m.position, m.quaternion, m.scale); m.castShadow = true; m.frustumCulled = false; at.B.Head.add(m); at.accs.push(m); };
     const corP = cor != null ? cor : 0xf4f4f4;
-    if (acc.bone) poeH(C.bone = C.bone || geoBone(base), matPano(corP));
+    if (acc.bone) { if (base.boneG) { const mb = matPano(corP); mb.side = THREE.DoubleSide; mb.roughness = 0.8; poeH(base.boneG, mb); } else poeH(C.bone = C.bone || geoBone(base), matPano(corP)); }
     else if (acc.faixa) { const pg = at.cab && base.cabelos[peca] ? base.cabelos[peca].geo : null, kk = 'faixa:' + peca; poeH(C[kk] = C[kk] || geoFaixa(base, pg), matPano(corP)); }
     if (acc.oculos) { poeH(C.ocF = C.ocF || juntaGeos(geoOculos(base)), new THREE.MeshStandardMaterial({ color: 0x161b22, roughness: 0.35, metalness: 0.3 }));
       poeH(C.ocL = C.ocL || juntaGeos(geoLentes(base)), new THREE.MeshStandardMaterial({ color: 0x0b1420, roughness: 0.08, metalness: 0.6, envMapIntensity: 1.2 })); }
@@ -6645,7 +6722,7 @@ vec4 kBarbaZ(vec3 P, float cx, float zF, vec4 R, float E, vec3 EA, float Qz, out
     ondulado: { arq: 'cab3_ondulado', aj: { larg: 1.07, prof: 1.06, sobe: 0.012, corte: 0.085, corteTras: 0.0, rasp: 2, ganho: 1.25 } },
     topete: { arq: 'cab3_topete', aj: { larg: 1.07, prof: 1.06, sobe: 0.012, corte: 0.075, corteTras: 0.05, rasp: 2, ganho: 4.4 } },
   };
-  return { prepara, cria, aplica, deLook, MORPHS, PADRAO, preparaCabelo, poeCabelo, CORTES, ESTILOS, BARBAS, PECAS_BARBA, ESTAMPAS, preparaBarba, poeBarba };
+  return { prepara, cria, aplica, deLook, MORPHS, PADRAO, preparaCabelo, poeCabelo, CORTES, ESTILOS, BARBAS, PECAS_BARBA, ESTAMPAS, preparaBarba, poeBarba, preparaBone, PECA_BONE: { arq: 'bone3' } };
 })();
 
 {
@@ -9874,6 +9951,8 @@ function naCortes(K, dir) {
   const barbas = Object.entries(NAKIT.PECAS_BARBA || {}).map(([id, c]) => pega('barba:' + c.arq, c)
     .then(g => { if (g) NAKIT.preparaBarba(K, g, id, c.aj); })
     .catch(e => console.warn('Barba ' + id + ' não carregou', e)));
+  /* v132: boné 3D (Meshy) ajustado a cada base; se falhar, fica o boné por código */
+  if (NAKIT.PECA_BONE) barbas.push(pega('bone', NAKIT.PECA_BONE).then(g => { if (g) NAKIT.preparaBone(K, g); }).catch(e => console.warn('Boné não carregou', e)));
   return Promise.all(Object.entries(NAKIT.CORTES).map(([id, c]) => pega(id, c)
     .then(g => { if (g) NAKIT.preparaCabelo(K, g, id, c.aj); })
     .catch(e => console.warn('Cabelo ' + id + ' não carregou', e))).concat(barbas));

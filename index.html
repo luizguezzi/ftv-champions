@@ -802,7 +802,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v142</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v143</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -5490,7 +5490,7 @@ const HIST = (() => {
       esc: [{ t: 'Vamos combinar sinais e conversar em todo ponto.', ef: { quim: 4, rel: { par: 2 }, flag: 'par:sinais' }, r: [['par', 'Fechado! Dupla que conversa não se perde na areia.']] },
         { t: 'Você levanta, eu finalizo.', ef: { quim: 2, conf: 1 }, r: [['par', 'Gosto de quem sabe o que quer. Bola no alto pra você.']] },
         { t: 'Cada um cuida do seu lado e pronto.', ef: { quim: -2, rel: { par: -1 }, flag: 'par:sozinho' }, r: [['par', 'Hum... beleza. A gente vê como vai.']] }] },
-    { id: 'estreia', lugar: 'arena', ev: 'viagem', se: C => C.ano === 1 && C.temp && C.temp.etapa === 0,
+    { id: 'estreia', lugar: 'hotel', ev: 'viagem', se: C => C.ano === 1 && C.temp && C.temp.etapa === 0,
       falas: [['trein', 'Chegou o dia, {eu}. {etapa}. Primeiro jogo oficial da sua vida.'], ['trein', 'Tá sentindo a perna tremer? Normal. Até os profissionais sentem.'], ['eu', '...']],
       esc: [{ t: 'Respirar fundo e jogar simples.', ef: { conf: 1 }, r: [['trein', 'Isso. Bola no meio, recepção alta, e deixa o jogo vir.']] },
         { t: 'Admitir: tô nervoso pra caramba.', ef: { rel: { trein: 2 } }, r: [['trein', 'Quem fala do medo já venceu metade dele. Tô do seu lado da quadra.']] },
@@ -5509,7 +5509,7 @@ const HIST = (() => {
       esc: [{ t: 'Muito aprendizado. Ainda tô começando.', ef: { fama: 1, rel: { imp: 1 }, flag: 'imp:humilde' }, r: [['imp', 'Humildade, gostei. O público gosta disso.']] },
         { t: 'Podem anotar meu nome: vou chegar lá em cima.', ef: { fama: 3, conf: 1, rel: { imp: 1 }, flag: 'imp:marrento' }, r: [['imp', 'Vou cobrar, hein! Manchete garantida.']] },
         { t: 'Sem entrevista hoje, desculpa.', ef: { rel: { imp: -2 }, flag: 'imp:recusou' }, r: [['imp', 'Tudo bem... fica pra próxima.']] }] },
-    { id: 'familia_1', lugar: 'casa', ev: 'etapa', se: (C, d) => C.ano === 1 && d.e >= 1,
+    { id: 'familia_1', lugar: 'restaurante', ev: 'etapa', se: (C, d) => C.ano === 1 && d.e >= 1,
       falas: [['fam', 'Alô, filho? É o pai. A rua inteira viu o resultado na internet!'], ['fam', 'Sua mãe mandou dizer pra você comer direito. E eu mandei dizer que tô orgulhoso.'], ['fam', 'Tá tudo bem aí? Tá dormindo bem?']],
       esc: [{ t: 'Tô bem, pai. Saudade de casa.', ef: { conf: 1, rel: { fam: 2 } }, r: [['fam', 'A casa tá aqui te esperando. Agora vai lá e joga solto.']] },
         { t: 'Tô cansado, pai. É mais difícil do que eu pensava.', ef: { rel: { fam: 2, trein: 1 } }, r: [['fam', 'Difícil é sinal de que vale a pena. Liga pro seu treinador, ele vai te ajudar.']] },
@@ -5531,7 +5531,7 @@ const HIST = (() => {
         { t: 'Vou pra casa ver minha família.', ef: { rel: { fam: 2 } }, r: [['fam', 'Filho! A cidade inteira quer te ver.']] }] },
     /* ---------- H3: arcos da carreira ---------- */
     /* v117 — arcos por categoria (Parte 1): Iniciante e Intermediário */
-    { id: 'ini_patrocinio', lugar: 'cidade', ev: 'temporada', se: C => C.cat === 'iniciante',
+    { id: 'ini_patrocinio', lugar: 'escritorio', ev: 'temporada', se: C => C.cat === 'iniciante',
       falas: [['trein', '{eu}, tenho novidade. O Seu Zé da loja de surf lá de {cidade} ligou.'], ['trein', 'Ele viu vocês subirem e quer estampar a marca dele na camisa. Coisa pequena, mas é o primeiro apoio.'], ['par', 'Patrocínio, {eu}! Mesmo que seja só a camiseta, já é alguma coisa!']],
       esc: [{ t: 'Aceito com orgulho. Quem apoia no começo não se esquece.', ef: { fama: 1, rel: { trein: 1 }, flag: 'ini:zé' }, r: [['trein', 'Isso. Lealdade com quem acreditou primeiro.']] },
         { t: 'Bora, mas o foco continua no treino.', ef: { conf: 1, rel: { trein: 2 } }, r: [['trein', 'Cabeça boa. Patrocínio vem e vai; o jogo fica.']] },
@@ -5567,7 +5567,7 @@ const HIST = (() => {
       esc: [{ t: 'Pressão é o preço de chegar perto do topo.', ef: { conf: 2 }, r: [['trein', 'Isso. Usa a pressão como combustível.']] },
         { t: 'Um jogo de cada vez. Sem olhar a tabela.', ef: { rel: { trein: 2 }, quim: 2 }, r: [['trein', 'Melhor conselho que eu poderia te dar. E você deu sozinho.']] },
         { t: 'Confesso: tô com medo de não dar conta.', ef: { rel: { trein: 1, par: 2 } }, r: [['par', 'A gente não precisa dar conta sozinho. Dupla serve pra isso.']] }] },
-    { id: 'qua_duvida', lugar: 'noite', ev: 'etapa', se: (C, d) => C.cat === 'qualify' && !!C.par && d.pos && d.pos >= 6,
+    { id: 'qua_duvida', lugar: 'hotel', ev: 'etapa', se: (C, d) => C.cat === 'qualify' && !!C.par && d.pos && d.pos >= 6,
       falas: [['trein', '{eu}, posso ser sincero? Tá difícil com o {par}.'], ['trein', 'Não é culpa só dele. Mas no Qualify a dupla precisa encaixar, e vocês não tão encaixando.'], ['trein', 'Você pode manter e insistir, ou procurar outro parceiro no fim da temporada. A decisão é sua.']],
       esc: [{ t: 'Vou insistir. Confio no {par}.', ef: { quim: 4, rel: { par: 2 }, flag: 'qua:fiel' }, r: [['trein', 'Lealdade. Respeito. Então vamos treinar o entrosamento dobrado.']] },
         { t: 'Vou conversar com ele antes de decidir.', ef: { rel: { par: 1, trein: 1 } }, r: [['trein', 'Conversa franca resolve mais que troca.']] },
@@ -5639,7 +5639,7 @@ const HIST = (() => {
       falas: [['par', 'Campeões do open! E ainda pagou a inscrição e sobrou.'], ['par', 'Bora gastar com o quê?']],
       esc: [{ t: 'Guardar. Tem viagem e equipe pra pagar.', ef: { rel: { trein: 1 } }, r: [['trein', 'Cabeça de atleta profissional.']] },
         { t: 'Churrasco pra galera hoje!', ef: { quim: 3, fama: 1 }, r: [['par', 'ISSO! Tô levando a caixa de som.']] }] },
-    { id: 'veterano', lugar: 'casa', ev: 'temporada', se: C => C.eu.idade >= 31,
+    { id: 'veterano', lugar: 'ct', ev: 'temporada', se: C => C.eu.idade >= 31,
       falas: [['trein', '{eu}, senta aqui. A gente precisa falar do seu corpo.'], ['trein', 'Depois dos 32 a explosão começa a cair. Não é castigo, é natureza.'], ['trein', 'O jeito de jogar tem que mudar: mais leitura, menos pulo desnecessário.']],
       esc: [{ t: 'Vou jogar com a cabeça agora.', ef: { conf: 1, rel: { trein: 1 }, flag: 'vet:cabeca' }, r: [['trein', 'Os grandes jogam assim. Veterano que lê o jogo é perigoso.']] },
         { t: 'Meu corpo ainda aguenta. Vou provar.', ef: { conf: 2 }, r: [['trein', 'Então cuida dele. Preparador físico e descanso.']] }] },
@@ -5647,7 +5647,7 @@ const HIST = (() => {
       falas: [['imp', 'Rede Praia ao vivo! Estreia de {eu} no Profissional!'], ['imp', 'Aqui estão os melhores do país. Qual a meta?']],
       esc: [{ t: 'Terminar entre os dois e ir pro Mundial.', ef: { fama: 2, conf: 1 }, r: [['imp', 'Meta ousada! O Brasil vai acompanhar.']] },
         { t: 'Me firmar na elite primeiro.', ef: { fama: 1, rel: { imp: 1 } }, r: [['imp', 'Pés no chão... ou na areia!']] }] },
-    { id: 'convite_mundial', lugar: 'casa', ev: 'fimTemporada', se: (C, d) => !!d.mundial,
+    { id: 'convite_mundial', lugar: 'escritorio', ev: 'fimTemporada', se: (C, d) => !!d.mundial,
       falas: C => [['trein', 'Chegou o convite. Circuito Mundial, {eu}.'], tem(C, 'meta:mundo') ? ['trein', 'Primeiro dia, praia vazia, você me olhou e disse: quero ser campeão do mundo. Eu ri. Não tô rindo agora.'] : ['trein', 'Eu me lembro de você no primeiro dia, dizendo o que queria do futevôlei.'], r(C, 'fam') >= 2 ? ['fam', '(mensagem) Filho, o pai já comprou a camisa do Brasil e vai junto!'] : ['fam', '(mensagem) Parabéns, filho. Vou assistir pela TV.']],
       esc: [{ t: 'Isso é por todo mundo que acreditou.', ef: { fama: 3, rel: { fam: 1, trein: 1 } }, r: [['trein', 'Vai lá e joga como no racha. Solto.']] },
         { t: 'Agora é ganhar.', ef: { conf: 2 }, r: [['trein', 'Esse é o espírito.']] }] },
@@ -5683,18 +5683,18 @@ const HIST = (() => {
       falas: [['par', '{eu}, precisamos conversar.'], ['par', 'Desde aquele dia que você me culpou, o clima não é o mesmo. Dentro da quadra eu sinto.']],
       esc: [{ t: 'Você tem razão. Me desculpa, de verdade.', ef: { quim: 6, rel: { par: 3 }, flag: 'par:paz', unflag: 'culpou_par' }, r: [['par', 'Valeu, irmão. Era só isso que eu precisava ouvir.']] },
         { t: 'Eu só falei a verdade.', ef: { quim: -4, rel: { par: -2, trein: -1 }, flag: 'par:tenso' }, r: [['par', 'Beleza. Cada um sabe o que fala.']] }] },
-    { id: 'par_amizade', lugar: 'por', ev: 'semana', se: C => !!C.par && r(C, 'par') >= 3,
+    { id: 'par_amizade', lugar: 'restaurante', ev: 'semana', se: C => !!C.par && r(C, 'par') >= 3,
       falas: [['par', 'Ô {eu}, sábado tem churrasco lá em casa. Minha família quer te conhecer.'], ['par', 'Minha mãe já perguntou se você come farofa.']],
       esc: [{ t: 'Óbvio que eu vou! Levo a sobremesa.', ef: { quim: 5, rel: { par: 1 } }, r: [['par', 'Fechou! Dupla é família.']] },
         { t: 'Vou descansar esse fim de semana.', ef: { conf: 1 }, r: [['par', 'Tranquilo, fica pra próxima.']] }] },
     { id: 'trein_confia', lugar: 'praia', ev: 'semana', se: C => r(C, 'trein') >= 4 && C.ano >= 2,
       falas: [['trein', '{eu}, vou te contar uma coisa que eu não conto pra qualquer um.'], ['trein', 'Quando a bola vem alta no fim de set, todo mundo pensa em atacar forte. O segredo é olhar o pé de apoio do adversário. Ele te diz para onde ele vai.'], ['trein', 'Usa isso na próxima etapa.']],
       esc: [{ t: 'Valeu, professor. Vou testar.', ef: { conf: 2, rel: { trein: 1 } }, r: [['trein', 'E não conta pra ninguém, hein.']] }] },
-    { id: 'trein_bronca', lugar: 'praia', ev: 'semana', se: C => r(C, 'trein') <= -1,
+    { id: 'trein_bronca', lugar: 'ct', ev: 'semana', se: C => r(C, 'trein') <= -1,
       falas: [['trein', '{eu}, vou ser direto: você tá desatento. Não me escuta, não vem no horário.'], ['trein', 'Talento sem compromisso não passa do Amador.']],
       esc: [{ t: 'Tem razão. Vou mudar.', ef: { rel: { trein: 3 }, conf: 1 }, r: [['trein', 'Quero ver na prática.']] },
         { t: 'Eu sei o que tô fazendo.', ef: { rel: { trein: -1 }, conf: -1 }, r: [['trein', '...tá bom. A areia ensina quem não escuta.']] }] },
-    { id: 'fam_visita', lugar: 'praia', ev: 'semana', se: C => r(C, 'fam') >= 3,
+    { id: 'fam_visita', lugar: 'quiosque', ev: 'semana', se: C => r(C, 'fam') >= 3,
       falas: [['fam', 'Surpresa! Peguei o ônibus de madrugada, filho. Vim te ver jogar!'], ['fam', 'Trouxe até a bandeira que eu fiz com o seu nome.']],
       esc: [{ t: 'Pai! Hoje eu jogo por você.', ef: { conf: 2, rel: { fam: 1 } }, r: [['fam', 'Joga por você. Eu só vou gritar mais alto que todo mundo.']] },
         { t: 'Que bom que você veio. Fica na primeira fileira.', ef: { conf: 1, fama: 1 }, r: [['fam', 'Já guardei lugar!']] }] },
@@ -5718,7 +5718,7 @@ const HIST = (() => {
       falas: [['imp', 'Ô {eu}, recado de uma marca de protetor solar: querem você num comercial.'], ['imp', 'Detalhe: o roteiro tem você dançando na areia de sunga.']],
       esc: [{ t: 'Aceito! Vai viralizar.', ef: { fama: 4, conf: -1, flag: 'comercial' }, r: [['par', 'Eu vou assistir mil vezes. Mil.']] },
         { t: 'Passo. Quero ser lembrado pelo jogo.', ef: { conf: 1, rel: { trein: 1 } }, r: [['trein', 'Resposta de atleta.']] }] },
-    { id: 'crise', lugar: 'noite', ev: 'semana', chave: C => 'crise:' + Math.floor(C.ano / 3), se: C => (st(C).seq || 0) <= -3,
+    { id: 'crise', lugar: 'hotel', ev: 'semana', chave: C => 'crise:' + Math.floor(C.ano / 3), se: C => (st(C).seq || 0) <= -3,
       var: [[['trein', 'Fase ruim de novo, {eu}. Já passamos por isso, lembra?'], ['trein', 'Da outra vez você saiu dela. O que funcionou daquela vez?']], [['par', 'Não tá entrando nada, {eu}... três seguidas.'], ['trein', 'Respira. Derrota em sequência é cansaço, cabeça ou detalhe. Qual é o nosso?']]],
       falas: [['trein', 'Três derrotas seguidas, {eu}.'], ['trein', 'Não vou te passar a mão na cabeça. Mas também não vou deixar você afundar.'], ['trein', 'O que você acha que tá faltando?']],
       esc: [{ t: 'Cabeça. Tô jogando com medo de errar.', ef: { conf: 2, rel: { trein: 1 } }, r: [['trein', 'Então vamos treinar o erro. Errar e seguir.']] },
@@ -5748,7 +5748,7 @@ const HIST = (() => {
           esc: [E('O segredo é o {par}. Sem ele não tem nada.', { quim: 3, fama: 1 }, [['par', 'Para, que eu fico sem graça na TV...']]), E('Treino. Muito treino, todo dia às seis.', { rel: { trein: 1 }, fama: 1 }, [['trein', 'Isso, fala pro Brasil inteiro que eu sou chato!']]), E('Dinastia? Tô só começando.', { fama: 2, conf: 1 }, [['imp', 'Anotado! Vai pra manchete, hein.']])] },
         { f: [['tor', 'ZÉ! Sou o Zeca, lembra? A gente jogava bola na rua lá em {cidade}!'], ['tor', 'Vim de ônibus só pra ver a final. Doze horas! Valeu cada minuto.']],
           esc: [E('Zeca! Fica pro churrasco da equipe hoje.', { rel: { fam: 1 }, conf: 1 }, [['tor', 'Sério?! Vou contar pra rua inteira que comi com o campeão!']]), E('Toma, fica com a minha camisa.', { fama: 1 }, [['tor', 'Vou emoldurar. Minha mãe vai achar que eu tô mentindo.']])] },
-        { f: [['emp', 'Léo Andrade, empresário. Parabéns pelo título, {eu}. Tenho três marcas querendo falar com você.'], ['emp', 'Mas aviso logo: dinheiro rápido costuma cobrar caro depois.']],
+        { f: [['emp', 'Parabéns pelo título, {eu}! Aqui é o Léo. Tenho três marcas querendo falar com você.'], ['emp', 'Mas aviso logo: dinheiro rápido costuma cobrar caro depois.']],
           esc: [E('Só marca que combina comigo. Sem pressa.', { rel: { trein: 1 }, conf: 1 }, [['emp', 'Resposta de atleta de carreira longa. Vamos com calma, então.']]), E('Pode marcar as reuniões.', { fama: 2 }, [['emp', 'Ótimo. Só não falta treino por causa de foto, combinado?']])] },
         { f: [['par', '{eu}... posso falar uma coisa sem você rir?'], ['par', 'Quando eu era moleque, sonhava com um dia assim. Hoje eu tô vivendo o sonho com você.']],
           esc: [E('Eu também, {par}. Ainda tem muito sonho pela frente.', { quim: 4, rel: { par: 2 } }, [['par', 'Então bora sonhar alto, parceiro.']]), E('Ri sim, mas de felicidade!', { quim: 2, rel: { par: 1 } }, [['par', 'Ha! Tá perdoado. Hoje tudo é perdoado.']])] },
@@ -5829,7 +5829,7 @@ const HIST = (() => {
     { id: 'cic_temporada', lugar: 'ct', ev: 'temporada', emb: true, chave: C => 'cictemp:' + C.ano, se: C => C.ano >= 2,
       var: [
         { f: [['trein', 'Temporada {ano}, {eu}. Mais uma no {cat}.'], ['trein', 'Esse ano eu quero ver uma coisa nova no teu jogo. Pode ser pequena, mas nova.']],
-          esc: [E('Vou trabalhar o pé fraco.', { conf: 1, rel: { trein: 1 } }, [['trein', 'Gostei. Ninguém espera bola do pé fraco.']]), E('Quero um shark mais rápido.', { conf: 1 }, [['trein', 'Shark rápido é shark que pega o bloqueio desmontado. Bora.']]), E('Quero ser mais líder na quadra.', { quim: 2 }, [['trein', 'Liderança se treina também. Começa falando mais com o {par}.']])] },
+          esc: [E('Vou trabalhar o pé fraco.', { conf: 1, rel: { trein: 1 } }, [['trein', 'Gostei. Ninguém espera bola do pé fraco.']]), E('Quero um ataque mais rápido.', { conf: 1 }, [['trein', 'Ataque rápido é ataque que pega o bloqueio desmontado. Bora.']]), E('Quero ser mais líder na quadra.', { quim: 2 }, [['trein', 'Liderança se treina também. Começa falando mais com o {par}.']])] },
         { f: [['fam', 'Filho, começou a temporada de novo! Já marquei no calendário da cozinha todas as etapas.'], ['fam', 'Esse ano eu vou te ver ao vivo pelo menos uma vez. Prometo.']],
           esc: [E('Vou guardar o melhor lugar pra você, pai.', { rel: { fam: 2 }, conf: 1 }, [['fam', 'Bem na frente. Quero ver o suor.']]), E('Não precisa gastar com viagem, pai.', { rel: { fam: 1 } }, [['fam', 'Já guardei o dinheiro. Agora é tarde, filho!']])] },
         { f: [['par', 'Bora, {eu}! Ano novo, areia nova. Fiz uma lista de metas pra gente.'], ['par', 'Item um: parar de discutir quem pega a bola do meio.']],
@@ -5886,7 +5886,7 @@ const HIST = (() => {
       ] },
     { id: 'cic_semana', lugar: 'praia', ev: 'semana', emb: true, chave: C => 'cicsem:' + C.ano + ':' + (C.temp ? C.temp.etapa : 0), se: C => (C.ano >= 2 || (C.temp && C.temp.etapa >= 3)) && vez(C, 'w' + C.ano + (C.temp ? C.temp.etapa : 0), 60),
       var: [
-        { f: [['didi', '{eu}, sabe aquele moleque que vende picolé aqui na areia? Ele treina teu shark escondido.'], ['didi', 'Cai de cara na areia toda vez. Mas levanta rindo.']],
+        { f: [['didi', '{eu}, sabe aquele moleque que vende picolé aqui na areia? Ele treina as tuas jogadas escondido.'], ['didi', 'Cai de cara na areia toda vez. Mas levanta rindo.']],
           esc: [E('Chama ele pro treino de amanhã.', { fama: 1, rel: { fam: 1 } }, [['didi', 'Vai ser o dia mais feliz da vida dele!']]), E('Fala pra ele dobrar o joelho antes do salto.', { conf: 1 }, [['didi', 'Vou passar o recado. Com sotaque de treinador!']])] },
         { f: [['tor', 'Ô {eu}, o fã-clube quer saber: qual teu prato preferido?'], ['tor', 'É pra uma enquete. Tá empatado entre feijoada e açaí.']],
           esc: [E('Feijoada, claro!', { fama: 1 }, [['tor', 'Feijoada venceu! Vou avisar o grupo.']]), E('Açaí com granola, sem dúvida.', { fama: 1 }, [['tor', 'Açaí ganhou! O povo da feijoada tá revoltado.']]), E('Lasanha da minha mãe.', { rel: { fam: 2 } }, [['tor', 'Ninguém votou nessa, mas agora todo mundo quer provar!']])] },
@@ -5918,10 +5918,10 @@ const HIST = (() => {
           esc: [E('Manda a redação pra mim, quero ler!', { fama: 1, conf: 1 }, [['tor', 'Mando hoje! Ela vai ficar doida quando souber.']]), E('Herói é quem acorda cedo pra trabalhar. Mas fico feliz.', { rel: { fam: 1 } }, [['tor', 'Vou contar isso pra ela. Ela vai amar ainda mais.']])] },
         { f: [['fisio', '{eu}, sabe aquele exercício de equilíbrio na prancha?'], ['fisio', 'O {par} fez e caiu na piscina. De roupa. Na frente de todo mundo.']],
           esc: [E('Tem vídeo? Por favor, diz que tem vídeo.', { quim: 1 }, [['fisio', 'Tem. Mas eu não te mandei, combinado?']]), E('Coitado... vou ligar pra ele.', { quim: 2, rel: { par: 1 } }, [['fisio', 'Liga, que ele tá morrendo de vergonha.']])] },
-        { f: [['didi', '{eu}, um gringo passou aqui no quiosque perguntando por você.'], ['didi', 'Disse que viu teu shark na internet lá na Europa. Eu falei que você é cliente da casa.']],
+        { f: [['didi', '{eu}, um gringo passou aqui no quiosque perguntando por você.'], ['didi', 'Disse que viu um jogo teu na internet lá na Europa. Eu falei que você é cliente da casa.']],
           esc: [E('Da Europa? Que doideira!', { fama: 2 }, [['didi', 'Ele tirou foto com o teu coco preferido. Vai viralizar lá.']]), E('Fala que eu dou autógrafo amanhã.', { fama: 1 }, [['didi', 'Ele vai voltar com a família inteira, já te aviso.']])] },
         { f: [['trein', '{eu}, me diz uma coisa sem pensar: qual o ponto que você mais lembra da carreira?'], ['trein', 'Pergunto porque é ali que tá o teu jeito de jogar.']],
-          esc: [E('Um ponto de defesa impossível.', { conf: 1 }, [['trein', 'Então você é defensor de coração. Vamos usar isso.']]), E('Um shark no ponto final.', { conf: 1 }, [['trein', 'Atleta de decisão. Vamos treinar o final de set.']]), E('Um ponto que perdi.', { rel: { trein: 2 } }, [['trein', 'Esse é o mais sincero de todos. E o que mais ensina.']])] },
+          esc: [E('Um ponto de defesa impossível.', { conf: 1 }, [['trein', 'Então você é defensor de coração. Vamos usar isso.']]), E('Um ataque decisivo no ponto final.', { conf: 1 }, [['trein', 'Atleta de decisão. Vamos treinar o final de set.']]), E('Um ponto que perdi.', { rel: { trein: 2 } }, [['trein', 'Esse é o mais sincero de todos. E o que mais ensina.']])] },
         { f: [['riv', '{eu}, minha dupla se machucou. Vou ficar duas etapas fora.'], ['riv', 'Não tô pedindo pena. Só não quero que digam que você ganhou porque eu não tava.']],
           esc: [E('Melhoras pro teu parceiro. Volta logo.', { rel: { riv: 2 }, flag: 'riv:respeito' }, [['riv', '...valeu. Vou voltar mais forte.']]), E('Então volta logo, que sem você é fácil.', { conf: 1, flag: 'riv:provoca' }, [['riv', 'Ha! Me aguarde.']])] },
         { f: [['emp', '{eu}, recebi um convite pra um evento à noite. Festa de patrocinador.'], ['emp', 'É na véspera da etapa. Eu acho que não, mas a decisão é sua.']],
@@ -5978,7 +5978,10 @@ const HIST = (() => {
     const X = ctx(C, f.d), quem = q => quemDe(C, q);
     const vo = variante(s, f), base = vo ? vo.f : (f.v && s.var && s.var[f.v - 1] ? s.var[f.v - 1] : s.falas), escs = (vo && vo.esc) || s.esc;
     const fl = (typeof base === 'function' ? base(C, f.d) : base).map(([q, t]) => ({ q, ...quem(q), txt: sub(t, X) }));
-    return { id: s.id, lugar: s.lugar || 'praia', falas: fl, esc: escs.map((e, i) => ({ i, t: sub(e.t, X), r: (e.r || []).map(([q, t]) => ({ q, ...quem(q), txt: sub(t, X) })), ef: e.ef })) };
+    /* v143: nos bancos de conversa (cic_*), o cenário acompanha quem fala primeiro (Seu Didi no quiosque, empresário no escritório...) */
+    const q0 = fl[0] && fl[0].q, LQ = { didi: 'quiosque', tor: 'quiosque', emp: 'escritorio', fisio: 'consultorio', imp: 'zona', fam: 'restaurante', bira: 'hotel' };
+    const lugar = (vo && vo.lugar) || (s.var && s.id.startsWith('cic_') && LQ[q0]) || s.lugar || 'praia';
+    return { id: s.id, lugar, falas: fl, esc: escs.map((e, i) => ({ i, t: sub(e.t, X), r: (e.r || []).map(([q, t]) => ({ q, ...quem(q), txt: sub(t, X) })), ef: e.ef })) };
   }
   function quemDe(C, q) {
     if (PERS[q]) return { nome: PERS[q].n, papel: PERS[q].papel };
@@ -14080,7 +14083,7 @@ function renderCircSetup(B, T) { // nova temporada: categoria livre, sua dupla a
   circCatSel = circCatSel || (T && T.cat) || opts.cat;
   const a = S.athById(PROFILE.sel.me), b = S.athById(PROFILE.sel.par), u1 = portrait(a.id, true, null, 'bolaD'), u2 = portrait(b.id, true);
   B.innerHTML = `<div class="cSetup">${prev}<h3 style="margin:4px 0 6px;font:800 22px 'Barlow Condensed',sans-serif">Nova temporada</h3>
-    <p class="cNote" style="margin:0 0 8px">${CIRC.NOME}: 6 etapas pelas praias, mata-mata de 8 duplas, ranking da temporada e Grande Final em dobro. Escolha a categoria:</p>
+    <p class="cNote" style="margin:0 0 8px">${CIRC.NOME}: 6 etapas sorteadas pelo Brasil (praias, clubes, ginásios e arenas), mata-mata de 8 duplas, ranking da temporada e Grande Final em dobro. Escolha a categoria:</p>
     <div class="cats" id="circCats">${S.CATEGORIES.map((c, i) => `<button class="cat ${c.id === circCatSel ? 'on' : ''}" data-id="${c.id}" style="--c:${c.cor}"><span class="emb">${i + 1}</span><b>${esc(c.nome)}</b></button>`).join('')}</div>
     <div class="cDupla">${u1 && u2 ? `<img src="${u1}" alt=""><img src="${u2}" alt="">` : ''}<span><b>Sua dupla: ${esc(a.nome)} & ${esc(b.nome)}</b><br><small>fica a mesma a temporada inteira · para trocar, escolha na tela Partida ou no Elenco antes de começar</small></span></div>
     ${circPremiosHtml(circCatSel)}<button class="go cPlay" id="circStart">Começar a temporada</button>${circTrofHtml()}</div>`;
@@ -14876,16 +14879,40 @@ const CN_LUZ = { // exposição, luz principal (cor, força), céu/chão (cor, f
   noite: { exp: 0.82, key: [0xa8bcff, 0.85], hemi: [0x5a6f9a, 0x3a3020, 0.55], rimW: 0.9, rimC: 0.7 },
   dentro: { exp: 1.05, key: [0xfff0d8, 1.25], hemi: [0xfff4e6, 0xb89a7a, 0.9], rimW: 0.55, rimC: 0.4 },
 };
-const CN_LUGAR_LUZ = { aeroporto: 'dentro', coletiva: 'dentro', ct: 'dentro', vestiario: 'dentro', praia: 'dia', arena: 'dia', zona: 'dentro', casa: 'dentro', consultorio: 'dentro', noite: 'noite', cidade: 'noite', por: 'por' };
+const CN_LUGAR_LUZ = { quiosque: 'dia', hotel: 'dentro', escritorio: 'dentro', restaurante: 'dentro', aeroporto: 'dentro', coletiva: 'dentro', ct: 'dentro', vestiario: 'dentro', praia: 'dia', arena: 'dia', zona: 'dentro', casa: 'dentro', consultorio: 'dentro', noite: 'noite', cidade: 'noite', por: 'por' };
 function cnFundo(lugar) {
   const pal = (x, y, s = 1, f = 1, c1 = '#2f8f4a', c2 = '#5cc06a', tr = '#8a6438') => `<g transform="translate(${x} ${y}) scale(${f * s} ${s})"><path d="M0 0 C5 -40 12 -90 2 -140" stroke="${tr}" stroke-width="12" fill="none" stroke-linecap="round"/>${[[-80, 20], [-62, -28], [-18, -56], [34, -52], [74, -16], [80, 26]].map(([dx, dy]) => `<path d="M2 -140 Q${dx * 0.5} ${-156 + dy * 0.3} ${dx} ${-140 + dy}" stroke="${c1}" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M2 -140 Q${dx * 0.5} ${-156 + dy * 0.3} ${dx} ${-140 + dy}" stroke="${c2}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`).join('')}</g>`;
   const nuv = (x, y, s, o = 0.9) => `<g fill="#fff" opacity="${o}"><ellipse cx="${x}" cy="${y}" rx="${46 * s}" ry="${14 * s}"/><ellipse cx="${x - 20 * s}" cy="${y - 9 * s}" rx="${22 * s}" ry="${15 * s}"/><ellipse cx="${x + 16 * s}" cy="${y - 12 * s}" rx="${25 * s}" ry="${18 * s}"/></g>`;
-  const mar = (a, b, brilho) => `<rect y="215" width="1000" height="45" fill="url(#cfMar)"/><defs><linearGradient id="cfMar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>${brilho}`;
-  const areia = (a, b) => `<defs><linearGradient id="cfAr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><path d="M0 258 Q250 250 500 258 T1000 256 V500 H0Z" fill="url(#cfAr)"/>`;
-  const ceu = (a, b) => `<defs><linearGradient id="cfCeu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="1000" height="260" fill="url(#cfCeu)"/>`;
+  const mar = (a, b, brilho) => `<path d="M-10 216 C60 170 120 150 170 158 C210 120 250 112 290 150 C330 176 380 186 420 216Z" fill="#3f6b5a" opacity=".55"/><path d="M640 216 C690 160 760 120 820 132 C850 96 900 92 930 140 C960 170 990 190 1010 216Z" fill="#3a6152" opacity=".6"/><path d="M800 140 C830 118 860 112 880 128" stroke="#9aa8a0" stroke-width="10" opacity=".35" fill="none"/><rect y="215" width="1000" height="45" fill="url(#cfMar)"/><path d="M0 224 Q125 220 250 224 T500 224 T750 224 T1000 224 M0 236 Q125 231 250 236 T500 236 T750 236 T1000 236" stroke="#fff" stroke-width="1.4" opacity=".28" fill="none"/><defs><linearGradient id="cfMar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>${brilho}`;
+  const areia = (a, b) => `<defs><linearGradient id="cfAr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><path d="M0 258 Q250 250 500 258 T1000 256 V500 H0Z" fill="url(#cfAr)"/><path d="M0 258 Q250 250 500 258 T1000 256 V268 Q500 272 0 270Z" fill="#7a5a2e" opacity=".12"/>${Array.from({ length: 70 }, (_, i) => `<ellipse cx="${(i * 137) % 1000}" cy="${290 + (i * 59) % 200}" rx="${10 + (i % 5) * 6}" ry="2" fill="#8a6a3a" opacity=".08"/>`).join('')}`;
+  const ceu = (a, b) => `<defs><linearGradient id="cfCeu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="1000" height="260" fill="url(#cfCeu)"/><defs><linearGradient id="cfHz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".35"/></linearGradient></defs><rect y="150" width="1000" height="70" fill="url(#cfHz)"/>`;
   const tendas = c => [120, 300, 760].map((x, i) => `<path d="M${x} 250 l40 -34 l40 34Z" fill="${['#ffd23f', '#e0562a', '#2c7be8'][i]}" opacity="${c}"/><rect x="${x + 4}" y="248" width="72" height="6" fill="#fff" opacity="${c * 0.8}"/>`).join('');
   let g = '';
-  if (lugar === 'noite') g = ceu('#0b1530', '#27406e') + Array.from({ length: 40 }, (_, i) => `<circle cx="${(i * 97) % 1000}" cy="${(i * 53) % 190}" r="${i % 3 ? 1.2 : 2}" fill="#fff" opacity="${0.4 + (i % 5) * 0.12}"/>`).join('') + '<circle cx="780" cy="70" r="26" fill="#f4f1dc"/><circle cx="770" cy="64" r="26" fill="#0b1530" opacity=".15"/>'
+  const img = (n, x, y, w, h) => `<image href="meshy/cena_${n}.webp" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMax meet"/>`;
+  const parede = (c1, c2) => `<defs><linearGradient id="cfPar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="1000" height="500" fill="url(#cfPar)"/>`;
+  const piso = (c1, c2, y = 300) => `<defs><linearGradient id="cfPiso" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect y="${y}" width="1000" height="${500 - y}" fill="url(#cfPiso)"/><rect y="${y}" width="1000" height="6" fill="#000" opacity=".12"/>`;
+  if (lugar === 'quiosque') g = ceu('#4aa8e6', '#d2eefc') + '<circle cx="140" cy="64" r="30" fill="#fff3b0"/><circle cx="140" cy="64" r="58" fill="#ffe066" opacity=".3"/>' + nuv(420, 58, 0.9) + nuv(760, 80, 0.7)
+    + mar('#1e8fc7', '#46c3d9', '') + areia('#f2dcaa', '#dcbd84') + pal(60, 330, 1.05) + pal(960, 345, 0.95, -1) + img('quiosque', 560, 90, 420, 250)
+    + Array.from({ length: 14 }, (_, i) => `<circle cx="${40 + i * 36}" cy="${96 + Math.sin(i / 2) * 10}" r="4" fill="#ffd98a"/>`).join('') + '<path d="M40 96 Q270 120 520 96" stroke="#5a4630" stroke-width="1.5" fill="none" opacity=".6"/>'
+    + '<rect x="70" y="300" width="90" height="10" rx="3" fill="#7a5530"/><rect x="108" y="310" width="12" height="40" fill="#6a4628"/><circle cx="96" cy="292" r="9" fill="#5aa83a"/><circle cx="130" cy="290" r="9" fill="#5aa83a"/>';
+  else if (lugar === 'hotel') g = parede('#e9dcc8', '#d8c6ab') + '<rect x="590" y="60" width="330" height="200" rx="6" fill="#16264a"/><rect x="590" y="60" width="330" height="200" rx="6" fill="none" stroke="#f4efe6" stroke-width="10"/>'
+    + '<path d="M600 230 C650 190 700 186 740 205 C790 170 850 168 910 210 V250 H600Z" fill="#0f1b33"/>' + Array.from({ length: 18 }, (_, i) => `<rect x="${605 + (i * 53) % 300}" y="${150 + (i * 31) % 70}" width="5" height="7" fill="#ffd98a" opacity=".85"/>`).join('')
+    + '<rect x="600" y="238" width="310" height="12" fill="#2a4d7a" opacity=".7"/><path d="M570 50 Q600 160 575 270 L560 270 L560 50Z" fill="#b8863f"/><path d="M940 50 Q910 160 935 270 L950 270 L950 50Z" fill="#b8863f"/>'
+    + piso('#a57a52', '#7d5a3c') + '<rect x="40" y="250" width="420" height="80" rx="10" fill="#f6f2ea"/><rect x="40" y="230" width="420" height="30" rx="10" fill="#e8e0d2"/><rect x="60" y="236" width="110" height="34" rx="12" fill="#fff"/><rect x="190" y="236" width="110" height="34" rx="12" fill="#fff"/><rect x="40" y="290" width="420" height="40" fill="#2f6fa8"/>'
+    + '<rect x="480" y="262" width="70" height="60" fill="#8a5a36"/><rect x="507" y="210" width="6" height="52" fill="#555"/><path d="M490 212 h40 l-8 -28 h-24Z" fill="#f4e2b8"/><circle cx="510" cy="198" r="40" fill="#ffd98a" opacity=".2"/>'
+    + '<rect x="380" y="120" width="120" height="80" fill="#fff" stroke="#c9a66b" stroke-width="6"/><path d="M390 185 l30 -30 l25 20 l20 -15 l25 25Z" fill="#46a3c9"/>';
+  else if (lugar === 'escritorio') g = parede('#eef1f4', '#d7dde3') + '<rect x="60" y="50" width="480" height="230" fill="#9fd3f2"/>'
+    + [[70, 120, 50], [130, 80, 40], [180, 140, 60], [250, 70, 45], [305, 110, 55], [370, 60, 50], [430, 130, 45], [485, 95, 50]].map(([x, y, w]) => `<rect x="${x}" y="${y}" width="${w}" height="${280 - y}" fill="#5c7a96" opacity=".85"/>` + Array.from({ length: 6 }, (_, k) => `<rect x="${x + 8}" y="${y + 12 + k * 22}" width="${w - 16}" height="6" fill="#cfe6f5" opacity=".6"/>`).join('')).join('')
+    + '<rect x="60" y="50" width="480" height="230" fill="none" stroke="#2b2f36" stroke-width="10"/><rect x="296" y="50" width="8" height="230" fill="#2b2f36"/>'
+    + '<rect x="600" y="70" width="320" height="12" fill="#6b4a30"/><rect x="600" y="160" width="320" height="12" fill="#6b4a30"/><path d="M640 70 v-30 h24 v30 M700 70 l8 -38 l8 38 M760 70 v-24 h40 v24 M640 160 v-34 h18 v34 M690 160 v-26 h60 v26 M830 160 l10 -40 l10 40" fill="#d4af37" stroke="#b08a20"/>'
+    + '<rect x="840" y="34" width="60" height="36" fill="#fff" stroke="#2b2f36" stroke-width="3"/><text x="870" y="58" font-size="12" text-anchor="middle" fill="#0d3a6e" font-weight="700">FTV</text>'
+    + piso('#8d97a3', '#6a737e') + img('escritorio', 600, 170, 330, 220) + '<rect x="40" y="250" width="34" height="60" fill="#3d6b3a" rx="16"/><rect x="44" y="300" width="26" height="30" fill="#8a5a36"/>';
+  else if (lugar === 'restaurante') g = ceu('#2b2f6b', '#f08a5d') + '<circle cx="770" cy="215" r="44" fill="#ffd27a" opacity=".9"/>' + mar('#3a4f8a', '#e08b62', '') 
+    + '<rect y="250" width="1000" height="250" fill="#6b4630"/>' + Array.from({ length: 10 }, (_, i) => `<rect x="${i * 100}" y="250" width="98" height="250" fill="#7a5238" opacity="${i % 2 ? 0.6 : 0.3}"/>`).join('')
+    + '<rect y="200" width="1000" height="8" fill="#3b2a1e"/>' + Array.from({ length: 21 }, (_, i) => `<rect x="${i * 50}" y="200" width="6" height="58" fill="#3b2a1e"/>`).join('') + '<rect y="250" width="1000" height="8" fill="#3b2a1e"/>'
+    + '<path d="M0 40 Q250 80 500 40 T1000 40" stroke="#3b2a1e" stroke-width="1.5" fill="none"/>' + Array.from({ length: 20 }, (_, i) => `<circle cx="${25 + i * 50}" cy="${40 + Math.sin((i / 20) * Math.PI * 4) * 18 + 8}" r="5" fill="#ffd98a"/><circle cx="${25 + i * 50}" cy="${40 + Math.sin((i / 20) * Math.PI * 4) * 18 + 8}" r="16" fill="#ffd98a" opacity=".18"/>`).join('')
+    + img('restaurante', 30, 230, 300, 190) + img('restaurante', 700, 250, 280, 170) + '<rect y="0" width="1000" height="500" fill="#ff9a4a" opacity=".06"/>';
+  else if (lugar === 'noite') g = ceu('#0b1530', '#27406e') + Array.from({ length: 40 }, (_, i) => `<circle cx="${(i * 97) % 1000}" cy="${(i * 53) % 190}" r="${i % 3 ? 1.2 : 2}" fill="#fff" opacity="${0.4 + (i % 5) * 0.12}"/>`).join('') + '<circle cx="780" cy="70" r="26" fill="#f4f1dc"/><circle cx="770" cy="64" r="26" fill="#0b1530" opacity=".15"/>'
     + mar('#0d2446', '#173a63', '<path d="M760 222 h40 M770 232 h22 M752 242 h52" stroke="#f4f1dc" stroke-width="3" opacity=".55"/>') + areia('#6d6450', '#4a4235') + Array.from({ length: 16 }, (_, i) => `<circle cx="${40 + i * 62}" cy="${150 + 18 * Math.sin(i * 0.9)}" r="4" fill="#ffd98a"/>`).join('') + '<path d="M0 140 Q500 190 1000 140" stroke="#33302a" stroke-width="1.5" fill="none"/>' + pal(70, 330, 1.1, 1, '#1f3b2a', '#2f5a3e', '#3a2c1c') + pal(940, 340, 1, -1, '#1f3b2a', '#2f5a3e', '#3a2c1c');
   else if (lugar === 'por') g = ceu('#5b4b8a', '#ffb070') + '<circle cx="500" cy="212" r="60" fill="#ffd27a" opacity=".95"/><circle cx="500" cy="212" r="95" fill="#ffd27a" opacity=".25"/>' + nuv(220, 90, 1.2, 0.5) + nuv(780, 70, 1, 0.45)
     + mar('#6a4f8f', '#d9826a', '<path d="M460 224 h80 M475 236 h50 M450 248 h100" stroke="#ffe2a8" stroke-width="4" opacity=".7"/>') + areia('#e8b98a', '#c9946a') + pal(90, 340, 1.15, 1, '#3a4a2a', '#5a6e3a', '#5a3c22') + pal(910, 350, 1.05, -1, '#3a4a2a', '#5a6e3a', '#5a3c22');
@@ -14903,7 +14930,8 @@ function cnFundo(lugar) {
   else if (lugar === 'cidade') g = ceu('#0e1a33', '#2c3e66') + [[0, 120, 90], [100, 70, 110], [220, 140, 80], [310, 90, 120], [440, 60, 100], [550, 130, 90], [650, 80, 130], [790, 110, 90], [880, 70, 120]].map(([x, y, w]) => `<rect x="${x}" y="${y}" width="${w}" height="${260 - y}" fill="#1b2744"/>` + Array.from({ length: Math.floor((260 - y) / 26) * Math.floor(w / 24) }, (_, i) => { const c = i % Math.floor(w / 24), r2 = Math.floor(i / Math.floor(w / 24)); return (i * 7 + x) % 3 ? `<rect x="${x + 8 + c * 24}" y="${y + 10 + r2 * 26}" width="10" height="12" fill="#ffd98a" opacity=".85"/>` : ''; }).join('')).join('')
     + '<rect y="258" width="1000" height="242" fill="#e8e3d8"/>' + Array.from({ length: 12 }, (_, i) => `<path d="M0 ${280 + i * 20} Q62 ${268 + i * 20} 125 ${280 + i * 20} T250 ${280 + i * 20} T375 ${280 + i * 20} T500 ${280 + i * 20} T625 ${280 + i * 20} T750 ${280 + i * 20} T875 ${280 + i * 20} T1000 ${280 + i * 20}" stroke="#2a2a2a" stroke-width="7" fill="none" opacity=".85"/>`).join('') + [120, 880].map(x => `<rect x="${x}" y="120" width="6" height="140" fill="#3a3f46"/><circle cx="${x + 3}" cy="118" r="12" fill="#ffd98a"/><circle cx="${x + 3}" cy="118" r="34" fill="#ffd98a" opacity=".18"/>`).join('');
   else g = ceu('#5fb6ea', '#cfeefc') + '<circle cx="860" cy="70" r="32" fill="#fff3b0"/><circle cx="860" cy="70" r="60" fill="#ffe066" opacity=".3"/>' + nuv(180, 70, 1.1) + nuv(560, 46, 0.8) + tendas(0.9) + mar('#1e8fc7', '#46c3d9', '<path d="M60 226 h40 M220 238 h60 M520 228 h30 M700 240 h50 M880 230 h40" stroke="#fff" stroke-width="3" opacity=".5"/>') + areia('#f5e2b0', '#e2c486') + pal(70, 340, 1.1) + pal(950, 350, 1, -1);
-  return `<svg class="cnFundo" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${g}</svg>`;
+  const acab = '<defs><radialGradient id="cfVin" cx=".5" cy=".45" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></radialGradient><linearGradient id="cfLuz" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6e0" stop-opacity=".14"/><stop offset=".6" stop-color="#fff6e0" stop-opacity="0"/></linearGradient></defs><rect width="1000" height="500" fill="url(#cfLuz)"/><rect width="1000" height="500" fill="url(#cfVin)"/>'; /* v143: luz suave e vinheta em todos os cenários */
+  return `<svg class="cnFundo" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${g}${acab}</svg>`;
 }
 function cnBlob() { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 30); g.addColorStop(0, 'rgba(0,0,0,.42)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); }
 function cnModelo(A) {

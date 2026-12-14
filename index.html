@@ -802,7 +802,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v133</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v134</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -6981,14 +6981,14 @@ const SAND_PBR = (() => {
   for (let i = 0; i < 68; i++) {
     const fx = er() * N, fy = er() * N, ang = er() * TAU, sgn = i % 2 ? 1 : -1;
     const sc = 0.88 + er() * 0.36, ca = Math.cos(ang), sa = Math.sin(ang);
-    const depth = -(0.64 + er() * 0.44);
-    stampBlob(fx - ca * 7.5 * sc, fy - sa * 7.5 * sc, 5.4 * sc, 4.5 * sc, ang, depth * 0.94, -depth * 0.32);
+    const depth = -(0.64 + er() * 0.44) * (i % 3 ? 0.45 : 0.8); /* A1: pegadas mais suaves (mesma sequência de sorteios: não muda o resto do cenário) */
+    stampBlob(fx - ca * 7.5 * sc, fy - sa * 7.5 * sc, 5.4 * sc, 4.5 * sc, ang, depth * 0.94, -depth * 0.14);
     stampBlob(fx - ca * 0.5 * sc + sa * sgn * 1.1 * sc, fy - sa * 0.5 * sc - ca * sgn * 1.1 * sc, 4.3 * sc, 3.4 * sc, ang, depth * 0.56, 0);
-    stampBlob(fx + ca * 6.8 * sc, fy + sa * 6.8 * sc, 6.0 * sc, 5.2 * sc, ang, depth * 1.05, -depth * 0.42);
+    stampBlob(fx + ca * 6.8 * sc, fy + sa * 6.8 * sc, 6.0 * sc, 5.2 * sc, ang, depth * 1.05, -depth * 0.18);
     for (let t = 0; t < 4; t++) {
       const tx = 12.2 * sc - t * 0.7 * sc, ty = sgn * (-3.1 + t * 2.15) * sc;
       const tr = (t === 0 ? 2.15 : 1.6 - t * 0.14) * sc;
-      stampBlob(fx + ca * tx - sa * ty, fy + sa * tx + ca * ty, tr * 1.15, tr, ang, depth * 0.62, -depth * 0.16);
+      stampBlob(fx + ca * tx - sa * ty, fy + sa * tx + ca * ty, tr * 1.15, tr, ang, depth * 0.2, 0); /* dedos: marca leve, sem anel */
     }
   }
   // 75 irregularidades orgânicas maiores (arranques, escorregões de mergulho, buracos suaves e montinhos fofos com bordas iluminadas)
@@ -7012,7 +7012,7 @@ const SAND_PBR = (() => {
     nrm[idx * 3 + 2] = Math.max(0, Math.min(255, Math.round((nz * 0.5 + 0.5) * 255)));
     const grain = (er() - 0.5) * 20;
     const spark = er() > 0.982 ? 28 : 0; // micro-cristal de quartzo
-    const sh = h * 26;
+    const sh = h * 15; /* A1: pegadas/marolas menos marcadas na cor (o relevo fica por conta do normal map) */
     D[idx * 4] = Math.max(0, Math.min(255, Math.round(234 + sh + grain + spark)));
     D[idx * 4 + 1] = Math.max(0, Math.min(255, Math.round(209 + sh * 0.91 + grain * 0.9 + spark)));
     D[idx * 4 + 2] = Math.max(0, Math.min(255, Math.round(166 + sh * 0.74 + grain * 0.8 + spark * 0.9)));
@@ -7034,14 +7034,42 @@ const vnoise = (x, z) => {
     + Math.sin(x * 0.27 + z * 0.22 + 2.1) * 0.42 + Math.cos(x * 0.55 - z * 0.48 + 0.7) * 0.24;
   return s1 / 2.4;
 };
+/* A1 (ambientes) — areia nova, igual no PC e no celular:
+   · tom dourado (antes estourava em quase branco) e ajuste por horário (uSandK; à noite só a quadra fica iluminada pelos refletores);
+   · textura sem repetição: 2 amostras (escala e rotação diferentes) misturadas por ruído no mundo — some o "carimbo" das pegadas;
+   · grão fino de perto (some com a distância, sem cintilar);
+   · areia molhada e escura na beira do mar; areia batida (mais escura e lisa) na quadra; fofa e clara fora dela. */
+const SANDU = { uSandK: { value: new THREE.Vector3(0.82, 0.74, 0.6) }, uSandN: { value: 0 } };
+const SAND_GLSL_PRE = `uniform vec3 uSandK; uniform float uSandN;
+float sH1(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float sVn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(sH1(i), sH1(i+vec2(1,0)), f.x), mix(sH1(i+vec2(0,1)), sH1(i+vec2(1,1)), f.x), f.y); }
+`;
+const SAND_MAP_GLSL = `#ifdef USE_MAP
+  { vec2 uB = mat2(0.81, -0.59, 0.59, 0.81) * vUv * 0.63 + vec2(0.37, 0.11);
+    float wB = smoothstep(0.32, 0.68, sVn(vSandW.xz * 0.11) * 0.7 + sVn(vSandW.xz * 0.37) * 0.3);
+    vec4 tA = mapTexelToLinear(texture2D(map, vUv)), tB = mapTexelToLinear(texture2D(map, uB));
+    diffuseColor *= mix(tA, tB, wB); }
+#endif`;
+const SAND_COR_GLSL = `
+    { float dCam = length(vSandW - cameraPosition);
+      float gr = (sH1(floor(vSandW.xz * 90.)) - 0.5) * (1. - smoothstep(3., 12., dCam));
+      float mac = sVn(vSandW.xz * 0.045) * 0.6 + sVn(vSandW.xz * 0.19) * 0.4;
+      float quad = smoothstep(9.6, 8.4, abs(vSandW.x)) * smoothstep(5.6, 4.4, abs(vSandW.z));
+      float molh = smoothstep(-31.5, -34.8, vSandW.z);
+      vec3 k = uSandK * (0.9 + mac * 0.2 + gr * 0.12);
+      k *= mix(vec3(1.0), vec3(0.93, 0.92, 0.9), quad);
+      k *= mix(vec3(1.0), vec3(0.58, 0.55, 0.52), molh);
+      float luz = mix(1.0, mix(0.42, 1.0, exp(-dot(vSandW.xz * vec2(0.075, 0.12), vSandW.xz * vec2(0.075, 0.12)))), uSandN);
+      diffuseColor.rgb *= k * luz; }`;
 const sandMat = new THREE.MeshStandardMaterial({
-  map: SAND_PBR.map, normalMap: SAND_PBR.normalMap, normalScale: new THREE.Vector2(2.35, 2.35),
+  map: SAND_PBR.map, normalMap: SAND_PBR.normalMap, normalScale: new THREE.Vector2(1.7, 1.7),
   roughnessMap: SAND_PBR.roughnessMap, roughness: 0.94, metalness: 0.0, vertexColors: true, envMapIntensity: 0.52,
 });
 // variação macro e micro em espaço do mundo para quebrar repetição e destacar bolsões fofos/pisoteados e irregularidades reais na quadra
 sandMat.onBeforeCompile = sh => {
+  Object.assign(sh.uniforms, SANDU);
   sh.vertexShader = 'varying vec3 vSandW;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n vSandW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-  sh.fragmentShader = 'varying vec3 vSandW;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+  sh.fragmentShader = 'varying vec3 vSandW;\n' + SAND_GLSL_PRE + sh.fragmentShader.replace('#include <map_fragment>', SAND_MAP_GLSL).replace('#include <color_fragment>', `#include <color_fragment>` + SAND_COR_GLSL + `
     float sMacro = sin(vSandW.x * 0.38 + sin(vSandW.z * 0.26) * 1.4) * 0.5 + cos(vSandW.x * 0.72 - vSandW.z * 0.64) * 0.5;
     float sPatch = sin(vSandW.x * 1.55 + vSandW.z * 1.25) * cos(vSandW.x * 1.05 - vSandW.z * 1.85);
     float sChurn = sin(vSandW.x * 3.1 - vSandW.z * 2.7 + sin(vSandW.x * 1.4) * 1.6) * cos(vSandW.x * 2.3 + vSandW.z * 3.4);
@@ -7049,8 +7077,9 @@ sandMat.onBeforeCompile = sh => {
     float netWear = exp(-pow(vSandW.x * 0.52, 2.0)) * smoothstep(4.6, 2.6, abs(vSandW.z));
     float baseWear = exp(-pow((abs(vSandW.x) - 7.5) * 0.80, 2.0)) * smoothstep(4.6, 2.6, abs(vSandW.z));
     float tint = 1.0 + sMacro * 0.058 + sPatch * (0.044 + inCourt * 0.036) + sChurn * (0.022 + inCourt * 0.024) - (netWear * 0.052 + baseWear * 0.036);
-    diffuseColor.rgb *= vec3(tint, tint * (1.0 - netWear * 0.015), tint * (1.0 - netWear * 0.028));`);
+    diffuseColor.rgb *= vec3(tint, tint * (1.0 - netWear * 0.015), tint * (1.0 - netWear * 0.028));`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor *= mix(1.0, 0.55, smoothstep(-31.5, -34.8, vSandW.z));');
 };
+sandMat.customProgramCacheKey = () => 'sandPC_a1';
 const sand = (() => {
   // malha não-uniforme: concentra vértices dentro da quadra (~0.30m de passo!) para relevo 3D bem visível e orgânico sem custo extra de draw call
   const g = new THREE.PlaneGeometry(160, 80, 180, 100); g.rotateX(-Math.PI / 2);
@@ -7102,12 +7131,13 @@ const sand = (() => {
    (−4,6 ms). A areia PBR faz por pixel: reflexo do ambiente, rugosidade, normal com derivadas e 3 luzes físicas.
    Esta versão mantém a mesma textura, o mesmo relevo (normal map), as mesmas manchas da quadra e as mesmas luzes do cenário,
    mas calcula a luz difusa direto (a areia é quase fosca: o brilho especular era mínimo). */
-const SAND_LEVE_U = { uNrm: { value: SAND_PBR.normalMap }, uNs: { value: 2.35 }, uSunD: { value: new THREE.Vector3() }, uSunC: { value: new THREE.Color() }, uRimD: { value: new THREE.Vector3() }, uRimC: { value: new THREE.Color() }, uHemS: { value: new THREE.Color() }, uHemG: { value: new THREE.Color() }, uEnvA: { value: new THREE.Color(0.30, 0.31, 0.33) } };
+const SAND_LEVE_U = { uNrm: { value: SAND_PBR.normalMap }, uNs: { value: 1.7 }, uSunD: { value: new THREE.Vector3() }, uSunC: { value: new THREE.Color() }, uRimD: { value: new THREE.Vector3() }, uRimC: { value: new THREE.Color() }, uHemS: { value: new THREE.Color() }, uHemG: { value: new THREE.Color() }, uEnvA: { value: new THREE.Color(0.30, 0.31, 0.33) } };
 const sandMatLeve = new THREE.MeshBasicMaterial({ map: SAND_PBR.map, vertexColors: true });
 sandMatLeve.onBeforeCompile = sh => {
   Object.assign(sh.uniforms, SAND_LEVE_U);
   sh.vertexShader = 'varying vec3 vSandW; varying vec3 vSandN;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n vSandW = (modelMatrix * vec4(transformed, 1.0)).xyz; vSandN = normalize(mat3(modelMatrix) * normal);');
-  sh.fragmentShader = 'varying vec3 vSandW; varying vec3 vSandN; uniform sampler2D uNrm; uniform float uNs; uniform vec3 uSunD, uSunC, uRimD, uRimC, uHemS, uHemG, uEnvA;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+  Object.assign(sh.uniforms, SANDU);
+  sh.fragmentShader = 'varying vec3 vSandW; varying vec3 vSandN; uniform sampler2D uNrm; uniform float uNs; uniform vec3 uSunD, uSunC, uRimD, uRimC, uHemS, uHemG, uEnvA;\n' + SAND_GLSL_PRE + sh.fragmentShader.replace('#include <map_fragment>', SAND_MAP_GLSL).replace('#include <color_fragment>', `#include <color_fragment>` + SAND_COR_GLSL + `
     float sMacro = sin(vSandW.x * 0.38 + sin(vSandW.z * 0.26) * 1.4) * 0.5 + cos(vSandW.x * 0.72 - vSandW.z * 0.64) * 0.5;
     float sPatch = sin(vSandW.x * 1.55 + vSandW.z * 1.25) * cos(vSandW.x * 1.05 - vSandW.z * 1.85);
     float sChurn = sin(vSandW.x * 3.1 - vSandW.z * 2.7 + sin(vSandW.x * 1.4) * 1.6) * cos(vSandW.x * 2.3 + vSandW.z * 3.4);
@@ -7122,7 +7152,7 @@ sandMatLeve.onBeforeCompile = sh => {
     vec3 lit = mix(uHemG, uHemS, n.y * 0.5 + 0.5) + uSunC * max(dot(n, uSunD), 0.0) + uRimC * max(dot(n, uRimD), 0.0) + uEnvA;
     vec3 outgoingLight = diffuseColor.rgb * lit;`);
 };
-sandMatLeve.customProgramCacheKey = () => 'sandLeve_v80';
+sandMatLeve.customProgramCacheKey = () => 'sandLeve_a1';
 function sandLeveSync() { // luzes do cenário (mudam com o horário da partida) → uniformes da areia leve
   const U = SAND_LEVE_U;
   U.uSunD.value.copy(sun.position).sub(sun.target.position).normalize(); U.uSunC.value.copy(sun.color).multiplyScalar(sun.intensity);
@@ -8067,6 +8097,8 @@ const AMB = (() => {
     }
     if (p.noite && !night) night = buildNight();
     if (night) night.stars.visible = night.lights.visible = !!p.noite;
+    { const K = { manha: [0.84, 0.77, 0.64], tarde: [0.82, 0.74, 0.6], por: [0.86, 0.75, 0.6], noite: [0.76, 0.74, 0.76] }[id] || [0.88, 0.83, 0.74]; /* A1: tom da areia por horário */
+      SANDU.uSandK.value.set(K[0], K[1], K[2]); SANDU.uSandN.value = p.noite ? 1 : 0; }
   }
   // Ciclo contínuo natural: começa em dia azul-Maldivas cristalino e, após ~18s, o sol desce suavemente sobre o oceano pintando o mar de dourado-amarelado!
   ENV.mats.push(t => {
@@ -11348,6 +11380,7 @@ window.FTV.blockInfo = () => (G ? S.blockInfo(G) : null); // MISSÃO 05: diagnó
 window.FTV._g = () => G; // testes automatizados
 window.FTV._sc = () => ({ scene, renderer, GFX, camera });
 window.FTV._feed = t => feed(t);
+window.FTV._amb = h => AMB.set(h); /* A0 (ambientes): testes e fotos de referência por horário */
 window.FTV._start = ov => startGame(ov);
 window.FTV._shkSync = () => sharkBtnSync();
 window.FTV.loginCam = on => { LOGINCAM.on = !!on; if (on) LOGINCAM.t = 0; else { camera.fov = camState.fov; camera.updateProjectionMatrix(); } };

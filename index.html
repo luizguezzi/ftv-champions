@@ -802,7 +802,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v128</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v129</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -6038,6 +6038,12 @@ const NAKIT = (() => {
     mesh.updateMorphTargets();
     // olhos: dois pontos na frente do rosto, na altura ~0,47 da cabeça
     F.eyeY = hy + hh * 0.47 + cal.olhoY; /* calibrado nas fotos de perto (centro da íris) */ F.eyeX = Math.max(0.028, hw * cal.olhoX); F.eyeZ = F.zF - 0.022;
+    { /* v129: orelha (ponto mais lateral na altura do olho) e meia largura do crânio 3 cm acima do olho — para a linha do cabelo por geometria */
+      const p = geo.attributes.position; let ex = 0, ez = 0, cw = 0;
+      for (let i = 0; i < p.count; i++) { const y = p.getY(i), x = Math.abs(p.getX(i) - F.cx), z = p.getZ(i); if (x > 0.14) continue;
+        if (y > F.eyeY - 0.035 && y < F.eyeY + 0.005 && x > ex && z < F.zF - 0.06) { ex = x; ez = z; }
+        if (Math.abs(y - F.eyeY - 0.03) < 0.006) cw = Math.max(cw, x); }
+      F.earZ = ez; F.earX = ex; F.cranX = cw || F.hw; }
     const headRel = new THREE.Matrix4().copy(B.Head.matrixWorld).invert().multiply(mesh.matrixWorld); // peça de cabelo: malha → osso Head (vale para qualquer escala)
     return { id: cal.id, cal, gltf, sc, mesh, B, P, F, geo, mat: mesh.material, headRel };
   }
@@ -6049,14 +6055,14 @@ const NAKIT = (() => {
       uDPele: { value: new THREE.Vector3(...base.cal.pele) }, uDAzul: { value: new THREE.Vector3(...base.cal.azul) }, uDFriso: { value: new THREE.Vector3(...base.cal.friso) }, uDLat: { value: new THREE.Vector3(...base.cal.lat) }, uDCab: { value: new THREE.Vector3(...base.cal.cabelo) },
       uPele: { value: new THREE.Vector3(...base.cal.pele) }, uAzul: { value: new THREE.Vector3(...base.cal.azul) }, uFriso: { value: new THREE.Vector3(...base.cal.friso) },
       uLat: { value: new THREE.Vector3(...base.cal.lat) }, uBerm: { value: new THREE.Vector3(...base.cal.azul) }, uCab: { value: new THREE.Vector3(...base.cal.cabelo) },
-      uOlho: { value: new THREE.Vector3(0.07, 0.6, 0.18) }, uSobr: { value: new THREE.Vector3(...base.cal.cabelo) }, uRasp: { value: 0 }, uBarba: { value: new THREE.Vector3(0, 0, 0) }, uBarbaC: { value: new THREE.Vector3(0.08, 0.45, 0.12) },
+      uOlho: { value: new THREE.Vector3(0.07, 0.6, 0.18) }, uSobr: { value: new THREE.Vector3(...base.cal.cabelo) }, uRasp: { value: 0 }, uModo: { value: 0 }, uFade: { value: 0 }, uLin: { value: new THREE.Vector4(0, 0, 0, 0) }, uEar: { value: new THREE.Vector3(base.F.earZ, base.F.zF, base.F.cranX) }, uBarba: { value: new THREE.Vector3(0, 0, 0) }, uBarbaC: { value: new THREE.Vector3(0.08, 0.45, 0.12) },
       uF: { value: new THREE.Vector4(base.F.hy, base.F.hh, base.F.zF, base.F.cx) }, uCabY: { value: new THREE.Vector3(base.P.head.y - 0.045, base.P.head.y - 0.015, base.F.hw) }, uEye: { value: new THREE.Vector3(base.F.eyeX, base.F.eyeY, base.F.eyeZ) }, uQuad: { value: base.P.hips.y + 0.07 },
     };
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, U);
       sh.vertexShader = 'varying vec3 vKitP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vKitP = position;');
       sh.fragmentShader = `varying vec3 vKitP;
-uniform vec3 uDPele, uDAzul, uDFriso, uDLat, uDCab; uniform float uRasp; uniform vec3 uSobr, uPele, uAzul, uFriso, uLat, uBerm, uCab, uOlho, uBarba, uBarbaC, uEye, uCabY; uniform vec4 uF; uniform float uQuad;
+uniform vec3 uDPele, uDAzul, uDFriso, uDLat, uDCab; uniform float uRasp, uModo, uFade; uniform vec4 uLin; float kRgh = 0.; uniform vec3 uEar; uniform vec3 uSobr, uPele, uAzul, uFriso, uLat, uBerm, uCab, uOlho, uBarba, uBarbaC, uEye, uCabY; uniform vec4 uF; uniform float uQuad;
 vec3 kRgb2hsv(vec3 c){ vec4 K=vec4(0.,-1./3.,2./3.,-1.); vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g)); vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r));
  float d=q.x-min(q.w,q.y); float e=1e-10; return vec3(abs(q.z+(q.w-q.y)/(6.*d+e)),d/(q.x+e),q.x); }
 vec3 kHsv2rgb(vec3 c){ vec3 p=abs(fract(c.xxx+vec3(1.,2./3.,1./3.))*6.-3.); return c.z*mix(vec3(1.),clamp(p-1.,0.,1.),c.y); }
@@ -6064,7 +6070,7 @@ vec3 kTroca(vec3 h, vec3 de, vec3 para){ float hh=fract(h.x+(para.x-de.x)); floa
 vec3 kTrocaCab(vec3 h, vec3 de, vec3 para, float k){ /* cabelo: brilho perto do alvo (loiro/grisalho não viram ruído) */ float v = para.z*k*clamp(.7+.3*h.z/max(de.z,.02), .45, 1.35); return vec3(para.x, clamp(para.y*clamp(h.y/max(de.y,.02),.6,1.3),0.,1.), clamp(v,0.,1.)); }
 vec3 kTrocaPele(vec3 h, vec3 de, vec3 para){ /* pele: tom e saturação puxados para o alvo (as ilhas de textura da Meshy têm tons diferentes) + relevo relativo */ float kk = mix(.85, .75, clamp(abs(log(max(para.z,.02)/max(de.z,.02)))*3., 0., 1.)); float v = para.z*pow(clamp(h.z/max(de.z,.02),0.,2.), kk); float dx = h.x-de.x; dx -= floor(dx+.5); float hh=fract(para.x+dx*.3); float s = para.y*clamp(.75+.25*h.y/max(de.y,.02),.4,1.4); return vec3(hh, clamp(s,0.,1.), clamp(v,0.,1.)); }
 float kHash(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453); }
-` + sh.fragmentShader.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = max(roughnessFactor, .6); /* v127: sem brilho de plástico (ilhas lisas da textura) */').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor = min(metalnessFactor, .04);').replace('#include <map_fragment>', `#include <map_fragment>
+` + sh.fragmentShader.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = max(roughnessFactor, mix(.6, .88, kRgh)); /* v127: sem brilho de plástico (ilhas lisas da textura) */').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor = min(metalnessFactor, .04);').replace('#include <map_fragment>', `#include <map_fragment>
  {
   vec3 cs = pow(max(diffuseColor.rgb, vec3(0.)), vec3(1./2.2)); vec3 h = kRgb2hsv(cs);
   float hy=uF.x, hh=uF.y, zF=uF.z, cx=uF.w; float v=(vKitP.y-hy)/hh; float cab=smoothstep(hy-.01,hy+.03,vKitP.y);
@@ -6090,7 +6096,33 @@ float kHash(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453)
   cn = mix(cn, kHsv2rgb(kTroca(h,uDLat,uLat)), wLat);
   cn = mix(cn, kHsv2rgb(kTrocaPele(h,uDPele,vec3(uPele.x, min(1., uPele.y*1.12), min(uPele.z, .87)))), wPele*(1.-wCab)); /* peles muito claras: limita o brilho para não “estourar” */
   vec3 cRasp = kHsv2rgb(vec3(uPele.x, min(1., uPele.y*1.2), min(uPele.z, .87)*(.8+.06*kHash(floor(vKitP*700.)))));
-  cn = mix(cn, uRasp > 1.5 ? kHsv2rgb(kTrocaCab(h,uDCab,uCab,.7)) : mix(kHsv2rgb(kTrocaCab(h,uDCab,uCab,1.)), cRasp, uRasp), wCab); /* uRasp 2: raiz escura por baixo da peça */ /* v126: com peça de cabelo, o corte original vira couro raspado */
+  /* v129 · cortes por código: uModo 0 natural, 1 raspado (barba por fazer no couro), 2 careca; uFade = altura do degradê (0 = sem) */
+  float nzC = kHash(floor(vKitP*900.));
+  vec3 cFio = kHsv2rgb(kTrocaCab(h,uDCab,uCab,1.)), cRaiz = kHsv2rgb(kTrocaCab(h,uDCab,uCab,.7));
+  vec3 cSt = mix(cRasp*.94, kHsv2rgb(vec3(uCab.x, min(1., uCab.y*.8), max(.06, uCab.z*.8))), (.42+.32*nzC));
+  vec3 cTopo = uRasp > 1.5 ? cRaiz : (uRasp > .5 ? cRasp : (uModo > 1.5 ? cRasp : (uModo > .5 ? cSt : cFio)));
+  float yCut = uLin.w > .5 ? uEye.y + hh*(uFade-.64) : hy + hh*uFade, fd = uFade > 0. ? 1.-smoothstep(yCut-.012, yCut+.018, vKitP.y) : 0., sk = uFade > 0. ? 1.-smoothstep(yCut-.075, yCut-.02, vKitP.y) : 0.;
+  vec3 cLado = mix(cSt, cRasp, sk*.9);
+  float wCabL = cab*cabR*(1.-smoothstep(uDPele.z*.55,uDPele.z*.9,h.z))*smoothstep(.45,.6, v + (vKitP.z<zF-.07?.25:0.))*(1.-zRedor)*(1.-zSobr)*(1.-wAzul); /* inclui o degradê claro da base */
+  float wTodo = (uModo > .5 || uRasp > .5) ? max(wCab, wCabL) : wCab, wLado = uFade > 0. ? max(wCab, wCabL*fd) : wTodo;
+  if (uLin.w > .5) {
+    /* v129: linha do cabelo por geometria (igual nas 5 bases): testa (alta no meio, desce nas entradas) → costeleta → acima da orelha → nuca.
+       Não depende do cabelo pintado na textura de cada base (era por isso que o Rosto 1, com degradê pintado, ficava melhor) */
+    float zz = vKitP.z, tF = smoothstep(uEar.x+.03, uEar.y-.06, zz), tN = smoothstep(uEar.x-.005, uEar.x-.06, zz);
+    float yFr = uEye.y + mix(uLin.x*.6, uLin.x, 1.-smoothstep(.025, .06, ax0)); /* entradas um pouco mais baixas que o meio da testa */
+    float yH = mix(mix(uEye.y+uLin.y, yFr, tF), uEye.y+uLin.z, tN);
+    float orelha = smoothstep(uEar.z-.004, uEar.z+.006, ax0)*(1.-smoothstep(.03,.045,abs(zz-uEar.x)))*(1.-smoothstep(uEye.y+.012, uEye.y+.03, vKitP.y));
+    float msk = smoothstep(yH-.006, yH+.004, vKitP.y)*cabR*(1.-zRedor)*(1.-zSobr)*(1.-wAzul)*(1.-orelha);
+    float hl = smoothstep(uDPele.z*.96, uDPele.z*.72, h.z)*cab*(1.-zRedor)*(1.-zSobr); /* pixel mais escuro que a pele: cabelo pintado da base (inclui a borda) */
+    float tira = (1.-smoothstep(yH+.002, yH+.01, vKitP.y)*cabR*(1.-orelha))*clamp(max(max(wCab, wCabL*(1.-orelha))*3., hl), 0., 1.)*max(1.-smoothstep(uEar.x+.005, uEar.x+.025, zz), smoothstep(uEye.y-.025, uEye.y-.01, vKitP.y))*smoothstep(uEye.y-.115, uEye.y-.095, vKitP.y)*cabR*(1.-wAzul);
+    vec3 cPl = kHsv2rgb(vec3(uPele.x, min(1., uPele.y*1.12), min(uPele.z, .87)*(.95+.04*nzC)));
+    vec3 cFl = kHsv2rgb(vec3(uCab.x, min(1., uCab.y*.95), max(.05, uCab.z*.6)))*(.93+.12*nzC); /* cor do cabelo sem depender do pixel da base */
+    vec3 cT = uRasp > 1.5 ? mix(cFl, cRaiz, wCab*.5) : (uModo > .5 || uRasp > .5 ? cTopo : mix(cFl*1.12, cFio, wCab*.35)); /* reflexo pintado na textura da base (Rostos 2 e 5) não vira brilho */
+    cn = mix(cn, cPl, tira); vec3 cLd = mix(cSt, cPl, sk*.95);
+    if (uModo > 1.5) cT = cPl*(.97+.02*nzC); /* careca: couro liso, mesma pele do rosto */
+    else cT = mix(mix(cSt, cT, .35), cT, smoothstep(yH, yH+.014, vKitP.y)); /* borda da linha mais suave, como fio nascendo */
+    cn = mix(cn, mix(cT, cLd, fd), msk); kRgh = msk; /* couro/cabelo pintado: fosco */
+  } else cn = mix(cn, mix(cTopo, cLado, fd), max(wTodo, wLado*fd));
   cn = mix(cn, kHsv2rgb(kTrocaCab(h,uDCab,uSobr,1.)), wSobr);
   // barba: x = rala, y = cavanhaque, z = cheia (frente do rosto, abaixo do nariz)
   float fr = smoothstep(zF-.075,zF-.03,vKitP.z); float ax = abs(vKitP.x-cx);
@@ -6160,7 +6192,11 @@ float kHash(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453)
     const bc = hsv(p.cabelo != null ? p.cabelo : 0x2b1a10); U.uBarbaC.value.set(bc.x, Math.min(1, bc.y * 1.05), Math.max(0.05, bc.z * 0.9));
     U.uBarba.value.set(p.barba === 'rala' ? 1 : 0, p.barba === 'cavanhaque' ? 1 : 0, p.barba === 'cheia' ? 1 : 0);
     const nc = p.numCor != null ? '#' + new THREE.Color(p.numCor).getHexString() : '#ffffff';
-    poeCabelo(at, p.corte && at.base.cabelos && at.base.cabelos[p.corte] ? p.corte : null); corCabelo(at);
+    const est = ESTILOS[p.corte] || {}, temP = est.peca && at.base.cabelos && at.base.cabelos[est.peca] ? est.peca : null;
+    poeCabelo(at, temP); corCabelo(at);
+    U.uModo.value = temP ? 0 : (est.modo || 0); U.uFade.value = (temP || !est.peca) ? (est.fade || 0) : 0; // sem a peça: fica o corte da base
+    const pc = temP && at.base.cabelos[temP], cr = at.base.F.cr || CRANIO_Y, liga = temP || est.modo || est.fade; /* linha do cabelo por geometria só nos cortes escolhidos; "corte da base" fica como veio */
+    if (liga) U.uLin.value.set(pc ? pc.linha - 0.003 : 0.058 * cr / CRANIO_Y, -0.012, -0.07, 1); else U.uLin.value.set(0, 0, 0, 0);
     const chave = [p.num, nc, (+p.peso || 0).toFixed(2), (+p.musculo || 0).toFixed(2)].join('|'); if (chave !== at._numK) { at._numK = chave; numeros(at, p.num, nc); }
     return at;
   }
@@ -6178,6 +6214,8 @@ float kHash(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453)
   }
   // ---------- v126 · peças de cabelo 3D (Meshy) presas ao osso Head ----------
   // A peça é ajustada UMA vez à cabeça da base (largura na testa, profundidade e topo medidos na malha).
+  const CRANIO_REF = 1.494, CRANIO_Y = 0.133; /* Rosto 1: altura do topo acima do olho / meia largura, e a altura em metros */
+  const CAB_BASE = { f: {}, a: {}, b: {}, c: {}, d: {} };
   function preparaCabelo(base, gltf, nome, aj) {
     aj = Object.assign({ larg: 1.1, prof: 1.08, alt: 1, sobe: 0.03, tras: 0.006, desce: 0, rasp: 0, corte: null }, aj || {});
     let m = null; gltf.scene.updateMatrixWorld(true); gltf.scene.traverse(o => { if (o.isMesh && !m) m = o; });
@@ -6187,16 +6225,50 @@ float kHash(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453)
     for (let i = 0; i < pos.count; i++) { const y = pos.getY(i), x = pos.getX(i) - F.cx, z = pos.getZ(i);
       if (y > F.hy + 0.1 && Math.abs(x) < 0.13 && z > -0.3 && z < 0.3) top = Math.max(top, y);
       if (y > yL && y < yH && Math.abs(x) < 0.13) { xw = Math.max(xw, Math.abs(x)); zf = Math.max(zf, z); zb = Math.min(zb, z); } }
-    const w = (bb.max.x - bb.min.x) / 2, d = (bb.max.z - bb.min.z) / 2, sx = xw * aj.larg / w, sz = (zf - zb) / 2 * aj.prof / d, sy = (sx + sz) / 2 * aj.alt;
+    /* v129: cada base tem um crânio diferente. O ajuste foi feito no Rosto 1 (crânio alto); nas outras a peça ficava alta demais
+       (cara de capacete) e a linha do cabelo baixa. Agora a altura da peça e a linha do cabelo seguem a proporção do crânio de cada base
+       (altura acima do olho / largura), e CAB_BASE guarda o retoque fino de cada base */
+    const ob = CAB_BASE[base.id] || {}, cr = top - F.eyeY, prop = Math.min(1.05, Math.max(0.78, (cr / xw) / CRANIO_REF));
+    aj = Object.assign({}, aj, { corte: aj.corte == null ? null : aj.corte * (cr / CRANIO_Y) + (ob.corte || 0), corteTras: aj.corteTras == null ? null : aj.corteTras * (cr / CRANIO_Y) + (ob.corteTras || 0), sobe: aj.sobe + (ob.sobe || 0) });
+    const w = (bb.max.x - bb.min.x) / 2, d = (bb.max.z - bb.min.z) / 2, sx = xw * aj.larg * (ob.larg || 1) / w, sz = (zf - zb) / 2 * aj.prof * (ob.prof || 1) / d, sy = (sx + sz) / 2 * aj.alt * Math.pow(prop, 0.85) * (ob.alt || 1);
     geo.translate(-(bb.max.x + bb.min.x) / 2, -bb.max.y, -(bb.max.z + bb.min.z) / 2); geo.scale(sx, sy, sz);
     geo.translate(F.cx, top + aj.sobe - aj.desce, (zf + zb) / 2 - aj.tras);
     if (aj.corte != null && geo.index) { // tira a faixa de baixo da peça (laterais lisas): ali aparece o degradê original da cabeça
-      const cy = F.eyeY + aj.corte, ix = geo.index.array, p = geo.attributes.position, ok = [];
-      for (let f = 0; f < ix.length; f += 3) { const y = (p.getY(ix[f]) + p.getY(ix[f + 1]) + p.getY(ix[f + 2])) / 3; if (y >= cy) ok.push(ix[f], ix[f + 1], ix[f + 2]); }
+      const ix = geo.index.array, p = geo.attributes.position, ok = [], cyz = corteY(base, aj);
+      for (let f = 0; f < ix.length; f += 3) { const y = (p.getY(ix[f]) + p.getY(ix[f + 1]) + p.getY(ix[f + 2])) / 3, z = (p.getZ(ix[f]) + p.getZ(ix[f + 1]) + p.getZ(ix[f + 2])) / 3; if (y >= cyz(z)) ok.push(ix[f], ix[f + 1], ix[f + 2]); }
       geo.setIndex(ok); }
-    geo.computeBoundingBox(); normaisSuaves(geo);
-    base.cabelos = base.cabelos || {}; base.cabelos[nome] = { rasp: aj.rasp, geo, map: m.material && m.material.map || null, medidas: { xw, zf, zb, top, sx, sy, sz } };
+    geo.computeBoundingBox(); normaisSuaves(geo); assentaNaCabeca(base, geo, aj);
+    base.cabelos = base.cabelos || {}; base.F.cr = cr; base.cabelos[nome] = { linha: aj.corte != null ? aj.corte : 0.06, rasp: aj.rasp, ganho: aj.ganho || 1, geo, map: m.material && m.material.map || null, nmap: m.material && m.material.normalMap || null, rmap: m.material && m.material.roughnessMap || null, medidas: { xw, zf, zb, top, sx, sy, sz, prop } };
     return base.cabelos[nome];
+  }
+  // v129: encaixe — pontos da peça que ficariam dentro da cabeça são empurrados para fora (sem a cabeça furar o cabelo);
+  // e cada vértice ganha a distância até o couro (aRaiz: raiz escura) e a direção dos fios (aFio: do topo da cabeça para fora)
+  // linha do corte da peça: na frente (testa) fica mais alta que atrás (nuca), como uma linha de cabelo de verdade
+  function corteY(base, aj) { const F = base.F, zt = base.P.head.z - 0.09, zf = F.zF - 0.03, fr = aj.corte, tr = aj.corteTras != null ? aj.corteTras : aj.corte;
+    return z => F.eyeY + tr + (fr - tr) * Math.min(1, Math.max(0, (z - zt) / (zf - zt))); }
+  function assentaNaCabeca(base, geo, aj) {
+    const hp = base.geo.attributes.position, hn = base.geo.attributes.normal, F = base.F, cel = 0.02, grade = new Map(), chave = (x, y, z) => Math.floor(x / cel) + ',' + Math.floor(y / cel) + ',' + Math.floor(z / cel);
+    for (let i = 0; i < hp.count; i++) { const y = hp.getY(i); if (y < F.eyeY - 0.02) continue; const x = hp.getX(i), z = hp.getZ(i), kk = chave(x, y, z); let l = grade.get(kk); if (!l) grade.set(kk, l = []); l.push(i); }
+    const p = geo.attributes.position, n = p.count, raiz = new Float32Array(n), fio = new Float32Array(n * 3), folga = aj.folga != null ? aj.folga : 0.003, cyz = aj.corte != null ? corteY(base, aj) : null, abr = aj.abraca || 0.015;
+    const topo = new THREE.Vector3(F.cx, F.hy + F.hh * 0.92, base.P.head.z + 0.01);
+    let empurrados = 0;
+    for (let i = 0; i < n; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i); let best = -1, bd = 1e9;
+      const cx = Math.floor(x / cel), cy = Math.floor(y / cel), cz = Math.floor(z / cel);
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let c = -1; c <= 1; c++) { const l = grade.get((cx + a) + ',' + (cy + b) + ',' + (cz + c)); if (!l) continue;
+        for (const j of l) { const dx = x - hp.getX(j), dy = y - hp.getY(j), dz = z - hp.getZ(j), d = dx * dx + dy * dy + dz * dz; if (d < bd) { bd = d; best = j; } } }
+      let dist = 0.03;
+      if (best >= 0) { const nx = hn.getX(best), ny = hn.getY(best), nz = hn.getZ(best), s = (x - hp.getX(best)) * nx + (y - hp.getY(best)) * ny + (z - hp.getZ(best)) * nz; dist = s;
+        // v129: a borda de baixo "abraça" a cabeça (sem degrau, sem cabelo flutuando): perto da linha do corte o fio desce até o couro
+        const t = cyz == null ? 0 : (1 - Math.min(1, Math.max(0, (y - cyz(z)) / abr))) * Math.min(1, Math.max(0, (0.03 - (s - folga)) / 0.03));
+        let alvo = s; if (s > folga && t > 0) alvo = s + (folga - s) * t * t * (3 - 2 * t);
+        if (alvo < folga) alvo = folga;
+        if (alvo !== s) { const d = alvo - s; p.setXYZ(i, x + nx * d, y + ny * d, z + nz * d); if (s < folga) empurrados++; dist = alvo; } }
+      raiz[i] = Math.min(1, Math.max(0, (dist - folga) / 0.025));
+      const fx = x - topo.x, fy = (y - topo.y) * 0.6, fz = z - topo.z, fl = Math.hypot(fx, fy, fz) || 1; fio[i * 3] = fx / fl; fio[i * 3 + 1] = fy / fl - 0.35; fio[i * 3 + 2] = fz / fl;
+    }
+    p.needsUpdate = true; geo.setAttribute('aRaiz', new THREE.BufferAttribute(raiz, 1)); geo.setAttribute('aFio', new THREE.BufferAttribute(fio, 3)); geo.computeBoundingBox();
+    geo.userData.empurrados = empurrados;
   }
   // normais suaves: soma as normais das faces por POSIÇÃO (as costuras de UV duplicam vértices e deixavam as mechas facetadas)
   function normaisSuaves(geo) {
@@ -6210,15 +6282,20 @@ float kHash(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453)
     geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
   }
   function matCabelo(peca) {
-    const m = new THREE.MeshStandardMaterial({ color: 0x2b1a10, roughness: 0.78, metalness: 0, map: peca.map || null });
-    m.onBeforeCompile = sh => { // fios: variação de tom por posição + fundo das mechas mais escuro (dá volume sem textura)
-      sh.vertexShader = 'varying vec3 vCabP; varying vec3 vCabN;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vCabP = position; vCabN = normal;');
-      sh.fragmentShader = 'varying vec3 vCabP; varying vec3 vCabN;\nfloat cbH(vec3 p){ return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453); }\n' +
+    const m = new THREE.MeshStandardMaterial({ color: 0x2b1a10, roughness: 0.72, metalness: 0, map: peca.map || null, normalMap: peca.nmap || null, roughnessMap: peca.rmap || null });
+    if (peca.map) peca.map.encoding = THREE.sRGBEncoding;
+    m.onBeforeCompile = sh => { // v129: fios — raiz escura perto do couro, variação de tom por mecha e brilho ao longo do fio (sem aspecto de plástico)
+      sh.vertexShader = 'attribute float aRaiz; attribute vec3 aFio; varying float vRaiz; varying vec3 vCabP; varying vec3 vFioV;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vRaiz = aRaiz; vCabP = position; vFioV = normalize(normalMatrix * aFio);');
+      sh.fragmentShader = '#define MAPA_FIO ' + (peca.map ? 'true' : 'false') + '\n#define GANHO ' + (peca.ganho || 1).toFixed(3) + '\n' + 'varying float vRaiz; varying vec3 vCabP; varying vec3 vFioV;\nfloat cbH(vec3 p){ return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453); }\nfloat cbN(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(mix(cbH(i),cbH(i+vec3(1,0,0)),f.x),mix(cbH(i+vec3(0,1,0)),cbH(i+vec3(1,1,0)),f.x),f.y),mix(mix(cbH(i+vec3(0,0,1)),cbH(i+vec3(1,0,1)),f.x),mix(cbH(i+vec3(0,1,1)),cbH(i+vec3(1,1,1)),f.x),f.y),f.z); }\n' +
         sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
-  { float n1 = cbH(floor(vCabP*420.)), n2 = cbH(floor(vCabP*90.)); float fio = .72 + .22*n1 + .16*n2;
-    float cima = clamp(vCabN.y*.5+.5, 0., 1.); diffuseColor.rgb *= fio * (.78 + .32*cima); }`);
+  { float mecha = cbN(vCabP*140.), fino = cbN(vCabP*620.); float tom = MAPA_FIO ? GANHO*(.9 + .14*mecha) : (.78 + .26*mecha + .12*(fino-.5));
+    diffuseColor.rgb *= tom * mix(.42, 1., smoothstep(0., 1., vRaiz)); }`)
+        .replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );', `{ vec3 V = normalize(vViewPosition), Nn = normalize(normal), T = normalize(vFioV - Nn*dot(vFioV,Nn)); vec3 L = normalize(vec3(.3,.9,.45)); vec3 H = normalize(L+V);
+    float th = dot(T,H), kk = sqrt(max(0.,1.-th*th)); float spec = pow(kk, 70.)*.22 + pow(kk, 12.)*.05; float sh2 = cbN(vCabP*300.);
+    outgoingLight += diffuseColor.rgb*.0 + vec3(1.,.95,.88)*spec*(.5+.5*sh2)*smoothstep(.0,.6,vRaiz); }
+  gl_FragColor = vec4( outgoingLight, diffuseColor.a );`);
     };
-    m.customProgramCacheKey = () => 'nakitCab1'; return m;
+    m.customProgramCacheKey = () => 'nakitCab3' + (peca.map ? 'm' + (peca.ganho || 1).toFixed(2) : ''); return m;
   }
   function poeCabelo(at, nome) {
     const base = at.base, peca = nome && base.cabelos && base.cabelos[nome];
@@ -6232,8 +6309,22 @@ float kHash(vec3 p){ return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453)
   }
   function corCabelo(at) { if (!at.cab) return; const c = new THREE.Color(at.p.cabelo != null ? at.p.cabelo : 0x2b1a10); c.convertSRGBToLinear(); at.cab.material.color.copy(c); }
   // cortes com peça 3D (id = estilo de cabelo da carreira). Ajuste conferido nas fotos de perto (frente, lado, costas).
-  const CORTES = { cacheado: { arq: 'cabelo_cacheado', aj: { larg: 1.1, prof: 1.09, sobe: 0.022, corte: 0.06, rasp: 2 } } };
-  return { prepara, cria, aplica, deLook, MORPHS, PADRAO, preparaCabelo, poeCabelo, CORTES };
+  // v129: os 19 estilos da carreira → peça 3D (se carregada) e/ou corte por código (modo: 1 raspado, 2 careca; fade: altura do degradê)
+  const ESTILOS = { // fade = altura do degradê em fração da cabeça (pescoço 0 → topo 1); ~0,64 é a altura do olho
+    careca: { modo: 2 }, raspado: { modo: 1 }, degrade: { fade: 0.8 }, curto: { peca: 'texturizado', fade: 0.8 }, boxer: { peca: 'texturizado', fade: 0.85 },
+    texturizado: { peca: 'texturizado', fade: 0.79 }, cacheado: { peca: 'cacheado', fade: 0.8 }, afro: { peca: 'crespo', fade: 0.6 }, ondulado: { peca: 'ondulado', fade: 0.56 }, cortina: { peca: 'ondulado', fade: 0.56 },
+    mullet: { peca: 'ondulado', fade: 0.5 }, slick: { peca: 'liso', fade: 0.76 }, longo: { peca: 'liso', fade: 0.56 }, samurai: { peca: 'liso', fade: 0.82 }, rabo: { peca: 'liso', fade: 0.56 },
+    pompadour: { peca: 'topete', fade: 0.82 }, moicano: { peca: 'topete', fade: 0.87 }, trancas: { peca: 'crespo', fade: 0.6 }, dreads: { peca: 'crespo', fade: 0.6 },
+  };
+  const CORTES = { // v129: peças F4 (Meshy 7.5). Ajuste conferido nas 5 bases, de frente e de perfil: colado na cabeça, sem flutuar
+    cacheado: { arq: 'cab3_cacheado', aj: { larg: 1.08, prof: 1.07, sobe: 0.016, corte: 0.075, corteTras: 0.05, rasp: 2, ganho: 1.0 } },
+    crespo: { arq: 'cab3_crespo', aj: { larg: 1.07, prof: 1.06, sobe: 0.014, corte: 0.072, corteTras: 0.0, rasp: 2, ganho: 2.2 } },
+    liso: { arq: 'cab3_liso', aj: { larg: 1.06, prof: 1.06, sobe: 0.012, corte: 0.07, corteTras: 0.04, rasp: 2, ganho: 1.55 } },
+    texturizado: { arq: 'cab3_texturizado', aj: { larg: 1.07, prof: 1.06, sobe: 0.012, corte: 0.07, corteTras: 0.05, rasp: 2, ganho: 0.95 } },
+    ondulado: { arq: 'cab3_ondulado', aj: { larg: 1.07, prof: 1.06, sobe: 0.012, corte: 0.085, corteTras: 0.0, rasp: 2, ganho: 1.25 } },
+    topete: { arq: 'cab3_topete', aj: { larg: 1.07, prof: 1.06, sobe: 0.012, corte: 0.075, corteTras: 0.05, rasp: 2, ganho: 4.4 } },
+  };
+  return { prepara, cria, aplica, deLook, MORPHS, PADRAO, preparaCabelo, poeCabelo, CORTES, ESTILOS };
 })();
 
 {
@@ -9453,8 +9544,11 @@ function naCarregaBase(id) {
 function naCarrega() { return naCarregaBase('f'); }
 // v126: peças de cabelo 3D (Meshy), lidas uma vez e ajustadas a cada base. Se uma falhar, o atleta usa o corte original (nada quebra).
 function naCortes(K, dir) {
-  const pega = (id, c) => NA.cabG[id] || (NA.cabG[id] = ((window.__GLB && window.__GLB[c.arq]) ? Promise.resolve() : naScript(dir + c.arq + '.glb.js'))
-    .then(() => new Promise(ok => new THREE.GLTFLoader().parse(naB64(c.arq), '', ok, e => { console.warn('Cabelo ' + id + ' não carregou', e); ok(null); }))));
+  /* v129: peças com textura de fio; no celular a textura é menor (512) para pesar menos */
+  const suf = naSuf().indexOf('_mobile') === 0 ? '_mobile' : '_pc';
+  const pega = (id, c) => NA.cabG[id] || (NA.cabG[id] = (() => { const a = (window.__GLB && window.__GLB[c.arq]) ? c.arq : c.arq + suf;
+    return ((window.__GLB && window.__GLB[a]) ? Promise.resolve() : naScript(dir + a + '.glb.js'))
+      .then(() => new Promise(ok => new THREE.GLTFLoader().parse(naB64(a), '', ok, e => { console.warn('Cabelo ' + id + ' não carregou', e); ok(null); }))); })());
   return Promise.all(Object.entries(NAKIT.CORTES).map(([id, c]) => pega(id, c)
     .then(g => { if (g) NAKIT.preparaCabelo(K, g, id, c.aj); })
     .catch(e => console.warn('Cabelo ' + id + ' não carregou', e))));
@@ -9505,7 +9599,7 @@ function naVeste(m, id) { // troca o visual de um atleta (os 4 da quadra, o do L
     m.body.traverse(o => { if (o.isMesh && o.visible) { o.visible = false; (m.naHid = m.naHid || []).push(o); } });
     m.root.add(at.sc); m.naAt = at; m.na = true; NA.usos.add(m); naSync(m); return at; });
 }
-function naDespe(m) { if (!m) return; (m.naHid || []).forEach(o => { o.visible = true; }); m.naHid = null; m.na = false;
+function naDespe(m) { if (!m) return; m.naQuer = null; /* v129: cancela uma troca ainda carregando (a prévia antiga não volta depois) */ (m.naHid || []).forEach(o => { o.visible = true; }); m.naHid = null; m.na = false;
   if (m.naAt) { m.root.remove(m.naAt.sc); m.naAt.mesh.material.dispose(); (m.naAt.numM || []).forEach(q => { q.geometry.dispose(); q.material.map.dispose(); q.material.dispose(); }); m.naAt = null; }
   NA.usos.delete(m); }
 function naAjusta(m, params) { const at = m && m.naAt; if (!at) return; const R = at.base.rig; NAKIT.aplica(at, params); at.sc.scale.setScalar(R.s * at.altura); at.sc.position.set(0, R.y0 * at.altura, 0); naSync(m); }
@@ -9533,7 +9627,7 @@ function naModelos(lista, players) { if (!NA.on) return; lista.forEach((m, i) =>
 try { const sg = document.querySelector('.seg[data-k="na"]'); if (sg) sg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.v === (NA.on ? '1' : '0'))); } catch (_) {}
 window.FTV_NA = { _na: NA, _sync: m => naSync(m), on: () => NA.on, set: v => { NA.on = !!v; try { localStorage.setItem('ftv-na', v ? '1' : '0'); } catch (_) {} if (!v) [...NA.usos].forEach(naDespe); },
   pronto: () => !!NA.bases.f, falhou: () => NA.falhou, uso: () => NA.usos.size, carrega: naCarrega, carregaBase: naCarregaBase, bases: () => NA_IDS.map(id => ({ id, nome: NA_BASES[id].nome })), baseDe: naBaseDe,
-  temCabelo: id => id in NAKIT.CORTES, veste: naVeste, despe: naDespe, ajusta: naAjusta, params: naParams };
+  temCabelo: id => { const e = NAKIT.ESTILOS[id]; return !!e && (!e.peca || e.peca in NAKIT.CORTES); }, veste: naVeste, despe: naDespe, ajusta: naAjusta, params: naParams };
 function animCat(p, g) { if (p.human) return 'jogador'; if (g.cat && (p.team === 1 || g.noHuman)) return g.cat.id; return 'qualify'; }
 function bodyTf(m, P, jy) {
   const ax = P.brx || 0, az = P.brz || 0; m.body.rotation.set(ax, 0, az);

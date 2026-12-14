@@ -802,7 +802,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v136</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v137</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -7682,124 +7682,134 @@ const BAN = {};
 
 /* ---------- Arena profissional: arquibancadas multi-nível, tendas brancas tensionadas (estilo Rio), placar LED, câmeras de TV, bandeiras e torcida PBR ---------- */
 let CROWD_ARQ = []; // arquibancadas (para o diagnóstico)
+/* v137 (revisão A3): telão único com placar ao vivo (desenha só quando algo muda) */
+const TELAO = {
+  cv: null, tex: null, grp: null, k: '',
+  cor(id, pad) { try { const el = document.querySelector('#' + id + ' .dot'); const c = el && getComputedStyle(el).backgroundColor; return c && c !== 'rgba(0, 0, 0, 0)' ? c : pad; } catch (_) { return pad; } },
+  desenha(d) {
+    const cv = this.cv; if (!cv) return; const x = cv.getContext('2d'), W = cv.width, H = cv.height;
+    const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0a2346'); g.addColorStop(1, '#06142a'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.fillStyle = '#0f62b5'; x.fillRect(0, 0, W, 78); x.fillStyle = '#ffd23f'; x.fillRect(0, 78, W, 5);
+    x.textBaseline = 'middle'; x.textAlign = 'left'; x.fillStyle = '#ffd23f'; x.font = 'italic 900 50px Arial, sans-serif'; x.fillText('FTV CHAMPIONS', 26, 41);
+    x.textAlign = 'right'; x.fillStyle = '#ffffff'; x.font = 'bold 44px Arial, sans-serif'; x.fillText(d.topo || '', W - 26, 42);
+    if (d.linhas) {
+      d.linhas.forEach((L, i) => {
+        const y = 175 + i * 170;
+        x.fillStyle = i ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.09)'; x.fillRect(16, y - 76, W - 32, 152);
+        x.fillStyle = L.cor; x.fillRect(16, y - 76, 16, 152);
+        if (L.saca) { x.fillStyle = '#ffd23f'; x.beginPath(); x.arc(70, y, 17, 0, 6.283); x.fill(); }
+        x.textAlign = 'left'; x.fillStyle = '#ffffff'; let fs = 66; x.font = 'bold ' + fs + 'px Arial, sans-serif';
+        while (x.measureText(L.nome).width > W - 360 && fs > 36) { fs -= 2; x.font = 'bold ' + fs + 'px Arial, sans-serif'; }
+        x.fillText(L.nome, 104, y + 2);
+        x.textAlign = 'right'; x.fillStyle = L.lider ? '#ffd23f' : '#ffffff'; x.font = '900 136px Arial, sans-serif'; x.fillText(String(L.pts), W - 40, y + 6);
+      });
+    } else {
+      x.textAlign = 'center'; x.fillStyle = '#ffd23f'; x.font = 'italic 900 118px Arial, sans-serif'; x.fillText('FTV CHAMPIONS', W / 2, 250);
+      x.fillStyle = '#9fd4f5'; x.font = 'bold 40px Arial, sans-serif'; x.fillText('CIRCUITO BRASILEIRO DE FUTEVÔLEI', W / 2, 360);
+    }
+    this.tex.needsUpdate = true;
+  },
+  placar(nA, nB, r) {
+    if (!this.cv || !r) return;
+    const k = [nA, nB, r.score[0], r.score[1], r.set, r.sets[0], r.sets[1], r.serveTeam].join('|'); if (k === this.k) return; this.k = k;
+    const sets = r.setsToWin > 1 ? ' · SETS ' + r.sets[0] + '×' + r.sets[1] : '';
+    this.desenha({ topo: 'SET ' + (r.set + 1) + sets, linhas: [
+      { nome: String(nA || 'Dupla A').toUpperCase(), pts: r.score[0], cor: this.cor('tA', '#2c7be8'), saca: r.serveTeam === 0, lider: r.score[0] > r.score[1] },
+      { nome: String(nB || 'Dupla B').toUpperCase(), pts: r.score[1], cor: this.cor('tB', '#e8452c'), saca: r.serveTeam === 1, lider: r.score[1] > r.score[0] }] });
+  },
+  ld: 0,
+  lado(sd) { /* sd = lado da câmera de jogo (-1: câmera em x<0). O telão vai para o canto oposto e se vira para ela */
+    sd = sd < 0 ? -1 : 1; if (sd === this.ld || !this.grp) return; this.ld = sd;
+    const x = -sd * 15.4, z = 12.9; this.grp.position.set(x, 0, z); this.grp.rotation.y = Math.atan2(sd * 13.5 - x, 0 - z);
+  },
+  ocioso() { if (this.k === 'ocioso') return; this.k = 'ocioso'; this.desenha({ topo: 'ARENA' }); },
+};
+/* v137 (A3): medidas da arquibancada tubular (Meshy) e da tenda (Meshy), em unidades do modelo (largura do módulo = 1).
+   TIER: degraus de cima para baixo — z (centro, +z = frente), y (piso), d (profundidade), hx (meia largura útil, sem as escadas). Medido por raios no modelo. */
+const A3ARQ = (() => {
+  const WM = 8.6, WE = 7.6, Y0 = -0.233, FR = 0.278, TW = 0.93;
+  const TIER = [{ z: -0.15, y: 0.133, d: 0.12, hx: 0.36 }, { z: -0.025, y: 0.058, d: 0.09, hx: 0.36 }, { z: 0.055, y: -0.024, d: 0.05, hx: 0.36 }, { z: 0.155, y: -0.129, d: 0.11, hx: 0.36 }, { z: 0.245, y: -0.183, d: 0.05, hx: 0.21 }];
+  const mods = [];
+  for (const x of [-WM, 0, WM]) mods.push({ x, z: 10.1 + FR * WM, rot: Math.PI, W: WM, lado: 'main' });
+  for (const s of [-1, 1]) for (const z of [-WE / 2, WE / 2]) mods.push({ x: s * (17.2 + FR * WE), z, rot: -s * Math.PI / 2, W: WE, lado: s < 0 ? 'esq' : 'dir' });
+  const zBack = 10.1 + 2 * FR * WM;
+  /* v137 (revisão): sem camarotes. A tenda dos atletas fica no chão, ao lado do banco, no canto (fora do campo de visão das câmeras de jogo) */
+  return { WM, WE, Y0, FR, TW, TIER, mods, zBack, atl: { x: 11.2, z: 7.75, s: 3.2 }, PASSO: 0.62, ok: false, fb: [], grp: null };
+})();
 const CROWD = (() => {
   if (!VIS4.publico) return { cheer() {}, set() {}, fama() {}, vis() {} };
   const U = { uT: { value: 0 }, uCheer: { value: 0 } };
   let sd = 21; const rr = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
   const stands = [], metals = [], tents = [], seats = []; // seats: [x, y, z, yaw]
-  // arquibancada principal (6 fileiras ao longo de z > 10.5) com escadarias centrais e laterais
-  const MAIN_ROWS = 6, END_ROWS = 5;
-  for (let r = 0; r < MAIN_ROWS; r++) {
-    const h = 0.52 * (r + 1), z = 10.6 + r * 0.88;
-    stands.push({ g: new THREE.BoxGeometry(27.2, h, 0.9), m: mtx(0, h / 2, z), col: hexRGB(r % 2 ? 0x154d7a : 0x1b5e91) });
-    stands.push({ g: new THREE.BoxGeometry(27.24, 0.07, 0.92), m: mtx(0, h + 0.03, z), col: hexRGB(0xdbe4ec) }); // piso antiderrapante claro
-    // degraus de escada em x = -6.8 e x = 6.8
-    for (const ax of [-6.8, 6.8]) stands.push({ g: new THREE.BoxGeometry(1.15, h + 0.08, 0.94), m: mtx(ax, (h + 0.08) / 2, z), col: hexRGB(0x283544) });
-  }
-  // mureta frontal + parede traseira da arquibancada principal
-  stands.push({ g: new THREE.BoxGeometry(27.4, 0.55, 0.16), m: mtx(0, 0.275, 10.05), col: hexRGB(0x0d365c) });
-  stands.push({ g: new THREE.BoxGeometry(27.6, 1.15, 0.16), m: mtx(0, MAIN_ROWS * 0.52 + 0.58, 10.6 + MAIN_ROWS * 0.88 - 0.35), col: hexRGB(0x134b7a) });
-  stands.push({ g: new THREE.BoxGeometry(27.6, 0.22, 0.2), m: mtx(0, MAIN_ROWS * 0.52 + 1.18, 10.6 + MAIN_ROWS * 0.88 - 0.35), col: hexRGB(0x22b4e8) });
-
-  // arquibancadas de fundo (5 fileiras em |x| >= 17.2 — sempre atrás das câmeras)
-  for (const s of [-1, 1]) {
-    for (let r = 0; r < END_ROWS; r++) {
-      const h = 0.48 * (r + 1), x = s * (17.2 + r * 0.86);
-      stands.push({ g: new THREE.BoxGeometry(0.88, h, 15.8), m: mtx(x, h / 2, 0), col: hexRGB(r % 2 ? 0x154d7a : 0x1b5e91) });
-      stands.push({ g: new THREE.BoxGeometry(0.9, 0.07, 15.84), m: mtx(x, h + 0.03, 0), col: hexRGB(0xdbe4ec) });
-      stands.push({ g: new THREE.BoxGeometry(0.92, h + 0.08, 1.1), m: mtx(x, (h + 0.08) / 2, 0), col: hexRGB(0x283544) });
+  /* v137 (A3): arquibancadas tubulares de praia (módulo Meshy, instanciado) + tenda dos atletas (Meshy).
+     As medidas dos degraus (A3ARQ.TIER) foram tiradas do modelo; a torcida senta nelas. Enquanto o modelo carrega (ou se falhar),
+     fica um substituto por código com os mesmos degraus, então a torcida nunca flutua. */
+  const AQ = A3ARQ, arqFb = [], tentFb = [];
+  const aqW = m => m.W, aqMat = (m, lx, ly, lz) => new THREE.Vector3(lx * m.W, (ly - AQ.Y0) * m.W, lz * m.W).applyAxisAngle(new THREE.Vector3(0, 1, 0), m.rot).add(new THREE.Vector3(m.x, 0, m.z));
+  for (const m of AQ.mods) {
+    /* substituto: um bloco por degrau, do chão até o piso do degrau */
+    for (const t of AQ.TIER) {
+      const h = (t.y - AQ.Y0) * m.W, c = aqMat(m, 0, AQ.Y0, t.z);
+      arqFb.push({ g: new THREE.BoxGeometry(t.hx * 2 * m.W + 0.2, h, t.d * m.W), m: mtx(c.x, h / 2, c.z, 0, m.rot, 0), col: hexRGB(0xb9c2cb) });
     }
-    const bx = s * (17.2 + END_ROWS * 0.86 - 0.35);
-    stands.push({ g: new THREE.BoxGeometry(0.16, 1.0, 16.0), m: mtx(bx, END_ROWS * 0.48 + 0.5, 0), col: hexRGB(0x134b7a) });
-    stands.push({ g: new THREE.BoxGeometry(0.2, 0.2, 16.0), m: mtx(bx, END_ROWS * 0.48 + 1.02, 0), col: hexRGB(0x22b4e8) });
   }
-
-  // guarda-corpos metálicos e postes das tendas brancas tensionadas (estilo arena de Copacabana/Ipanema)
-  for (let i = -13; i <= 13; i += 2.6) metals.push({ g: new THREE.CylinderGeometry(0.025, 0.025, 0.95, 6), m: mtx(i, 0.82, 10.12), col: hexRGB(0xd8e0e8) });
-  metals.push({ g: new THREE.CylinderGeometry(0.025, 0.025, 27.0, 6), m: mtx(0, 1.28, 10.12, 0, 0, Math.PI / 2), col: hexRGB(0xd8e0e8) });
-  // 4 tendas brancas tensionadas atrás da arquibancada principal (z = 16.0, vista icônica sem obstruir câmera)
-  const canopyBaseY = MAIN_ROWS * 0.52 + 1.85;
-  for (const cx of [-9.9, -3.3, 3.3, 9.9]) {
-    for (const ox of [-2.95, 2.95]) {
-      metals.push({ g: new THREE.CylinderGeometry(0.075, 0.09, canopyBaseY + 0.4, 8), m: mtx(cx + ox, (canopyBaseY + 0.4) / 2, 15.6), col: hexRGB(0xcad4de) });
-      metals.push({ g: new THREE.CylinderGeometry(0.06, 0.075, canopyBaseY + 0.2, 8), m: mtx(cx + ox, (canopyBaseY + 0.2) / 2, 19.8), col: hexRGB(0xcad4de) });
-    }
-    // cobertura piramidal tensionada branca + mastros centrais
-    const cg = new THREE.ConeGeometry(4.4, 2.35, 4, 1, true);
-    tents.push({ g: cg, m: mtx(cx, canopyBaseY + 1.15, 17.7, 0, Math.PI / 4, 0, 1.08, 1, 0.78), col: hexRGB(0xfafaf6) });
-    metals.push({ g: new THREE.CylinderGeometry(0.03, 0.05, 0.65, 6), m: mtx(cx, canopyBaseY + 2.45, 17.7), col: hexRGB(0x1f8fd0) });
-  }
+  { const t = AQ.atl; tentFb.push({ g: new THREE.ConeGeometry(t.s * 0.62, 1.0, 4, 1, true), m: mtx(t.x, t.s * 0.75, t.z, 0, Math.PI / 4, 0), col: hexRGB(0xfafaf6) }); }
 
   // banco dos atletas e caixa térmica na lateral oposta ao mar (as 2 câmeras broadcast animadas com cinegrafistas são montadas em initBroadcastCrew)
   stands.push({ g: new THREE.BoxGeometry(3.4, 0.44, 0.58), m: mtx(7.8, 0.22, 8.2), col: hexRGB(0x155fa0) });
   stands.push({ g: new THREE.BoxGeometry(3.4, 0.48, 0.08), m: mtx(7.8, 0.56, 8.46), col: hexRGB(0x1b74c2) });
   stands.push({ g: new THREE.BoxGeometry(0.68, 0.5, 0.45), m: mtx(5.3, 0.25, 8.25), col: hexRGB(0xf2b322) }); // cooler
 
-  // placar LED gigante no canto fundo-esquerdo (x = -12.6, z = 9.9, virado para a quadra)
+  /* v137 (revisão A3): um telão só, numa torre no canto do fundo (entre a arquibancada lateral e a de fundo), sempre do lado OPOSTO à câmera
+     de jogo e virado para ela — assim aparece no alto da tela, de frente, nas duas pontas. Quando as duplas trocam de lado, ele passa para
+     o outro canto (TELAO.lado). Mostra as duplas, o placar ao vivo e o set (TELAO.placar, chamado pelo HUD). */
   {
-    const sc = document.createElement('canvas'); sc.width = 512; sc.height = 256; const sx = sc.getContext('2d');
-    const sg = sx.createLinearGradient(0, 0, 512, 256); sg.addColorStop(0, '#071c36'); sg.addColorStop(1, '#0e3a6b');
-    sx.fillStyle = sg; sx.fillRect(0, 0, 512, 256);
-    sx.fillStyle = '#0f62b5'; sx.fillRect(0, 0, 512, 48);
-    sx.fillStyle = '#ffd23f'; sx.font = 'italic 900 28px Arial, sans-serif'; sx.fillText('FTV CHAMPIONS · ARENA RIO', 22, 33);
-    sx.fillStyle = '#18a858'; sx.fillRect(24, 70, 54, 38); sx.fillStyle = '#ffd23f'; sx.beginPath(); sx.moveTo(51, 75); sx.lineTo(72, 89); sx.lineTo(51, 103); sx.lineTo(30, 89); sx.fill();
-    sx.fillStyle = '#ffffff'; sx.font = 'bold 28px Arial, sans-serif'; sx.fillText('DUPLA A', 94, 98);
-    sx.fillStyle = '#ffd23f'; sx.font = '900 44px Arial, sans-serif'; sx.fillText('FTV', 392, 102);
-    sx.fillStyle = '#e8452c'; sx.fillRect(24, 132, 54, 38);
-    sx.fillStyle = '#ffffff'; sx.font = 'bold 28px Arial, sans-serif'; sx.fillText('DUPLA B', 94, 160);
-    sx.fillStyle = '#4ad2ff'; sx.font = '900 38px Arial, sans-serif'; sx.fillText('PRO', 392, 162);
-    sx.fillStyle = 'rgba(255,255,255,0.14)'; sx.fillRect(24, 196, 464, 3);
-    sx.fillStyle = '#9fd4f5'; sx.font = 'bold 20px Arial, sans-serif'; sx.fillText('CIRCUITO BRASILEIRO DE FUTEVÔLEI 3D', 42, 230);
-    const st = new THREE.CanvasTexture(sc); st.encoding = THREE.sRGBEncoding;
-    const sbGrp = new THREE.Group(); sbGrp.position.set(-13.4, 2.55, 9.8); sbGrp.rotation.y = 0.58;
-    const frame = new THREE.Mesh(new THREE.BoxGeometry(4.4, 2.35, 0.24), new THREE.MeshStandardMaterial({ color: linCol(0x182230), roughness: 0.4, metalness: 0.55 }));
-    const scr = new THREE.Mesh(new THREE.PlaneGeometry(4.1, 2.05), new THREE.MeshStandardMaterial({ map: st, emissiveMap: st, emissive: new THREE.Color(0xffffff), emissiveIntensity: 0.42, roughness: 0.25 }));
-    scr.position.z = 0.13;
-    const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 2.6, 8), new THREE.MeshStandardMaterial({ color: linCol(0x3a4654), roughness: 0.45, metalness: 0.6 }));
-    legL.position.set(-1.5, -1.35, 0); const legR = legL.clone(); legR.position.x = 1.5;
-    sbGrp.add(frame, scr, legL, legR); scene.add(sbGrp);
+    const W = 4.8, H = 2.26, yC = 4.15; /* v137: menor e mais para o canto (a torre não encosta na arquibancada) */
+    const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 484;
+    const tx = new THREE.CanvasTexture(cv); tx.encoding = THREE.sRGBEncoding; tx.anisotropy = IS_PHONE ? 4 : 8;
+    const grp = new THREE.Group(), tela = new THREE.Group(); tela.position.y = yC; grp.add(tela);
+    const caixaM = new THREE.MeshStandardMaterial({ color: linCol(0x161c24), roughness: 0.45, metalness: 0.55 });
+    const caixa = new THREE.Mesh(new THREE.BoxGeometry(W + 0.32, H + 0.32, 0.4), caixaM); caixa.position.z = -0.21; caixa.castShadow = GFX.level !== 'leve'; caixa.userData.decoShadow = true;
+    const scr = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshStandardMaterial({ color: 0x000000, emissive: new THREE.Color(0xffffff), emissiveMap: tx, emissiveIntensity: 1.0, roughness: 0.35, metalness: 0.0, toneMapped: false }));
+    scr.position.z = 0.002;
+    const costas = new THREE.Mesh(new THREE.PlaneGeometry(W + 0.2, 0.95), new THREE.MeshStandardMaterial({ map: a3Faixa(1024, 140, 'FTV CHAMPIONS', null, ['#0d3a6e', '#071c36'], '#22b4e8'), roughness: 0.7 }));
+    costas.position.set(0, 0, -0.415); costas.rotation.y = Math.PI;
+    tela.add(caixa, scr, costas); tela.rotation.x = -0.05;
+    /* torre de treliça (2 pernas) do chão até o telão */
+    const tr = [], hT = yC - H / 2;
+    for (const sx of [-1, 1]) { const x = sx * (W / 2 - 0.7);
+      for (const ox of [-0.2, 0.2]) for (const oz of [-0.2, 0.2]) tr.push({ g: new THREE.CylinderGeometry(0.04, 0.04, hT, 6), m: mtx(x + ox, hT / 2, -0.45 + oz), col: hexRGB(0xc9d1d8) });
+      for (let k = 0; k < Math.floor(hT / 0.8); k++) tr.push({ g: new THREE.CylinderGeometry(0.016, 0.016, 0.56, 4), m: mtx(x, 0.4 + k * 0.8, -0.25, 0, 0, (k % 2 ? 1 : -1) * 0.78), col: hexRGB(0xc9d1d8) }); }
+    tr.push({ g: new THREE.BoxGeometry(W - 1.0, 0.12, 0.12), m: mtx(0, hT - 0.06, -0.45), col: hexRGB(0xc9d1d8) });
+    const trM = new THREE.Mesh(mergeGeos(tr), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.7 })); grp.add(trM);
+    scene.add(grp); TELAO.cv = cv; TELAO.tex = tx; TELAO.grp = grp; TELAO.lado(1); TELAO.ocioso();
   }
 
-  // bandeiras coloridas tremulando no alto da arquibancada principal
-  {
-    const flags = [], fCols = [0x009c3b, 0xffdf00, 0x0080d6, 0xff6a2a, 0xffffff, 0x009c3b, 0x1ca8e8, 0xffdf00];
-    const topY = MAIN_ROWS * 0.52 + 1.25, zF = 10.6 + MAIN_ROWS * 0.88 - 0.35;
-    for (let i = 0; i < fCols.length; i++) {
-      const fx = -11.6 + i * 3.3;
-      metals.push({ g: new THREE.CylinderGeometry(0.025, 0.03, 2.1, 6), m: mtx(fx, topY + 1.0, zF), col: hexRGB(0xe6ecf2) });
-      const fg = new THREE.PlaneGeometry(1.15, 0.72, 6, 2); fg.translate(0.58, 0, 0);
-      flags.push({ g: fg, m: mtx(fx, topY + 1.68, zF, 0, 0.25, 0), col: hexRGB(fCols[i]) });
-    }
-    const fm = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.78 });
-    fm.onBeforeCompile = sh => { sh.uniforms.uT = U.uT; sh.vertexShader = 'uniform float uT;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed.z += sin(uT * 4.2 + position.x * 2.8) * 0.11;'); };
-    scene.add(new THREE.Mesh(mergeGeos(flags), fm));
-  }
+  /* v137 (A3): as bandeiras do alto da arquibancada antiga saíram — no lugar delas ficam os camarotes com tenda */
 
   const St = new THREE.Mesh(mergeGeos(stands), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0.05 }));
   const Mt = new THREE.Mesh(mergeGeos(metals), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.32, metalness: 0.72 }));
-  const Tn = new THREE.Mesh(mergeGeos(tents), new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.82, metalness: 0.0 }));
+  const Fb = new THREE.Mesh(mergeGeos(arqFb), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.35 }));
+  const Tn = new THREE.Mesh(mergeGeos(tentFb), new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.82, metalness: 0.0 }));
   St.receiveShadow = true; St.castShadow = true; St.userData.decoShadow = true;
+  Fb.receiveShadow = true; Fb.castShadow = true; Fb.userData.decoShadow = true;
   Tn.castShadow = true; Tn.userData.decoShadow = true;
-  scene.add(St, Mt, Tn); CROWD_ARQ = [St, Mt, Tn];
+  scene.add(St, Mt, Fb, Tn); CROWD_ARQ = [St, Mt, Fb, Tn];
+  A3ARQ.fb = [Fb, Tn]; A3ARQ.grp = CROWD_ARQ;
 
-  // preenche assentos com coordenada contínua de onda (OLA!) ao redor das 3 arquibancadas
-  const addRows = (a0, a1, baseCoord, yaw, n, rows, stepD, stepH, axis, skip, waveFn) => {
-    for (let r = 0; r < rows; r++) {
-      const h = stepH * (r + 1) + 0.06, d = r * stepD;
+  /* torcida sentada nos degraus de cada módulo (OLA: esquerda 0..0.24 → principal 0.24..0.76 → direita 0.76..1.0) */
+  const olaU = (m, wx, wz) => m.lado === 'main' ? 0.24 + (wx + AQ.WM * 1.5) / (AQ.WM * 3) * 0.52 : m.lado === 'esq' ? (wz + AQ.WE) / (AQ.WE * 2) * 0.24 : 0.76 + (AQ.WE - wz) / (AQ.WE * 2) * 0.24;
+  for (const m of AQ.mods) {
+    AQ.TIER.forEach((t, r) => {
+      const larg = t.hx * 2 * m.W, n = Math.max(2, Math.round(larg / AQ.PASSO));
       for (let i = 0; i < n; i++) {
-        const u = (i + 0.5) / n, a = a0 + (a1 - a0) * u;
-        if (skip && skip(a)) continue;
         if (rr() < 0.14) continue;
-        const jitter = (rr() - 0.5) * 0.16;
-        const pos = axis === 'x' ? [a + jitter, h, baseCoord + Math.sign(baseCoord) * d, yaw, waveFn(u, r)] : [baseCoord + Math.sign(baseCoord) * d, h, a + jitter, yaw, waveFn(u, r)];
-        seats.push(pos);
+        const lx = -t.hx + (i + 0.5) / n * t.hx * 2 + (rr() - 0.5) * 0.12 / m.W;
+        const p = aqMat(m, lx, t.y, t.z + t.d * 0.12);
+        seats.push([p.x, p.y + 0.06, p.z, m.rot, Math.min(1, Math.max(0, olaU(m, p.x, p.z))) + (AQ.TIER.length - 1 - r) * 0.008]);
       }
-    }
-  };
-  // OLA varre continuamente: arquibancada esquerda (0..0.24) -> principal esq->dir (0.24..0.76) -> direita (0.76..1.0)
-  addRows(-7.4, 7.4, -17.2, Math.PI / 2, 20, END_ROWS, 0.86, 0.48, 'z', a => Math.abs(a) < 0.65, (u, r) => u * 0.24 + r * 0.008);
-  addRows(-13.0, 13.0, 10.6, Math.PI, 36, MAIN_ROWS, 0.88, 0.52, 'x', a => Math.abs(Math.abs(a) - 6.8) < 0.72, (u, r) => 0.24 + u * 0.52 + r * 0.008);
-  addRows(7.4, -7.4, 17.2, -Math.PI / 2, 20, END_ROWS, 0.86, 0.48, 'z', a => Math.abs(a) < 0.65, (u, r) => 0.76 + u * 0.24 + r * 0.008);
+    });
+  }
 
   for (let i = seats.length - 1; i > 0; i--) { const j = Math.floor(rr() * (i + 1)); [seats[i], seats[j]] = [seats[j], seats[i]]; }
   const N = seats.length, ims = [];
@@ -7996,6 +8006,63 @@ const CROWD = (() => {
   (GFX.cbs = GFX.cbs || []).push(lvl); lvl(GFX.level);
   return { vis(b) { ims.forEach(m => (m.visible = b)); }, fama(f) { famaF = f == null ? 1 : f; lvl(GFX.level); }, cheer(k) { U.uCheer.value = Math.max(U.uCheer.value, k == null ? 1 : k); }, n: N, count: () => ims[0].count };
 })();
+
+/* v137 (A3): carrega a arquibancada e a tenda da Meshy (PC ou celular), troca o substituto por código e põe as faixas FTV Champions.
+   Instanciado: 1 desenho para as 7 arquibancadas e 1 para as 5 tendas. Se não carregar, o substituto continua (nada quebra). */
+function a3Faixa(w, h, txt, sub, fundo, faixa) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, fundo[0]); g.addColorStop(1, fundo[1]); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  x.fillStyle = faixa; x.fillRect(0, 0, w, Math.round(h * 0.07)); x.fillRect(0, h - Math.round(h * 0.07), w, Math.round(h * 0.07));
+  const reps = Math.max(1, Math.round(w / (h * 6.2))), seg = w / reps;
+  for (let i = 0; i < reps; i++) {
+    const cx = seg * (i + 0.5);
+    x.font = 'italic 900 ' + Math.round(h * 0.5) + 'px Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillStyle = '#ffd23f'; x.fillText(txt, cx, h * (sub ? 0.44 : 0.53));
+    if (sub) { x.font = 'bold ' + Math.round(h * 0.17) + 'px Arial, sans-serif'; x.fillStyle = '#e8f6ff'; x.fillText(sub, cx, h * 0.8); }
+    if (reps > 1) { x.fillStyle = faixa; x.beginPath(); x.arc(seg * (i + 1), h / 2, h * 0.06, 0, 6.283); x.fill(); }
+  }
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = IS_PHONE ? 1 : 4; return t;
+}
+function a3Carrega() {
+  if (!VIS4.publico || A3ARQ.carregando) return A3ARQ.carregando;
+  const dir = (window.__NA_BASE || 'meshy/'), suf = naSuf().indexOf('_mobile') === 0 ? '_mobile' : '_pc';
+  const pega = nome => ((window.__GLB && window.__GLB[nome]) ? Promise.resolve() : naScript(dir + nome + '.glb.js'))
+    .then(() => new Promise((ok, err) => new THREE.GLTFLoader().parse(naB64(nome), '', ok, err)));
+  const malhas = g => { const r = []; g.scene.updateMatrixWorld(true); g.scene.traverse(o => { if (o.isMesh) r.push(o); }); return r; };
+  const sombra = o => { o.castShadow = GFX.level !== 'leve'; o.receiveShadow = true; o.userData.decoShadow = true; o.frustumCulled = false; };
+  const inst = (g, lista) => malhas(g).map(me => {
+    const geo = me.geometry.clone(); geo.applyMatrix4(me.matrixWorld);
+    const mat = me.material; mat.envMapIntensity = 0.7; if (mat.map) mat.map.anisotropy = IS_PHONE ? 2 : 8; mat.side = THREE.DoubleSide;
+    const im = new THREE.InstancedMesh(geo, mat, lista.length);
+    lista.forEach((M, i) => im.setMatrixAt(i, M)); im.instanceMatrix.needsUpdate = true; sombra(im); scene.add(im); A3ARQ.grp.push(im); return im;
+  });
+  const cmp = (x, y, z, ry, s) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, 0)), new THREE.Vector3(s, s, s));
+  const faixas = (lista, tex) => { const m = new THREE.Mesh(mergeGeos(lista), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7, metalness: 0.0, polygonOffset: true, polygonOffsetFactor: -2 })); m.frustumCulled = false; scene.add(m); A3ARQ.grp.push(m); return m; };
+  A3ARQ.carregando = (THREE.GLTFLoader ? Promise.resolve() : naScript(dir + 'GLTFLoader.js')).then(() => Promise.all([pega('amb_arq' + suf), pega('amb_tenda' + suf)])).then(([ga, gt]) => {
+    const AQ = A3ARQ;
+    /* arquibancadas */
+    AQ.arqIm = inst(ga, AQ.mods.map(m => cmp(m.x, -AQ.Y0 * m.W, m.z, m.rot, m.W)));
+    const fx = [];
+    for (const m of AQ.mods) {
+      const M = cmp(m.x, -AQ.Y0 * m.W, m.z, m.rot, m.W);
+      const pf = new THREE.PlaneGeometry(0.35, 0.07); fx.push({ g: pf, m: M.clone().multiply(mtx(0, 0.193, -0.2445)) }); /* painel de cima, virado para a quadra */
+      const pb = new THREE.PlaneGeometry(0.92, 0.26); fx.push({ g: pb, m: M.clone().multiply(mtx(0, -0.05, -0.2815, 0, Math.PI, 0)) }); /* lona de trás, virada para fora */
+    }
+    AQ.faixaArq = faixas(fx, a3Faixa(1024, 160, 'FTV CHAMPIONS', 'CIRCUITO BRASILEIRO DE FUTEVÔLEI', ['#0d3a6e', '#071c36'], '#22b4e8'));
+    /* tenda dos atletas, no chão ao lado do banco */
+    const ts = [{ x: AQ.atl.x, y: 0, z: AQ.atl.z, s: AQ.atl.s }];
+    AQ.tendaIm = inst(gt, ts.map(t => cmp(t.x, t.y + 0.5 * t.s, t.z, 0, t.s)));
+    const fv = [];
+    for (const t of ts) {
+      const M = cmp(t.x, t.y + 0.5 * t.s, t.z, 0, t.s);
+      for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2; fv.push({ g: new THREE.PlaneGeometry(0.84, 0.10), m: M.clone().multiply(mtx(Math.sin(a) * 0.466, 0.184, Math.cos(a) * 0.466, 0, a, 0)) }); /* um pouco por fora da saia da tenda, que é ondulada */ }
+    }
+    AQ.faixaTenda = faixas(fv, a3Faixa(1024, 136, 'FTV CHAMPIONS', null, ['#1d63c9', '#0f3f8f'], '#ffd23f'));
+    AQ.fb.forEach(o => (o.visible = false)); AQ.ok = true;
+    return true;
+  }).catch(e => { console.warn('A3: arquibancada/tenda Meshy não carregou; fica o substituto por código', e); return false; });
+  return A3ARQ.carregando;
+}
 
 /* ---------- C5: horário de cada etapa + pôr do sol dinâmico real sobre o oceano das Maldivas ---------- */
 const AMB = (() => {
@@ -10870,6 +10937,7 @@ function updHUD() {
   const r = G.rules, own = G.touch.team === 0 && G.state === 'rally' ? G.touch.count : 0;
   const key = `${r.score[0]}|${r.score[1]}|${r.set}|${r.sets[0]}|${r.sets[1]}|${r.serveTeam}|${own}`;
   if (key === HUDC.key) return; HUDC.key = key;
+  try { TELAO.placar($('nA').textContent, $('nB').textContent, r); } catch (_) {} /* v137: telão da arena acompanha o placar */
   setTxt('sA', r.score[0]); setTxt('sB', r.score[1]);
   setTxt('setN', `SET ${r.set + 1}`); setTxt('setsS', `${r.sets[0]} × ${r.sets[1]}`); setTxt('tgt', `até ${r.target()} · vai a 2`);
   $('tA').classList.toggle('serving', r.serveTeam === 0); $('tB').classList.toggle('serving', r.serveTeam === 1);
@@ -11070,7 +11138,7 @@ function ivFrame(dt) {
   }
   return true;
 }
-const IV_BANCO = { x: 7.8, z: 7.35 }; // v98: duas cadeiras de praia e um guarda-sol, na frente do banco
+const IV_BANCO = { x: A3ARQ.atl.x, z: A3ARQ.atl.z - 0.25 }; // v137: as duas cadeiras de praia ficam na sombra da tenda dos atletas, ao lado do banco (o guarda-sol saiu)
 let IV_DECO = null;
 function ivStripes(a, b, n) { const c = document.createElement('canvas'); c.width = 128; c.height = 16; const x = c.getContext('2d'); for (let i = 0; i < n; i++) { x.fillStyle = i % 2 ? b : a; x.fillRect(i * 128 / n, 0, 128 / n + 1, 16); } const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; }
 function ivDeco() {
@@ -11092,12 +11160,7 @@ function ivDeco() {
     g.add(c); return c;
   };
   g.userData.cad = [ch(IV_BANCO.x - 0.62, -0.85), ch(IV_BANCO.x + 0.62, 0.85)];
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 2.45, 8), new THREE.MeshStandardMaterial({ color: 0xeeeeee, roughness: 0.4, metalness: 0.4 }));
-  pole.position.set(IV_BANCO.x, 1.22, IV_BANCO.z + 0.55); pole.rotation.x = -0.08;
-  const can = new THREE.Mesh(new THREE.ConeGeometry(1.55, 0.5, 16, 1, true), new THREE.MeshStandardMaterial({ map: ivStripes('#ffd23f', '#e8452c', 16), roughness: 0.8, side: THREE.DoubleSide }));
-  can.position.set(IV_BANCO.x, 2.48, IV_BANCO.z + 0.45); can.rotation.x = -0.12;
-  const tip = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), wood); tip.position.set(IV_BANCO.x, 2.76, IV_BANCO.z + 0.42);
-  g.add(pole, can, tip); g.visible = false; scene.add(g); IV_DECO = g; return g;
+  g.visible = false; scene.add(g); IV_DECO = g; return g;
 }
 function ivPose(dt) { // atletas: sentados nas cadeiras de praia (fase 2) ou parados na quadra (fase 0)
   const ht = human.team, D = ivDeco(), on = IV.ph >= 2 && IV.fim !== 2; D.visible = on;
@@ -11412,7 +11475,7 @@ const camBall = { x: 0, y: 0, z: 0 };
 function updateCamera(dt) {
   camInp.aspect = camera.aspect; camInp.L = S.CFG.L; camInp.W = S.CFG.W;
   if (G && human) {
-    camInp.sd = G.teams[0].side; camInp.state = G.state; camInp.ball = G.ball;
+    camInp.sd = G.teams[0].side; camInp.state = G.state; camInp.ball = G.ball; TELAO.lado(camInp.sd); /* v137: telão no canto oposto à câmera */
     const hm = models[G.players.indexOf(human)], rp = hm && hm.root.position; // posição interpolada que está na tela
     athInp.x = rp ? rp.x : human.x; athInp.z = rp ? rp.z : human.z; athInp.vx = human.vx; athInp.vz = human.vz; athInp.jy = human.jy;
     if (ballMesh) { camBall.x = ballMesh.position.x; camBall.y = ballMesh.position.y; camBall.z = ballMesh.position.z; camInp.ball = camBall; }
@@ -11877,7 +11940,7 @@ function endSession() {
   $('nextBall').style.display = 'none'; $('dhHint').textContent = '';
 }
 function exitToMenu(sec) {
-  if (typeof carShirt !== 'undefined') carShirt = null;
+  if (typeof carShirt !== 'undefined') carShirt = null; try { TELAO.ocioso(); } catch (_) {}
   AUD.amb(false); SLOW.t = 0;
   if (appMode === 'match' && G && G.state !== 'end') recordMatch(true); // abandono: contador separado
   endSession(); appMode = 'menu'; drillInfo = null;
@@ -12696,20 +12759,48 @@ function athPose(m, kind) {
   return ball;
 }
 function poseShadow(sc) { try { const sh = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.62), new THREE.MeshBasicMaterial({ map: cnBlob(), transparent: true, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.y = 0.004; sc.add(sh); } catch (_) {} }
+/* v137: retratos só com o ATLETA NOVO (rosto, cabelo, barba, físico e roupa de cada um). Enquanto o rosto daquele atleta carrega,
+   a imagem fica transparente e é trocada sozinha quando fica pronta (nunca aparece o boneco antigo). O antigo só volta se nenhum modelo novo carregar. */
+const PT_VAZIO = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+const PT_PEND = {}, PT_BASE = {}; let ptN = 0;
+function ptNovo() { try { return NA.on && !NA.falhou; } catch (_) { return false; } }
+/* base (rosto) já carregada para esse atleta: K pronto · undefined = carregando (cb quando ficar pronto) · null = usar o antigo (atleta novo indisponível) */
+function ptK(id, look, cb) {
+  if (!ptNovo()) return null; const bid = naBaseDe({ look: look || {} }, id), K = NA.bases[bid] || PT_BASE[bid]; if (K) return K;
+  naCarregaBase(bid).then(k2 => { PT_BASE[bid] = k2 || null; if (cb) cb(); }).catch(() => { if (cb) cb(); }); return ptNovo() ? undefined : null;
+}
+function ptVeste(m, id, K) { /* veste o atleta novo na hora (para fotos): o corpo antigo some e o esqueleto dele só dirige a pose */
+  const at = NAKIT.cria(K, naParams(m, id)); at.sc.scale.setScalar(K.rig.s * at.altura); at.sc.position.set(0, K.rig.y0 * at.altura, 0); at.id = id;
+  at.ordem = []; at.B.Hips.traverse(o => { if (o.isBone) at.ordem.push(o); });
+  m.body.traverse(o => { if (o.isMesh && o.visible) { o.visible = false; (m.naHid = m.naHid || []).push(o); } });
+  m.root.add(at.sc); m.naAt = at; m.na = true; return at;
+}
 function portrait(id, big, V, pose) {
   const key = id + (big ? ':g' + (pose || '') : '') + (V ? ':' + JSON.stringify(V) : '');
   if (PORTRAIT[key]) return PORTRAIT[key];
+  const K = ptK(id, ATH_LOOK[id], () => { const n = PT_PEND[key]; if (!n) return; delete PT_PEND[key];
+    const u = portrait(id, big, V, pose); if (!u || u.indexOf('#pk') > 0) return;
+    document.querySelectorAll('img').forEach(im => { const s0 = im.getAttribute('src') || ''; if (s0.endsWith('#pk' + n)) im.setAttribute('src', u); }); });
+  if (K === undefined) { if (!PT_PEND[key]) PT_PEND[key] = ++ptN; return PT_VAZIO + '#pk' + PT_PEND[key]; }
   try {
     const size = big ? 360 : 128;
     if (!pRen) { pRen = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); pRen.outputEncoding = THREE.sRGBEncoding; pRen.toneMapping = THREE.ACESFilmicToneMapping; pRen.toneMappingExposure = 1.08; }
     pRen.setPixelRatio(big ? 2 : 1); pRen.setSize(size, big ? size * 1.35 : size, false); // v84: corpo inteiro em resolução dobrada (nítido no iPhone)
     const sc = new THREE.Scene(); studioLights(sc);
     const a = S.athById(id), m = makeAthlete(hex(V ? V.camisa : PROFILE.visual.camisa), a.cor, 0, ATH_LOOK[id], visFor(id, V)); sc.add(m.root);
+    let at = null;
+    if (K) at = ptVeste(m, id, K); /* veste o atleta novo antes de posar */
     if (big) { athPose(m, pose || 'relax'); poseShadow(sc); const rw = new THREE.DirectionalLight(0xffc58a, 0.7); rw.position.set(-2.2, 2.0, -2.2); sc.add(rw); } else { m.la.rotation.z = 0.12; m.ra.rotation.z = -0.12; }
+    if (at) naSync(m);
     const cam = new THREE.PerspectiveCamera(big ? 30 : 24, big ? 1 / 1.35 : 1, 0.1, 20);
-    if (big) { cam.position.set(1.2, 1.25, 3.6); cam.lookAt(0, 0.95, 0); } else { cam.position.set(0.2, 1.7, 0.95); cam.lookAt(0, 1.66, 0); } // v29.5: rosto inteiro com folga em cima (não corta a cabeça)
+    let hy = 1.66; if (at && !big) { try { at.B.Head.updateMatrixWorld(true); hy = new THREE.Vector3().setFromMatrixPosition(at.B.Head.matrixWorld).y + 0.08; } catch (_) {} }
+    if (big) { /* v137: enquadra o corpo inteiro pela altura real do atleta (cabeça + cabelo/boné nunca cortados) */
+      let topo = 1.9; try { m.root.updateMatrixWorld(true); const hb = at ? at.B.Head : m.head; topo = new THREE.Vector3().setFromMatrixPosition(hb.matrixWorld).y + (at ? 0.27 : 0.24); } catch (_) {}
+      const cy = topo / 2, meio = topo / 2 * 1.13 + 0.03, dist = meio / Math.tan(15 * Math.PI / 180), d = new THREE.Vector3(1.2, 0, 3.6).normalize();
+      cam.position.set(d.x * dist, cy + 0.22, d.z * dist); cam.lookAt(0, cy, 0); } else { cam.position.set(0.2, hy + 0.04, 0.95); cam.lookAt(0, hy, 0); } // v29.5: rosto inteiro com folga em cima (não corta a cabeça)
     pRen.render(sc, cam);
     const url = pRen.domElement.toDataURL('image/png');
+    if (at) naDespe(m);
     PORTRAIT[key] = url && url.length > 200 ? url : '';
     clearTimeout(pRenT); pRenT = setTimeout(() => { if (pRen) { pRen.dispose(); try { pRen.forceContextLoss(); } catch (_) {} pRen = null; } }, 1500); // não fica nada renderizando em segundo plano
     return PORTRAIT[key];
@@ -12787,12 +12878,12 @@ function whereText() { return STORE.estado === 'conta' || STORE.remote ? 'Conect
 /* v82 — TELA DE ENTRADA nova (pedido do Luiz: "parece simples demais"): a praia 3D de verdade ao fundo com câmera de cinema
    e o seu atleta grande, vivo (respira, olha em volta, segura a bola), com luz de fim de tarde. */
 const LG_PV = { ren: null, sc: null, cam: null, m: null, ball: null, key: '', raf: 0, cv: null, t0: 0, last: 0, w: 0, h: 0 };
-function lgStop() { if (LG_PV.raf) cancelAnimationFrame(LG_PV.raf); if (LG_PV.ren) { LG_PV.ren.dispose(); try { LG_PV.ren.forceContextLoss(); } catch (_) {} } Object.assign(LG_PV, { ren: null, sc: null, cam: null, m: null, ball: null, key: '', raf: 0, cv: null, w: 0, h: 0 }); try { window.FTV.loginCam(false); } catch (_) {} }
+function lgStop() { if (LG_PV.raf) cancelAnimationFrame(LG_PV.raf); if (LG_PV.m) cnDespe(LG_PV.m); if (LG_PV.ren) { LG_PV.ren.dispose(); try { LG_PV.ren.forceContextLoss(); } catch (_) {} } Object.assign(LG_PV, { ren: null, sc: null, cam: null, m: null, ball: null, key: '', raf: 0, cv: null, w: 0, h: 0 }); try { window.FTV.loginCam(false); } catch (_) {} }
 function lgAparencia() {
   const C = PROFILE.car;
-  if (PROFILE.nome && C && C.eu) return cnAparencia(C, 'eu', 'eu');
+  if (PROFILE.nome && C && C.eu) return Object.assign(cnAparencia(C, 'eu', 'eu'), { id: 'eu' });
   const id = PROFILE.nome ? PROFILE.sel.me : lAthSel, b = S.athById(id) || {};
-  return { look: (typeof ATH_LOOK !== 'undefined' && ATH_LOOK[id]) || b.look, vis: { modelo: 'camiseta', bermuda: '#1f2a3a', accCor: '#f4f4f4', acc: {} }, cor: 0x2c7be8 };
+  return { id, look: (typeof ATH_LOOK !== 'undefined' && ATH_LOOK[id]) || b.look, vis: { modelo: 'camiseta', bermuda: '#1f2a3a', accCor: '#f4f4f4', acc: {} }, cor: 0x2c7be8 };
 }
 function lgHero() {
   const cv = $('lHero'); if (!cv || AUTOMATED_LG()) return;
@@ -12811,9 +12902,11 @@ function lgHero() {
     }
     const A = lgAparencia(), k = JSON.stringify([A.look, A.vis, A.cor]);
     if (k !== LG_PV.key) {
-      if (LG_PV.m) LG_PV.sc.remove(LG_PV.m.root);
+      if (LG_PV.m) { LG_PV.sc.remove(LG_PV.m.root); cnDespe(LG_PV.m); }
       const m = cnModelo(A); m.root.rotation.y = -0.32; LG_PV.sc.add(m.root); LG_PV.m = m; LG_PV.key = k;
       const b = new THREE.Mesh(ballGeo(), ballMesh.material); b.position.set(0, -0.13, 0.1); m.rw.add(b); LG_PV.ball = b; // bola na mão, encostada no quadril
+      /* v137: a tela de entrada também usa o atleta novo (a bola continua na mão) */
+      if (window.FTV_NA && FTV_NA.on() && FTV_NA.veste) FTV_NA.veste(m, A.id).then(at => { if (!at) return; b.visible = true; if (m.naHid) m.naHid = m.naHid.filter(x => x !== b); }).catch(() => {});
     }
     lgTam(); try { window.FTV.loginCam(true); } catch (_) {}
     if (!LG_PV.raf) LG_PV.raf = requestAnimationFrame(lgLoop);
@@ -12840,7 +12933,7 @@ function lgLoop(now) {
   LG_PV.raf = 0; if (!LG_PV.ren || !LG_PV.m || !$('login').classList.contains('show')) { lgStop(); return; }
   LG_PV.raf = requestAnimationFrame(lgLoop);
   if (document.hidden || now - LG_PV.last < 33) return; LG_PV.last = now;
-  lgTam(); lgPose(LG_PV.m, (now - LG_PV.t0) / 1000); if (window.__LG_POSE) window.__LG_POSE(LG_PV.m, LG_PV.ball); LG_PV.ren.render(LG_PV.sc, LG_PV.cam);
+  lgTam(); lgPose(LG_PV.m, (now - LG_PV.t0) / 1000); if (window.__LG_POSE) window.__LG_POSE(LG_PV.m, LG_PV.ball); if (LG_PV.m.naAt && window.FTV_NA) FTV_NA._sync(LG_PV.m); LG_PV.ren.render(LG_PV.sc, LG_PV.cam);
 }
 window.FTV.lg = () => ({ on: !!LG_PV.ren, cam: LG_PV.cam && LG_PV.cam.position.toArray() });
 function lgInfo() {
@@ -13009,9 +13102,13 @@ function persPreview() {
     if (!pvRen) { pvRen = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); pvRen.outputEncoding = THREE.sRGBEncoding; pvRen.toneMapping = THREE.ACESFilmicToneMapping; pvRen.toneMappingExposure = 1.08; }
     pvRen.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); pvRen.setSize(cv.clientWidth || 240, cv.clientHeight || 300, false);
     const sc = new THREE.Scene(); studioLights(sc);
-    const a = S.ROSTER.find(x => x.id === persAth), m = makeAthlete(hex(persDraft.camisa), a.cor, 0, ATH_LOOK[persAth], visFor(persAth, persDraft)); sc.add(m.root); m.la.rotation.z = 0.15; m.ra.rotation.z = -0.15; m.root.rotation.y = 0.35;
+    /* v137: prévia com o atleta novo; enquanto o rosto carrega, fica vazia e redesenha sozinha */
+    const K = ptK(persAth, ATH_LOOK[persAth], () => { if (persDraft) persPreview(); }); if (K === undefined) { pvRen.clear(); return; }
+    const a = S.ROSTER.find(x => x.id === persAth), m = makeAthlete(hex(persDraft.camisa), a.cor, 0, ATH_LOOK[persAth], visFor(persAth, persDraft)); sc.add(m.root);
+    const at = K ? ptVeste(m, persAth, K) : null; m.la.rotation.z = 0.15; m.ra.rotation.z = -0.15; m.root.rotation.y = 0.35; if (at) naSync(m);
     const cam = new THREE.PerspectiveCamera(30, (cv.clientWidth || 240) / (cv.clientHeight || 300), 0.1, 20); cam.position.set(0, 1.2, 3.9); cam.lookAt(0, 1.0, 0);
     pvRen.render(sc, cam); // desenha uma vez por mudança (sem laço de animação)
+    if (at) naDespe(m);
   } catch (e) { /* sem WebGL: a prévia fica vazia, a personalização continua funcionando */ }
 }
 function persStop() { if (pvRen) { pvRen.dispose(); try { pvRen.forceContextLoss(); } catch (_) {} pvRen = null; } persDraft = null; }
@@ -14254,18 +14351,21 @@ function initBroadcastCrew() {
 
     // cinegrafista SkinnedMesh PBR completo atrás da câmera (com fone headset de comunicação + microfone boom!)
     const op = makeAthlete(cfg.shirt, cfg.acc, 0, cfg.look, { modelo: 'camiseta', bermuda: cfg.shorts, accCor: cfg.accCor, acc: cfg.visAcc });
-    const hBand = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.0095, 6, 18, Math.PI), hsM);
+    const hBand = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.0095, 6, 18, Math.PI), hsM), fone = [hBand];
     hBand.position.set(0, 0.138, 0); op.head.add(hBand);
     for (const sx of [-1, 1]) {
       const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.022, 12), hsM);
-      cup.rotation.z = Math.PI / 2; cup.position.set(sx * 0.104, 0.106, 0.005); op.head.add(cup);
+      cup.rotation.z = Math.PI / 2; cup.position.set(sx * 0.104, 0.106, 0.005); op.head.add(cup); fone.push(cup);
     }
     const boom = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.14, 6), hsM);
     boom.rotation.x = Math.PI / 2 - 0.18; boom.rotation.z = 0.25; boom.position.set(0.075, 0.075, 0.09); op.head.add(boom);
+    fone.push(boom);
 
     op.root.position.set(cfg.x, 0.045, cfg.z + 0.56);
     op.root.rotation.set(0, Math.PI, 0);
     scene.add(op.root);
+    /* v137: cinegrafistas também com o atleta novo (o corpo antigo some na hora); o fone continua na cabeça */
+    if (NA.on) naVeste(op, 'tv' + idx).then(at => { if (!at) return; fone.forEach(q => { q.visible = true; if (op.naHid) op.naHid = op.naHid.filter(x => x !== q); }); }).catch(() => {});
 
     rigs.push({ cfg, camPivot, op, yaw: Math.PI, tilt: -0.05, prevYaw: Math.PI, tPrev: 0, idx });
   }
@@ -14334,6 +14434,7 @@ function initBroadcastCrew() {
 applyGfx(true);
 buildCourt(8, 4);
 initBroadcastCrew();
+try { a3Carrega(); } catch (e) { console.warn('A3', e); } /* v137: arquibancada e tendas Meshy */
 syncCamUI(); syncVisUI();
 requestAnimationFrame(frame);
 }

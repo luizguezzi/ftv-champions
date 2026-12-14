@@ -802,7 +802,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v139</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v140</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -6858,34 +6858,42 @@ const SKYR = {};
   const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
   const sky = new THREE.Mesh(new THREE.SphereGeometry(240, 28, 14), new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, fog: false, toneMapped: false }));
   scene.add(sky); SKYR.sky = sky; SKYR.c = c; SKYR.x = x; SKYR.t = t;
-  const W = 1024, H = 128, cc = document.createElement('canvas'); cc.width = W; cc.height = H; const cx2 = cc.getContext('2d');
-  let sd = 17; const rr = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-  for (let k = 0; k < 22; k++) { // cúmulos com base sombreada e topo iluminado pelo sol
-    const cx = rr() * W, cy = H * (0.34 + rr() * 0.42), n = 6 + (rr() * 7 | 0), sc = 0.75 + rr() * 1.15;
-    for (let i = 0; i < n; i++) {
-      const px = cx + (rr() - 0.5) * 62 * sc, py = cy + (rr() - 0.5) * 14 * sc, r = (12 + rr() * 18) * sc;
-      // sombra suave sob a nuvem
-      const gs = cx2.createRadialGradient(px, py + r * 0.25, 0, px, py + r * 0.25, r * 1.05);
-      gs.addColorStop(0, 'rgba(176,196,216,0.34)'); gs.addColorStop(1, 'rgba(176,196,216,0)');
-      cx2.fillStyle = gs; cx2.save(); cx2.translate(px, py + r * 0.25); cx2.scale(2.1, 0.55); cx2.translate(-px, -(py + r * 0.25)); cx2.beginPath(); cx2.arc(px, py + r * 0.25, r * 1.05, 0, 7); cx2.fill(); cx2.restore();
-      // volume branco iluminado
-      const g2 = cx2.createRadialGradient(px, py - r * 0.15, 0, px, py, r);
-      g2.addColorStop(0, 'rgba(255,254,250,0.68)'); g2.addColorStop(0.55, 'rgba(250,252,255,0.38)'); g2.addColorStop(1, 'rgba(255,255,255,0)');
-      cx2.fillStyle = g2; cx2.save(); cx2.translate(px, py); cx2.scale(2.0, 0.68); cx2.translate(-px, -py); cx2.beginPath(); cx2.arc(px, py, r, 0, 7); cx2.fill(); cx2.restore();
-    }
-  }
-  const ct = new THREE.CanvasTexture(cc); ct.encoding = THREE.sRGBEncoding; ct.wrapS = THREE.RepeatWrapping; ct.repeat.x = 2;
-  const clouds = new THREE.Mesh(new THREE.CylinderGeometry(222, 222, 56, 28, 1, true), new THREE.MeshBasicMaterial({ map: ct, side: THREE.BackSide, transparent: true, fog: false, depthWrite: false, toneMapped: false }));
-  clouds.position.y = 40; scene.add(clouds); SKYR.clouds = clouds;
+  /* v140 (A6): nuvens em volume por ruído fractal (contínuas na volta do cilindro), base sombreada e topo iluminado; 2ª camada alta de cirros;
+     as duas derivam devagar e são tingidas pelo céu do horário (paintSky) */
+  const nuvemTex = (W, H, seed, cirro) => {
+    let sd = seed; const rr = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    const G = 48, g = new Float32Array(G * G); for (let i = 0; i < g.length; i++) g[i] = rr(); /* 24 cél/volta × 2^k dividem 48·2^k: sem emenda */
+    const vn = (x, y) => { const x0 = Math.floor(x), y0 = Math.floor(y), tx = x - x0, ty = y - y0, sx_ = tx * tx * (3 - 2 * tx), sy_ = ty * ty * (3 - 2 * ty), at = (a, b) => g[(((b % G) + G) % G) * G + (((a % G) + G) % G)];
+      const a0 = at(x0, y0) + (at(x0 + 1, y0) - at(x0, y0)) * sx_, a1 = at(x0, y0 + 1) + (at(x0 + 1, y0 + 1) - at(x0, y0 + 1)) * sx_; return a0 + (a1 - a0) * sy_; };
+    const per = G; /* período em x = G células (emenda perfeita) */
+    const fbm = (x, y) => { let v = 0, a = 0.5, f = 1; for (let o = 0; o < 5; o++) { v += a * vn(x * f, y * f); a *= 0.5; f *= 2; } return v / 0.97; };
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), id = x.createImageData(W, H), dd = id.data;
+    for (let j = 0; j < H; j++) { const v = j / H, perfil = cirro ? Math.exp(-Math.pow((v - 0.5) / 0.28, 2)) : Math.exp(-Math.pow((v - 0.55) / 0.22, 2));
+      for (let i = 0; i < W; i++) { const u = i / W * 24;
+        const n = cirro ? fbm(u * 0.5, v * 1.2 + 7) : fbm(u * 0.42, v * 1.5), m = Math.max(0, Math.min(1, (n * (0.55 + 0.45 * perfil) - (cirro ? 0.40 : 0.36)) / (cirro ? 0.22 : 0.16)));
+        const n2 = cirro ? n : fbm(u * 0.42, v * 1.5 + 0.06), luz = Math.max(0, Math.min(1, 0.72 + (n - n2) * 6.0 - v * 0.25));
+        const k = (j * W + i) * 4, br = cirro ? 250 : 180 + luz * 75; dd[k] = br; dd[k + 1] = br + (cirro ? 2 : 4); dd[k + 2] = Math.min(255, br + (cirro ? 5 : 14)); dd[k + 3] = (cirro ? m * 0.4 : Math.pow(m, 0.7) * 0.97) * 255 * Math.min(1, perfil * 2.2); } }
+    x.putImageData(id, 0, 0); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.wrapS = THREE.RepeatWrapping; return t;
+  };
+  const ct = nuvemTex(IS_PHONE ? 768 : 1280, IS_PHONE ? 128 : 176, 17, false);
+  const clouds = new THREE.Mesh(new THREE.CylinderGeometry(222, 222, 64, 36, 1, true), new THREE.MeshBasicMaterial({ map: ct, side: THREE.BackSide, transparent: true, fog: false, depthWrite: false, toneMapped: false }));
+  clouds.position.y = 38; scene.add(clouds); SKYR.clouds = clouds;
+  const cirros = new THREE.Mesh(new THREE.CylinderGeometry(230, 230, 50, 36, 1, true), new THREE.MeshBasicMaterial({ map: nuvemTex(IS_PHONE ? 512 : 1024, IS_PHONE ? 64 : 96, 91, true), side: THREE.BackSide, transparent: true, fog: false, depthWrite: false, toneMapped: false }));
+  cirros.position.y = 78; scene.add(cirros); SKYR.cirros = cirros;
+  /* névoa fina no horizonte (junta mar e céu sem a linha dura), na cor da névoa do horário */
+  { const hc = document.createElement('canvas'); hc.width = 4; hc.height = 64; const hx = hc.getContext('2d'), hg = hx.createLinearGradient(0, 0, 0, 64);
+    hg.addColorStop(0, 'rgba(255,255,255,0)'); hg.addColorStop(0.55, 'rgba(255,255,255,0.55)'); hg.addColorStop(0.8, 'rgba(255,255,255,0.35)'); hg.addColorStop(1, 'rgba(255,255,255,0)'); hx.fillStyle = hg; hx.fillRect(0, 0, 4, 64);
+    const ht = new THREE.CanvasTexture(hc); const hz = new THREE.Mesh(new THREE.CylinderGeometry(212, 212, 16, 36, 1, true), new THREE.MeshBasicMaterial({ map: ht, side: THREE.BackSide, transparent: true, fog: false, depthWrite: false, toneMapped: false, color: 0xd6ecf6 }));
+    hz.position.y = 4.5; scene.add(hz); SKYR.horiz = hz; }
   const sc = document.createElement('canvas'); sc.width = sc.height = 128; const sx = sc.getContext('2d'), sg = sx.createRadialGradient(64, 64, 0, 64, 64, 64);
   sg.addColorStop(0, 'rgba(255,255,244,1)'); sg.addColorStop(0.18, 'rgba(255,246,205,0.98)'); sg.addColorStop(0.32, 'rgba(255,222,135,0.68)'); sg.addColorStop(0.58, 'rgba(255,186,86,0.22)'); sg.addColorStop(1, 'rgba(255,165,65,0)');
   sx.fillStyle = sg; sx.fillRect(0, 0, 128, 128);
   const sunS = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(sc), fog: false, depthWrite: false, transparent: true, toneMapped: false }));
   sunS.position.copy(SUN_DIR).multiplyScalar(215); sunS.scale.set(50, 50, 1); scene.add(sunS); SKYR.sunS = sunS;
   // halo dourado amplo no horizonte do oceano ao pôr do sol
-  const gc = document.createElement('canvas'); gc.width = 256; gc.height = 128; const gx = gc.getContext('2d'), gg = gx.createRadialGradient(128, 64, 6, 128, 64, 124);
+  const gc = document.createElement('canvas'); gc.width = 256; gc.height = 128; const gx = gc.getContext('2d'); gx.setTransform(2, 0, 0, 1, 0, 0); const gg = gx.createRadialGradient(64, 64, 3, 64, 64, 63); /* v140: halo elíptico que zera antes da borda (sem quina reta no céu) */
   gg.addColorStop(0, 'rgba(255,214,102,0.88)'); gg.addColorStop(0.35, 'rgba(255,166,68,0.46)'); gg.addColorStop(0.7, 'rgba(255,126,56,0.16)'); gg.addColorStop(1, 'rgba(255,110,48,0)');
-  gx.fillStyle = gg; gx.fillRect(0, 0, 256, 128);
+  gx.fillStyle = gg; gx.fillRect(0, 0, 128, 128);
   const sunGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(gc), fog: false, depthWrite: false, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, toneMapped: false }));
   sunGlow.scale.set(170, 72, 1); scene.add(sunGlow); SKYR.sunGlow = sunGlow;
 }
@@ -7175,27 +7183,25 @@ if (GFX.level) sand.material = GFX.level === 'leve' ? sandMatLeve : sandMat;
 // mar estilo Caribe: água cristalina azul-turquesa luminosa → esmeralda → safira profunda, ondas 3D suaves em movimento e espuma rendada na arrebentação
 const sea = (() => {
   const mat = new THREE.ShaderMaterial({
-    uniforms: { uT: { value: 0 }, uFog: { value: new THREE.Color(0xcce2ef) }, uSun: { value: SUN_DIR.clone() }, uCam: { value: new THREE.Vector3() }, uTint: { value: new THREE.Vector3(1, 1, 1) }, uSpc: { value: new THREE.Vector3(1, 0.95, 0.8) }, uSunset: { value: 0 } },
+    uniforms: { uT: { value: 0 }, uFog: { value: new THREE.Color(0xcce2ef) }, uSun: { value: SUN_DIR.clone() }, uCam: { value: new THREE.Vector3() }, uTint: { value: new THREE.Vector3(1, 1, 1) }, uSpc: { value: new THREE.Vector3(1, 0.95, 0.8) }, uSunset: { value: 0 }, uSkyH: { value: new THREE.Color(0x9cd4f2) }, uSkyZ: { value: new THREE.Color(0x2d8bd8) }, uAreia: { value: new THREE.Color(0xc9b48e) } },
     vertexShader: `uniform float uT; varying vec3 vW; varying vec3 vNrm; varying float vWh;
+      /* v140 (A6): 5 ondas direcionais (marulho do largo + ondas cruzadas menores), cristas mais agudas, normal por diferença finita */
+      float onda(vec2 p, vec2 dir, float k, float a, float vel, float agu) { float f = dot(p, normalize(dir)) * k - uT * vel; float s = sin(f) * 0.5 + 0.5; return a * (pow(s, agu) * 2.0 - 1.0); }
+      float altura(vec2 p) {
+        float d = max(0.0, -35.0 - p.y); float att = smoothstep(0.0, 9.5, d), longe = 1.0 + smoothstep(20.0, 120.0, d) * 0.6;
+        float h = onda(p, vec2(0.08, 1.0), 0.30, 0.20, 1.12, 1.6) + onda(p, vec2(-0.35, 1.0), 0.52, 0.10, 1.46, 1.3)
+                + onda(p, vec2(0.55, 1.0), 0.88, 0.05, 1.9, 1.2) + onda(p, vec2(1.0, 0.25), 1.35, 0.025, 2.4, 1.0) + onda(p, vec2(-1.0, 0.4), 1.9, 0.015, 2.9, 1.0);
+        return h * att * longe;
+      }
       void main(){
         vec4 w = modelMatrix * vec4(position, 1.0);
-        float d = max(0.0, -35.0 - w.z);
-        float att = smoothstep(0.0, 9.5, d); // suaviza na beira da areia
-        // 3 ondas suaves das Maldivas rolando em direção à praia (+Z)
-        float ph1 = w.z * 0.32 - uT * 1.15 + sin(w.x * 0.055) * 1.8;
-        float ph2 = w.z * 0.56 + w.x * 0.14 - uT * 1.48;
-        float ph3 = w.z * 0.92 - w.x * 0.22 - uT * 1.85;
-        float h = (sin(ph1) * 0.22 + sin(ph2) * 0.11 + sin(ph3) * 0.05) * att;
-        // derivadas analíticas para iluminação realista nas cristas e cavas das ondas
-        float dhdz = (cos(ph1) * 0.22 * 0.32 + cos(ph2) * 0.11 * 0.56 + cos(ph3) * 0.05 * 0.92) * att;
-        float dhdx = (cos(ph1) * 0.22 * cos(w.x * 0.055) * 0.099 + cos(ph2) * 0.11 * 0.14 - cos(ph3) * 0.05 * 0.22) * att;
-        w.y += h;
-        vW = w.xyz;
-        vWh = h;
-        vNrm = normalize(vec3(-dhdx * 1.45, 1.0, -dhdz * 1.45));
+        float h = altura(w.xz), e = 0.35;
+        float hx = altura(w.xz + vec2(e, 0.0)) - h, hz = altura(w.xz + vec2(0.0, e)) - h;
+        w.y += h; vW = w.xyz; vWh = h;
+        vNrm = normalize(vec3(-hx / e * 1.3, 1.0, -hz / e * 1.3));
         gl_Position = projectionMatrix * viewMatrix * w;
       }`,
-    fragmentShader: `uniform float uT; uniform vec3 uFog; uniform vec3 uSun; uniform vec3 uCam; uniform vec3 uTint; uniform vec3 uSpc; uniform float uSunset;
+    fragmentShader: `uniform float uT; uniform vec3 uFog; uniform vec3 uSun; uniform vec3 uCam; uniform vec3 uTint; uniform vec3 uSpc; uniform float uSunset; uniform vec3 uSkyH, uSkyZ, uAreia;
       varying vec3 vW; varying vec3 vNrm; varying float vWh;
       void main(){
         float d = -35.0 - vW.z;
@@ -7228,8 +7234,10 @@ const sea = (() => {
         c *= diff;
         // reflexo Fresnel: azul-real vibrante do céu de dia → dourado-amarelado intenso do sol se pondo sobre o oceano
         float fres = pow(1.0 - max(dot(n, v), 0.0), 3.0);
-        vec3 skyRefl = mix(vec3(0.03, 0.42, 0.98), vec3(1.0, 0.74, 0.28), uSunset * 0.92);
-        c = mix(c, skyRefl, fres * (0.34 + uSunset * 0.28));
+        /* v140: reflete o céu de verdade do horário (horizonte nas ondas rasantes, zênite nas que olham para cima) */
+        vec3 rv = reflect(-v, n); vec3 skyRefl = mix(uSkyH, uSkyZ, smoothstep(0.02, 0.45, rv.y));
+        skyRefl = mix(skyRefl, vec3(1.0, 0.66, 0.24), uSunset * 0.78); /* v140: pôr do sol mais dourado e menos branco no raso */
+        c = mix(c, skyRefl, clamp(fres * 1.15, 0.0, 1.0) * (0.42 + uSunset * 0.2));
         // reflexo especular + estrada dourada cintilante de pôr do sol sobre as ondas
         vec3 refDir = reflect(-uSun, n);
         float sp = pow(max(dot(refDir, v), 0.0), 86.0);
@@ -7250,6 +7258,10 @@ const sea = (() => {
           c += goldCore * (sunRoad * (0.58 + 1.05 * waveGlint * shimmer)) * uSunset;
           c += amberWash * (wideWash * 0.28 + fres * 0.22) * uSunset;
         }
+        /* v140: no raso a areia aparece por baixo da água (com ondulação das cáusticas) e some com a profundidade */
+        float raso = 1.0 - smoothstep(0.0, 5.5, d + vWh * 4.0);
+        vec3 fundo = uAreia * (0.62 + 0.25 * caust) * uTint;
+        c = mix(c, mix(fundo, c, 0.35), raso * 0.85);
         // espuma rendada viva na beira da areia + 2 linhas suaves de ondas quebrando ao largo
         float lace = 0.68 + 0.32 * sin(vW.x * 2.8 + uT * 2.1) * cos(vW.z * 3.4 - uT * 1.6);
         float swash = sin(vW.x * 0.19 + uT * 0.78) * 0.85 - (sin(uT * 0.62) * 0.5 + 0.5) * 1.55;
@@ -7655,23 +7667,98 @@ try { coqMonta(); } catch (e) { console.warn('A5: coqueiros novos falharam', e);
 
 // morros costeiros orgânicos ao estilo Rio (silhuetas arredondadas na brisa marinha) + guarda-sóis de praia
 {
-  const hills = [];
-  const mkPeak = (rx, h, rz) => {
-    const g = new THREE.SphereGeometry(1, 14, 9, 0, Math.PI * 2, 0, Math.PI * 0.54);
-    const p = g.attributes.position;
+  /* v140 (A6): morros com relevo de verdade — ruído fractal com cristas e vales, cor por inclinação/altura (rocha nas encostas íngremes,
+     mata nas partes suaves, faixa de restinga na base), detalhe de textura no shader e copas de árvores instanciadas na mata */
+  const MR = (() => { let sd = 4242; return () => (sd = (sd * 16807) % 2147483647) / 2147483647; })();
+  const G = 48, gn = new Float32Array(G * G); for (let i = 0; i < gn.length; i++) gn[i] = MR();
+  const vn = (x, y) => { const x0 = Math.floor(x), y0 = Math.floor(y), tx = x - x0, ty = y - y0, a_ = tx * tx * (3 - 2 * tx), b_ = ty * ty * (3 - 2 * ty), at = (i, j) => gn[(((j % G) + G) % G) * G + (((i % G) + G) % G)];
+    const p = at(x0, y0) + (at(x0 + 1, y0) - at(x0, y0)) * a_, q = at(x0, y0 + 1) + (at(x0 + 1, y0 + 1) - at(x0, y0 + 1)) * a_; return p + (q - p) * b_; };
+  const crista = (x, y) => { let v = 0, a = 0.5, f = 1; for (let o = 0; o < 4; o++) { v += a * (1 - Math.abs(vn(x * f, y * f) * 2 - 1)); a *= 0.5; f *= 2.03; } return v; };
+  const SEG = IS_PHONE ? [30, 14] : [48, 22];
+  const C_MATA = [0.20, 0.33, 0.17], C_MATA2 = [0.29, 0.40, 0.20], C_ROCHA = [0.42, 0.40, 0.37], C_BASE = [0.55, 0.52, 0.38];
+  const copas = [];
+  const mkPeak = (rx, h, rz, x0, z0, rot, seed) => {
+    const g = new THREE.SphereGeometry(1, SEG[0], SEG[1], 0, Math.PI * 2, 0, Math.PI * 0.54), p = g.attributes.position, cs = new Float32Array(p.count * 3);
+    const cr = Math.cos(rot), sr = Math.sin(rot);
     for (let i = 0; i < p.count; i++) {
-      const vx = p.getX(i), vy = p.getY(i), vz = p.getZ(i);
-      const bump = 1 + 0.14 * Math.sin(vx * 4.5 + vz * 3.1) + 0.08 * Math.cos(vx * 7.2 - vz * 5.0);
-      p.setXYZ(i, vx * rx * bump, vy * h * (0.92 + 0.12 * Math.sin(vx * 3)), vz * rz * bump);
+      const vx = p.getX(i), vy = p.getY(i), vz = p.getZ(i), ang = Math.atan2(vz, vx);
+      const n = crista(Math.cos(ang) * 1.6 + seed, Math.sin(ang) * 1.6 + vy * 1.8 + seed * 0.7), bump = 0.82 + 0.36 * n;
+      const hy = vy * (0.85 + 0.3 * n) * (vy > 0.85 ? 0.96 : 1);
+      p.setXYZ(i, vx * rx * bump, hy * h, vz * rz * bump);
     }
-    g.computeVertexNormals(); return g;
+    g.computeVertexNormals(); const nr = g.attributes.normal;
+    for (let i = 0; i < p.count; i++) {
+      const ny = nr.getY(i), hy = p.getY(i) / h, ang = Math.atan2(p.getZ(i), p.getX(i)), mv = vn(Math.cos(ang) * 6 + seed, hy * 5);
+      const rocha = Math.min(1, Math.max(0, (0.40 - ny) / 0.18)) * (0.4 + 0.6 * mv), base = Math.max(0, 1 - hy / 0.09);
+      let c = C_MATA.map((v, k) => v + (C_MATA2[k] - v) * mv); c = c.map((v, k) => v + (C_ROCHA[k] - v) * rocha); c = c.map((v, k) => v + (C_BASE[k] - v) * base);
+      cs[i * 3] = Math.pow(c[0], 2.2); cs[i * 3 + 1] = Math.pow(c[1], 2.2); cs[i * 3 + 2] = Math.pow(c[2], 2.2);
+      /* copas: só na mata (pouca inclinação, fora da base), espaçadas por amostragem */
+      if (false) {
+        const lx = p.getX(i), lz = p.getZ(i); for (let k = 0; k < 2; k++) copas.push([x0 + lx * cr + lz * sr + (MR() - 0.5) * 3, -1.5 + p.getY(i) - 0.4, z0 - lx * sr + lz * cr + (MR() - 0.5) * 3, 0.9 + MR() * 1.1, MR()]);
+      }
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(cs, 3)); g.rotateY(rot); g.translate(x0, -1.5, z0); return g;
   };
-  for (const [x, z, rx, h, rz, col] of [
-    [-125, -148, 52, 26, 32, 0x5c8588], [-82, -162, 38, 18, 26, 0x6a9394],
-    [12, -178, 36, 14, 22, 0x739ba0], [66, -158, 54, 30, 34, 0x568086],
-    [118, -148, 42, 20, 28, 0x628c8f], [-145, 78, 55, 22, 35, 0x688c7e], [148, 72, 58, 25, 36, 0x62877a],
-  ]) hills.push({ g: mkPeak(rx, h, rz), m: mtx(x, -1.5, z, 0, er() * 2, 0), col: hexRGB(col) });
-  scene.add(new THREE.Mesh(mergeGeos(hills), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.96, metalness: 0.0 })));
+  const hillGeos = [], MORROS = [];
+  let hs = 1;
+  for (const [x, z, rx, h, rz] of [
+    [-125, -148, 52, 30, 32], [-82, -162, 38, 21, 26], [12, -178, 36, 16, 22], [66, -158, 54, 34, 34],
+    [118, -148, 42, 23, 28], [-145, 78, 55, 25, 35], [148, 72, 58, 28, 36],
+  ]) { const rot = er() * 2; MORROS.push([x, z, rx, h, rz, rot]); hillGeos.push(mkPeak(rx, h, rz, x, z, rot, (hs++) * 3.7)); }
+  const hillMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0.0 });
+  hillMat.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMW;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvMW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vMW;\nfloat hh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat vn2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}')
+      .replace('#include <color_fragment>', '#include <color_fragment>\n /* mata em tufos: copas claras com vãos escuros + grão fino; na rocha (tom acinzentado) vira textura de pedra */\n vec2 q1 = vec2(vMW.x + vMW.z * 0.55, vMW.y * 1.1 + vMW.z * 0.75), q2 = vec2(vMW.z - vMW.x * 0.4, vMW.x * 0.6 + vMW.y); /* projeção oblíqua: sem riscas nas encostas */\n float c1 = (vn2(q1 * 0.55) + vn2(q2 * 0.55)) * 0.5, c2 = (vn2(q1 * 1.9) + vn2(q2 * 1.9)) * 0.5, c3 = vn2(q1 * 5.0);\n float tufo = smoothstep(0.25, 0.75, c1 * 0.55 + c2 * 0.45); float verde = clamp((diffuseColor.g - diffuseColor.r) * 9.0, 0.0, 1.0);\n diffuseColor.rgb *= mix(0.82 + 0.3 * c2 + 0.15 * c3, 0.55 + 0.6 * tufo + 0.12 * c3, verde);');
+  };
+  hillMat.customProgramCacheKey = () => 'morroA6';
+  { const P = [], N = [], C = []; for (const g0 of hillGeos) { const g = g0.toNonIndexed(); P.push(...g.attributes.position.array); N.push(...g.attributes.normal.array); C.push(...g.attributes.color.array); }
+    const hg = new THREE.BufferGeometry(); hg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); hg.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); hg.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+    const morros = new THREE.Mesh(hg, hillMat); morros.userData.a6 = 'morros'; scene.add(morros);
+    /* v140 (A6): morro Meshy (granito + mata atlântica, PBR) em 7 cópias giradas/espelhadas/escaladas; o morro por código fica até carregar (e se falhar) */
+    const dir = (window.__NA_BASE || 'meshy/'), nome = 'amb_morro_' + (IS_PHONE ? 'mobile' : 'pc');
+    (THREE.GLTFLoader ? Promise.resolve() : naScript(dir + 'GLTFLoader.js'))
+      .then(() => (window.__GLB && window.__GLB[nome]) ? null : naScript(dir + nome + '.glb.js'))
+      .then(() => new Promise((ok, err) => new THREE.GLTFLoader().parse(naB64(nome), '', ok, err)))
+      .then(gl => {
+        gl.scene.updateMatrixWorld(true); const ms = []; gl.scene.traverse(o => { if (o.isMesh) ms.push(o); });
+        const bb = new THREE.Box3(); ms.forEach(m => { m.geometry.applyMatrix4(m.matrixWorld); m.geometry.computeBoundingBox(); bb.union(m.geometry.boundingBox); });
+        const sz = bb.getSize(new THREE.Vector3()), cx = (bb.min.x + bb.max.x) / 2, cz = (bb.min.z + bb.max.z) / 2;
+        ms.forEach(m => m.geometry.translate(-cx, -bb.min.y, -cz));
+        const M = new THREE.Matrix4(), q = new THREE.Quaternion();
+        const mats = MORROS.map(([x, z, rx, h, rz, rot], i) => M.clone().compose(new THREE.Vector3(x, -3.2, z), q.clone().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rot + i * 1.3),
+          new THREE.Vector3((i % 2 ? -1 : 1) * rx * 2.15 / sz.x, h * 1.45 / sz.y, rz * 2.15 / sz.z)));
+        ms.forEach(m => {
+          const mat = m.material; mat.side = THREE.DoubleSide; mat.roughness = 0.95; mat.metalness = 0; mat.envMapIntensity = 0.35; if (mat.map) mat.map.anisotropy = IS_PHONE ? 2 : 8;
+          /* granito da textura veio quase branco: puxa para cinza-pedra com manchas, sem mexer na mata */
+          /* cor final: a textura Meshy vira só detalhe (luz/sombra dos tufos e fendas); mata nas encostas suaves e na base, granito nas paredes íngremes do alto */
+          mat.onBeforeCompile = sh => {
+            sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMW2;').replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 wp = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\n wp = instanceMatrix * wp;\n#endif\n vMW2 = (modelMatrix * wp).xyz; }');
+            sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vMW2;\nfloat hM(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat nM(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hM(i),hM(i+vec2(1,0)),f.x),mix(hM(i+vec2(0,1)),hM(i+vec2(1,1)),f.x),f.y);}')
+              .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+ { vec3 nw = normalize((vec4(normal, 0.0) * viewMatrix).xyz);
+   float lu = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); float det = clamp(lu * 1.25, 0.45, 1.25);
+   vec2 q = vec2(vMW2.x + vMW2.z * 0.6, vMW2.y + vMW2.z * 0.7); float n1 = nM(q * 0.35), n2 = nM(q * 1.4), n3 = nM(q * 4.0);
+   float suave = smoothstep(0.30, 0.62, nw.y + (n1 - 0.5) * 0.35);
+   float baixo = 1.0 - smoothstep(10.0, 26.0, vMW2.y + (n1 - 0.5) * 14.0);
+   float mata = clamp(max(suave, baixo * 0.9), 0.0, 1.0);
+   float tufo = smoothstep(0.3, 0.8, n2 * 0.6 + n3 * 0.4);
+   vec3 verde = mix(vec3(0.030, 0.075, 0.022), vec3(0.075, 0.135, 0.040), tufo) * (0.75 + 0.5 * n1);
+   vec3 rocha = mix(vec3(0.27, 0.26, 0.24), vec3(0.42, 0.41, 0.37), n2) * mix(0.55, 1.0, smoothstep(0.2, 0.7, n3 + nw.y));
+   diffuseColor.rgb = mix(rocha, verde, mata) * det; }`);
+          };
+          mat.customProgramCacheKey = () => 'morroMeshy';
+          const im = new THREE.InstancedMesh(m.geometry, mat, mats.length); mats.forEach((X, i) => im.setMatrixAt(i, X)); im.instanceMatrix.needsUpdate = true;
+          im.frustumCulled = false; im.receiveShadow = false; im.castShadow = false; im.userData.a6 = 'morroMeshy'; scene.add(im);
+        });
+        morros.visible = false; window.FTV && (window.FTV._a6m = { ok: true, tris: ms.reduce((a, m) => a + (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3, 0) * mats.length });
+      }).catch(e => console.warn('A6: morro Meshy não carregou; fica o morro por código', e)); }
+  if (copas.length) { /* copas de árvores: icosaedro achatado instanciado, sem sombra (longe) */
+    const cg = new THREE.IcosahedronGeometry(1, 1); cg.scale(1, 0.62, 1);
+    const im = new THREE.InstancedMesh(cg, new THREE.MeshStandardMaterial({ roughness: 1 }), copas.length), M = new THREE.Matrix4(), q = new THREE.Quaternion(), e3 = new THREE.Euler(), cc = new THREE.Color();
+    copas.forEach(([x, y, z, sc, mv], i) => { e3.set(0, mv * 6, 0); q.setFromEuler(e3); M.compose(new THREE.Vector3(x, y + sc * 0.35, z), q, new THREE.Vector3(sc, sc, sc)); im.setMatrixAt(i, M);
+      im.setColorAt(i, cc.setRGB(0.16 + mv * 0.12, 0.27 + mv * 0.12, 0.13 + mv * 0.04).convertSRGBToLinear()); });
+    scene.add(im); }
 
   const poles = [], cans = [];
   const um = [[-22, -14.5, 0xe8452c], [-15.5, -18, 0x1a82cf], [18.5, -15.5, 0xf2b322], [25, -18.5, 0x1aa468], [-27, -19, 0x0f5c96], [28, -14, 0xf26e22]];
@@ -8546,6 +8633,11 @@ const AMB = (() => {
       gr.addColorStop(o, k <= 0.001 ? stopsA[i][1] : k >= 0.999 ? stopsB[i][1] : lerpHex(stopsA[i][1], stopsB[i][1], k));
     }
     x.fillStyle = gr; x.fillRect(0, 0, 4, 256); SKYR.t.needsUpdate = true;
+    /* v140: cor do céu no horizonte e no alto → reflexo do mar, tom das nuvens e da névoa do horizonte */
+    try { const px = x.getImageData(1, 0, 1, 256).data, at = f => { const i = Math.floor(f * 255) * 4; return [px[i] / 255, px[i + 1] / 255, px[i + 2] / 255]; };
+      const h = at(0.46), z = at(0.24), U = sea.material.uniforms; U.uSkyH.value.setRGB(...h).convertSRGBToLinear(); U.uSkyZ.value.setRGB(...z).convertSRGBToLinear();
+      const nv = new THREE.Color(1, 1, 1).lerp(new THREE.Color(...at(0.5)), 0.42); SKYR.clouds.material.color.copy(nv); if (SKYR.cirros) SKYR.cirros.material.color.copy(nv);
+      if (SKYR.horiz) SKYR.horiz.material.color.setRGB(...at(0.49)); } catch (_) {}
   }
   function applyBlend(baseP, sAmt, sideSgn) {
     const por = P.por;
@@ -8597,7 +8689,7 @@ const AMB = (() => {
   function set(id) {
     const p = P[id] || P.tarde; if (cur === (P[id] ? id : 'tarde')) return; cur = P[id] ? id : 'tarde';
     lastSkyS = -1;
-    SKYR.clouds.material.opacity = p.cloud;
+    SKYR.clouds.material.opacity = p.cloud; if (SKYR.cirros) SKYR.cirros.material.opacity = Math.min(1, p.cloud * 0.9); if (SKYR.horiz) SKYR.horiz.material.opacity = p.noite ? 0.35 : 1;
     if (p.noite) {
       paintSky(p.sky, p.sky, 0);
       _sd.set(...(p.moon || p.dir)).normalize(); SKYR.sunS.position.copy(_sd).multiplyScalar(215); SKYR.sunS.scale.set(p.sunSc, p.sunSc, 1); SKYR.sunS.material.color.setHex(p.sunCol);
@@ -8613,7 +8705,8 @@ const AMB = (() => {
     if (p.noite && !night) night = buildNight();
     if (night) night.stars.visible = night.lights.visible = !!p.noite;
     { const K = { manha: [0.84, 0.77, 0.64], tarde: [0.82, 0.74, 0.6], por: [0.86, 0.75, 0.6], noite: [0.76, 0.74, 0.76] }[id] || [0.88, 0.83, 0.74]; /* A1: tom da areia por horário */
-      SANDU.uSandK.value.set(K[0], K[1], K[2]); SANDU.uSandN.value = p.noite ? 1 : 0; }
+      SANDU.uSandK.value.set(K[0], K[1], K[2]); SANDU.uSandN.value = p.noite ? 1 : 0;
+      sea.material.uniforms.uAreia.value.setHex(0xc9b48e).convertSRGBToLinear().multiply(new THREE.Color(K[0], K[1], K[2])).multiplyScalar(p.noite ? 0.35 : 1); }
   }
   // Ciclo contínuo natural: começa em dia azul-Maldivas cristalino e, após ~18s, o sol desce suavemente sobre o oceano pintando o mar de dourado-amarelado!
   ENV.mats.push(t => {
@@ -8628,6 +8721,7 @@ const AMB = (() => {
     else if (cyc > 80 && cyc <= 104) { const u = 1 - (cyc - 80) / 24; sAmt = u * u * (3 - 2 * u); }
     applyBlend(P[cur], sAmt, oceanSide);
   });
+  ENV.mats.push(t => { SKYR.clouds.rotation.y = t * 0.0035; if (SKYR.cirros) SKYR.cirros.rotation.y = -t * 0.002; }); /* v140: nuvens derivam devagar */
   set('tarde');
   return { set, P, HORA, get cur() { return cur; } };
 })();
@@ -11980,6 +12074,7 @@ window.FTV._sc = () => ({ scene, renderer, GFX, camera });
 window.FTV._feed = t => feed(t);
 window.FTV._a4 = () => ({ A3ARQ, TORC, TELAO }); /* v138: testes e fotos da arena/torcida */
 window.FTV._a5 = () => ({ COQ, PALM_SPOTS }); /* v139: testes e fotos da vegetação */
+window.FTV._a6 = () => ({ sea, SKYR, COQ }); /* v140: vídeo do mar e fotos do céu */
 window.FTV._amb = h => AMB.set(h); window.FTV._ref = () => courtRef; window.FTV._ball = () => ballMesh; /* A0 (ambientes): testes e fotos de referência por horário */
 window.FTV._start = ov => startGame(ov);
 window.FTV._shkSync = () => sharkBtnSync();

@@ -802,7 +802,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v132</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v133</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -6087,6 +6087,7 @@ uniform vec3 uDPele, uDAzul, uDFriso, uDLat, uDCab; uniform float uRasp, uModo, 
 vec3 kRgb2hsv(vec3 c){ vec4 K=vec4(0.,-1./3.,2./3.,-1.); vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g)); vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r));
  float d=q.x-min(q.w,q.y); float e=1e-10; return vec3(abs(q.z+(q.w-q.y)/(6.*d+e)),d/(q.x+e),q.x); }
 vec3 kHsv2rgb(vec3 c){ vec3 p=abs(fract(c.xxx+vec3(1.,2./3.,1./3.))*6.-3.); return c.z*mix(vec3(1.),clamp(p-1.,0.,1.),c.y); }
+float kListra(float y, float y0, float fr, float dl){ float f = fract((y - y0)*fr); return smoothstep(.0,.05,f)*(1.-smoothstep(dl-.05,dl,f)); } /* v133: listra com borda limpa */
 vec3 kTroca(vec3 h, vec3 de, vec3 para){ float hh=fract(h.x+(para.x-de.x)); float s=clamp(mix(para.y, h.y*(para.y/max(de.y,.02)), .45),0.,1.); /* v132: saturação perto da cor escolhida (reflexos da textura desbotavam o peito) */ float vr = h.z*(para.z/max(de.z,.02)); float v = para.z <= de.z ? vr : mix(min(vr,1.), 1.-(1.-h.z)*(1.-para.z)/max(1.-de.z,.02), .45); return vec3(hh,s,clamp(v,0.,1.)); }
 vec3 kTrocaCab(vec3 h, vec3 de, vec3 para, float k){ /* cabelo: brilho perto do alvo (loiro/grisalho não viram ruído) */ float v = para.z*k*clamp(.7+.3*h.z/max(de.z,.02), .45, 1.35); return vec3(para.x, clamp(para.y*clamp(h.y/max(de.y,.02),.6,1.3),0.,1.), clamp(v,0.,1.)); }
 vec3 kTrocaPele(vec3 h, vec3 de, vec3 para){ /* pele: tom e saturação puxados para o alvo (as ilhas de textura da Meshy têm tons diferentes) + relevo relativo */ float kk = mix(.85, .75, clamp(abs(log(max(para.z,.02)/max(de.z,.02)))*3., 0., 1.)); float v = para.z*pow(clamp(h.z/max(de.z,.02),0.,2.), kk); float dx = h.x-de.x; dx -= floor(dx+.5); float hh=fract(para.x+dx*.3); float s = para.y*clamp(.75+.25*h.y/max(de.y,.02),.4,1.4); return vec3(hh, clamp(s,0.,1.), clamp(v,0.,1.)); }
@@ -6137,7 +6138,7 @@ vec4 kBarbaZ(vec3 P, float cx, float zF, vec4 R, float E, vec3 EA, float Qz, out
   float est = ehBerm ? uUni.z : uUni.y, pat = 0., ux = vKitP.x - cx;
   if (est > .5) {
     float y = vKitP.y;
-    if (est < 1.5) { float f = fract((y - uCorpo.x)*(ehBerm ? 7. : 9.)); float dl = ehBerm ? .22 : .36; pat = smoothstep(.0,.03,f)*(1.-smoothstep(dl-.03,dl,f)); }
+    if (est < 1.5) { pat = ehBerm ? kListra(y, uCorpo.x, 7., .22) : kListra(y, uCorpo.x - .01, 14., .3)*.88; } /* v133: listras mais finas e regulares (camisa listrada clássica) */
     else if (est < 2.5) { float w0 = ehBerm ? .118 : .112; pat = smoothstep(w0-.006, w0+.004, abs(ux))*(1.-smoothstep(.2,.21,abs(ux))); }
     else if (est < 3.5) { float d = (y - uCorpo.y) + .75*ux; pat = 1.-smoothstep(.034,.04,abs(d)) ; if (ehBerm) pat = 0.; }
     else if (est < 4.5) { pat = ehBerm ? smoothstep(uCorpo.x-.06, uCorpo.x-.05, y)*0. + (1.-smoothstep(uCorpo.w-.03, uCorpo.w-.02, y))*0. : smoothstep(uCorpo.z-.062, uCorpo.z-.054, y); }
@@ -6152,6 +6153,12 @@ vec4 kBarbaZ(vec3 P, float cx, float zF, vec4 R, float E, vec3 EA, float Qz, out
     vec3 Tr = ehBerm ? uBerm : uAzul; float wRisco = wLat*(1.-clamp(ladoOk, 0., 1.));
     cn = mix(cn, kHsv2rgb(vec3(Tr.x, Tr.y, clamp(Tr.z*.92, 0., 1.))), wRisco);
     cn = mix(cn, kHsv2rgb(vec3(uLat.x, uLat.y, clamp(min(uLat.z, .9)*pow(clamp(h.z/max(.05,uDLat.z), 0., 1.3), 1.5)*(.9+.14*kVn(vKitP*vec3(18., 9., 18.))), 0., 1.))), wLat*clamp(ladoOk, 0., 1.)); } /* v132: dobras do tecido aparecem (antes era um branco chapado) */ /* v131: painel lateral com o matiz do destaque (o branco da base não tem matiz: dava arco-íris) */
+  { float wB = wLat*(1.-smoothstep(uQuad - .045, uQuad - .035, vKitP.y))*step(vKitP.y, uQuad)*0. + wLat*smoothstep(uQuad - .05, uQuad - .04, vKitP.y)*(1.-step(uQuad, vKitP.y)); /* v133: ponta do painel da camisa que descia na bermuda → cor da bermuda */
+    cn = mix(cn, kHsv2rgb(vec3(uBerm.x, uBerm.y, clamp(uBerm.z*.9, 0., 1.))), wB); }
+  if (!ehBerm && est > .5 && est < 1.5) { /* v133: na camisa listrada o painel lateral vira camisa (a listra dá a volta no corpo; o painel branco cortava as listras) */
+    float wP = wLat*smoothstep(uQuad, uQuad + .01, vKitP.y)*(1.-cabR); float shP = clamp(.62 + .45*h.z/max(.05, uDLat.z), .7, 1.05);
+    vec3 cG = kHsv2rgb(vec3(uAzul.x, uAzul.y, clamp(uAzul.z*.86*shP, 0., 1.))), cA = kHsv2rgb(vec3(uFriso.x, uFriso.y, clamp(uFriso.z*.86*shP, 0., 1.)));
+    cn = mix(cn, mix(cG, cA, pat), wP); }
   cn = mix(cn, kHsv2rgb(kTrocaPele(h,uDPele,vec3(uPele.x, min(1., uPele.y*1.12), min(uPele.z, .87)))), wPele*(1.-wCab)); /* peles muito claras: limita o brilho para não “estourar” */
   vec3 kCamC = vec3(0.); float kCamW = 0.;
   { /* v132 · camiseta e regata: acabamento da gola/cavas, manga contínua desde o ombro, costuras */
@@ -6177,7 +6184,7 @@ vec4 kBarbaZ(vec3 P, float cx, float zF, vec4 R, float E, vec3 EA, float Qz, out
       vec3 cM = mix(kHsv2rgb(vec3(Tr.x, Tr.y, clamp(Tr.z*sh, 0., 1.))), kHsv2rgb(vec3(uFriso.x, uFriso.y, clamp(uFriso.z*sh, 0., 1.))), max(pm*manga, bainha*.85));
       cM *= (1.-.06*kVn(vKitP*500.))*(1.-.12*cost)*(1.-.1*rib*(uUni.y > 3.5 && uUni.y < 4.5 ? 0. : 1.));
       if (uUni.y > 3.5 && uUni.y < 4.5) cM = mix(cM, kHsv2rgb(vec3(uFriso.x, uFriso.y, clamp(uFriso.z*sh, 0., 1.))), rib);
-      { float shT = mix(.9, clamp(h.z/max(.05, uDPele.z), .6, 1.04), wPele); vec3 cT2 = kHsv2rgb(vec3(Tr.x, Tr.y, clamp(Tr.z*.8*shT*(.94+.06*kVn(vKitP*60.)), 0., 1.))); /* sombreado da pele por baixo: o colo iluminado não estoura */ cM = mix(cM, cT2*(1.-.1*rib*(uUni.y > 3.5 && uUni.y < 4.5 ? 0. : 1.)), tronco*(1.-manga)*(1.-rib*(uUni.y > 3.5 && uUni.y < 4.5 ? 1. : 0.))); } /* peito/ombro: tom da camisa sem herdar o claro da pele (mancha no colo) */
+      { float shT = mix(.9, clamp(h.z/max(.05, uDPele.z), .6, 1.04), wPele); vec3 cT2 = kHsv2rgb(vec3(Tr.x, Tr.y, clamp(Tr.z*.8*shT*(.94+.06*kVn(vKitP*60.)), 0., 1.))); if (uUni.y > .5 && uUni.y < 1.5) cT2 = mix(cT2, kHsv2rgb(vec3(uFriso.x, uFriso.y, clamp(uFriso.z*.8*shT, 0., 1.))), kListra(vKitP.y, uCorpo.x - .01, 14., .3)*.88*(1.-smoothstep(uPesc.y - .06, uPesc.y - .045, vKitP.y))); /* sombreado da pele por baixo: o colo iluminado não estoura */ cM = mix(cM, cT2*(1.-.1*rib*(uUni.y > 3.5 && uUni.y < 4.5 ? 0. : 1.)), tronco*(1.-manga)*(1.-rib*(uUni.y > 3.5 && uUni.y < 4.5 ? 1. : 0.))); } /* peito/ombro: tom da camisa sem herdar o claro da pele (mancha no colo) */
       cn = mix(cn, cM, mg);
       { float debG = (1.-wPele)*(1.-wAzul)*faixaAlta*smoothstep(.045, .055, dPesc)*(1.-decote)*(1.-noBraco); /* debrum antigo da regata dentro da gola nova → ribana */
         cn = mix(cn, (uUni.y > 3.5 && uUni.y < 4.5) ? kHsv2rgb(vec3(uFriso.x, uFriso.y, clamp(uFriso.z*.9, 0., 1.))) : kHsv2rgb(vec3(Tr.x, Tr.y, clamp(Tr.z*.8, 0., 1.))), debG);

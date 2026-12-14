@@ -802,7 +802,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v137</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v138</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -7682,6 +7682,8 @@ const BAN = {};
 
 /* ---------- Arena profissional: arquibancadas multi-nível, tendas brancas tensionadas (estilo Rio), placar LED, câmeras de TV, bandeiras e torcida PBR ---------- */
 let CROWD_ARQ = []; // arquibancadas (para o diagnóstico)
+const TORC_LEVE = 0.8; /* v138: lotação no celular (proporção de cada modelo de torcedor) */
+const TORC = { ok: false, ims: [], grupos: [], f: 1, sd: 0 }; /* v138: torcida Meshy (preenchida em torcMonta) */
 /* v137 (revisão A3): telão único com placar ao vivo (desenha só quando algo muda) */
 const TELAO = {
   cv: null, tex: null, grp: null, k: '',
@@ -7727,8 +7729,14 @@ const TELAO = {
 /* v137 (A3): medidas da arquibancada tubular (Meshy) e da tenda (Meshy), em unidades do modelo (largura do módulo = 1).
    TIER: degraus de cima para baixo — z (centro, +z = frente), y (piso), d (profundidade), hx (meia largura útil, sem as escadas). Medido por raios no modelo. */
 const A3ARQ = (() => {
-  const WM = 8.6, WE = 7.6, Y0 = -0.233, FR = 0.278, TW = 0.93;
-  const TIER = [{ z: -0.15, y: 0.133, d: 0.12, hx: 0.36 }, { z: -0.025, y: 0.058, d: 0.09, hx: 0.36 }, { z: 0.055, y: -0.024, d: 0.05, hx: 0.36 }, { z: 0.155, y: -0.129, d: 0.11, hx: 0.36 }, { z: 0.245, y: -0.183, d: 0.05, hx: 0.21 }];
+  const WM = 8.6, WE = 8.6, Y0 = -0.233, FR = 0.278, TW = 0.93; /* v138: fundos na mesma escala da lateral (lugares verificados valem para todos) */
+  /* v138 (A4): lugares de sentar verificados por colisão exata (malha contra malha, torcedor 5% maior): só os degraus 0, 1 e 3 são de sentar
+     (o 2 e o 4 são o apoio dos pés do degrau de cima). lx = posições ao longo do banco; f = recuo; dy = altura extra (apoio sem atravessar). */
+  const TIER = [{ z: -0.15, y: 0.133, d: 0.12, hx: 0.33, f: -0.4, dy: 0.0, lx: [-0.26, -0.18, -0.1, 0.04, 0.12, 0.2] },
+    { z: -0.025, y: 0.058, d: 0.09, hx: 0.33, f: -0.3, dy: 0.025, lx: [-0.2, -0.12, -0.04, 0.04, 0.12, 0.2] },
+    { z: 0.055, y: -0.024, d: 0.05, hx: 0.33, f: -0.3, dy: 0.025, lx: [] },
+    { z: 0.155, y: -0.129, d: 0.11, hx: 0.33, f: -0.38, dy: 0.025, lx: [-0.22, -0.14, -0.06, 0.02, 0.1, 0.18, 0.26] },
+    { z: 0.245, y: -0.183, d: 0.05, hx: 0.19, f: -0.1, dy: 0.025, lx: [] }];
   const mods = [];
   for (const x of [-WM, 0, WM]) mods.push({ x, z: 10.1 + FR * WM, rot: Math.PI, W: WM, lado: 'main' });
   for (const s of [-1, 1]) for (const z of [-WE / 2, WE / 2]) mods.push({ x: s * (17.2 + FR * WE), z, rot: -s * Math.PI / 2, W: WE, lado: s < 0 ? 'esq' : 'dir' });
@@ -7801,16 +7809,19 @@ const CROWD = (() => {
   const olaU = (m, wx, wz) => m.lado === 'main' ? 0.24 + (wx + AQ.WM * 1.5) / (AQ.WM * 3) * 0.52 : m.lado === 'esq' ? (wz + AQ.WE) / (AQ.WE * 2) * 0.24 : 0.76 + (AQ.WE - wz) / (AQ.WE * 2) * 0.24;
   for (const m of AQ.mods) {
     AQ.TIER.forEach((t, r) => {
-      const larg = t.hx * 2 * m.W, n = Math.max(2, Math.round(larg / AQ.PASSO));
-      for (let i = 0; i < n; i++) {
-        if (rr() < 0.14) continue;
-        const lx = -t.hx + (i + 0.5) / n * t.hx * 2 + (rr() - 0.5) * 0.12 / m.W;
-        const p = aqMat(m, lx, t.y, t.z + t.d * 0.12);
-        seats.push([p.x, p.y + 0.06, p.z, m.rot, Math.min(1, Math.max(0, olaU(m, p.x, p.z))) + (AQ.TIER.length - 1 - r) * 0.008]);
+      for (const lx of t.lx) {
+        if (rr() < 0.12) continue; /* alguns lugares vazios, como numa arquibancada de verdade */
+        const p = aqMat(m, lx, t.y, t.z - t.d * t.f);
+        seats.push([p.x, p.y + 0.06 + t.dy * m.W / AQ.WM, p.z, m.rot, Math.min(1, Math.max(0, olaU(m, p.x, p.z))) + r * 0.008]);
       }
     });
   }
-
+  /* v138: torcedores em pé na frente das arquibancadas (entre a placa de LED e o primeiro banco), virados para a quadra */
+  const empe = [];
+  { let k = 0; for (let x = -12.2; x <= 12.2; x += 0.9 + rr() * 1.6) { if (Math.abs(x + 5.2) < 0.9 || Math.abs(x - 2.8) < 0.9 || rr() < 0.35) continue; empe.push([x, 0, 9.875, Math.PI, Math.min(1, Math.max(0, 0.24 + (x + AQ.WM * 1.5) / (AQ.WM * 3) * 0.52))]); k++; }
+    /* em pé no alto de cada módulo, atrás de quem está sentado no último degrau (posições verificadas por colisão) */
+    for (const m of AQ.mods) for (const lx of [-0.3, -0.14, 0.0, 0.16, 0.3]) { if (rr() < 0.5) continue; const p = aqMat(m, lx, AQ.TIER[0].y, -0.16); empe.push([p.x, p.y + 0.003, p.z, m.rot, Math.min(1, Math.max(0, olaU(m, p.x, p.z)))]); }
+    for (const sx of [-1, 1]) for (let z = -7.4; z <= 7.4; z += 1.1 + rr() * 1.8) { if (rr() < 0.4) continue; empe.push([sx * 16.75, 0, z, -sx * Math.PI / 2, sx < 0 ? (z + AQ.WE) / (AQ.WE * 2) * 0.24 : 0.76 + (AQ.WE - z) / (AQ.WE * 2) * 0.24]); } }
   for (let i = seats.length - 1; i > 0; i--) { const j = Math.floor(rr() * (i + 1)); [seats[i], seats[j]] = [seats[j], seats[i]]; }
   const N = seats.length, ims = [];
 
@@ -8002,9 +8013,16 @@ const CROWD = (() => {
   mk(hairGeo, [0x1c140e, 0x2b1d12, 0x4a3320, 0x6b4a2b, 0xc9a25a, 0x141414, 0xe83b2c, 0x1a78cc, 0xf2c230, 0xf4f4f0], 0.64, 'hai');
   ENV.mats.push(t => { U.uT.value = t; U.uCheer.value *= 0.985; });
   let famaF = 1; // lotação pela fama (carreira); 1 = cheio
-  const lvl = lv => { const n = Math.max(8, Math.round((lv === 'leve' ? N * 0.45 : N) * famaF)); ims.forEach(m => (m.count = n)); };
+  const lvl = lv => { const f = (lv === 'leve' ? TORC_LEVE : 1) * famaF; if (typeof TORC !== 'undefined' && TORC.ok) { TORC.f = f; torcReparte(true); return; } ims.forEach(m => { m.count = Math.max(8, Math.round(N * f)); }); }; /* v138: com a torcida nova, a lotação reparte perto/meio/longe */
   (GFX.cbs = GFX.cbs || []).push(lvl); lvl(GFX.level);
-  return { vis(b) { ims.forEach(m => (m.visible = b)); }, fama(f) { famaF = f == null ? 1 : f; lvl(GFX.level); }, cheer(k) { U.uCheer.value = Math.max(U.uCheer.value, k == null ? 1 : k); }, n: N, count: () => ims[0].count };
+  /* v138 (A4): a torcida antiga (bonecos de cilindros) só aparece se a torcida nova (Meshy) não carregar; TORC troca os desenhos (_troca) */
+  let visOn = true, antigaOn = false;
+  const aplicaVis = () => ims.forEach(m => (m.visible = visOn && (m.userData.novo || antigaOn)));
+  aplicaVis();
+  return { vis(b) { visOn = !!b; aplicaVis(); }, fama(f) { famaF = f == null ? 1 : f; lvl(GFX.level); }, cheer(k) { U.uCheer.value = Math.max(U.uCheer.value, k == null ? 1 : k); }, n: N, count: () => ims[0].count,
+    _seats: seats, _empe: empe, _seed: seed, _wave: waveA, _style: styleA, _U: U,
+    _troca(novos) { ims.splice(0).forEach(m => { scene.remove(m); m.geometry.dispose(); m.material.dispose(); }); novos.forEach(m => { m.userData.novo = true; ims.push(m); }); lvl(GFX.level); aplicaVis(); },
+    _antiga() { antigaOn = true; aplicaVis(); } };
 })();
 
 /* v137 (A3): carrega a arquibancada e a tenda da Meshy (PC ou celular), troca o substituto por código e põe as faixas FTV Champions.
@@ -8062,6 +8080,258 @@ function a3Carrega() {
     return true;
   }).catch(e => { console.warn('A3: arquibancada/tenda Meshy não carregou; fica o substituto por código', e); return false; });
   return A3ARQ.carregando;
+}
+
+/* ===== v138 (A4) · TORCIDA SEMIRREALISTA (Meshy) =====
+   3 torcedores-base (homem, mulher, homem de boné), já sentados pelo esqueleto e gravados com pesos de braço/antebraço/cabeça/tronco/roupa.
+   Cada modelo é 1 InstancedMesh; a placa de vídeo pinta camiseta, bermuda, pele, cabelo e boné de cada pessoa e mexe braços, cabeça e tronco
+   (aplauso, braços para cima, aceno, punho, OLA e reação ao ponto), cada um no seu tempo. Fileiras longe da câmera viram impostores (foto). */
+const TORC_PIV = {
+  homem: { ombroL: [0.1819, 0.6674, 0.0026], ombroR: [-0.1857, 0.6636, 0.0023], cotoL: [0.2257, 0.4483, 0.0245], cotoR: [-0.2323, 0.4303, 0.0257], pescoco: [-0.006, 0.7019, -0.0163], coluna: [-0.0013, 0.3495, -0.0043], cabelo: 1, topo: 1.02 },
+  mulher: { ombroL: [0.1504, 0.5385, -0.0173], ombroR: [-0.1361, 0.542, -0.0167], cotoL: [0.19, 0.3407, 0.0024], cotoR: [-0.1812, 0.3166, 0.0058], pescoco: [0.0082, 0.5637, -0.0131], coluna: [0.0018, 0.2639, -0.0035], cabelo: 1, topo: 0.89 },
+  bone: { ombroL: [0.2018, 0.6697, -0.0129], ombroR: [-0.1978, 0.6658, -0.0085], cotoL: [0.2441, 0.458, 0.0083], cotoR: [-0.2446, 0.4319, 0.0149], pescoco: [0, 0.6962, -0.0171], coluna: [0, 0.3472, -0.0045], cabelo: 0, topo: 1.03 },
+};
+const TORC_PIV_EMPE = { /* v138: torcedores em pé (mesmos modelos, pose em pé com braços soltos) */
+  homem: { ombroL: [0.1819, 1.4232, 0.0026], ombroR: [-0.1857, 1.4194, 0.0023], cotoL: [0.2108, 1.2007, 0.0115], cotoR: [-0.2165, 1.1825, 0.0118], pescoco: [-0.006, 1.4577, -0.0163], coluna: [-0.0013, 1.1053, -0.0043], cabelo: 1 },
+  mulher: { ombroL: [0.1504, 1.3197, -0.0173], ombroR: [-0.1361, 1.3233, -0.0167], cotoL: [0.1765, 1.1189, -0.0093], cotoR: [-0.1658, 1.0944, -0.0076], pescoco: [0.0082, 1.3449, -0.0131], coluna: [0.0018, 1.0451, -0.0035], cabelo: 1 },
+  bone: { ombroL: [0.2018, 1.451, -0.0129], ombroR: [-0.1978, 1.4471, -0.0085], cotoL: [0.2297, 1.2361, -0.0043], cotoR: [-0.2287, 1.2096, 0.001], pescoco: [0, 1.4775, -0.0171], coluna: [0, 1.1285, -0.0045], cabelo: 0 },
+};
+const TORC_IDS = ['homem', 'mulher', 'bone'], TORC_PESO = [0.4, 0.36, 0.24];
+const TORC_COR = {
+  camisa: [0xf4f4f0, 0xf6c927, 0x1682d4, 0xe8442a, 0x17a262, 0x8e44d6, 0xff7e30, 0x1d2d44, 0x3ec2e0, 0xe6649c, 0x009c3b, 0xffd23f, 0x222831, 0xc9302c],
+  bermuda: [0x1c2b3d, 0x3b4d63, 0xbca886, 0x242830, 0x165e8a, 0xd4ccb8, 0x3e3229, 0x284b3e, 0x5d86b8, 0x8a8f96],
+  pele: [[1.32, 1.22, 1.12], [1.12, 1.06, 1.0], [1.0, 1.0, 1.0], [0.78, 0.72, 0.68], [0.56, 0.5, 0.46], [0.42, 0.36, 0.33]],
+  cabelo: [0x1c140e, 0x2b1d12, 0x4a3320, 0x6b4a2b, 0xb08850, 0x141414, 0x5a3a22],
+  bone: [0xf4f4f0, 0x1d2d44, 0xe8442a, 0x1682d4, 0xf6c927, 0x17a262, 0x141414],
+};
+function torcCarrega() {
+  if (!VIS4.publico || TORC.carregando || !CROWD._seats) return TORC.carregando;
+  const dir = (window.__NA_BASE || 'meshy/'), suf = naSuf().indexOf('_mobile') === 0 ? '_mobile' : '_pc';
+  const pega = nome => ((window.__GLB && window.__GLB[nome]) ? Promise.resolve() : naScript(dir + nome + '.glb.js'))
+    .then(() => new Promise((ok, err) => new THREE.GLTFLoader().parse(naB64(nome), '', ok, err)));
+  TORC.carregando = (THREE.GLTFLoader ? Promise.resolve() : naScript(dir + 'GLTFLoader.js'))
+    .then(() => Promise.all(TORC_IDS.map(id => pega('torc_' + id + suf)).concat(TORC_IDS.map(id => pega('torc_' + id + '_lod'))).concat(TORC_IDS.map(id => pega('torc_' + id + '_empe' + suf)))))
+    .then(gs => { torcMonta(gs.slice(0, 3), gs.slice(3, 6), gs.slice(6)); return true; })
+    .catch(e => { console.warn('A4: torcida Meshy não carregou; fica a torcida antiga', e); try { CROWD._antiga(); } catch (_) {} return false; });
+  return TORC.carregando;
+}
+const TORC_VS = `
+uniform float uT, uCheer, uFixOn; uniform vec4 uFix; uniform vec3 uBola, uOmbroL, uOmbroR, uCotoL, uCotoR, uPesc, uColuna;
+attribute vec4 aW; attribute vec2 aReg; attribute float aSeed, aWave, aStyle;
+attribute vec3 aCam, aBer, aPele, aCab;
+varying vec3 vCam, vBer, vPele, vCab; varying vec3 vReg;
+vec3 rX(vec3 v, float a) { float c = cos(a), s = sin(a); return vec3(v.x, v.y * c - v.z * s, v.y * s + v.z * c); }
+vec3 rY(vec3 v, float a) { float c = cos(a), s = sin(a); return vec3(v.x * c + v.z * s, v.y, -v.x * s + v.z * c); }
+`;
+/* calcula a pose do torcedor (ângulos) uma vez por vértice; usada para posição e normal */
+const TORC_POSE = `
+  float fr = fract(aSeed * 1.37), fr2 = fract(aSeed * 2.71), t = uT;
+  float olaSweep = mod(t * 0.115, 1.52) - 0.16; float olaD = (aWave - olaSweep) / 0.105; float ola = exp(-olaD * olaD);
+  float atv = smoothstep(0.2, 0.9, sin(t * (0.37 + fr * 0.31) + aSeed * 1.7) * 0.5 + 0.5);
+  float cheer = clamp(uCheer * 1.35 - fr * 0.35, 0.0, 1.0);
+  float pL = 0.0, pR = 0.0, fL = 0.0, fR = 0.0, iL = 0.0, iR = 0.0, lean = 0.0, lift = 0.0;
+  float st = aStyle;
+  if (st < 0.5) { float clp = sin(t * (10.5 + fr * 2.0) + aSeed) * 0.5 + 0.5; pL = pR = -0.95 * atv; fL = fR = -0.75 * atv; iL = iR = (0.30 + 0.16 * clp) * atv; lean = 0.08 * atv; }
+  else if (st < 1.5) { pR = (-2.45 + sin(t * 6.0 + aSeed) * 0.12) * atv; fR = -0.3 * atv; iR = (sin(t * 6.0 + aSeed) * 0.35) * atv; }
+  else if (st < 2.5) { float a2 = sin(t * 1.3 + aSeed); pL = -0.55 * max(0.0, a2) * atv; fL = -1.0 * max(0.0, a2) * atv; lean = 0.05; }
+  else if (st < 3.5) { lean = 0.1 * atv; }
+  else { float pm = sin(t * 5.4 + aSeed); pR = (-1.9 - 0.6 * max(0.0, pm)) * atv; fR = (-1.3 + 0.9 * max(0.0, pm)) * atv; lean = 0.06 * atv; }
+  /* reação ao ponto: cada um de um jeito (braços para cima, aplauso ou punho) e no seu tempo; a OLA é sempre braços para cima */
+  float reac = fract(aSeed * 0.731);
+  float pUp = -2.8 + sin(t * 7.5 + aSeed) * 0.14;
+  float rA = clamp(max(ola, reac < 0.5 ? cheer : 0.0), 0.0, 1.0), rC = reac >= 0.5 && reac < 0.8 ? cheer : 0.0, rP = reac >= 0.8 ? cheer : 0.0;
+  float clp2 = sin(t * 13.0 + aSeed) * 0.5 + 0.5;
+  pL = mix(pL, pUp, rA); pR = mix(pR, pUp, rA); fL = mix(fL, -0.2, rA); fR = mix(fR, -0.2, rA); iL = mix(iL, -0.22, rA); iR = mix(iR, -0.22, rA);
+  pL = mix(pL, -1.05, rC); pR = mix(pR, -1.05, rC); fL = mix(fL, -0.8, rC); fR = mix(fR, -0.8, rC); iL = mix(iL, 0.3 + 0.18 * clp2, rC); iR = mix(iR, 0.3 + 0.18 * clp2, rC);
+  float pmp = max(0.0, sin(t * 9.0 + aSeed)); pR = mix(pR, -2.0 - 0.7 * pmp, rP); fR = mix(fR, -1.4 + 1.0 * pmp, rP);
+  lean += 0.10 * rC + 0.06 * rP - 0.05 * rA;
+  lift = ola * 0.08 + cheer * (0.02 + 0.03 * fr2) * max(0.0, sin(t * 8.0 + aSeed)) * (reac < 0.5 ? 1.0 : 0.4); /* v138: só um impulso (ninguém flutua) */
+  /* cabeça acompanha a bola (com atraso e distração individuais) */
+  vec3 ip = instanceMatrix[3].xyz; vec3 d = uBola - ip; float s2 = dot(instanceMatrix[0].xyz, instanceMatrix[0].xyz);
+  vec3 lb = vec3(dot(instanceMatrix[0].xyz, d), dot(instanceMatrix[1].xyz, d), dot(instanceMatrix[2].xyz, d)) / s2;
+  float hy = clamp(atan(lb.x, max(0.2, lb.z)), -1.0, 1.0) * 0.8 + sin(t * 0.31 + aSeed) * 0.18;
+  if (st > 1.5 && st < 2.5) hy += sin(t * 0.9 + aSeed) * 0.5 * atv;
+  if (uFixOn > 0.5) { pL = pR = uFix.x; fL = fR = uFix.y; iL = iR = uFix.z; lean = uFix.w; lift = 0.0; hy = 0.0; }
+`;
+function torcArmGLSL(v) { /* gira braço (antebraço no cotovelo, braço no ombro), cabeça no pescoço e tronco na coluna; v = vetor; pos=true usa pivôs */
+  return `
+  { float isL = step(0.0, ${v}P.x);
+    vec3 sh = mix(uOmbroR, uOmbroL, isL), el = mix(uCotoR, uCotoL, isL); float sd = mix(-1.0, 1.0, isL);
+    float pp = mix(pR, pL, isL), ff = mix(fR, fL, isL), ii = mix(iR, iL, isL);
+    vec3 q = ${v}; vec3 r;
+    r = rX(q - ${v}K * el, ff); q = mix(q, ${v}K * el + r, aW.y);
+    r = rY(rX(q - ${v}K * sh, pp), -sd * ii); q = mix(q, ${v}K * sh + r, aW.x);
+    r = rY(q - ${v}K * uPesc, hy); q = mix(q, ${v}K * uPesc + r, aW.z);
+    r = rX(q - ${v}K * uColuna, lean); q = mix(q, ${v}K * uColuna + r, aW.w);
+    ${v} = q; }`;
+}
+function torcMat(map, normalMap, piv, idx) {
+  const U = CROWD._U, m = new THREE.MeshStandardMaterial({ map, normalMap: normalMap || null, roughness: 0.8, metalness: 0.0, envMapIntensity: 0.55 });
+  const un = { uBola: { value: new THREE.Vector3(0, 1, 0) }, uOmbroL: { value: new THREE.Vector3(...piv.ombroL) }, uOmbroR: { value: new THREE.Vector3(...piv.ombroR) },
+    uCotoL: { value: new THREE.Vector3(...piv.cotoL) }, uCotoR: { value: new THREE.Vector3(...piv.cotoR) }, uPesc: { value: new THREE.Vector3(...piv.pescoco) }, uColuna: { value: new THREE.Vector3(...piv.coluna) }, uCabOk: { value: piv.cabelo }, uModo: { value: 0 }, uFixOn: { value: 0 }, uFix: { value: new THREE.Vector4() } };
+  TORC.bola = TORC.bola || un.uBola; un.uBola = TORC.bola;
+  m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, U, un);
+    sh.vertexShader = TORC_VS + sh.vertexShader
+      .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n' + TORC_POSE + '\n vec3 objectNormalP = position; float objectNormalK = 0.0;' + torcArmGLSL('objectNormal'))
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n vec3 transformedP = position; float transformedK = 1.0;' + torcArmGLSL('transformed') + '\n transformed.y += lift;\n vCam = aCam; vBer = aBer; vPele = aPele; vCab = aCab; vReg = vec3(aReg, aW.z);');
+    sh.fragmentShader = 'uniform float uCabOk, uModo;\nvarying vec3 vCam, vBer, vPele, vCab; varying vec3 vReg;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      vec3 rawC = diffuseColor.rgb;
+      { vec3 c = diffuseColor.rgb; float lum = dot(c, vec3(0.2126, 0.7152, 0.0722)); float mx = max(c.r, max(c.g, c.b));
+        float pele = smoothstep(0.18, 0.32, (c.r - c.b) / max(mx, 1e-3)) * step(c.b, c.g) * smoothstep(0.012, 0.03, lum) * (1.0 - smoothstep(0.55, 0.75, lum));
+        float corpo = clamp(vReg.x + vReg.y, 0.0, 1.0) * (1.0 - pele);
+        float cam = corpo * smoothstep(0.30, 0.48, lum);
+        float ber = vReg.x * (1.0 - pele) * (1.0 - smoothstep(0.30, 0.48, lum));
+        float cab = vReg.z * (1.0 - pele) * (1.0 - smoothstep(0.03, 0.09, lum)) * uCabOk;
+        float bon = vReg.z * (1.0 - pele) * smoothstep(0.25, 0.5, lum) * (1.0 - uCabOk);
+        vec3 o = c;
+        o = mix(o, vCam * clamp(lum / 0.70, 0.0, 1.15), clamp(cam, 0.0, 1.0));
+        o = mix(o, vBer * clamp(lum / 0.26, 0.0, 1.3), clamp(ber, 0.0, 1.0));
+        o = mix(o, c * vPele, clamp(pele, 0.0, 1.0));
+        o = mix(o, vCab * clamp(lum / 0.025, 0.4, 1.6), clamp(cab, 0.0, 1.0));
+        o = mix(o, vCab * clamp(lum / 0.70, 0.0, 1.15), clamp(bon, 0.0, 1.0));
+        diffuseColor.rgb = o; }`).replace('#include <dithering_fragment>', '#include <dithering_fragment>\n if (uModo > 0.5) gl_FragColor = vec4(uModo < 1.5 ? rawC : vReg, 1.0);');
+  };
+  m.customProgramCacheKey = () => 'torc_v2_' + idx; m.userData.un = un;
+  return m;
+}
+/* impostor: cartão virado para a câmera (só no eixo vertical) com a "foto" do torcedor tirada na hora (4 poses × 3 modelos);
+   a mesma pintura por pessoa (camiseta, bermuda, pele, cabelo/boné) e uma luz simples que acompanha o horário */
+const TORC_IMP = { W: 0.9, Y0: -0.5, H: 2.15, CW: 128, CH: 300, FR: 4 };
+function torcAtlas(meshes) {
+  const C = TORC_IMP, W = C.CW * C.FR, H = C.CH * 3, mk = () => new THREE.WebGLRenderTarget(W, H, { depthBuffer: true });
+  const rtC = mk(), rtM = mk(), sc = new THREE.Scene(), cam = new THREE.OrthographicCamera(-C.W / 2, C.W / 2, C.Y0 + C.H, C.Y0, -5, 5); cam.position.set(0, 0, 2); cam.lookAt(0, C.Y0 + C.H / 2, 0);
+  const poses = [[0, 0, 0, 0], [-1.05, -0.8, 0.46, 0.08], [-2.8, -0.2, -0.22, -0.04], [-2.55, -0.6, 0.05, 0.0]]; /* parado, aplauso, braços para cima, braços para cima (mãos juntas) */
+  const old = renderer.getRenderTarget(), oldC = new THREE.Color(); renderer.getClearColor(oldC); const oldA = renderer.getClearAlpha(), oldSc = renderer.getScissorTest();
+  meshes.forEach((im, k) => {
+    const g = im.geometry, tmp = new THREE.InstancedMesh(g, im.material, 1); tmp.setMatrixAt(0, new THREE.Matrix4()); tmp.frustumCulled = false; sc.add(tmp);
+    const un = im.material.userData.un;
+    for (let f = 0; f < C.FR; f++) {
+      un.uFixOn.value = 1; un.uFix.value.set(...poses[f]);
+      for (const [rt, modo] of [[rtC, 1], [rtM, 2]]) {
+        un.uModo.value = modo; const vx = f * C.CW, vy = (2 - k) * C.CH;
+        if (f === 0 && k === 0) { rt.viewport.set(0, 0, rt.width, rt.height); rt.scissor.set(0, 0, rt.width, rt.height); rt.scissorTest = false; renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); }
+        rt.viewport.set(vx, vy, C.CW, C.CH); rt.scissor.set(vx, vy, C.CW, C.CH); rt.scissorTest = true; renderer.setRenderTarget(rt);
+        renderer.render(sc, cam);
+      }
+    }
+    un.uFixOn.value = 0; un.uModo.value = 0; sc.remove(tmp);
+  });
+  rtC.scissorTest = rtM.scissorTest = false; renderer.setRenderTarget(old); renderer.setClearColor(oldC, oldA); renderer.setScissorTest(oldSc);
+  return { cor: rtC.texture, reg: rtM.texture };
+}
+function torcImpMat(atlas, k) {
+  const C = TORC_IMP, un = { uT: CROWD._U.uT, uCheer: CROWD._U.uCheer, uCor: { value: atlas.cor }, uReg: { value: atlas.reg }, uLin: { value: 2 - k }, uLuz: TORC.luz, uCabOk: { value: TORC_PIV[TORC_IDS[k]].cabelo } };
+  return new THREE.ShaderMaterial({ uniforms: Object.assign(un, THREE.UniformsLib.fog), fog: true, transparent: false,
+    vertexShader: `uniform float uT, uCheer, uLin; attribute float aSeed, aWave, aStyle; attribute vec3 aCam, aBer, aPele, aCab;
+      varying vec2 vUv; varying vec3 vCam, vBer, vPele, vCab;
+      #include <fog_pars_vertex>
+      void main() {
+        float fr = fract(aSeed * 1.37), t = uT;
+        float olaSweep = mod(t * 0.115, 1.52) - 0.16; float olaD = (aWave - olaSweep) / 0.105; float ola = exp(-olaD * olaD);
+        float atv = smoothstep(0.2, 0.9, sin(t * (0.37 + fr * 0.31) + aSeed * 1.7) * 0.5 + 0.5);
+        float cheer = clamp(uCheer * 1.35 - fr * 0.35, 0.0, 1.0); float reac = fract(aSeed * 0.731);
+        float fq = 0.0;
+        if (aStyle < 0.5 && atv > 0.5) fq = step(0.0, sin(t * (10.5 + fr * 2.0) + aSeed));
+        if (reac >= 0.5 && reac < 0.8 && cheer > 0.4) fq = step(0.0, sin(t * 13.0 + aSeed));
+        if (max(ola, reac < 0.5 ? cheer : 0.0) > 0.45 || (reac >= 0.8 && cheer > 0.45)) fq = 2.0 + step(0.0, sin(t * 7.5 + aSeed));
+        float lift = ola * 0.08;
+        vec3 ip = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz; float sc = length(instanceMatrix[0].xyz);
+        vec3 tc = normalize(vec3(cameraPosition.x - ip.x, 0.0, cameraPosition.z - ip.z)); vec3 rt = vec3(tc.z, 0.0, -tc.x);
+        vec3 wp = ip + rt * position.x * ${C.W.toFixed(3)} * sc + vec3(0.0, (${C.Y0.toFixed(3)} + position.y * ${C.H.toFixed(3)}) * sc + lift, 0.0);
+        vUv = vec2((fq + position.x + 0.5) / ${C.FR.toFixed(1)}, (uLin + position.y) / 3.0);
+        vCam = aCam; vBer = aBer; vPele = aPele; vCab = aCab;
+        vec4 mvPosition = viewMatrix * vec4(wp, 1.0); gl_Position = projectionMatrix * mvPosition;
+        #include <fog_vertex>
+      }`,
+    fragmentShader: `uniform sampler2D uCor, uReg; uniform vec3 uLuz; uniform float uCabOk; varying vec2 vUv; varying vec3 vCam, vBer, vPele, vCab;
+      #include <fog_pars_fragment>
+      void main() {
+        vec4 tx = texture2D(uCor, vUv); if (tx.a < 0.5) discard; vec3 c = tx.rgb, vReg = texture2D(uReg, vUv).rgb;
+        float lum = dot(c, vec3(0.2126, 0.7152, 0.0722)); float mx = max(c.r, max(c.g, c.b));
+        float pele = smoothstep(0.18, 0.32, (c.r - c.b) / max(mx, 1e-3)) * step(c.b, c.g) * smoothstep(0.012, 0.03, lum) * (1.0 - smoothstep(0.55, 0.75, lum));
+        float corpo = clamp(vReg.x + vReg.y, 0.0, 1.0) * (1.0 - pele);
+        float cam = corpo * smoothstep(0.30, 0.48, lum), ber = vReg.x * (1.0 - pele) * (1.0 - smoothstep(0.30, 0.48, lum));
+        float cab = vReg.z * (1.0 - pele) * (1.0 - smoothstep(0.03, 0.09, lum)) * uCabOk, bon = vReg.z * (1.0 - pele) * smoothstep(0.25, 0.5, lum) * (1.0 - uCabOk);
+        vec3 o = c; o = mix(o, vCam * clamp(lum / 0.70, 0.0, 1.15), clamp(cam, 0.0, 1.0)); o = mix(o, vBer * clamp(lum / 0.26, 0.0, 1.3), clamp(ber, 0.0, 1.0));
+        o = mix(o, c * vPele, clamp(pele, 0.0, 1.0)); o = mix(o, vCab * clamp(lum / 0.025, 0.4, 1.6), clamp(cab, 0.0, 1.0)); o = mix(o, vCab * clamp(lum / 0.70, 0.0, 1.15), clamp(bon, 0.0, 1.0));
+        gl_FragColor = vec4(o * uLuz, 1.0);
+        #include <tonemapping_fragment>
+        #include <encodings_fragment>
+        #include <fog_fragment>
+      }` });
+}
+function torcMonta(gs, glod, gemp) {
+  const seats = CROWD._seats, N = seats.length, seed = CROWD._seed, wave = CROWD._wave, style = CROWD._style;
+  let sd = 77; const rr = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  TORC.luz = { value: new THREE.Color(1, 1, 1) };
+  const quem = new Uint8Array(N), lin = h => linCol(h);
+  for (let i = 0; i < N; i++) { const u = rr(); quem[i] = u < TORC_PESO[0] ? 0 : u < TORC_PESO[0] + TORC_PESO[1] ? 1 : 2; }
+  const grupos = [], todos = [];
+  const prepGeo = me => { const g = me.geometry.clone(); g.setAttribute('aW', g.attributes.color); g.deleteAttribute('color'); g.setAttribute('aReg', g.attributes.uv2); g.deleteAttribute('uv2'); return g; };
+  const malha = g => { let me = null; g.scene.traverse(o => { if (o.isMesh && !me) me = o; }); return me; };
+  gs.forEach((g, k) => {
+    const me = malha(g), ml = malha(glod[k]); if (!me) return;
+    const id = TORC_IDS[k], piv = TORC_PIV[id], lista = []; for (let i = 0; i < N; i++) if (quem[i] === k) lista.push(i);
+    const n = lista.length, P = { mats: [], aS: new Float32Array(n), aWv: new Float32Array(n), aSt: new Float32Array(n), cC: new Float32Array(n * 3), cB: new Float32Array(n * 3), cP: new Float32Array(n * 3), cH: new Float32Array(n * 3) };
+    const o = new THREE.Object3D();
+    lista.forEach((i, j) => {
+      const s = seats[i]; o.position.set(s[0], s[1] - 0.055, s[2]); o.rotation.set(0, s[3] + (rr() - 0.5) * 0.06, 0); o.scale.setScalar(0.95 + rr() * 0.1); o.updateMatrix(); P.mats.push(o.matrix.clone());
+      P.aS[j] = seed[i]; P.aWv[j] = wave[i]; P.aSt[j] = style[i];
+      const pc = (arr, q) => { const c = lin(arr[Math.floor(rr() * arr.length)]); q.set([c.r, c.g, c.b], j * 3); };
+      pc(TORC_COR.camisa, P.cC); pc(TORC_COR.bermuda, P.cB); P.cP.set(TORC_COR.pele[Math.floor(rr() * TORC_COR.pele.length)], j * 3); pc(id === 'bone' ? TORC_COR.bone : TORC_COR.cabelo, P.cH);
+    });
+    const cria = (geo, mat) => { const im = new THREE.InstancedMesh(geo, mat, n);
+      for (const [nm, sz] of [['aSeed', 1], ['aWave', 1], ['aStyle', 1], ['aCam', 3], ['aBer', 3], ['aPele', 3], ['aCab', 3]]) geo.setAttribute(nm, new THREE.InstancedBufferAttribute(new Float32Array(n * sz), sz));
+      im.frustumCulled = false; im.castShadow = false; im.receiveShadow = true; im.count = 0; im.userData.max = n; im.userData.torc = true; scene.add(im); todos.push(im); return im; };
+    const perto = cria(prepGeo(me), torcMat(me.material.map, IS_PHONE ? null : me.material.normalMap, piv, k));
+    const medio = cria(prepGeo(ml || me), torcMat((ml || me).material.map, null, piv, 10 + k));
+    grupos.push({ k, lista, P, perto, medio });
+  });
+  /* fotos dos impostores tiradas da malha mais detalhada */
+  let atlas = null; try { atlas = torcAtlas(grupos.map(G_ => G_.perto)); } catch (e) { console.warn('A4: impostores sem foto', e); }
+  grupos.forEach(G_ => { G_.longe = atlas ? (() => { const geo = new THREE.PlaneGeometry(1, 1); geo.translate(0, 0.5, 0); const n = G_.lista.length, im = new THREE.InstancedMesh(geo, torcImpMat(atlas, G_.k), n);
+    for (const [nm, sz] of [['aSeed', 1], ['aWave', 1], ['aStyle', 1], ['aCam', 3], ['aBer', 3], ['aPele', 3], ['aCab', 3]]) geo.setAttribute(nm, new THREE.InstancedBufferAttribute(new Float32Array(n * sz), sz));
+    im.frustumCulled = false; im.count = 0; im.userData.max = n; im.userData.torc = true; scene.add(im); todos.push(im); return im; })() : null; });
+  /* torcedores em pé na frente (malha completa sempre; são poucos) */
+  const E = CROWD._empe || [], empeIm = [];
+  (gemp || []).forEach((g, k) => {
+    const me = malha(g); if (!me) return; const lista = []; E.forEach((e, i) => { if ((i * 7 + 3) % 3 === k) lista.push(e); });
+    const n = lista.length; if (!n) return;
+    const geo = prepGeo(me), im = new THREE.InstancedMesh(geo, torcMat(me.material.map, IS_PHONE ? null : me.material.normalMap, TORC_PIV_EMPE[TORC_IDS[k]], 20 + k), n), o = new THREE.Object3D();
+    const arr = { aSeed: new Float32Array(n), aWave: new Float32Array(n), aStyle: new Float32Array(n), aCam: new Float32Array(n * 3), aBer: new Float32Array(n * 3), aPele: new Float32Array(n * 3), aCab: new Float32Array(n * 3) };
+    lista.forEach((e, j) => { o.position.set(e[0], e[1], e[2]); o.rotation.set(0, e[3] + (rr() - 0.5) * 0.06, 0); o.scale.setScalar(0.94 + rr() * 0.06); /* folga: não encosta na placa de LED nem no banco */ o.updateMatrix(); im.setMatrixAt(j, o.matrix);
+      arr.aSeed[j] = rr() * 100; arr.aWave[j] = e[4]; arr.aStyle[j] = Math.floor(rr() * 5);
+      const pc = (pal, q) => { const c = lin(pal[Math.floor(rr() * pal.length)]); q.set([c.r, c.g, c.b], j * 3); };
+      pc(TORC_COR.camisa, arr.aCam); pc(TORC_COR.bermuda, arr.aBer); arr.aPele.set(TORC_COR.pele[Math.floor(rr() * TORC_COR.pele.length)], j * 3); pc(TORC_IDS[k] === 'bone' ? TORC_COR.bone : TORC_COR.cabelo, arr.aCab); });
+    for (const [nm, a] of Object.entries(arr)) geo.setAttribute(nm, new THREE.InstancedBufferAttribute(a, a.length / n));
+    im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; im.castShadow = false; im.receiveShadow = true; im.userData.max = n; im.userData.empe = true; scene.add(im); todos.push(im); empeIm.push(im);
+  });
+  TORC.empe = empeIm;
+  TORC.grupos = grupos; TORC.ims = todos; TORC.f = 1; TORC.sd = 0;
+  CROWD._troca(todos); TORC.ok = true; torcReparte(true);
+  ENV.mats.push(() => { const g = (typeof G !== 'undefined' && G) ? G : null; if (g && g.ball) TORC.bola.value.set(g.ball.x, Math.max(0.3, g.ball.y), g.ball.z); else TORC.bola.value.set(Math.sin(ENV.t * 0.3) * 5, 1.2, 0);
+    const sd_ = (typeof camInp !== 'undefined' && camInp.sd < 0) ? -1 : 1; if (sd_ !== TORC.sd) torcReparte();
+    TORC.luz.value.copy(hemi.color).multiplyScalar(hemi.intensity * 0.95).add(_tlz.copy(sun.color).multiplyScalar(sun.intensity * 0.42)); });
+}
+const _tlz = new THREE.Color();
+/* distribui as pessoas entre perto (malha completa), meio (malha leve) e longe (impostor) conforme o lado da câmera; respeita a lotação */
+const TORC_DIST = { perto: 19, meio: 27 };
+function torcReparte(forca) {
+  if (!TORC.ok) return; const sdc = (typeof camInp !== 'undefined' && camInp.sd < 0) ? -1 : 1; if (!forca && sdc === TORC.sd) return; TORC.sd = sdc;
+  const cx = sdc * 13.5, f = TORC.f, v = new THREE.Vector3();
+  for (const G_ of TORC.grupos) {
+    const P = G_.P, n = G_.lista.length, lim = Math.max(1, Math.round(n * f)), alvo = [G_.perto, G_.medio, G_.longe || G_.medio], cont = [0, 0, 0];
+    for (let j = 0; j < lim; j++) {
+      v.setFromMatrixPosition(P.mats[j]); const d = Math.hypot(v.x - cx, v.z), q = d < TORC_DIST.perto ? 0 : d < TORC_DIST.meio ? 1 : 2, im = alvo[q], c = (q === 2 && !G_.longe) ? cont[1]++ : cont[q]++;
+      im.setMatrixAt(c, P.mats[j]); const A = im.geometry.attributes;
+      A.aSeed.array[c] = P.aS[j]; A.aWave.array[c] = P.aWv[j]; A.aStyle.array[c] = P.aSt[j];
+      for (let e = 0; e < 3; e++) { A.aCam.array[c * 3 + e] = P.cC[j * 3 + e]; A.aBer.array[c * 3 + e] = P.cB[j * 3 + e]; A.aPele.array[c * 3 + e] = P.cP[j * 3 + e]; A.aCab.array[c * 3 + e] = P.cH[j * 3 + e]; }
+    }
+    G_.perto.count = cont[0]; G_.medio.count = G_.longe ? cont[1] : cont[1] + cont[2]; if (G_.longe) G_.longe.count = cont[2];
+    for (const im of [G_.perto, G_.medio, G_.longe]) { if (!im) continue; im.instanceMatrix.needsUpdate = true; for (const nm of ['aSeed', 'aWave', 'aStyle', 'aCam', 'aBer', 'aPele', 'aCab']) im.geometry.attributes[nm].needsUpdate = true; }
+  }
+  for (const im of TORC.empe || []) im.count = Math.max(1, Math.round(im.userData.max * f));
 }
 
 /* ---------- C5: horário de cada etapa + pôr do sol dinâmico real sobre o oceano das Maldivas ---------- */
@@ -11535,6 +11805,7 @@ window.FTV.blockInfo = () => (G ? S.blockInfo(G) : null); // MISSÃO 05: diagnó
 window.FTV._g = () => G; // testes automatizados
 window.FTV._sc = () => ({ scene, renderer, GFX, camera });
 window.FTV._feed = t => feed(t);
+window.FTV._a4 = () => ({ A3ARQ, TORC, TELAO }); /* v138: testes e fotos da arena/torcida */
 window.FTV._amb = h => AMB.set(h); window.FTV._ref = () => courtRef; window.FTV._ball = () => ballMesh; /* A0 (ambientes): testes e fotos de referência por horário */
 window.FTV._start = ov => startGame(ov);
 window.FTV._shkSync = () => sharkBtnSync();
@@ -14435,6 +14706,7 @@ applyGfx(true);
 buildCourt(8, 4);
 initBroadcastCrew();
 try { a3Carrega(); } catch (e) { console.warn('A3', e); } /* v137: arquibancada e tendas Meshy */
+try { torcCarrega(); } catch (e) { console.warn('A4', e); try { CROWD._antiga(); } catch (_) {} } /* v138: torcida Meshy */
 syncCamUI(); syncVisUI();
 requestAnimationFrame(frame);
 }

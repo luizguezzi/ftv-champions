@@ -802,7 +802,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v138</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v139</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -7271,6 +7271,7 @@ const sea = (() => {
   ENV.mats.push(t => { mat.uniforms.uT.value = t; mat.uniforms.uCam.value.copy(camera.position); }); return m;
 })();
 
+const PALM_SPOTS = []; /* v139: lugares dos coqueiros (usados pela A5) */
 // coqueiros e palmeiras variados: 5 silhuetas tropicais distintas (coqueiros chorões de folhas bem caídas, inclinados ao vento, palmeiras reais eretas, coqueiros jovens largos e altos esguios)
 {
   const lc = document.createElement('canvas'); lc.width = 256; lc.height = 512; const lx = lc.getContext('2d');
@@ -7475,10 +7476,182 @@ const sea = (() => {
       transformed.z += (sway1 * 0.64 * gust - flut * 0.72) * f2;
       transformed.y += (bobY * gust - abs(sway1) * 0.10) * f2;`);
   };
-  const T = new THREE.Mesh(mergeGeos(trunks), tm), Lf = new THREE.Mesh(mergeLeafGeos(leaves), lm);
-  T.castShadow = Lf.castShadow = false; scene.add(T, Lf);
-  ENV.mats.push(t => { uWind.value = t; });
+  /* v139 (A5): os coqueiros antigos não entram mais na cena (o bloco continua rodando só para manter a mesma sequência de sorteios do cenário);
+     os novos (COQ) usam os mesmos lugares e arquétipos */
+  PALM_SPOTS.push(...spots.map(([x, z], i) => ({ x, z, kind: archSeq[i % archSeq.length] }))); PALM_SPOTS.folhaVelha = leafT;
+  trunks.length = 0; leaves.length = 0; void tm; void lm; void uWind; void mergeLeafGeos;
 }
+
+/* ===== v139 (A5) · COQUEIROS E VEGETAÇÃO SEMIRREALISTAS =====
+   Tronco por código (anéis, base alargada, curvatura própria) com casca PBR gerada (cor + relevo); folhas em cartão com a foto de uma folha
+   de coqueiro (Meshy), dobradas em V e arqueadas; cocos; folhas secas penduradas. Vento suave, dessincronizado e em rajadas que atravessam
+   a praia (tronco balança pelo topo, folhas ondulam e farfalham). Versão leve para coqueiros longe da câmera. Vegetação rasteira em tufos. */
+const COQ = { u: { uT: { value: 0 }, uLod: { value: new Float32Array(32) } }, arvores: [], ok: false };
+function coqCasca() { /* casca de coqueiro por código: cor + relevo (anéis, fibras, rachas) */
+  const W = 256, H = 512, hm = new Float32Array(W * H); let sd = 913; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const ruido = (() => { const g = new Float32Array(64 * 64); for (let i = 0; i < g.length; i++) g[i] = r(); return (x, y) => { const fx = x * 64 / W, fy = y * 64 / H, x0 = Math.floor(fx), y0 = Math.floor(fy), tx = fx - x0, ty = fy - y0, at = (a, b) => g[((b & 63) * 64) + (a & 63)];
+    const a = at(x0, y0) + (at(x0 + 1, y0) - at(x0, y0)) * tx, b = at(x0, y0 + 1) + (at(x0 + 1, y0 + 1) - at(x0, y0 + 1)) * tx; return a + (b - a) * ty; }; })();
+  const fibras = new Float32Array(W); for (let x = 0; x < W; x++) fibras[x] = r();
+  for (let y = 0; y < H; y++) { const fase = (y % 42) / 42, anel = Math.exp(-Math.pow((fase - 0.5) / 0.09, 2)), crista = Math.exp(-Math.pow((fase - 0.66) / 0.12, 2));
+    for (let x = 0; x < W; x++) { const fb = fibras[(x + Math.floor(y / 42) * 17) % W];
+      hm[y * W + x] = 0.55 - anel * 0.45 + crista * 0.12 + (ruido(x, y * 3) - 0.5) * 0.3 + (fb - 0.5) * 0.18 * (1 - anel) - (fb > 0.93 ? 0.25 : 0); } }
+  const cc = document.createElement('canvas'); cc.width = W; cc.height = H; const cx = cc.getContext('2d'), id = cx.createImageData(W, H);
+  const cn = document.createElement('canvas'); cn.width = W; cn.height = H; const nx = cn.getContext('2d'), nd = nx.createImageData(W, H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const h = hm[y * W + x], v = 0.55 + h * 0.6, tom = ruido(x * 0.5 + 300, y * 0.5), i = (y * W + x) * 4;
+    id.data[i] = Math.min(255, (98 + tom * 34) * v); id.data[i + 1] = Math.min(255, (84 + tom * 26) * v); id.data[i + 2] = Math.min(255, (68 + tom * 16) * v); id.data[i + 3] = 255;
+    const hx = hm[y * W + ((x + 1) % W)] - hm[y * W + ((x + W - 1) % W)], hy = hm[((y + 1) % H) * W + x] - hm[((y + H - 1) % H) * W + x];
+    const k = 2.2, n = [-hx * k, -hy * k, 1], l = Math.hypot(...n); nd.data[i] = (n[0] / l * 0.5 + 0.5) * 255; nd.data[i + 1] = (n[1] / l * 0.5 + 0.5) * 255; nd.data[i + 2] = (n[2] / l * 0.5 + 0.5) * 255; nd.data[i + 3] = 255; }
+  cx.putImageData(id, 0, 0); nx.putImageData(nd, 0, 0);
+  const map = new THREE.CanvasTexture(cc); map.encoding = THREE.sRGBEncoding; map.wrapS = map.wrapT = THREE.RepeatWrapping; map.anisotropy = IS_PHONE ? 2 : 8;
+  const nrm = new THREE.CanvasTexture(cn); nrm.wrapS = nrm.wrapT = THREE.RepeatWrapping; return { map, nrm };
+}
+/* vento (GLSL): deslocamento do tronco por altura e da folha; rajadas que atravessam a praia; cada árvore e cada folha no seu tempo */
+const COQ_VENTO = `
+uniform float uT; uniform float uLod[32];
+attribute vec3 aBase; attribute float aAlt, aTree, aLod, aFlex, aEdge, aSeed; attribute vec2 aDir;
+vec3 coqTronco(float k, float tr, vec3 b, float H) {
+  float gust = 0.55 + 0.45 * sin(uT * 0.37 - b.x * 0.055 + b.z * 0.03) * sin(uT * 0.21 + b.x * 0.02 + 1.3);
+  float osc = 0.6 + 0.4 * sin(uT * 0.82 + tr * 1.7) + 0.22 * sin(uT * 1.9 + tr * 3.1);
+  float a = H * 0.016 * gust * osc * k * k;
+  return vec3(0.33, 0.0, 1.0) * a + vec3(1.0, 0.0, -0.33) * (H * 0.006 * sin(uT * 1.27 + tr * 2.3) * k * k);
+}
+`;
+function coqMat(base, kind) {
+  base.onBeforeCompile = sh => {
+    sh.uniforms.uT = COQ.u.uT; sh.uniforms.uLod = COQ.u.uLod;
+    sh.vertexShader = COQ_VENTO + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      float Htr = max(aBase.y, 1.0);
+      transformed += coqTronco(aAlt, aTree, vec3(aBase.x, 0.0, aBase.z), Htr);
+      ${kind === 'folha' ? `
+      { float f2 = aFlex * aFlex; float gust = 0.55 + 0.45 * sin(uT * 0.37 - aBase.x * 0.055 + aBase.z * 0.03);
+        vec3 lat = vec3(-aDir.y, 0.0, aDir.x);
+        float sw = sin(uT * (1.45 + fract(aSeed) * 0.5) + aSeed * 6.3) * 0.30 + sin(uT * 2.9 + aSeed * 2.1) * 0.08;
+        float bob = sin(uT * (1.9 + fract(aSeed * 3.7) * 0.6) + aSeed * 4.1) * 0.20;
+        float flut = sin(uT * 7.3 + aSeed * 9.0 + aFlex * 11.0) * 0.045 * (0.4 + aEdge);
+        transformed += lat * sw * gust * f2 + vec3(aDir.x, 0.0, aDir.y) * 0.08 * gust * f2 * sin(uT * 1.1 + aSeed);
+        transformed.y += (bob * gust - abs(sw) * 0.08) * f2 + flut * aFlex; }` : kind === 'planta' ? `
+      { float gust = 0.55 + 0.45 * sin(uT * 0.37 - aBase.x * 0.055 + aBase.z * 0.03); float k = aFlex * aFlex;
+        transformed.x += (sin(uT * 1.7 + aSeed * 5.0) * 0.07 + sin(uT * 4.1 + aSeed * 2.0) * 0.02) * gust * k;
+        transformed.z += (0.05 + sin(uT * 1.3 + aSeed * 3.0) * 0.05) * gust * k; }` : ''}`)
+      .replace('#include <project_vertex>', `#include <project_vertex>
+      if (aLod > -0.5 && abs(aLod - uLod[int(aTree + 0.5)]) > 0.5) gl_Position = vec4(0.0, 0.0, 2.0, 1.0);`);
+  };
+  base.customProgramCacheKey = () => 'coq_' + kind; return base;
+}
+function coqMonta() {
+  let sd = 4049; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const leve = IS_PHONE, RAD = leve ? 7 : 10;
+  const ray = new THREE.Raycaster(), chao = (x, z) => { ray.set(new THREE.Vector3(x, 20, z), new THREE.Vector3(0, -1, 0)); sand.updateMatrixWorld(true); const h = ray.intersectObject(sand, false)[0]; return h ? h.point.y : 0; };
+  const T = { P: [], N: [], U: [], B: [], A: [], R: [], L: [], I: [] }, F = { P: [], N: [], U: [], C: [], B: [], A: [], R: [], L: [], FL: [], E: [], S: [], D: [], I: [] }, K = { P: [], N: [], C: [], B: [], A: [], R: [], I: [] };
+  const v3 = new THREE.Vector3();
+  PALM_SPOTS.forEach((sp, ti) => {
+    const kind = sp.kind, y0 = chao(sp.x, sp.z) - 0.12;
+    const H = (kind === 2 ? 9.6 : kind === 3 ? 5.8 : kind === 4 ? 10.2 : kind === 1 ? 7.6 : 7.4) * (0.88 + r() * 0.26);
+    const baseR = (kind === 3 ? 0.25 : kind === 4 ? 0.19 : 0.22) * (0.9 + r() * 0.2);
+    const lean = kind === 2 ? (r() - 0.5) * 0.12 : kind === 1 ? (ti % 2 ? 1 : -1) * (0.42 + r() * 0.3) : (r() - 0.5) * 0.55;
+    const leanZ = kind === 2 ? (r() - 0.5) * 0.1 : (r() - 0.5) * 0.36 + 0.08;
+    const sC = kind === 4 ? (r() < 0.5 ? 1 : -1) * 0.3 : (r() - 0.5) * 0.12;
+    /* eixo do tronco: integra a inclinação (curva suave, pé mais vertical) */
+    const nS = Math.ceil(H / (leve ? 0.45 : 0.25)), pts = [], tng = []; let x = sp.x, y = y0, z = sp.z, aX = 0, aZ = 0;
+    for (let k = 0; k <= nS; k++) { const t = k / nS; pts.push([x, y, z]); const dl = H / nS;
+      aX += (lean / nS) * (0.4 + 1.2 * t) + Math.sin(t * Math.PI * 1.6) * (sC / nS); aZ += (leanZ / nS) * (0.4 + 1.2 * t);
+      const d = [Math.sin(aX), Math.cos(aX) * Math.cos(aZ), Math.sin(aZ)]; tng.push(d); x += d[0] * dl; y += d[1] * dl; z += d[2] * dl; }
+    const topo = pts[nS], dTop = tng[nS], tom = 0.82 + r() * 0.3;
+    COQ.arvores.push({ x: sp.x, z: sp.z, topo, H });
+    /* tronco: anel a anel */
+    const base0 = T.P.length / 3; let arco = 0;
+    for (let k = 0; k <= nS; k++) {
+      const t = k / nS, p = pts[k], d = tng[Math.min(k, nS)];
+      if (k) arco += Math.hypot(p[0] - pts[k - 1][0], p[1] - pts[k - 1][1], p[2] - pts[k - 1][2]);
+      const rr_ = baseR * (1 - 0.42 * t) * (1 + 0.65 * Math.exp(-t * H / 0.45)) * (1 + 0.025 * Math.sin(t * H * 9.0));
+      const ax = new THREE.Vector3(...d).normalize(), u1 = new THREE.Vector3(1, 0, 0).cross(ax).normalize(), u2 = ax.clone().cross(u1).normalize();
+      for (let j = 0; j <= RAD; j++) { const a = j / RAD * Math.PI * 2, c = Math.cos(a), s_ = Math.sin(a);
+        const n = u1.clone().multiplyScalar(c).add(u2.clone().multiplyScalar(s_)); T.P.push(p[0] + n.x * rr_, p[1] + n.y * rr_, p[2] + n.z * rr_); T.N.push(n.x, n.y, n.z);
+        T.U.push(j / RAD * 2, arco / 0.62); T.B.push(sp.x, H, sp.z); T.A.push(t); T.R.push(ti); T.L.push(-1); }
+    }
+    for (let k = 0; k < nS; k++) for (let j = 0; j < RAD; j++) { const a = base0 + k * (RAD + 1) + j, b = a + RAD + 1; T.I.push(a, b, a + 1, b, b + 1, a + 1); }
+    /* cocos: cacho sob a copa */
+    const nC = kind === 2 ? 0 : 5 + Math.floor(r() * 5);
+    for (let c = 0; c < nC; c++) { const ca = c / nC * Math.PI * 2 + r() * 0.5, rc = 0.1 + r() * 0.035, cx = topo[0] + Math.cos(ca) * 0.2, cy = topo[1] - 0.25 - (c % 2) * 0.13, cz = topo[2] + Math.sin(ca) * 0.2;
+      const g = new THREE.SphereGeometry(rc, 8, 6); g.scale(1, 1.12, 1); const p = g.attributes.position, nn = g.attributes.normal, bi = K.P.length / 3;
+      const col = c % 3 === 0 ? [0.28, 0.19, 0.09] : c % 3 === 1 ? [0.24, 0.36, 0.12] : [0.42, 0.36, 0.14];
+      for (let i = 0; i < p.count; i++) { K.P.push(p.getX(i) + cx, p.getY(i) + cy, p.getZ(i) + cz); K.N.push(nn.getX(i), nn.getY(i), nn.getZ(i)); K.C.push(...col); K.B.push(sp.x, H, sp.z); K.A.push(1); K.R.push(ti); }
+      const ix = g.index.array; for (let i = 0; i < ix.length; i++) K.I.push(bi + ix[i]); }
+    /* folhas: cartão dobrado em V, arqueado; 2 versões (perto e leve) */
+    const folha = (lod, yaw, pitch, L, Wd, drop, fold, tint, seg) => {
+      const bi = F.P.length / 3, seed = r() * 10, dir = [Math.sin(yaw), Math.cos(yaw)];
+      let px = topo[0], py = topo[1] + 0.05, pz = topo[2], ang = pitch; const ds = L / seg;
+      for (let k = 0; k <= seg; k++) {
+        const f = k / seg, larg = Wd * (0.25 + 0.75 * Math.sin(Math.min(1, f * 1.15) * Math.PI * 0.62)) * (f > 0.92 ? 1 - (f - 0.92) * 6 : 1);
+        const lat = [Math.cos(yaw), 0, -Math.sin(yaw)];
+        for (const sgn of [-1, 0, 1]) { const qx = px + lat[0] * sgn * larg / 2, qz = pz + lat[2] * sgn * larg / 2, qy = py - Math.abs(sgn) * fold * larg * (0.6 + 0.6 * f);
+          F.P.push(qx, qy, qz); F.N.push(0, 1, 0); F.U.push(0.5 + sgn * 0.5, f); F.C.push(...tint); F.B.push(sp.x, H, sp.z); F.A.push(1); F.R.push(ti); F.L.push(lod); F.FL.push(f); F.E.push(Math.abs(sgn)); F.S.push(seed); F.D.push(dir[0], dir[1]); }
+        ang -= drop * ds * (0.6 + 1.4 * f); px += dir[0] * Math.cos(ang) * ds; py += Math.sin(ang) * ds; pz += dir[1] * Math.cos(ang) * ds;
+      }
+      for (let k = 0; k < seg; k++) for (let c = 0; c < 2; c++) { const a = bi + k * 3 + c, b = a + 3; F.I.push(a, b, a + 1, b, b + 1, a + 1); }
+    };
+    const verdes = [[0.74, 0.8, 0.62], [0.66, 0.76, 0.52], [0.78, 0.8, 0.58], [0.6, 0.7, 0.46], [0.72, 0.77, 0.54]]; /* tons de verde mais profundos (a foto da folha já é clara) */
+    const copa = (lod) => { let s2 = 7001 + ti * 97; const q = () => (s2 = (s2 * 16807) % 2147483647) / 2147483647;
+      const n1 = lod ? 9 : (kind === 2 ? 16 : 18), seg = lod ? 5 : (leve ? 7 : 10);
+      for (let i = 0; i < n1; i++) { const camada = i < n1 * 0.5 ? 0 : i < n1 * 0.85 ? 1 : 2, yaw = i * 2.39996 + q() * 0.3 + ti;
+        const L = (camada === 0 ? 4.6 : camada === 1 ? 3.9 : 2.6) * (kind === 3 ? 0.9 : kind === 4 ? 0.95 : 1) * (0.88 + q() * 0.24);
+        const pitch = camada === 0 ? -0.05 + q() * 0.22 : camada === 1 ? 0.45 + q() * 0.3 : 1.05 + q() * 0.3;
+        const drop = (kind === 2 ? 0.2 : 0.36) * (camada === 2 ? 0.4 : camada === 0 ? 1.15 : 1) * (0.8 + q() * 0.4);
+        const t0 = verdes[Math.floor(q() * verdes.length)].map(v => v * tom);
+        folha(lod, yaw, pitch, L, (camada === 2 ? 1.0 : 1.45) * (0.9 + q() * 0.2), drop, 0.42, t0, seg); }
+      if (kind !== 2) for (let i = 0; i < (lod ? 1 : 2); i++) folha(lod, q() * 6.28, -1.25 - q() * 0.2, 3.0 + q(), 1.1, 0.02, 0.2, [0.78, 0.6, 0.34], lod ? 3 : 5); /* folha seca pendurada */
+    };
+    copa(0); copa(1);
+  });
+  const geo = (D, extra) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(D.P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(D.N, 3));
+    if (D.U) g.setAttribute('uv', new THREE.Float32BufferAttribute(D.U, 2)); if (D.C) g.setAttribute('color', new THREE.Float32BufferAttribute(D.C, 3));
+    g.setAttribute('aBase', new THREE.Float32BufferAttribute(D.B, 3)); g.setAttribute('aAlt', new THREE.Float32BufferAttribute(D.A, 1)); g.setAttribute('aTree', new THREE.Float32BufferAttribute(D.R, 1));
+    g.setAttribute('aLod', new THREE.Float32BufferAttribute(D.L || D.A.map(() => -1), 1));
+    g.setAttribute('aFlex', new THREE.Float32BufferAttribute(D.FL || D.A.map(() => 0), 1)); g.setAttribute('aEdge', new THREE.Float32BufferAttribute(D.E || D.A.map(() => 0), 1));
+    g.setAttribute('aSeed', new THREE.Float32BufferAttribute(D.S || D.A.map(() => 0), 1)); g.setAttribute('aDir', new THREE.Float32BufferAttribute(D.D || D.A.flatMap(() => [0, 1]), 2));
+    g.setIndex(D.I); if (extra) extra(g); return g; };
+  const casca = coqCasca();
+  const mT = new THREE.Mesh(geo(T, g => g.computeVertexNormals()), coqMat(new THREE.MeshStandardMaterial({ map: casca.map, normalMap: casca.nrm, normalScale: new THREE.Vector2(1.7, 1.7), roughness: 0.93, metalness: 0 }), 'tronco'));
+  const mK = new THREE.Mesh(geo(K), coqMat(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0 }), 'coco'));
+  const fGeo = geo(F, g => g.computeVertexNormals());
+  const mF = new THREE.Mesh(fGeo, coqMat(new THREE.MeshStandardMaterial({ map: PALM_SPOTS.folhaVelha, vertexColors: true, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.72, metalness: 0, envMapIntensity: 0.35, emissive: new THREE.Color(0x050a03) }), 'folha'));
+  for (const m of [mT, mK, mF]) { m.frustumCulled = false; m.castShadow = false; m.receiveShadow = false; scene.add(m); }
+  COQ.meshes = { tronco: mT, coco: mK, folha: mF };
+  /* textura da folha (Meshy) e das plantas: carregam do arquivo; até lá usa a folha antiga desenhada */
+  const dir = (window.__NA_BASE || 'meshy/'), suf = IS_PHONE ? 'mobile' : 'pc';
+  naScript(dir + 'veg_tex_' + suf + '.js').then(() => { const V = window.__VEG || {}; const tl = new THREE.TextureLoader();
+    if (V.folha) tl.load(V.folha, t => { t.encoding = THREE.sRGBEncoding; t.anisotropy = IS_PHONE ? 2 : 8; mF.material.map = t; mF.material.needsUpdate = true; COQ.ok = true; });
+    if (V.plantas) tl.load(V.plantas, t => { t.encoding = THREE.sRGBEncoding; t.anisotropy = IS_PHONE ? 2 : 4; coqRasteira(t); });
+  }).catch(e => console.warn('A5: texturas da vegetação não carregaram; fica a folha antiga', e));
+  /* versão leve das copas longe da câmera (reavalia 2× por segundo) */
+  let acc = 0; ENV.mats.push(t => { COQ.u.uT.value = t; if (t - acc < 0.5) return; acc = t; const cp = camera.position;
+    COQ.arvores.forEach((a, i) => { COQ.u.uLod.value[i] = Math.hypot(a.topo[0] - cp.x, a.topo[2] - cp.z) > (IS_PHONE ? 30 : 38) ? 1 : 0; }); });
+}
+/* vegetação rasteira: tufos em cruz (2 cartões) de capim, salsa-de-praia e capim dourado, só nas bordas da praia (sem poluir) */
+function coqRasteira(tex) {
+  let sd = 5153; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const ray = new THREE.Raycaster(), chao = (x, z) => { ray.set(new THREE.Vector3(x, 20, z), new THREE.Vector3(0, -1, 0)); const h = ray.intersectObject(sand, false)[0]; return h ? h.point.y : 0; };
+  const livre = (x, z) => !(Math.abs(x) < 14.6 && Math.abs(z) < 10.6) && !(Math.abs(x) < 13.6 && z > 9) && !(Math.abs(x) > 14 && Math.abs(x) < 23 && Math.abs(z) < 9.2) && !(Math.abs(Math.abs(x) - 15.4) < 3 && Math.abs(z - 12.9) < 3) && !(z > 9 && Math.abs(x) < 23) && !(Math.abs(x - 11.2) < 2.5 && Math.abs(z - 7.75) < 2.5) && Math.abs(x) < 60 && z > -31 && z < 32;
+  const tipos = [{ c: 0, w: 0.6, h: [0.7, 1.1] }, { c: 1, w: 0.98 / 0.58, h: [0.28, 0.42] }, { c: 2, w: 0.67, h: [0.8, 1.25] }];
+  const D = { P: [], N: [], U: [], C: [], B: [], A: [], R: [], L: [], FL: [], E: [], S: [], D: [], I: [] }; let n = 0;
+  const tufo = (x, z) => { if (!livre(x, z)) return; const tp = tipos[r() < 0.42 ? 0 : r() < 0.6 ? 1 : 2], h = tp.h[0] + r() * (tp.h[1] - tp.h[0]), w = h * tp.w, y = chao(x, z) - 0.03, rot = r() * Math.PI, seed = r() * 10, tom = 0.85 + r() * 0.25;
+    for (const a of [rot, rot + Math.PI / 2]) { const bi = D.P.length / 3, cx = Math.cos(a) * w / 2, cz = Math.sin(a) * w / 2;
+      for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { D.P.push(x + (u * 2 - 1) * cx, y + v * h, z + (u * 2 - 1) * cz); D.N.push(0, 1, 0);
+        D.U.push((tp.c + 0.5 + (u - 0.5) * (tp.c === 1 ? 0.98 : tp.c === 0 ? 0.6 : 0.67)) / 3, v * (tp.c === 1 ? 0.58 : 0.99)); D.C.push(tom, tom, tom * 0.95);
+        D.B.push(x, 1, z); D.A.push(0); D.R.push(0); D.L.push(-1); D.FL.push(v); D.E.push(0); D.S.push(seed); D.D.push(0, 1); }
+      D.I.push(bi, bi + 1, bi + 2, bi, bi + 2, bi + 3); } n++; };
+  /* ao pé dos coqueiros */
+  PALM_SPOTS.forEach(p => { const k = 2 + Math.floor(r() * 3); for (let i = 0; i < k; i++) { const a = r() * 6.28, d = 0.9 + r() * 2.2; tufo(p.x + Math.cos(a) * d, p.z + Math.sin(a) * d); } });
+  /* faixa de restinga atrás das arquibancadas e nas pontas da praia (pequenos grupos espaçados) */
+  for (let i = 0; i < 26; i++) { const x = (r() - 0.5) * 110, z = r() < 0.5 ? -26 - r() * 5 : 18 + r() * 12; const g = 2 + Math.floor(r() * 3); for (let j = 0; j < g; j++) tufo(x + (r() - 0.5) * 2.2, z + (r() - 0.5) * 1.6); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(D.P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(D.N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(D.U, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(D.C, 3));
+  for (const [nm, arr, sz] of [['aBase', D.B, 3], ['aAlt', D.A, 1], ['aTree', D.R, 1], ['aLod', D.L, 1], ['aFlex', D.FL, 1], ['aEdge', D.E, 1], ['aSeed', D.S, 1], ['aDir', D.D, 2]]) g.setAttribute(nm, new THREE.Float32BufferAttribute(arr, sz));
+  g.setIndex(D.I);
+  const m = new THREE.Mesh(g, coqMat(new THREE.MeshStandardMaterial({ map: tex, vertexColors: true, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.85, metalness: 0, emissive: new THREE.Color(0x0c1208) }), 'planta'));
+  m.frustumCulled = false; scene.add(m); COQ.meshes.planta = m; COQ.tufos = n;
+}
+try { coqMonta(); } catch (e) { console.warn('A5: coqueiros novos falharam', e); }
 
 // morros costeiros orgânicos ao estilo Rio (silhuetas arredondadas na brisa marinha) + guarda-sóis de praia
 {
@@ -11806,6 +11979,7 @@ window.FTV._g = () => G; // testes automatizados
 window.FTV._sc = () => ({ scene, renderer, GFX, camera });
 window.FTV._feed = t => feed(t);
 window.FTV._a4 = () => ({ A3ARQ, TORC, TELAO }); /* v138: testes e fotos da arena/torcida */
+window.FTV._a5 = () => ({ COQ, PALM_SPOTS }); /* v139: testes e fotos da vegetação */
 window.FTV._amb = h => AMB.set(h); window.FTV._ref = () => courtRef; window.FTV._ball = () => ballMesh; /* A0 (ambientes): testes e fotos de referência por horário */
 window.FTV._start = ov => startGame(ov);
 window.FTV._shkSync = () => sharkBtnSync();

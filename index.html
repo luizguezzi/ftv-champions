@@ -802,7 +802,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v135</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v136</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -10182,32 +10182,64 @@ function lerpAng(a, b, t) { let d = ((b - a + Math.PI) % (Math.PI * 2)) - Math.P
 
 // bola oficial FT-5 PBR (couro sintético fosco-acetinado com brilho solar e costuras definidas)
 let ballMesh;
-const BALL_COL = { amarela: [0xffd21a, 0x161616], branca: [0xf4f4ef, 0x161616], rosa: [0xff3aa8, 0x161616] };
+const BALL_COL = { amarela: [0xffc61a, 0x141414], branca: [0xf4f4ef, 0x141414], rosa: [0xff3aa8, 0x141414] };
 const BALL_U = { uA: { value: new THREE.Color() }, uB: { value: new THREE.Color() }, uS: { value: new THREE.Color() } };
-function ballGeo() {
-  const t = (1 + Math.sqrt(5)) / 2, V = [[-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0], [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t], [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]];
-  const F = [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]];
-  const DARK = new Set([0, 2, 7, 8, 11, 13, 15, 19]);
-  const N = 8, P = [], BA = [], DK = [];
-  const nrm = v => { const l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l * S.R, v[1] / l * S.R, v[2] / l * S.R]; };
-  F.forEach((f, fi) => {
-    const [A, B, Cc] = f.map(k => V[k]), pt = (i, j) => { const a = 1 - (i + j) / N, b = i / N, c = j / N; return { p: nrm([A[0] * a + B[0] * b + Cc[0] * c, A[1] * a + B[1] * b + Cc[1] * c, A[2] * a + B[2] * b + Cc[2] * c]), w: [a, b, c] }; };
-    const add = (...q) => { for (const o of q) { P.push(...o.p); BA.push(...o.w); DK.push(DARK.has(fi) ? 1 : 0); } };
-    for (let i = 0; i < N; i++) for (let j = 0; j < N - i; j++) { add(pt(i, j), pt(i + 1, j), pt(i, j + 1)); if (i + j < N - 1) add(pt(i + 1, j), pt(i + 1, j + 1), pt(i, j + 1)); }
-  });
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
-  const nn = new Float32Array(P.length); for (let k = 0; k < P.length; k += 3) { nn[k] = P[k] / S.R; nn[k + 1] = P[k + 1] / S.R; nn[k + 2] = P[k + 2] / S.R; }
-  g.setAttribute('normal', new THREE.BufferAttribute(nn, 3)); g.setAttribute('aBar', new THREE.Float32BufferAttribute(BA, 3)); g.setAttribute('aDark', new THREE.Float32BufferAttribute(DK, 1));
-  return g;
-}
+/* A2B — bola profissional de futevôlei do FTV Champions (só código; tamanho S.R, física e rotação iguais).
+   Construção de 18 gomos (6 faces × 3 tiras, como as bolas de praia profissionais), com as tiras CURVAS (desenho moderno):
+   tiras de fora na cor principal (amarela), a do meio na secundária (preta), costuras afundadas com pesponto, couro sintético
+   com micro-relevo, acetinado, leve poeira de areia, e o escudo FTV CHAMPIONS impresso em duas faces + "PRO · OFFICIAL" em outras duas. */
+const BALL_TEX = (() => {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d');
+  x.clearRect(0, 0, 512, 256);
+  // escudo (metade esquerda): anel amarelo, centro preto, FTV grande, CHAMPIONS embaixo, 3 estrelas em cima
+  x.save(); x.translate(128, 128);
+  x.fillStyle = '#ffd21a'; x.beginPath(); x.arc(0, 0, 118, 0, Math.PI * 2); x.fill();
+  x.fillStyle = '#111'; x.beginPath(); x.arc(0, 0, 104, 0, Math.PI * 2); x.fill();
+  x.strokeStyle = '#ffd21a'; x.lineWidth = 3; x.beginPath(); x.arc(0, 0, 96, 0, Math.PI * 2); x.stroke();
+  x.fillStyle = '#ffd21a'; x.font = 'italic 900 70px Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('FTV', 0, -4);
+  x.fillStyle = '#ffffff'; x.font = '800 22px Arial, sans-serif'; x.fillText('CHAMPIONS', 0, 46);
+  const star = (sx, sy, r) => { x.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * 0.45 : r; x.lineTo(sx + Math.cos(a) * rr, sy + Math.sin(a) * rr); } x.closePath(); x.fill(); };
+  x.fillStyle = '#ffd21a'; star(-30, -60, 9); star(0, -66, 11); star(30, -60, 9);
+  x.restore();
+  // faixa de texto (metade direita): PRO · OFFICIAL BALL e a linha do torneio
+  x.fillStyle = '#ffd21a'; x.font = 'italic 900 44px Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('FTV PRO', 384, 104);
+  x.fillStyle = '#ffffff'; x.font = '700 22px Arial, sans-serif'; x.fillText('OFFICIAL GAME BALL', 384, 148);
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t;
+})();
+function ballGeo() { const g = new THREE.SphereGeometry(S.R, 64, 40); return g; }
 function ballMat() {
-  const m = new THREE.MeshStandardMaterial({ roughness: 0.34, metalness: 0.03, envMapIntensity: 0.85 });
+  const m = new THREE.MeshStandardMaterial({ roughness: 0.46, metalness: 0.0, envMapIntensity: 0.8 });
   m.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, BALL_U);
-    sh.vertexShader = 'attribute vec3 aBar; attribute float aDark; varying vec3 vBar; varying float vDark;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vBar = aBar; vDark = aDark;');
-    sh.fragmentShader = 'uniform vec3 uA; uniform vec3 uB; uniform vec3 uS; varying vec3 vBar; varying float vDark;\n' + sh.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );',
-      'float mb = min(vBar.x, min(vBar.y, vBar.z)); vec3 bc = mix(uA, uB, step(0.5, vDark)); float seam = smoothstep(0.01, 0.028, mb); bc = mix(uS, bc, seam); bc *= (0.9 + 0.1 * smoothstep(0.015, 0.09, mb)); vec4 diffuseColor = vec4( bc, opacity );');
+    Object.assign(sh.uniforms, BALL_U, { uLogo: { value: BALL_TEX } });
+    sh.vertexShader = 'varying vec3 vBN;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vBN = normalize(position);');
+    sh.fragmentShader = `uniform vec3 uA; uniform vec3 uB; uniform vec3 uS; uniform sampler2D uLogo; varying vec3 vBN; float bSeam = 1.0; float bRgh = 0.0;
+float bH(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
+` + sh.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );', `
+  vec3 n = normalize(vBN), an = abs(n); vec2 p; float sg, face;
+  if (an.x >= an.y && an.x >= an.z) { p = n.yz / an.x; sg = sign(n.x); face = 0.0; }
+  else if (an.y >= an.z) { p = n.zx / an.y; sg = sign(n.y); face = 1.0; }
+  else { p = n.xy / an.z; sg = sign(n.z); face = 2.0; }
+  float s = p.x + 0.2 * sg * sin(p.y * 1.5708);            /* tiras curvas (o sinal alterna a curva entre faces opostas) */
+  float W = 0.34;
+  float meio = 1.0 - smoothstep(W - 0.012, W + 0.012, abs(s));
+  vec3 bc = mix(uA, uB, meio);
+  float dS = abs(abs(s) - W), dF = 1.0 - max(abs(p.x), abs(p.y));
+  float dd = min(dS, dF * 1.15);
+  bSeam = smoothstep(0.012, 0.03, dd);                       /* costura afundada */
+  float pesp = (1.0 - smoothstep(0.03, 0.036, dd)) * smoothstep(0.024, 0.03, dd) * step(0.5, fract((p.y + p.x) * 26.0)); /* pesponto ao lado da costura */
+  bc = mix(uS, bc, bSeam);
+  bc = mix(bc, bc * 0.72 + 0.06, pesp * 0.6);
+  bc *= 0.86 + 0.14 * smoothstep(0.02, 0.16, dd);            /* gomo estufado: borda mais escura */
+  /* escudo FTV CHAMPIONS nas faces ±X (no centro da tira do meio) e "FTV PRO" nas faces ±Z */
+  if (face < 0.5) { vec2 q = p / 0.62; if (dot(q, q) < 1.0) { vec4 L = texture2D(uLogo, vec2(0.25 - q.y * 0.25 * sg, 0.5 + q.x * 0.5)); /* sem espelhar, de pé */ bc = mix(bc, pow(L.rgb, vec3(2.2)), L.a * bSeam); } }
+  else if (face > 1.5) { vec2 q = vec2(p.y, -s * sg) / vec2(0.78, 0.3); if (abs(q.x) < 1.0 && abs(q.y) < 1.0) { vec4 L = texture2D(uLogo, vec2(0.75 + q.x * 0.25, 0.5 + q.y * 0.18)); /* texto acompanha a tira curva */ bc = mix(bc, pow(L.rgb, vec3(2.2)), L.a * bSeam); } }
+  float mic = bH(floor(n * 230.0)); bc *= 0.97 + 0.05 * mic;   /* micro-relevo do couro sintético */
+  float poe = smoothstep(0.7, 1.0, bH(floor(n * 140.0))) * smoothstep(0.2, -0.6, n.y) * 0.07; bc = mix(bc, vec3(0.62, 0.52, 0.36), poe); /* poeira de areia */
+  bRgh = (1.0 - bSeam) * 0.35 + mic * 0.06;
+  vec4 diffuseColor = vec4( bc, opacity );`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = clamp(roughnessFactor + bRgh, 0.0, 1.0);')
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal = normalize(normal + (vec3(bH(floor(vBN * 230.0)), bH(floor(vBN * 230.0) + 3.1), 0.0) - 0.5) * 0.06 * bSeam);');
   };
+  m.customProgramCacheKey = () => 'bolaFTV_a2b';
   return m;
 }
 function setBallColor(id) {

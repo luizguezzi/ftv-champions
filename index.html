@@ -802,7 +802,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v140</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v141</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -4240,14 +4240,54 @@ const PROG = (() => {
 const CIRC = (() => {
   const NOME = 'Circuito FTV Champions';
   // 6 etapas itinerantes; a última é a Grande Final (pontos em dobro). Horário = cara da praia (C5)
-  const ETAPAS = [
-    { id: 'floripa', nome: 'Etapa Florianópolis', praia: 'Praia Mole', hora: 'manha' },
-    { id: 'bc', nome: 'Etapa Balneário Camboriú', praia: 'Praia Central', hora: 'tarde' },
-    { id: 'rio', nome: 'Etapa Rio de Janeiro', praia: 'Copacabana', hora: 'por' },
-    { id: 'salvador', nome: 'Etapa Salvador', praia: 'Porto da Barra', hora: 'tarde' },
-    { id: 'jp', nome: 'Etapa João Pessoa', praia: 'Tambaú', hora: 'noite' },
-    { id: 'final', nome: 'Grande Final', praia: 'Itacaré', hora: 'noite', dobro: true },
+  /* v141 (A8): 30 cidades, cada uma com o tipo de arena que combina com ela. A cada temporada sorteiam-se 6 cidades distintas (qualquer uma pode ser a final);
+     o calendário fica salvo na temporada (T.cal). Temporadas antigas, sem T.cal, continuam com as 6 etapas de antes. */
+  const ARENAS = {
+    praia: { nome: 'Praia tradicional', cap: 1.0 }, urbana: { nome: 'Praia urbana', cap: 1.0 }, clube: { nome: 'Clube esportivo', cap: 0.5 },
+    resort: { nome: 'Resort', cap: 0.7 }, ginasio: { nome: 'Ginásio', cap: 0.85 }, pro: { nome: 'Arena profissional', cap: 1.0 },
+  };
+  const CIDADES = [
+    ['floripa', 'Florianópolis', 'SC', 'Praia Mole', 'praia'], ['bc', 'Balneário Camboriú', 'SC', 'Praia Central', 'urbana'], ['rio', 'Rio de Janeiro', 'RJ', 'Copacabana', 'pro'],
+    ['salvador', 'Salvador', 'BA', 'Porto da Barra', 'praia'], ['jp', 'João Pessoa', 'PB', 'Tambaú', 'urbana'], ['itacare', 'Itacaré', 'BA', 'Praia da Concha', 'resort'],
+    ['icara', 'Içara', 'SC', 'Clube Esportivo Içarense', 'clube'], ['criciuma', 'Criciúma', 'SC', 'Clube Atlético Mineiro do Sul', 'clube'], ['londrina', 'Londrina', 'PR', 'Clube Lago Igapó', 'clube'],
+    ['poa', 'Porto Alegre', 'RS', 'Clube Beira-Guaíba', 'clube'], ['sp', 'São Paulo', 'SP', 'Arena Paulista', 'pro'], ['brasilia', 'Brasília', 'DF', 'Arena do Planalto', 'pro'],
+    ['bh', 'Belo Horizonte', 'MG', 'Ginásio da Pampulha', 'ginasio'], ['curitiba', 'Curitiba', 'PR', 'Ginásio do Tarumã', 'ginasio'], ['goiania', 'Goiânia', 'GO', 'Ginásio Serra Dourada', 'ginasio'],
+    ['cg', 'Campo Grande', 'MS', 'Ginásio do Pantanal', 'ginasio'], ['galinhas', 'Porto de Galinhas', 'PE', 'Resort Pontal', 'resort'], ['jeri', 'Jericoacoara', 'CE', 'Resort das Dunas', 'resort'],
+    ['buzios', 'Búzios', 'RJ', 'Resort Geribá', 'resort'], ['maragogi', 'Maragogi', 'AL', 'Resort Caribe Alagoano', 'resort'], ['fortaleza', 'Fortaleza', 'CE', 'Beira-Mar', 'urbana'],
+    ['recife', 'Recife', 'PE', 'Boa Viagem', 'urbana'], ['santos', 'Santos', 'SP', 'Gonzaga', 'urbana'], ['vitoria', 'Vitória', 'ES', 'Camburi', 'urbana'],
+    ['natal', 'Natal', 'RN', 'Ponta Negra', 'urbana'], ['maceio', 'Maceió', 'AL', 'Pajuçara', 'urbana'], ['ubatuba', 'Ubatuba', 'SP', 'Praia Grande', 'praia'],
+    ['garopaba', 'Garopaba', 'SC', 'Praia do Rosa', 'praia'], ['ilhabela', 'Ilhabela', 'SP', 'Praia do Curral', 'praia'], ['arraial', 'Arraial do Cabo', 'RJ', 'Prainha', 'praia'],
+  ].map(([id, cidade, uf, praia, tipo]) => ({ id, cidade, uf, praia, tipo }));
+  const cidById = id => CIDADES.find(c => c.id === id);
+  const HORAS = ['manha', 'tarde', 'por', 'noite'];
+  /* etapas de antes (temporadas já salvas sem T.cal) */
+  const LEGADO = [
+    { id: 'floripa', nome: 'Etapa Florianópolis', praia: 'Praia Mole', hora: 'manha', tipo: 'praia', cidade: 'Florianópolis' },
+    { id: 'bc', nome: 'Etapa Balneário Camboriú', praia: 'Praia Central', hora: 'tarde', tipo: 'urbana', cidade: 'Balneário Camboriú' },
+    { id: 'rio', nome: 'Etapa Rio de Janeiro', praia: 'Copacabana', hora: 'por', tipo: 'pro', cidade: 'Rio de Janeiro' },
+    { id: 'salvador', nome: 'Etapa Salvador', praia: 'Porto da Barra', hora: 'tarde', tipo: 'praia', cidade: 'Salvador' },
+    { id: 'jp', nome: 'Etapa João Pessoa', praia: 'Tambaú', hora: 'noite', tipo: 'urbana', cidade: 'João Pessoa' },
+    { id: 'final', nome: 'Grande Final', praia: 'Itacaré', hora: 'noite', dobro: true, tipo: 'resort', cidade: 'Itacaré' },
   ];
+  /* sorteio: 6 cidades distintas e um horário para cada (ginásio é coberto: o horário só vale para a luz de fora) */
+  function sortearCal(seed) {
+    let s = (seed % 2147483646) + 1; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    const ids = CIDADES.map(c => c.id);
+    for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+    return ids.slice(0, 6).map((id, i) => ({ id, hora: i === 5 ? 'noite' : HORAS[Math.floor(r() * 4)] }));
+  }
+  const etapaDe = (c, i, n) => { const C = cidById(c.id) || CIDADES[0], fin = i === n - 1;
+    return { id: C.id, nome: fin ? 'Grande Final' : `Etapa ${C.cidade}`, praia: fin ? `${C.cidade} (${C.uf})` : C.praia, local: C.praia, cidade: C.cidade, uf: C.uf, hora: c.hora, tipo: C.tipo, ...(fin ? { dobro: true } : {}) }; };
+  const calOk = cal => Array.isArray(cal) && cal.length === 6 && new Set(cal.map(c => c && c.id)).size === 6 && cal.every(c => c && cidById(c.id) && HORAS.includes(c.hora));
+  /* ETAPAS é sempre o mesmo array (quem guardou a referência continua válido); usar(T) troca o conteúdo para o calendário dessa temporada */
+  const ETAPAS = LEGADO.map(e => ({ ...e }));
+  let usado = null;
+  function usar(T) {
+    const cal = T && calOk(T.cal) ? T.cal : null, k = cal ? JSON.stringify(cal) : 'legado'; if (k === usado) return ETAPAS; usado = k;
+    const novo = cal ? cal.map((c, i) => etapaDe(c, i, cal.length)) : LEGADO.map(e => ({ ...e }));
+    ETAPAS.length = 0; ETAPAS.push(...novo); return ETAPAS;
+  }
+  const etapasDe = T => usar(T);
   const PTS = { campeao: 100, vice: 70, semi: 45, quartas: 25 }; // proposta (a confirmar com o Luiz)
   const COINS = { campeao: 300, vice: 180, semi: 100, quartas: 50 }; // proposta
   const rngOf = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -4266,13 +4306,13 @@ const CIRC = (() => {
   // nova temporada (estado salvo no perfil): categoria escolhida, dupla fixa, ranking zerado
   function novaTemporada(S, { cat, me, par, num = 1, seed = Date.now() % 2147483646 + 1 }) {
     const D = duplas(S, me, par), pts = {}; for (const d of D) pts[d.id] = 0;
-    return { v: 1, num, cat, me, par, seed, duplas: D, pts, etapa: 0, hist: [], cur: null, fim: false };
+    const T = { v: 1, num, cat, me, par, seed, duplas: D, pts, etapa: 0, hist: [], cur: null, fim: false, cal: sortearCal(seed) }; usar(T); return T;
   }
   /* ---------- C2: etapa em mata-mata (8 duplas) ---------- */
   const dupla = (T, id) => T.duplas.find(d => d.id === id);
   const RODADA = ['Quartas de final', 'Semifinal', 'Final'];
   // participantes: a sua dupla + 7 adversárias (em cada etapa normal uma dupla do circuito/elenco fica de fora, em rodízio; na Grande Final fica de fora a última do ranking)
-  function iniciarEtapa(S, T, rng) {
+  function iniciarEtapa(S, T, rng) { usar(T);
     const E = ETAPAS[T.etapa], adv = T.duplas.filter(d => !d.eu);
     let fora = null;
     if (T.duplas.length <= 8) fora = null; // 8 duplas: ninguém fica de fora
@@ -4286,7 +4326,7 @@ const CIRC = (() => {
     return T.cur;
   }
   const meuJogo = T => T.cur && !T.cur.fim ? T.cur.jogos.find(j => j.r === T.cur.round && j.w == null && (j.a === 'eu' || j.b === 'eu')) || null : null;
-  function proximoJogoMeu(T) { const j = meuJogo(T); if (!j) return null; return { jogo: j, adv: dupla(T, j.a === 'eu' ? j.b : j.a), rodada: RODADA[j.r], final: j.r === 2, sets: j.r === 2 ? 2 : 1 }; }
+  function proximoJogoMeu(T) { usar(T); const j = meuJogo(T); if (!j) return null; return { jogo: j, adv: dupla(T, j.a === 'eu' ? j.b : j.a), rodada: RODADA[j.r], final: j.r === 2, sets: j.r === 2 ? 2 : 1 }; }
   // placar simulado: set até 18 (vai a 2); final em melhor de 3 (18/18/15)
   // (01/12) placar mais variado e realista: quanto mais equilibradas as duplas, mais apertado; às vezes vai a 2 (19×17, 20×18, 21×19...)
   function setSim(rng, alvo, ganhaA, pa) {
@@ -4304,7 +4344,7 @@ const CIRC = (() => {
     j.w = wa > wb ? j.a : j.b; j.placar = sets;
   }
   // fecha a rodada: simula os outros jogos e monta a próxima (semi: vencedores Q0×Q1 e Q2×Q3; final: S0×S1)
-  function avancar(S, T, rng) {
+  function avancar(S, T, rng) { usar(T);
     const C = T.cur;
     for (const j of C.jogos) if (j.r === C.round && j.w == null && j.a !== 'eu' && j.b !== 'eu') simular(S, T, j, rng);
     if (C.jogos.some(j => j.r === C.round && j.w == null)) return;
@@ -4326,7 +4366,7 @@ const CIRC = (() => {
     if (C.jogos.some(j => j.r === 1 && (j.a === id || j.b === id))) return 3; return C.seeds.includes(id) ? 5 : null; }
   const CHAVE_COL = { 1: 'campeao', 2: 'vice', 3: 'semi', 5: 'quartas' };
   // encerra a etapa: pontos do ranking (Grande Final em dobro), histórico, próxima etapa; devolve o resumo (FuteCoins entram na C4)
-  function fecharEtapa(T) {
+  function fecharEtapa(T) { usar(T);
     const C = T.cur; if (!C || !C.fim) return null; const E = ETAPAS[C.e], k = E.dobro ? 2 : 1, res = {};
     for (const id of C.seeds) { const c = CHAVE_COL[colocacao(T, id)]; T.pts[id] += PTS[c] * k; res[id] = c; }
     // (01/12) critérios de desempate do ranking: etapas vencidas e saldo de pontos (pontos feitos − sofridos) na temporada
@@ -4343,7 +4383,7 @@ const CIRC = (() => {
     .map((d, i) => ({ pos: i + 1, id: d.id, pts: T.pts[d.id], eu: !!d.eu, tit: tits(T, d.id), saldo: saldo(T, d.id) }));
   const nomeDupla = (S, d) => `${S.athById(d.a).nome.split(' ')[0]} & ${S.athById(d.b).nome.split(' ')[0]}`;
   // C6: temporada salva está inteira? (perfil importado ou corrompido não pode travar as telas)
-  function valida(S, T) {
+  function valida(S, T) { if (T && T.cal != null && !calOk(T.cal)) return false;
     try {
       if (!T || typeof T !== 'object' || !S.catById(T.cat) || !Array.isArray(T.duplas) || (T.duplas.length !== 8 && T.duplas.length !== 9) || !T.duplas.some(d => d.eu)) return false;
       if (T.duplas.some(d => !d || !S.athById(d.a) || !S.athById(d.b) || typeof T.pts[d.id] !== 'number')) return false;
@@ -4354,7 +4394,7 @@ const CIRC = (() => {
       return true;
     } catch (e) { return false; }
   }
-  return { valida, NOME, ETAPAS, PTS, COINS, RODADA, rngOf, forca, duplas, novaTemporada, nomeDupla, dupla, iniciarEtapa, proximoJogoMeu, simular, avancar, registrarMeu, colocacao, fecharEtapa, ranking };
+  return { valida, NOME, ETAPAS, CIDADES, ARENAS, LEGADO, cidById, sortearCal, calOk, usar, etapasDe, PTS, COINS, RODADA, rngOf, forca, duplas, novaTemporada, nomeDupla, dupla, iniciarEtapa, proximoJogoMeu, simular, avancar, registrarMeu, colocacao, fecharEtapa, ranking };
 })();
 
 /* ===== FTV CARREIRA — lógica pura do Modo Carreira (sem DOM/3D) — K1 (01/12/2026) =====
@@ -4560,7 +4600,7 @@ const CAR = (() => {
       { id: 'm1', de: ORG, ic: 'trofeu', titulo: 'Inscrição confirmada', txt: `Olá, ${nm}! Sua inscrição na categoria Aprendiz foi confirmada. São 16 atletas (8 duplas) na categoria: as 2 melhores duplas do ranking da temporada sobem e as 2 últimas descem.`, lida: false },
       { id: 'm2', de: TREINADOR, ic: 'apito', titulo: 'Bem-vindo ao time', txt: `Fala, ${nm}! Sou o ${TREINADOR}, vou acompanhar sua evolução. Você começa do zero: Over ${overall(eu.s)}. Cada atributo tem um limite (o seu potencial), então escolha bem onde investir. Shark e Bloqueio ficam travados até você chegar no Amador; lá o Shark é liberado com nota 60 e daí em diante você investe nele se quiser.`, lida: false },
       par && { id: 'm3', de: par.nome, ic: 'msg', titulo: 'Bora fazer dupla?', txt: `Salve! Sou ${par.nome}, de ${par.cidade}. Também tô começando no Aprendiz. Quando abrir a temporada, bora jogar junto?`, lida: false, conviteDe: par.id },
-      { id: 'm4', de: DIRETOR, ic: 'doc', titulo: 'Regulamento da temporada', txt: 'Cada temporada vale 1 ano de carreira. O calendário tem 6 etapas e termina na Grande Final em Itacaré. Ao fim da carreira (a partir dos 33 anos), você entra para o Hall da Fama.', lida: false },
+      { id: 'm4', de: DIRETOR, ic: 'doc', titulo: 'Regulamento da temporada', txt: 'Cada temporada vale 1 ano de carreira. O calendário tem 6 etapas em cidades sorteadas a cada ano (são 30 pelo Brasil, de praias a ginásios e arenas) e termina na Grande Final. Ao fim da carreira (a partir dos 33 anos), você entra para o Hall da Fama.', lida: false },
     ].filter(Boolean);
   }
   // a categoria do jogador tem 16 atletas COM ele: 15 do mundo (antes eram 16 + você = 17)
@@ -4820,7 +4860,8 @@ const CAR = (() => {
     const par = escolherParceiro(S, C), P = parear(S, C.mundo.filter(a => a.cat === C.cat && a.id !== par).map(a => a.id), C);
     const D = [{ id: 'eu', a: 'eu', b: par, eu: true }, ...P.duplas.map((d, i) => ({ id: `d${i + 1}`, a: d.a, b: d.b }))], pts = {};
     for (const d of D) pts[d.id] = 0;
-    return { v: 1, num: C.ano, cat: C.cat, me: 'eu', par, seed: sementeTemp(C), duplas: D, pts, etapa: 0, hist: [], cur: null, fim: false, sobra: P.sobra };
+    const T = { v: 1, num: C.ano, cat: C.cat, me: 'eu', par, seed: sementeTemp(C), duplas: D, pts, etapa: 0, hist: [], cur: null, fim: false, sobra: P.sobra };
+    T.cal = CI().sortearCal(T.seed + C.ano * 7919); CI().usar(T); return T; /* v141 (A8): calendário de 6 cidades sorteado e salvo na temporada */
   }
   function abrirTemporada(S, C) { // muta C
     if (C.fim) return { ok: false, err: 'Carreira encerrada.' }; if (C.temp) return { ok: false, err: 'Já há uma temporada aberta.' }; if (C.mund) return { ok: false, err: 'Primeiro jogue (ou recuse) o Mundial.' };
@@ -5082,7 +5123,7 @@ const CAR = (() => {
     { id: 'padrao', n: 'Padrão', desc: 'Ônibus leito e pousada', mult: 1, cond: 0 },
     { id: 'conforto', n: 'Conforto', desc: 'Avião e hotel na orla', mult: 2, cond: 10 },
   ];
-  const VIAGEM_FINAL = 1.5; // a Grande Final (Itacaré) é mais longe
+  const VIAGEM_FINAL = 1.5; // a Grande Final é mais longe
   const EQ_PRECO = { aprendiz: 60, iniciante: 80, intermediario: 110, amador: 160, qualify: 200, profissional: 260 }; // por profissional, temporada inteira
   const EQUIPE = [
     { id: 'fisio', n: 'Fisioterapeuta', ic: '🩺', ef: 'Lesões 40% menos frequentes; a lesão grave dura 1 etapa a menos' },
@@ -5121,7 +5162,7 @@ const CAR = (() => {
     return { ok: true, custo, nome: E.n };
   }
   // ---------- viagem por etapa (temporada; o Mundial é pago pela organização) ----------
-  const precoViagem = (C, tipo) => { const V0 = VIAGENS.find(v => v.id === tipo); if (!V0 || !C.temp) return 0; const E = CI().ETAPAS[Math.min(C.temp.etapa, CI().ETAPAS.length - 1)]; return Math.round(VIAGEM_BASE[C.cat] * V0.mult * (E.dobro ? VIAGEM_FINAL : 1)); };
+  const precoViagem = (C, tipo) => { const V0 = VIAGENS.find(v => v.id === tipo); if (!V0 || !C.temp) return 0; const E = CI().etapasDe(C.temp)[Math.min(C.temp.etapa, CI().ETAPAS.length - 1)]; return Math.round(VIAGEM_BASE[C.cat] * V0.mult * (E.dobro ? VIAGEM_FINAL : 1)); };
   const viajou = C => !!(C.temp && C.via && C.via.ano === C.ano && C.via.e === C.temp.etapa);
   const precisaViajar = C => !!(C.temp && !C.temp.fim && !C.temp.cur && !viajou(C) && !C.fim);
   function viajar(C, tipo, saldo) { // muta C (condição); devolve o custo
@@ -5207,7 +5248,7 @@ const CAR = (() => {
   const dUTC = (a, m, d) => Date.UTC(a, m, d);
   const DIA = 86400000;
   function sabadoEntre(r, ini, fim) { const L = []; for (let t = ini; t <= fim; t += DIA) if (new Date(t).getUTCDay() === 6) L.push(t); return L[Math.floor(r() * L.length)]; }
-  function calTemporada(C) {
+  function calTemporada(C) { CI().usar(C.mund && !C.temp ? C.mund : C.temp);
     const a = anoCal(C), r = rngOf(sementeTemp(C) + 4241), et = [];
     for (const [m1, d1, m2, d2] of CAL_JAN) et.push(sabadoEntre(r, dUTC(a, m1, d1), dUTC(a, m2, d2)));
     et.push(sabadoEntre(r, dUTC(a, 11, 5), dUTC(a, 11, 20))); // Grande Final: sempre em dezembro
@@ -7770,7 +7811,7 @@ try { coqMonta(); } catch (e) { console.warn('A5: coqueiros novos falharam', e);
   }
   const Pm = new THREE.Mesh(mergeGeos(poles), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0.1 }));
   const Cm = new THREE.Mesh(mergeGeos(cans), new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.82 }));
-  Pm.castShadow = Cm.castShadow = true; Pm.userData.decoShadow = Cm.userData.decoShadow = true; scene.add(Pm, Cm);
+  Pm.castShadow = Cm.castShadow = true; Pm.userData.decoShadow = Cm.userData.decoShadow = true; Pm.userData.praia = Cm.userData.praia = true; scene.add(Pm, Cm);
 }
 
 // painéis de perímetro de arena profissional (estilo Olímpico/Rio: fundo + lateral oposta ao mar); BAN.draw(etapa) preserva o nome da etapa
@@ -8000,6 +8041,8 @@ const A3ARQ = (() => {
   const mods = [];
   for (const x of [-WM, 0, WM]) mods.push({ x, z: 10.1 + FR * WM, rot: Math.PI, W: WM, lado: 'main' });
   for (const s of [-1, 1]) for (const z of [-WE / 2, WE / 2]) mods.push({ x: s * (17.2 + FR * WE), z, rot: -s * Math.PI / 2, W: WE, lado: s < 0 ? 'esq' : 'dir' });
+  /* v141 (A8): 4ª arquibancada igual à principal, no lado do mar (fica por último na lista; só aparece no ginásio e na arena profissional) */
+  for (const x of [-WM, 0, WM]) mods.push({ x, z: -(10.1 + FR * WM), rot: 0, W: WM, lado: 'main', quarto: true });
   const zBack = 10.1 + 2 * FR * WM;
   /* v137 (revisão): sem camarotes. A tenda dos atletas fica no chão, ao lado do banco, no canto (fora do campo de visão das câmeras de jogo) */
   return { WM, WE, Y0, FR, TW, TIER, mods, zBack, atl: { x: 11.2, z: 7.75, s: 3.2 }, PASSO: 0.62, ok: false, fb: [], grp: null };
@@ -8080,7 +8123,7 @@ const CROWD = (() => {
   const empe = [];
   { let k = 0; for (let x = -12.2; x <= 12.2; x += 0.9 + rr() * 1.6) { if (Math.abs(x + 5.2) < 0.9 || Math.abs(x - 2.8) < 0.9 || rr() < 0.35) continue; empe.push([x, 0, 9.875, Math.PI, Math.min(1, Math.max(0, 0.24 + (x + AQ.WM * 1.5) / (AQ.WM * 3) * 0.52))]); k++; }
     /* em pé no alto de cada módulo, atrás de quem está sentado no último degrau (posições verificadas por colisão) */
-    for (const m of AQ.mods) for (const lx of [-0.3, -0.14, 0.0, 0.16, 0.3]) { if (rr() < 0.5) continue; const p = aqMat(m, lx, AQ.TIER[0].y, -0.16); empe.push([p.x, p.y + 0.003, p.z, m.rot, Math.min(1, Math.max(0, olaU(m, p.x, p.z)))]); }
+    for (const m of AQ.mods.filter(m => !m.quarto)) for (const lx of [-0.3, -0.14, 0.0, 0.16, 0.3]) { if (rr() < 0.5) continue; const p = aqMat(m, lx, AQ.TIER[0].y, -0.16); empe.push([p.x, p.y + 0.003, p.z, m.rot, Math.min(1, Math.max(0, olaU(m, p.x, p.z)))]); }
     for (const sx of [-1, 1]) for (let z = -7.4; z <= 7.4; z += 1.1 + rr() * 1.8) { if (rr() < 0.4) continue; empe.push([sx * 16.75, 0, z, -sx * Math.PI / 2, sx < 0 ? (z + AQ.WE) / (AQ.WE * 2) * 0.24 : 0.76 + (AQ.WE - z) / (AQ.WE * 2) * 0.24]); } }
   for (let i = seats.length - 1; i > 0; i--) { const j = Math.floor(rr() * (i + 1)); [seats[i], seats[j]] = [seats[j], seats[i]]; }
   const N = seats.length, ims = [];
@@ -8320,13 +8363,13 @@ function a3Carrega() {
     const AQ = A3ARQ;
     /* arquibancadas */
     AQ.arqIm = inst(ga, AQ.mods.map(m => cmp(m.x, -AQ.Y0 * m.W, m.z, m.rot, m.W)));
-    const fx = [];
-    for (const m of AQ.mods) {
+    const fx0 = [], fx4 = [];
+    for (const m of AQ.mods) { const fx = m.quarto ? fx4 : fx0;
       const M = cmp(m.x, -AQ.Y0 * m.W, m.z, m.rot, m.W);
       const pf = new THREE.PlaneGeometry(0.35, 0.07); fx.push({ g: pf, m: M.clone().multiply(mtx(0, 0.193, -0.2445)) }); /* painel de cima, virado para a quadra */
       const pb = new THREE.PlaneGeometry(0.92, 0.26); fx.push({ g: pb, m: M.clone().multiply(mtx(0, -0.05, -0.2815, 0, Math.PI, 0)) }); /* lona de trás, virada para fora */
     }
-    AQ.faixaArq = faixas(fx, a3Faixa(1024, 160, 'FTV CHAMPIONS', 'CIRCUITO BRASILEIRO DE FUTEVÔLEI', ['#0d3a6e', '#071c36'], '#22b4e8'));
+    { const tx = a3Faixa(1024, 160, 'FTV CHAMPIONS', 'CIRCUITO BRASILEIRO DE FUTEVÔLEI', ['#0d3a6e', '#071c36'], '#22b4e8'); AQ.faixaArq = faixas(fx0, tx); AQ.faixaArq4 = faixas(fx4, tx); }
     /* tenda dos atletas, no chão ao lado do banco */
     const ts = [{ x: AQ.atl.x, y: 0, z: AQ.atl.z, s: AQ.atl.s }];
     AQ.tendaIm = inst(gt, ts.map(t => cmp(t.x, t.y + 0.5 * t.s, t.z, 0, t.s)));
@@ -8336,7 +8379,7 @@ function a3Carrega() {
       for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2; fv.push({ g: new THREE.PlaneGeometry(0.84, 0.10), m: M.clone().multiply(mtx(Math.sin(a) * 0.466, 0.184, Math.cos(a) * 0.466, 0, a, 0)) }); /* um pouco por fora da saia da tenda, que é ondulada */ }
     }
     AQ.faixaTenda = faixas(fv, a3Faixa(1024, 136, 'FTV CHAMPIONS', null, ['#1d63c9', '#0f3f8f'], '#ffd23f'));
-    AQ.fb.forEach(o => (o.visible = false)); AQ.ok = true;
+    AQ.fb.forEach(o => (o.visible = false)); AQ.ok = true; A3Quarto(AQ.q4);
     return true;
   }).catch(e => { console.warn('A3: arquibancada/tenda Meshy não carregou; fica o substituto por código', e); return false; });
   return A3ARQ.carregando;
@@ -8577,13 +8620,19 @@ function torcMonta(gs, glod, gemp) {
 const _tlz = new THREE.Color();
 /* distribui as pessoas entre perto (malha completa), meio (malha leve) e longe (impostor) conforme o lado da câmera; respeita a lotação */
 const TORC_DIST = { perto: 19, meio: 27 };
+/* v141 (A8): liga/desliga a 4ª arquibancada (estrutura, faixas e torcida sentada nela) */
+function A3Quarto(on) {
+  const AQ = A3ARQ; AQ.q4 = !!on; const n = AQ.mods.length, n4 = AQ.mods.filter(m => m.quarto).length;
+  (AQ.arqIm || []).forEach(im => { im.count = on ? n : n - n4; }); if (AQ.faixaArq4) AQ.faixaArq4.visible = !!on;
+  if (typeof TORC !== 'undefined') { TORC.q4 = !!on; torcReparte(true); }
+}
 function torcReparte(forca) {
   if (!TORC.ok) return; const sdc = (typeof camInp !== 'undefined' && camInp.sd < 0) ? -1 : 1; if (!forca && sdc === TORC.sd) return; TORC.sd = sdc;
   const cx = sdc * 13.5, f = TORC.f, v = new THREE.Vector3();
   for (const G_ of TORC.grupos) {
     const P = G_.P, n = G_.lista.length, lim = Math.max(1, Math.round(n * f)), alvo = [G_.perto, G_.medio, G_.longe || G_.medio], cont = [0, 0, 0];
     for (let j = 0; j < lim; j++) {
-      v.setFromMatrixPosition(P.mats[j]); const d = Math.hypot(v.x - cx, v.z), q = d < TORC_DIST.perto ? 0 : d < TORC_DIST.meio ? 1 : 2, im = alvo[q], c = (q === 2 && !G_.longe) ? cont[1]++ : cont[q]++;
+      v.setFromMatrixPosition(P.mats[j]); if (!TORC.q4 && v.z < -9.5) continue; const d = Math.hypot(v.x - cx, v.z), q = d < TORC_DIST.perto ? 0 : d < TORC_DIST.meio ? 1 : 2, im = alvo[q], c = (q === 2 && !G_.longe) ? cont[1]++ : cont[q]++;
       im.setMatrixAt(c, P.mats[j]); const A = im.geometry.attributes;
       A.aSeed.array[c] = P.aS[j]; A.aWave.array[c] = P.aWv[j]; A.aStyle.array[c] = P.aSt[j];
       for (let e = 0; e < 3; e++) { A.aCam.array[c * 3 + e] = P.cC[j * 3 + e]; A.aBer.array[c * 3 + e] = P.cB[j * 3 + e]; A.aPele.array[c * 3 + e] = P.cP[j * 3 + e]; A.aCab.array[c * 3 + e] = P.cH[j * 3 + e]; }
@@ -11539,7 +11588,8 @@ function startGame(ov) { // ov (Circuito): { ids, cat, sets, circ }
   const rest = S.ROSTER.map(a => a.id).filter(id => !pick.includes(id)).sort(() => Math.random() - 0.5); // adversários: qualquer atleta, inclusive os da loja
   G = S.createGame({ ids: ov && ov.ids ? ov.ids : [pick[0], pick[1], rest[0], rest[1]], human: ov && ov.demo ? -1 : 0, assist: ov && ov.circ && ov.circ.car ? false : opts.assist !== '0', leve: ov && ov.circ && ov.circ.car ? false : opts.assist === 'L', /* v96: carreira SEMPRE manual (antes usava o toque das Configurações, que vem como Assistido) */ setsToWin: ov ? ov.sets : +opts.mode, setTarget: ov && ov.target ? ov.target : 0, court: opts.court, cat: ov ? ov.cat : opts.cat, marc: opts.marc || 'auto' });
   G.circ = ov && ov.circ ? ov.circ : null; G.setHist = []; G.demo = !!(ov && ov.demo); // demo: os 4 atletas no automático (teste de nitidez)
-  CROWD.fama(G.circ && G.circ.car && PROFILE.car ? CAR.famaFator(PROFILE.car) : 1); // carreira: arquibancada mais cheia com a fama
+  { const E0 = G.circ && CIRC.ETAPAS[G.circ.e], tipo = ARENA.set(E0 && E0.tipo ? E0.tipo : (window.__FTV_ARENA || 'praia')); /* v141 (A8): arena da etapa; capacidade dela limita a lotação */
+    CROWD.fama((G.circ && G.circ.car && PROFILE.car ? CAR.famaFator(PROFILE.car) : 1) * ARENA.cap(tipo)); }
   { const E = G.circ && CIRC.ETAPAS[G.circ.e]; AMB.set(E ? E.hora : 'tarde'); BAN.draw(E ? (E.dobro ? `${E.nome} · ${E.praia}` : E.nome) : null); } // C5: horário e faixas da etapa
   matchCounted = false; lastMatchResult = null; matchTotalPts = 0; mpKey = ''; DIVE_BIRD.reset(); refAnim.whistleT = 0; refAnim.prevState = '';
   human = G.players[0]; sharkBtnSync(); IV.on = false; IV.done = -1; IV.fim = 0; ivReset(); JOGO = [ivJZ(), ivJZ()]; jogoLast = null; $('ivBox').className = ''; document.body.classList.remove('ivOn');
@@ -12074,6 +12124,194 @@ window.FTV._sc = () => ({ scene, renderer, GFX, camera });
 window.FTV._feed = t => feed(t);
 window.FTV._a4 = () => ({ A3ARQ, TORC, TELAO }); /* v138: testes e fotos da arena/torcida */
 window.FTV._a5 = () => ({ COQ, PALM_SPOTS }); /* v139: testes e fotos da vegetação */
+
+/* ===== v141 (A8): ARENAS — 6 tipos visualmente distintos, montados por código sob demanda (1 vez cada) e trocados no início da partida.
+   Quadra, física, câmeras e arquibancada A3 ficam iguais. Nada novo entra na área das câmeras (|x| < 30 e |z| < 18).
+   praia (a de sempre) · urbana (prédios + calçadão) · clube (grama, cerca, árvores, sede; sem mar) · resort (bangalôs, hotel, piscina, jardim)
+   ginasio (fechado: paredes, cobertura com treliças, refletores; sem céu/mar) · pro (anel de arquibancadas gigante, torres de luz, telões). ===== */
+const ARENA = (() => {
+  const R = (() => { let s = 9001; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+  const cv = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = IS_PHONE ? 2 : 8; return t; };
+  const std = (o) => new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0, ...o });
+  const box = (w, h, d, x, y, z, ry = 0) => { const g = new THREE.BoxGeometry(w, h, d); g.rotateY(ry); g.translate(x, y, z); return g; };
+  /* junta várias geometrias (com uv) numa só malha: poucas chamadas de desenho */
+  const junta = (gs) => { const P = [], N = [], U = []; for (const g0 of gs) { const g = g0.index ? g0.toNonIndexed() : g0; P.push(...g.attributes.position.array); N.push(...g.attributes.normal.array); U.push(...(g.attributes.uv ? g.attributes.uv.array : new Float32Array(g.attributes.position.count * 2))); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); return g; };
+  const mesh = (g, m, grp, sombra) => { const o = new THREE.Mesh(g, m); o.receiveShadow = !!sombra; o.castShadow = false; grp.add(o); return o; };
+  /* fachada com janelas (escala real: 1 repetição = 3 m × 3 m) */
+  const texJanelas = (base, vidro, luz) => cv(256, 256, (x, w, h) => { x.fillStyle = base; x.fillRect(0, 0, w, h);
+    for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const on = R() < luz; x.fillStyle = on ? '#ffe2a0' : vidro; x.fillRect(i * 64 + 10, j * 64 + 12, 44, 38); x.fillStyle = 'rgba(255,255,255,0.18)'; x.fillRect(i * 64 + 10, j * 64 + 12, 44, 5); } });
+  /* prédio: caixa com uv em metros (a textura repete por andar) */
+  const predio = (w, h, d, x, z, ry) => { const g = new THREE.BoxGeometry(w, h, d); const uv = g.attributes.uv, p = g.attributes.position, n = g.attributes.normal;
+    for (let i = 0; i < uv.count; i++) { const ax = Math.abs(n.getX(i)) > 0.5 ? p.getZ(i) : p.getX(i); uv.setXY(i, (ax + 50) / 3, (p.getY(i) + h / 2) / 3); }
+    g.rotateY(ry || 0); g.translate(x, h / 2, z); return g; };
+  /* modelos Meshy das arenas: carregam uma vez (promessa em cache), normalizados (centro no chão, altura 1) e instanciados */
+  const GLBC = {};
+  const carrega = nome => GLBC[nome] || (GLBC[nome] = (() => { const n = 'arena_' + nome + (IS_PHONE ? '_mobile' : '_pc'), dir = window.__NA_BASE || 'meshy/';
+    return (THREE.GLTFLoader ? Promise.resolve() : naScript(dir + 'GLTFLoader.js')).then(() => (window.__GLB && window.__GLB[n]) ? null : naScript(dir + n + '.glb.js'))
+      .then(() => new Promise((ok, err) => new THREE.GLTFLoader().parse(naB64(n), '', ok, err))).then(gl => { gl.scene.updateMatrixWorld(true); const ms = []; gl.scene.traverse(o => { if (o.isMesh) ms.push(o); });
+        const bb = new THREE.Box3(); ms.forEach(m => { m.geometry.applyMatrix4(m.matrixWorld); m.geometry.computeBoundingBox(); bb.union(m.geometry.boundingBox); });
+        const sz = bb.getSize(new THREE.Vector3()), k = 1 / sz.y; ms.forEach(m => { m.geometry.translate(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2); m.geometry.scale(k, k, k); });
+        return { ms, prop: [sz.x * k, 1, sz.z * k] }; }); })());
+  /* lista: [x, y, z, rotY, altura] */
+  const instancia = (nome, lista, grp, mat) => carrega(nome).then(({ ms }) => { const M = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0);
+    ms.forEach(m => { const mt = m.material.clone(); mt.side = THREE.DoubleSide; mt.envMapIntensity = 0.6; if (mt.map) mt.map.anisotropy = IS_PHONE ? 2 : 8; if (mat) mat(mt);
+      const im = new THREE.InstancedMesh(m.geometry, mt, lista.length); lista.forEach(([x, y, z, ry, h], i) => { M.compose(new THREE.Vector3(x, y, z), q.setFromAxisAngle(Y, ry), new THREE.Vector3(h, h, h)); im.setMatrixAt(i, M); });
+      im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; im.receiveShadow = true; grp.add(im); }); }).catch(e => console.warn('A8: modelo da arena não carregou', nome, e));
+  /* torcida pintada sobre os assentos do setor de estádio (Meshy): reaproveitada no pro, no ginásio e no clube */
+  const torcidaMat = mt => { mt.onBeforeCompile = sh => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAW;').replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 wp = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\n wp = instanceMatrix * wp;\n#endif\n vAW = (modelMatrix * wp).xyz; }');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vAW;\nfloat hA(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}')
+        .replace('#include <map_fragment>', `#include <map_fragment>
+ { vec3 c = diffuseColor.rgb; float sat = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
+   float assento = smoothstep(0.12, 0.25, sat) * step(c.r + c.g * 0.2, c.b + c.g * 0.9 + 0.05);
+   vec3 cel = floor(vAW / vec3(0.55, 0.5, 0.55)); float h = hA(cel), cheio = step(h, 0.86);
+   vec3 roupa = vec3(hA(cel + 1.3), hA(cel + 2.7), hA(cel + 4.1)); roupa = mix(roupa, vec3(1.0, 0.85, 0.1), step(0.75, hA(cel + 7.0)) * 0.8);
+   vec2 f = fract(vAW.xz / 0.55 + vAW.y); float cab = step(0.62, fract(vAW.y / 0.5)) * step(abs(f.x - 0.5), 0.18);
+   vec3 gente = mix(roupa * 0.8, vec3(0.62, 0.45, 0.33) * (0.6 + 0.6 * hA(cel + 9.0)), cab);
+   diffuseColor.rgb = mix(c, gente, assento * cheio); }`); }; mt.customProgramCacheKey = () => 'arquibPro'; };
+  /* quarto lado fechado (lado do mar) nas arenas sem vista: setores de arquibancada voltados para a quadra, fora da área das câmeras */
+  const quartoLado = (grp, z, h, xs) => instancia('arquib', xs.map(x => [x, 0, z, 0, h]), grp, torcidaMat);
+  const T = {};
+  const anel = (x0, x1, z0, z1, nome, mat, grp) => { /* chão em volta da areia (4 faixas, sem cobrir a areia do jogo) */
+    const gs = [], add = (w, d, x, z) => { const g = new THREE.PlaneGeometry(w, d); g.rotateX(-Math.PI / 2); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / 4, uv.getY(i) * d / 4); g.translate(x, 0.03, z); gs.push(g); };
+    const W = 700; add(W, (W / 2) - z1, 0, z1 + ((W / 2) - z1) / 2); add(W, (W / 2) + z0, 0, z0 - ((W / 2) + z0) / 2);
+    add((W / 2) + x0, z1 - z0, x0 - ((W / 2) + x0) / 2, (z0 + z1) / 2); add((W / 2) - x1, z1 - z0, x1 + ((W / 2) - x1) / 2, (z0 + z1) / 2);
+    const m = mesh(junta(gs), mat, grp, true); m.userData.chao = nome; return m; };
+
+  /* ---------- PRAIA URBANA ---------- */
+  T.urbana = grp => {
+    /* orla de prédios (Meshy, PBR): fileira da avenida, segunda linha mais alta e as cabeceiras, para onde a câmera de jogo olha */
+    const pr = [];
+    for (let i = 0; i < 8; i++) pr.push([-112 + i * 32 + (R() - 0.5) * 6, -0.4, 74 + R() * 6, Math.PI + (R() - 0.5) * 0.1, 46 + R() * 22]);
+    for (let i = 0; i < 6; i++) pr.push([-96 + i * 38 + (R() - 0.5) * 8, -0.4, 120 + R() * 10, Math.PI, 62 + R() * 28]);
+    for (const sx of [-1, 1]) for (let i = 0; i < 4; i++) pr.push([sx * (112 + (i % 2) * 18), -0.4, -14 + i * 26, -sx * Math.PI / 2, 44 + R() * 26]);
+    instancia('predio', pr, grp);
+    /* calçadão em ondas (pedra portuguesa) + avenida */
+    const ond = cv(512, 256, (x, w, h) => { x.fillStyle = '#efeae0'; x.fillRect(0, 0, w, h); x.fillStyle = '#26221f'; for (let k = 0; k < 4; k++) { x.beginPath(); const y0 = k * 64; x.moveTo(0, y0); for (let i = 0; i <= w; i += 8) x.lineTo(i, y0 + 22 + Math.sin(i / w * Math.PI * 4) * 18); for (let i = w; i >= 0; i -= 8) x.lineTo(i, y0 + 42 + Math.sin(i / w * Math.PI * 4) * 18); x.fill(); } });
+    { const g = new THREE.PlaneGeometry(320, 7); g.rotateX(-Math.PI / 2); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 40, uv.getY(i) * 1.6); g.translate(0, 0.05, 42); mesh(g, std({ map: ond, roughness: 0.75 }), grp, true); }
+    { const g = new THREE.PlaneGeometry(320, 12); g.rotateX(-Math.PI / 2); g.translate(0, 0.04, 51.5); mesh(g, std({ color: 0x3b3d40, roughness: 0.9 }), grp, true); }
+    /* postes, quiosques e meio-fio */
+    const pg = [], kq = [];
+    for (let i = -7; i <= 7; i++) { pg.push(box(0.18, 7, 0.18, i * 18, 3.5, 45.8), box(1.6, 0.16, 0.3, i * 18 + 0.7, 7, 45.8)); }
+    for (const x of [-60, -24, 24, 60]) { kq.push(box(4.2, 2.6, 3.2, x, 1.3, 40), box(5.4, 0.25, 4.4, x, 2.75, 40)); }
+    mesh(junta(pg), std({ color: 0x2d3236, metalness: 0.6, roughness: 0.4 }), grp);
+    mesh(junta(kq), std({ color: 0x1f7a5c, roughness: 0.6 }), grp, true);
+    mesh(junta([box(320, 0.25, 0.4, 0, 0.12, 45.6)]), std({ color: 0xbdb8ad }), grp);
+    /* estrutura esportiva: pórtico de patrocínio e quadras vizinhas com rede */
+    const rede = [];
+    for (const x of [-52, 52]) { rede.push(box(0.12, 2.6, 0.12, x, 1.3, -4), box(0.12, 2.6, 0.12, x, 1.3, 4), box(0.03, 1, 8, x, 2.1, 0)); }
+    mesh(junta(rede), std({ color: 0xdedede, transparent: true, opacity: 0.85 }), grp);
+  };
+
+  /* ---------- CLUBE ESPORTIVO (sem mar) ---------- */
+  T.clube = grp => {
+    const grama = cv(256, 256, (x, w, h) => { x.fillStyle = '#4f7f35'; x.fillRect(0, 0, w, h); for (let i = 0; i < 2600; i++) { const v = 60 + R() * 70; x.fillStyle = `rgb(${v * 0.55 | 0},${v | 0},${v * 0.35 | 0})`; x.fillRect(R() * w, R() * h, 2, 3); } x.fillStyle = 'rgba(255,255,255,0.05)'; for (let i = 0; i < 8; i++) x.fillRect(0, i * 32, w, 14); });
+    anel(-30, 30, -22, 24, 'grama', std({ map: grama, roughness: 0.95 }), grp);
+    /* cerca de alambrado em volta da areia */
+    const alamb = cv(64, 64, (x, w, h) => { x.clearRect(0, 0, w, h); x.strokeStyle = 'rgba(190,195,200,0.95)'; x.lineWidth = 2; for (let i = -64; i < 128; i += 16) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 64, 64); x.stroke(); x.beginPath(); x.moveTo(i + 64, 0); x.lineTo(i, 64); x.stroke(); } });
+    const cg = [], post = [];
+    const lado = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), g = new THREE.PlaneGeometry(L, 3); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * L / 1.5, uv.getY(i) * 2); g.rotateY(-Math.atan2(z1 - z0, x1 - x0)); g.translate((x0 + x1) / 2, 1.5, (z0 + z1) / 2); cg.push(g);
+      const n = Math.ceil(L / 3); for (let i = 0; i <= n; i++) post.push(box(0.08, 3.1, 0.08, x0 + (x1 - x0) * i / n, 1.55, z0 + (z1 - z0) * i / n)); };
+    lado(-30, -22, 30, -22); lado(30, -22, 30, 24); lado(30, 24, -30, 24); lado(-30, 24, -30, -22);
+    mesh(junta(cg), new THREE.MeshStandardMaterial({ map: alamb, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide, metalness: 0.5, roughness: 0.5 }), grp);
+    mesh(junta(post), std({ color: 0x7d858c, metalness: 0.6, roughness: 0.4 }), grp);
+    /* árvores (Meshy) espalhadas pelo terreno, fora da área das câmeras */
+    const ar = [], NA = IS_PHONE ? 30 : 46;
+    for (let i = 0; i < NA; i++) { let x, z; do { x = (R() - 0.5) * 230; z = (R() - 0.5) * 170; } while (Math.abs(x) < 40 && Math.abs(z) < 32); ar.push([x, 0, z, R() * 6.28, 7 + R() * 5]); }
+    instancia('arvore', ar, grp);
+    /* sede do clube (Meshy) nas cabeceiras e no fundo */
+    instancia('sede', [[-70, 0, 0, Math.PI / 2, 9.5], [70, 0, -8, -Math.PI / 2, 9.5], [0, 0, -52, 0, 8.5], [-34, 0, 44, Math.PI, 7.5]], grp);
+
+    const qd = new THREE.PlaneGeometry(18, 10); qd.rotateX(-Math.PI / 2); qd.translate(60, 0.06, -6); const qd2 = qd.clone(); qd2.translate(0, 0, 14);
+    mesh(junta([qd, qd2]), std({ color: 0x2f6f9f, roughness: 0.7 }), grp, true);
+  };
+
+  /* ---------- RESORT ---------- */
+  T.resort = grp => {
+    const mad = std({ color: 0x8a5a36, roughness: 0.7 }), bra = std({ color: 0xf4efe6, roughness: 0.6 });
+    /* bangalôs (Meshy) no jardim, de frente para o mar */
+    const bg = []; for (let i = 0; i < 9; i++) bg.push([-76 + i * 19, 0, 34 + (i % 2) * 5, Math.PI + (R() - 0.5) * 0.3, 7.5]);
+    /* piscina de borda com deck e espreguiçadeiras */
+    const ag = cv(256, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#2fd0e6'); g.addColorStop(1, '#1b8fc4'); x.fillStyle = g; x.fillRect(0, 0, w, h); x.strokeStyle = 'rgba(255,255,255,0.35)'; x.lineWidth = 3; for (let i = 0; i < 40; i++) { x.beginPath(); const a = R() * w, b = R() * h; x.arc(a, b, 6 + R() * 16, 0, Math.PI * 1.2); x.stroke(); } });
+    for (const px of [-52, 52]) { const p = new THREE.PlaneGeometry(22, 8); p.rotateX(-Math.PI / 2); p.translate(px, 0.12, 25); mesh(p, std({ map: ag, roughness: 0.08, metalness: 0.1, emissive: 0x0a3a4a, emissiveIntensity: 0.35 }), grp);
+      mesh(junta([box(25, 0.18, 11, px, 0.05, 25)]), std({ color: 0xcfbfa3 }), grp, true);
+      const es = []; for (let i = 0; i < 6; i++) es.push(box(0.75, 0.3, 2, px - 10 + i * 4, 0.35, 30.8)); mesh(junta(es), bra, grp); }
+    /* jardim tropical: árvores (Meshy) entre os bangalôs e nas cabeceiras */
+    const jd = []; for (let i = 0; i < (IS_PHONE ? 16 : 24); i++) { const sx = i % 2 ? 1 : -1; jd.push([i < 10 ? -90 + i * 19 + 9 : sx * (70 + R() * 40), 0, i < 10 ? 44 + R() * 8 : -10 + R() * 50, R() * 6.28, 7 + R() * 4]); }
+    instancia('arvore', jd, grp);
+    /* bangalôs sobre a água nas duas pontas da praia (Meshy, mesmo modelo) + passarelas */
+    const pz = [];
+    for (const sx of [-1, 1]) { for (let i = 0; i < 5; i++) bg.push([sx * (48 + i * 10), -0.6, -50 - (i % 2) * 6, (R() - 0.5) * 0.4, 8.5]); pz.push(box(sx * 46, 0.3, 2.2, sx * 67, 1.2, -41), box(2.2, 0.3, 14, sx * 46, 1.2, -42)); }
+    instancia('bangalo', bg, grp); mesh(junta(pz), mad, grp);
+  };
+
+  /* ---------- GINÁSIO FECHADO ---------- */
+  T.ginasio = grp => {
+    const X = 46, Z = 34, H = 22;
+    const par = cv(512, 256, (x, w, h) => { x.fillStyle = '#8d9399'; x.fillRect(0, 0, w, h); for (let i = 0; i < w; i += 32) { x.fillStyle = i % 64 ? '#868c92' : '#959ba1'; x.fillRect(i, 0, 30, h); }
+      x.fillStyle = '#cfe8ff'; x.fillRect(0, 12, w, 26); x.fillStyle = 'rgba(30,40,50,0.5)'; for (let i = 0; i < w; i += 32) x.fillRect(i, 12, 3, 26);
+      x.fillStyle = '#0f4c81'; x.fillRect(0, h - 70, w, 40); x.fillStyle = '#ffd23f'; x.font = 'bold 28px sans-serif'; x.fillText('FTV CHAMPIONS · GINÁSIO', 20, h - 40); });
+    const pm = std({ map: par, side: THREE.BackSide, roughness: 0.9 });
+    const pg = new THREE.BoxGeometry(2 * X, H, 2 * Z); const uv = pg.attributes.uv, p = pg.attributes.position, n = pg.attributes.normal;
+    for (let i = 0; i < uv.count; i++) { const ax = Math.abs(n.getX(i)) > 0.5 ? p.getZ(i) : p.getX(i); uv.setXY(i, (ax + X) / 16, (p.getY(i) + H / 2) / H); }
+    pg.translate(0, H / 2 - 0.2, 0); const paredes = mesh(pg, pm, grp); paredes.userData.ginasio = true;
+    /* teto: forro escuro + treliças metálicas + linhas de refletores acesos */
+    const tg = [], rf = [];
+    for (let i = -5; i <= 5; i++) { const x = i * 8; tg.push(box(0.5, 2.2, 2 * Z, x, H - 2.4, 0)); for (let k = -3; k <= 3; k++) tg.push(box(0.25, 0.25, 0.25, x, H - 3.4, k * 9)); }
+    for (let k = -3; k <= 3; k++) tg.push(box(2 * X, 0.35, 0.35, 0, H - 3.4, k * 9));
+    mesh(junta(tg), std({ color: 0x3b4148, metalness: 0.7, roughness: 0.4 }), grp);
+    for (let i = -4; i <= 4; i++) for (const z of [-12, -4, 4, 12]) rf.push(box(2.2, 0.3, 1.1, i * 8 + 4, H - 4.0, z));
+    mesh(junta(rf), new THREE.MeshBasicMaterial({ color: 0xfff6dc, toneMapped: false }), grp);
+    /* piso de concreto em volta da areia + faixa azul de segurança */
+    anel(-36, 36, -24, 24, 'piso', std({ color: 0x6c7076, roughness: 0.6, metalness: 0.05 }), grp);
+    const fx = []; for (const [w, d, x, z] of [[72, 0.6, 0, -24], [72, 0.6, 0, 24], [0.6, 48, -36, 0], [0.6, 48, 36, 0]]) fx.push(box(w, 0.06, d, x, 0.06, z));
+    mesh(junta(fx), std({ color: 0x1f6fd1 }), grp);
+    /* arquibancadas internas de concreto nas cabeceiras (degraus), atrás da área das câmeras */
+    const dg = []; for (const s of [-1, 1]) for (let k = 0; k < 9; k++) dg.push(box(1.2, 0.6 + k * 0.62, 40, s * (36.5 + k * 1.05), (0.6 + k * 0.62) / 2, 0));
+    mesh(junta(dg), std({ color: 0x9aa0a6, roughness: 0.85 }), grp, true);
+    const cad = cv(256, 64, (x, w, h) => { x.fillStyle = '#9aa0a6'; x.fillRect(0, 0, w, h); for (let i = 0; i < 60; i++) { x.fillStyle = ['#c62828', '#1565c0', '#f9a825', '#2e7d32', '#eeeeee', '#6a1b9a'][i % 6]; x.fillRect(R() * w, R() * h, 4, 8); } });
+    const pub = []; for (const s of [-1, 1]) for (let k = 0; k < 9; k++) { const g = new THREE.PlaneGeometry(40, 0.6); g.rotateY(-s * Math.PI / 2); g.translate(s * (36.5 + k * 1.05 - 0.61), 0.6 + k * 0.62 - 0.3, 0); pub.push(g); }
+    mesh(junta(pub), std({ map: cad, roughness: 0.9 }), grp);
+  };
+
+  /* ---------- ARENA PROFISSIONAL ---------- */
+  T.pro = grp => {
+    /* anel de arquibancadas de estádio (Meshy, PBR) com cobertura; os assentos ficam ocupados por torcida (pintada no shader, por célula de 0,55 m) */
+    const set = [];
+    for (const x of [-42, 0, 42]) { set.push([x, 0, 36, Math.PI, 15]); set.push([x, 0, -38, 0, 15]); }
+    for (const z of [-21, 21]) { set.push([-60, 0, z, Math.PI / 2, 15]); set.push([60, 0, z, -Math.PI / 2, 15]); }
+    instancia('arquib', set, grp); /* anel externo do estádio (só a estrutura, sem torcida pintada) */
+    /* 4 torres de iluminação com painéis acesos */
+    const tw = [], lp = [];
+    for (const [x, z] of [[-62, -52], [62, -52], [-62, 50], [62, 50]]) { tw.push(box(1.4, 44, 1.4, x, 22, z)); for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++) lp.push(box(1.6, 1.2, 0.5, x - 3.6 + i * 2.4, 42 + j * 1.6, z - Math.sign(z) * 0.9)); }
+    mesh(junta(tw), std({ color: 0x9aa3ad, metalness: 0.7, roughness: 0.35 }), grp);
+    mesh(junta(lp), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), grp);
+    /* telões gigantes nas cabeceiras */
+    const tel = cv(512, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, w, 0); g.addColorStop(0, '#0d2b5c'); g.addColorStop(1, '#17508f'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+      x.fillStyle = '#ffd23f'; x.font = 'bold 64px sans-serif'; x.textAlign = 'center'; x.fillText('FTV CHAMPIONS', w / 2, 110); x.fillStyle = '#fff'; x.font = 'bold 40px sans-serif'; x.fillText('ARENA PROFISSIONAL', w / 2, 175); x.strokeStyle = '#ffd23f'; x.lineWidth = 8; x.strokeRect(6, 6, w - 12, h - 12); });
+    const tm = new THREE.MeshBasicMaterial({ map: tel, toneMapped: false });
+    for (const s of [-1, 1]) { const g = new THREE.PlaneGeometry(22, 11); g.rotateY(-s * Math.PI / 2); g.translate(s * 70, 27, 0); mesh(g, tm, grp); mesh(junta([box(1, 12.5, 23.5, s * 70.6, 27, 0), box(0.8, 22, 0.8, s * 70.6, 11, -6), box(0.8, 22, 0.8, s * 70.6, 11, 6)]), std({ color: 0x23272c, metalness: 0.6 }), grp); }
+  };
+
+  const grupos = {}, PRAIA = () => { const r = [sea, SKYR.cirros, SKYR.horiz].filter(Boolean); if (COQ.meshes) r.push(...Object.values(COQ.meshes)); scene.traverse(o => { if (o.userData && (o.userData.a6 || o.userData.praia)) r.push(o); }); return r; };
+  let atual = 'praia', ceuOff = false;
+  function set(tipo) {
+    tipo = CIRC.ARENAS[tipo] ? tipo : 'praia';
+    if (tipo !== 'praia' && !grupos[tipo]) { const g = new THREE.Group(); g.name = 'arena_' + tipo; try { T[tipo](g); } catch (e) { console.warn('A8: arena', tipo, e); } scene.add(g); grupos[tipo] = g; }
+    for (const k in grupos) grupos[k].visible = k === tipo;
+    const semMar = tipo === 'clube' || tipo === 'ginasio', fechado = tipo === 'ginasio';
+    const pr = PRAIA(); pr.forEach(o => { o.visible = !semMar; });
+    if (tipo === 'pro') { if (COQ.meshes) Object.values(COQ.meshes).forEach(o => { o.visible = false; }); scene.traverse(o => { if (o.userData && o.userData.praia) o.visible = false; }); }
+    if (fechado) { const m = scene.getObjectByName('arena_ginasio'); if (m) m.visible = true; }
+    for (const o of [SKYR.sky, SKYR.clouds, SKYR.sunS, SKYR.sunGlow, SKYR.cirros, SKYR.horiz]) if (o) o.visible = !fechado && (o !== SKYR.cirros && o !== SKYR.horiz || !semMar);
+    A3Quarto(tipo === 'ginasio' || tipo === 'pro'); /* 4 lados: arena grande ou sem vista; clube (pequeno) e praias ficam com 3 */
+    ceuOff = fechado; atual = tipo; return tipo;
+  }
+  /* para o futuro caminho dos troféus: cada arena sabe o próprio tipo e capacidade; set() é a única entrada */
+  return { set, get atual() { return atual; }, cap: t => (CIRC.ARENAS[t || atual] || CIRC.ARENAS.praia).cap, get fechado() { return ceuOff; } };
+})();
+window.FTV.arena = t => { ARENA.set(t); return ARENA.atual; };
 window.FTV._a6 = () => ({ sea, SKYR, COQ }); /* v140: vídeo do mar e fotos do céu */
 window.FTV._amb = h => AMB.set(h); window.FTV._ref = () => courtRef; window.FTV._ball = () => ballMesh; /* A0 (ambientes): testes e fotos de referência por horário */
 window.FTV._start = ov => startGame(ov);
@@ -13737,7 +13975,7 @@ function circSubText() {
   const T = PROFILE.circ; if (!T) return '6 etapas pelas praias · escolha a categoria e dispute o ranking';
   const c = S.catById(T.cat), R = CIRC.ranking(T), me = R.find(r => r.eu);
   if (T.fim) return `Temporada ${T.num} encerrada · ${c.nome} · você terminou em ${me.pos}º`;
-  const E = CIRC.ETAPAS[T.etapa], m = CIRC.proximoJogoMeu(T);
+  const E = CIRC.etapasDe(T)[T.etapa], m = CIRC.proximoJogoMeu(T);
   return `Temporada ${T.num} · ${c.nome} · ${E.nome} (${T.etapa + 1}/6)${m ? ` · próximo: ${m.rodada.toLowerCase()}` : ''} · você ${me.pos}º no ranking`;
 }
 function renderCircCard() { const el = $('circSub'); if (el) el.textContent = circSubText(); }
@@ -13750,7 +13988,7 @@ function renderCirc() {
     B.innerHTML = `<div class="cHead"><h3>Temporada ${T.num} encerrada</h3><span class="tag" style="background:${c0.cor};color:#10202b">${esc(c0.nome)}</span><span class="tag">${esc(dNome(T, 'eu'))}</span></div><h4 class="cTrH">Ranking final</h4>${circRankHtml(T)}<button class="go cPlay" id="circNext">Nova temporada</button>`;
     $('circNext').onclick = () => { circTab = 'chave'; renderCirc(); }; return;
   }
-  const c = S.catById(T.cat), E = CIRC.ETAPAS[T.etapa];
+  const c = S.catById(T.cat), E = CIRC.etapasDe(T)[T.etapa];
   B.innerHTML = `<div class="cHead"><h3>Temporada ${T.num}</h3><span class="tag" style="background:${c.cor};color:#10202b">${esc(c.nome)}</span><span class="tag">${esc(dNome(T, 'eu'))}</span><span class="tag">${E.nome} · ${T.etapa + 1}/6</span></div>
     <div class="cTabs">${[['chave', 'Chave'], ['cal', 'Etapas'], ['rank', 'Ranking']].map(([k, n]) => `<button data-t="${k}" class="${circTab === k ? 'on' : ''}">${n}</button>`).join('')}</div><div id="circTab"></div>`;
   B.querySelectorAll('.cTabs button').forEach(b => (b.onclick = () => { circTab = b.dataset.t; renderCirc(); }));
@@ -13763,7 +14001,7 @@ function renderCirc() {
     [{ t: 'Sim, encerrar temporada', fn: () => { circAbandonar(); circCatSel = T.cat; circTab = 'chave'; renderCirc(); renderCircCard(); paused = true; } }, { t: 'Voltar', ghost: true, fn: () => { paused = true; } }]);
 }
 function circChaveHtml(T) {
-  const E = T.mundial ? { nome: CAR.MUND.nome, praia: CAR.MUND.sede, hora: 'noite' } : CIRC.ETAPAS[T.etapa], cur = T.cur;
+  const E = T.mundial ? { nome: CAR.MUND.nome, praia: CAR.MUND.sede, hora: 'noite' } : CIRC.etapasDe(T)[T.etapa], cur = T.cur;
   const head = `<p class="cNote" style="margin:0 0 8px"><b>${E.nome}</b> · ${E.praia} · ${HORA_NOME[E.hora]}${E.dobro ? ' · <b style="color:#ffd23f">pontos em dobro</b>' : ''}</p>`;
   if (!cur) { // etapa ainda não começou: mostra quem entra e o botão de começar
     return head + `<p class="cNote">8 duplas, mata-mata: quartas e semifinal em set único até 18; final em melhor de 3 (18/18/15). As cabeças de chave saem do ranking.</p><button class="go cPlay" id="circPlay">Começar a etapa</button>`;
@@ -13790,7 +14028,7 @@ function circChaveHtml(T) {
 function circAction() {
   const T = PROFILE.circ; if (!T) return;
   if (T.cur && T.cur.fim) { // fecha a etapa: pontos do ranking + prêmio em FuteCoins + troféus/conquistas (C4)
-    const T2 = JSON.parse(JSON.stringify(T)), E = CIRC.ETAPAS[T2.cur.e], h = CIRC.fecharEtapa(T2), c = S.catById(T2.cat);
+    const T2 = JSON.parse(JSON.stringify(T)), E = CIRC.etapasDe(T2)[T2.cur.e], h = CIRC.fecharEtapa(T2), c = S.catById(T2.cat);
     const me = T2.fim ? CIRC.ranking(T2).find(r => r.eu) : null;
     let res = null, P = JSON.parse(JSON.stringify(PROFILE));
     if (progAllowed()) {
@@ -13799,7 +14037,7 @@ function circAction() {
     }
     P.circ = T2; if (!commitProfile(P)) return; renderCircCard();
     const tit = C2.via && C2.via.tipo === 'fora' && C2.via.e === h.e ? 'Fora da etapa 🩺' : h.minha === 'campeao' ? 'Campeões! 🏆' : COL_NOME[h.minha];
-    const fimHtml = me ? `<div class="cFim"><b>Temporada ${T2.num} encerrada!</b><br>Você terminou em <b>${me.pos}º</b> no ranking do ${esc(c.nome)} com ${me.pts} pontos.${me.pos === 1 ? '<br>🏆 <b>Campeão do Circuito!</b>' : me.pos <= 3 ? '<br>Pódio da temporada!' : ''}</div>` : `<p>Próxima: <b>${esc(CIRC.ETAPAS[T2.etapa].nome)}</b> · ${esc(CIRC.ETAPAS[T2.etapa].praia)}</p>`;
+    const fimHtml = me ? `<div class="cFim"><b>Temporada ${T2.num} encerrada!</b><br>Você terminou em <b>${me.pos}º</b> no ranking do ${esc(c.nome)} com ${me.pts} pontos.${me.pos === 1 ? '<br>🏆 <b>Campeão do Circuito!</b>' : me.pos <= 3 ? '<br>Pódio da temporada!' : ''}</div>` : `<p>Próxima: <b>${esc(CIRC.etapasDe(T2)[T2.etapa].nome)}</b> · ${esc(CIRC.etapasDe(T2)[T2.etapa].praia)}</p>`;
     showCard(`<p class="lead" style="margin:0">${esc(E.nome)}</p><h1>${tit}</h1><p>Campeã da etapa: <b>${esc(dNome(T2, h.campeao))}</b></p><p>Sua dupla: <b>+${h.pts} pontos</b> no ranking${E.dobro ? ' (em dobro)' : ''}.</p>${fimHtml}${rewardsHtml(res)}`,
       [{ t: T2.fim ? 'Ver ranking final' : 'Continuar', fn: () => { circTab = T2.fim ? 'rank' : 'chave'; openMenu('secCirc'); } }]);
     return;
@@ -13807,9 +14045,9 @@ function circAction() {
   if (!circJogar()) renderCirc();
 }
 function circCalHtml(T, K) { // v99: K = calendário da carreira (datas); no Circuito não há datas
-  return `<div class="cCal">${CIRC.ETAPAS.map((E, i) => { const h = T.hist.find(x => x.e === i), cur = i === T.etapa && !T.fim;
+  return `<div class="cCal">${CIRC.etapasDe(T).map((E, i) => { const h = T.hist.find(x => x.e === i), cur = i === T.etapa && !T.fim;
     const st = h ? `${COL_NOME[h.minha]} · +${h.pts} pts${h.fc ? ` · +${h.fc} FC` : ''}<br><small>campeã: ${esc(dNome(T, h.campeao))}</small>` : cur ? (T.cur ? 'em andamento' : 'próxima') : '';
-    return `<div class="et ${cur ? 'cur' : ''}"><span style="font-size:22px">${h ? (h.minha === 'campeao' ? '🏆' : '✓') : cur ? '▶' : '·'}</span><span><b>${E.nome}</b><br><small>${K ? `📅 ${CAR.diaSem(K.etapas[i])}, ${CAR.dataTxt(K.etapas[i])} · ` : ''}${E.praia} · ${HORA_NOME[E.hora]}${E.dobro ? ' · pontos em dobro' : ''}</small></span><span class="st">${st}</span></div>`; }).join('')}</div>`;
+    return `<div class="et ${cur ? 'cur' : ''}"><span style="font-size:22px">${h ? (h.minha === 'campeao' ? '🏆' : '✓') : cur ? '▶' : '·'}</span><span><b>${E.nome}</b><br><small>${K ? `📅 ${CAR.diaSem(K.etapas[i])}, ${CAR.dataTxt(K.etapas[i])} · ` : ''}${E.praia}${E.tipo && CIRC.ARENAS[E.tipo] ? ` · ${CIRC.ARENAS[E.tipo].nome}` : ''} · ${E.tipo === 'ginasio' ? 'coberto' : HORA_NOME[E.hora]}${E.dobro ? ' · pontos em dobro' : ''}</small></span><span class="st">${st}</span></div>`; }).join('')}</div>`;
 }
 function circRankHtml(T) {
   const R = CIRC.ranking(T);
@@ -14334,7 +14572,7 @@ function carAgendaHtml(C) {
   if (C.mund && !C.fim) return carMundHtml(C);
   if (C.fim) return carLegadoHtml(C) + `<b>Carreira encerrada</b><div class="bubble">${esc(e.nome)} se aposentou ${C.fim.motivo === 'idade' ? `aos ${e.idade} anos (limite da carreira)` : 'por escolha'} depois de ${C.fim.ano} temporada${C.fim.ano > 1 ? 's' : ''}. Última categoria: ${esc(nc)}.</div><p class="phS">Moedas e atletas comprados continuam seus. Você pode apagar a carreira em Ajustes e criar outro atleta.</p>`;
   if (!T) { const L = CAR.candidatos(S, C), par = L.find(x => x.atual), q = CAR.quimDe(C);
-    const K0 = CAR.calTemporada(C), cal = `<b style="font-size:14px">Calendário de ${K0.ano}</b><div class="cCal">${CIRC.ETAPAS.map((E, i) => `<div class="et"><span style="font-size:22px">${E.dobro ? '🏆' : '🏖️'}</span><span><b>${i + 1}. ${esc(E.nome)}</b><br><small>📅 ${CAR.dataTxt(K0.etapas[i])} · ${esc(E.praia)} · ${HORA_NOME[E.hora]}${E.dobro ? ' · pontos em dobro' : ''}</small></span></div>`).join('')}</div>`;
+    const K0 = CAR.calTemporada(C), cal = `<b style="font-size:14px">Calendário de ${K0.ano}</b><div class="cCal">${CIRC.ETAPAS.map((E, i) => `<div class="et"><span style="font-size:22px">${E.dobro ? '🏆' : ({ clube: '🌳', ginasio: '🏟️', pro: '🏟️', resort: '🌺', urbana: '🏙️' }[E.tipo] || '🏖️')}</span><span><b>${i + 1}. ${esc(E.nome)}</b><br><small>📅 ${CAR.dataTxt(K0.etapas[i])} · ${esc(E.praia)}${E.tipo && CIRC.ARENAS[E.tipo] ? ` · ${CIRC.ARENAS[E.tipo].nome}` : ''} · ${E.tipo === 'ginasio' ? 'coberto' : HORA_NOME[E.hora]}${E.dobro ? ' · pontos em dobro' : ''}</small></span></div>`).join('')}</div>`;
     const lista = `<div class="msgL">${L.map(x => `<button class="msgI ${x.atual ? 'nv' : ''}" data-par="${x.id}"><span class="av">${x.bloqueado ? '🔒' : x.atual ? '🤝' : '🏐'}</span><span><b>${esc(x.nome)}${x.atual ? ' · seu parceiro' : x.convite ? ' · convidou você' : ''}</b><span>${x.idade} anos · ${esc(x.estilo)} · Over ${x.over}${x.atual ? ` · química ${x.quim}/${CAR.QUIM.max}` : ''}${x.bloqueado ? ` · exige fama ${x.famaMin}` : ''}</span></span></button>`).join('')}</div>`;
     return `<b>Temporada ${CAR.anoCal(C)} · ${esc(nc)}</b><p class="phS">8 duplas, 6 etapas em mata-mata. No fim, as 2 melhores duplas sobem de categoria e as 2 últimas descem.</p>
       <div class="ptsBox">Parceiro: <b>${esc(par.nome)}</b> · química <b>${q}/${CAR.QUIM.max}</b><br><small>A química cresce a cada jogo e etapa que vocês fazem juntos e dá um pequeno bônus de levantamento e leitura de jogo (até +${CAR.QUIM.bonusMax}). Trocar de parceiro zera a química. A dupla fica fixa durante a temporada.</small></div>
@@ -14369,13 +14607,13 @@ function carAcao() { // botão da chave: joga o próximo jogo ou fecha a etapa
   carJogar();
 }
 function carFecharEtapa() {
-  const lesAntes = !!(PROFILE.car && PROFILE.car.les), C2 = JSON.parse(JSON.stringify(PROFILE.car)), T = C2.temp, E = CIRC.ETAPAS[T.cur.e], c = S.catById(C2.cat), r = CAR.fecharEtapa(C2); if (!r) return;
+  const lesAntes = !!(PROFILE.car && PROFILE.car.les), C2 = JSON.parse(JSON.stringify(PROFILE.car)), T = C2.temp, E = CIRC.etapasDe(T)[T.cur.e], c = S.catById(C2.cat), r = CAR.fecharEtapa(C2); if (!r) return;
   const h = r.h, me = T.fim ? CIRC.ranking(T).find(x => x.eu) : null; let res = null, P = JSON.parse(JSON.stringify(PROFILE));
   { const rk = CIRC.ranking(T).find(x => x.eu); HIST.ev(C2, 'etapa', { col: h.minha, e: h.e, pos: rk ? rk.pos : null }); }
   if (progAllowed()) { res = PROG.onCirc(PROFILE, { key: `car${C2.seed}-${C2.ano}`, num: C2.ano, cat: C2.cat, e: h.e, etapa: E.nome, minha: h.minha, dobro: !!E.dobro, temp: me ? { pos: me.pos } : null, carreira: true }); P = JSON.parse(JSON.stringify(res.P)); }
   P.car = C2; if (!commitProfile(P)) return;
   const tit = C2.via && C2.via.tipo === 'fora' && C2.via.e === h.e ? 'Fora da etapa 🩺' : h.minha === 'campeao' ? 'Campeões! 🏆' : COL_NOME[h.minha];
-  const prox = (T.fim ? '<p>Última etapa da temporada concluída: encerre a temporada na Agenda para ver se sua dupla sobe.</p>' : `<p>Próxima: <b>${esc(CIRC.ETAPAS[T.etapa].nome)}</b> · ${esc(CIRC.ETAPAS[T.etapa].praia)}<br><small>${(() => { const K = CAR.calTemporada(C2), t = K.acoes[T.etapa][0]; return `📅 Etapa em ${CAR.dataTxt(K.etapas[T.etapa])}. Antes dela, ${CAR.TREINOS_INTERVALO} dias de ação (o primeiro é ${CAR.diaSem(t)}, ${CAR.dataTxt(t)}). A viagem você escolhe na Agenda.`; })()}</small></p>`) + (C2.les ? `<p>🩺 ${esc(CAR.NOME_LES[C2.les.tipo])}: ${CAR.fora(C2) ? `fora por mais ${C2.les.etapas} etapa${C2.les.etapas > 1 ? 's' : ''}` : `−${CAR.LES.penLeve} no físico por mais ${C2.les.etapas} etapa${C2.les.etapas > 1 ? 's' : ''}`}</p>` : (lesAntes ? '<p>🩺 Recuperado da lesão!</p>' : ''));
+  const prox = (T.fim ? '<p>Última etapa da temporada concluída: encerre a temporada na Agenda para ver se sua dupla sobe.</p>' : `<p>Próxima: <b>${esc(CIRC.etapasDe(T)[T.etapa].nome)}</b> · ${esc(CIRC.etapasDe(T)[T.etapa].praia)}<br><small>${(() => { const K = CAR.calTemporada(C2), t = K.acoes[T.etapa][0]; return `📅 Etapa em ${CAR.dataTxt(K.etapas[T.etapa])}. Antes dela, ${CAR.TREINOS_INTERVALO} dias de ação (o primeiro é ${CAR.diaSem(t)}, ${CAR.dataTxt(t)}). A viagem você escolhe na Agenda.`; })()}</small></p>`) + (C2.les ? `<p>🩺 ${esc(CAR.NOME_LES[C2.les.tipo])}: ${CAR.fora(C2) ? `fora por mais ${C2.les.etapas} etapa${C2.les.etapas > 1 ? 's' : ''}` : `−${CAR.LES.penLeve} no físico por mais ${C2.les.etapas} etapa${C2.les.etapas > 1 ? 's' : ''}`}</p>` : (lesAntes ? '<p>🩺 Recuperado da lesão!</p>' : ''));
   showCard(`<p class="lead" style="margin:0">${esc(E.nome)} · ${esc(c.nome)}</p><h1>${tit}</h1><p>Campeã da etapa: <b>${esc(dNome(T, h.campeao))}</b></p><p>Sua dupla: <b>+${h.pts} pontos</b> no ranking · <b>+${r.xp} XP</b>${r.niveis ? ` · subiu para o nível ${C2.eu.nivel}!` : ''}</p>${prox}${rewardsHtml(res)}`, [{ t: 'Continuar', fn: () => { carApp = 'agenda'; carTab = T.fim ? 'rank' : 'chave'; openMenu('secCar'); } }]);
 }
 function carFecharTemp() {
@@ -14457,7 +14695,7 @@ function carEquipeHtml(C) {
 }
 const CI_N = () => CIRC.ETAPAS.length;
 function carViagemHtml(C) {
-  const T = C.temp, E = CIRC.ETAPAS[T.etapa], sal = carSaldo(), cd = CAR.condDe(C), fo = CAR.fora(C);
+  const T = C.temp, E = CIRC.etapasDe(T)[T.etapa], sal = carSaldo(), cd = CAR.condDe(C), fo = CAR.fora(C);
   const opts = CAR.VIAGENS.map(v => { const pr = CAR.precoViagem(C, v.id), dis = sal != null && sal < pr;
     return `<button class="msgI wr" data-via="${v.id}" ${dis ? 'disabled' : ''}><span class="av">${v.id === 'eco' ? '🚌' : v.id === 'padrao' ? '🏨' : '✈️'}</span><span><b>${esc(v.n)} · ${pr ? fcTxt(pr) : 'grátis'}</b><span>${esc(v.desc)} · condição ${v.cond ? `${v.cond > 0 ? '+' : '−'}${Math.abs(v.cond)}% (${cd}% → ${Math.max(0, Math.min(100, cd + v.cond))}%)` : `mantida (${cd}%)`}${dis ? ' · saldo insuficiente' : ''}</span></span></button>`; }).join('');
   const les = fo ? `${carLesLinha(C)}<button class="go ghost" id="carFora" style="width:100%;margin:4px 0;font-size:15px">Ficar de fora desta etapa (W.O. na estreia)</button><p class="phS">Ou jogue lesionado escolhendo a viagem: −${CAR.LES.penFora} no físico e ${Math.round(CAR.LES.piora * 100)}% de chance por jogo de a lesão piorar.</p>` : C.les ? carLesLinha(C) : '';
@@ -14468,7 +14706,7 @@ function carCobra(P, key, valor, motivo) { // devolve false se o saldo não der 
   const g = PROG.gastar(P, key, valor, motivo, Date.now()); if (!g.ok) { toast('Saldo', g.erro); return false; } return true;
 }
 function carViajar(tipo) {
-  const C2 = JSON.parse(JSON.stringify(PROFILE.car)), e = C2.temp && C2.temp.etapa, E = CIRC.ETAPAS[e] || {}, r = CAR.viajar(C2, tipo, carSaldo()); if (!r.ok) { toast('Viagem', r.err); return; }
+  const C2 = JSON.parse(JSON.stringify(PROFILE.car)), e = C2.temp && C2.temp.etapa, E = CIRC.etapasDe(C2.temp)[e] || {}, r = CAR.viajar(C2, tipo, carSaldo()); if (!r.ok) { toast('Viagem', r.err); return; }
   const P = JSON.parse(JSON.stringify(PROFILE)); if (!carCobra(P, `carV:${C2.seed}-${C2.ano}-${e}`, r.custo, `Carreira · viagem ${r.nome} (${E.nome})`)) return;
   HIST.ev(C2, 'viagem'); P.car = C2; if (!commitProfile(P)) return; toast(`Viagem ${r.nome}`, `${r.custo ? `−${fcTxt(r.custo)} · ` : ''}condição ${r.de}% → ${r.para}%`); carTab = 'chave'; carPhone();
 }

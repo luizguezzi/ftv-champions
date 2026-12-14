@@ -802,7 +802,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v141</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v142</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -6858,9 +6858,13 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_SW_GL ? 1 : 2))
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputEncoding = THREE.sRGBEncoding;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.02;
+/* v142 (G1–G5 parcial): gradação de cor no próprio tone mapping (custo ~zero): um pouco mais de saturação e contraste em torno do meio-tom,
+   tirando o aspecto esbranquiçado sem estourar os claros. Se o trecho do three mudar, nada é trocado. */
+{ const ck = THREE.ShaderChunk.tonemapping_pars_fragment, re = /color = ACESOutputMat \* color;\s*return saturate\( color \);/;
+  if (re.test(ck)) THREE.ShaderChunk.tonemapping_pars_fragment = ck.replace(re, 'color = saturate( ACESOutputMat * color ); float lG = dot( color, vec3( 0.2126, 0.7152, 0.0722 ) ); color = max( mix( vec3( lG ), color, 1.13 ), 0.0 ); color = 0.18 * pow( color / 0.18 + 1e-5, vec3( 1.07 ) ); return saturate( color );'); }
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 420);
-scene.fog = new THREE.Fog(0xcce2ef, 62, 205);
+scene.fog = new THREE.Fog(0xcce2ef, 88, 240); /* v142: névoa começa mais longe (menos véu branco na arena) */
 const linCol = h => new THREE.Color(h).convertSRGBToLinear();
 
 // IBL procedural de praia (PMREM): garante reflexos naturais na pele, tecidos, metal e óculos sem arquivos externos
@@ -8753,7 +8757,7 @@ const AMB = (() => {
     }
     if (p.noite && !night) night = buildNight();
     if (night) night.stars.visible = night.lights.visible = !!p.noite;
-    { const K = { manha: [0.84, 0.77, 0.64], tarde: [0.82, 0.74, 0.6], por: [0.86, 0.75, 0.6], noite: [0.76, 0.74, 0.76] }[id] || [0.88, 0.83, 0.74]; /* A1: tom da areia por horário */
+    { const K = ({ manha: [0.84, 0.77, 0.64], tarde: [0.82, 0.74, 0.6], por: [0.86, 0.75, 0.6], noite: [0.76, 0.74, 0.76] }[id] || [0.88, 0.83, 0.74]).map(v => v * 0.86); /* v142: areia menos estourada (o branco do jogo vinha dela) */ /* A1: tom da areia por horário */
       SANDU.uSandK.value.set(K[0], K[1], K[2]); SANDU.uSandN.value = p.noite ? 1 : 0;
       sea.material.uniforms.uAreia.value.setHex(0xc9b48e).convertSRGBToLinear().multiply(new THREE.Color(K[0], K[1], K[2])).multiplyScalar(p.noite ? 0.35 : 1); }
   }
@@ -12223,8 +12227,8 @@ const ARENA = (() => {
     /* sede do clube (Meshy) nas cabeceiras e no fundo */
     instancia('sede', [[-70, 0, 0, Math.PI / 2, 9.5], [70, 0, -8, -Math.PI / 2, 9.5], [0, 0, -52, 0, 8.5], [-34, 0, 44, Math.PI, 7.5]], grp);
 
-    const qd = new THREE.PlaneGeometry(18, 10); qd.rotateX(-Math.PI / 2); qd.translate(60, 0.06, -6); const qd2 = qd.clone(); qd2.translate(0, 0, 14);
-    mesh(junta([qd, qd2]), std({ color: 0x2f6f9f, roughness: 0.7 }), grp, true);
+    /* v142: área de lazer com piscina e quiosque (Meshy) */
+    instancia('pisc_clube', [[56, 0, 2, -Math.PI / 2, 5.6], [-52, 0, -40, 0, 4.6]], grp);
   };
 
   /* ---------- RESORT ---------- */
@@ -12234,9 +12238,8 @@ const ARENA = (() => {
     const bg = []; for (let i = 0; i < 9; i++) bg.push([-76 + i * 19, 0, 34 + (i % 2) * 5, Math.PI + (R() - 0.5) * 0.3, 7.5]);
     /* piscina de borda com deck e espreguiçadeiras */
     const ag = cv(256, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#2fd0e6'); g.addColorStop(1, '#1b8fc4'); x.fillStyle = g; x.fillRect(0, 0, w, h); x.strokeStyle = 'rgba(255,255,255,0.35)'; x.lineWidth = 3; for (let i = 0; i < 40; i++) { x.beginPath(); const a = R() * w, b = R() * h; x.arc(a, b, 6 + R() * 16, 0, Math.PI * 1.2); x.stroke(); } });
-    for (const px of [-52, 52]) { const p = new THREE.PlaneGeometry(22, 8); p.rotateX(-Math.PI / 2); p.translate(px, 0.12, 25); mesh(p, std({ map: ag, roughness: 0.08, metalness: 0.1, emissive: 0x0a3a4a, emissiveIntensity: 0.35 }), grp);
-      mesh(junta([box(25, 0.18, 11, px, 0.05, 25)]), std({ color: 0xcfbfa3 }), grp, true);
-      const es = []; for (let i = 0; i < 6; i++) es.push(box(0.75, 0.3, 2, px - 10 + i * 4, 0.35, 30.8)); mesh(junta(es), bra, grp); }
+    /* v142: área da piscina (Meshy, PBR) dos dois lados do jardim */
+    instancia('pisc_resort', [[-50, 0, 24, Math.PI, 4.0], [50, 0, 24, Math.PI, 4.0]], grp);
     /* jardim tropical: árvores (Meshy) entre os bangalôs e nas cabeceiras */
     const jd = []; for (let i = 0; i < (IS_PHONE ? 16 : 24); i++) { const sx = i % 2 ? 1 : -1; jd.push([i < 10 ? -90 + i * 19 + 9 : sx * (70 + R() * 40), 0, i < 10 ? 44 + R() * 8 : -10 + R() * 50, R() * 6.28, 7 + R() * 4]); }
     instancia('arvore', jd, grp);
@@ -12249,7 +12252,7 @@ const ARENA = (() => {
   /* ---------- GINÁSIO FECHADO ---------- */
   T.ginasio = grp => {
     const X = 46, Z = 34, H = 22;
-    const par = cv(512, 256, (x, w, h) => { x.fillStyle = '#8d9399'; x.fillRect(0, 0, w, h); for (let i = 0; i < w; i += 32) { x.fillStyle = i % 64 ? '#868c92' : '#959ba1'; x.fillRect(i, 0, 30, h); }
+    const par = cv(512, 256, (x, w, h) => { x.fillStyle = '#5d6670'; x.fillRect(0, 0, w, h); for (let i = 0; i < w; i += 32) { x.fillStyle = i % 64 ? '#566069' : '#646d77'; x.fillRect(i, 0, 30, h); }
       x.fillStyle = '#cfe8ff'; x.fillRect(0, 12, w, 26); x.fillStyle = 'rgba(30,40,50,0.5)'; for (let i = 0; i < w; i += 32) x.fillRect(i, 12, 3, 26);
       x.fillStyle = '#0f4c81'; x.fillRect(0, h - 70, w, 40); x.fillStyle = '#ffd23f'; x.font = 'bold 28px sans-serif'; x.fillText('FTV CHAMPIONS · GINÁSIO', 20, h - 40); });
     const pm = std({ map: par, side: THREE.BackSide, roughness: 0.9 });
@@ -12282,6 +12285,8 @@ const ARENA = (() => {
     for (const x of [-42, 0, 42]) { set.push([x, 0, 36, Math.PI, 15]); set.push([x, 0, -38, 0, 15]); }
     for (const z of [-21, 21]) { set.push([-60, 0, z, Math.PI / 2, 15]); set.push([60, 0, z, -Math.PI / 2, 15]); }
     instancia('arquib', set, grp); /* anel externo do estádio (só a estrutura, sem torcida pintada) */
+    /* v142: pátio de concreto entre a arena e o anel (integra as arquibancadas ao estádio) */
+    anel(-30, 30, -18, 18, 'patio', std({ color: 0x8a8d90, roughness: 0.75 }), grp);
     /* 4 torres de iluminação com painéis acesos */
     const tw = [], lp = [];
     for (const [x, z] of [[-62, -52], [62, -52], [-62, 50], [62, 50]]) { tw.push(box(1.4, 44, 1.4, x, 22, z)); for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++) lp.push(box(1.6, 1.2, 0.5, x - 3.6 + i * 2.4, 42 + j * 1.6, z - Math.sign(z) * 0.9)); }

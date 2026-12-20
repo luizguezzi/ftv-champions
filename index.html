@@ -804,7 +804,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v150</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v151</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -6929,12 +6929,12 @@ const SKYR = {};
   const clouds = new THREE.Mesh(new THREE.CylinderGeometry(222, 222, 64, 36, 1, true), new THREE.MeshBasicMaterial({ map: ct, side: THREE.BackSide, transparent: true, fog: false, depthWrite: false, toneMapped: false }));
   clouds.position.y = 38; scene.add(clouds); SKYR.clouds = clouds;
   const cirros = new THREE.Mesh(new THREE.CylinderGeometry(230, 230, 50, 36, 1, true), new THREE.MeshBasicMaterial({ map: nuvemTex(IS_PHONE ? 512 : 1024, IS_PHONE ? 64 : 96, 91, true), side: THREE.BackSide, transparent: true, fog: false, depthWrite: false, toneMapped: false }));
-  cirros.position.y = 78; scene.add(cirros); SKYR.cirros = cirros;
+  cirros.position.y = 78; scene.add(cirros); SKYR.cirros = cirros; if (IS_PHONE) cirros.visible = cirros.userData.semCel = false; /* v151: celular sem a camada alta */
   /* névoa fina no horizonte (junta mar e céu sem a linha dura), na cor da névoa do horário */
   { const hc = document.createElement('canvas'); hc.width = 4; hc.height = 64; const hx = hc.getContext('2d'), hg = hx.createLinearGradient(0, 0, 0, 64);
     hg.addColorStop(0, 'rgba(255,255,255,0)'); hg.addColorStop(0.55, 'rgba(255,255,255,0.55)'); hg.addColorStop(0.8, 'rgba(255,255,255,0.35)'); hg.addColorStop(1, 'rgba(255,255,255,0)'); hx.fillStyle = hg; hx.fillRect(0, 0, 4, 64);
     const ht = new THREE.CanvasTexture(hc); const hz = new THREE.Mesh(new THREE.CylinderGeometry(212, 212, 16, 36, 1, true), new THREE.MeshBasicMaterial({ map: ht, side: THREE.BackSide, transparent: true, fog: false, depthWrite: false, toneMapped: false, color: 0xd6ecf6 }));
-    hz.position.y = 4.5; scene.add(hz); SKYR.horiz = hz; }
+    hz.position.y = 4.5; scene.add(hz); SKYR.horiz = hz; if (IS_PHONE) hz.visible = false; }
   const sc = document.createElement('canvas'); sc.width = sc.height = 128; const sx = sc.getContext('2d'), sg = sx.createRadialGradient(64, 64, 0, 64, 64, 64);
   sg.addColorStop(0, 'rgba(255,255,244,1)'); sg.addColorStop(0.18, 'rgba(255,246,205,0.98)'); sg.addColorStop(0.32, 'rgba(255,222,135,0.68)'); sg.addColorStop(0.58, 'rgba(255,186,86,0.22)'); sg.addColorStop(1, 'rgba(255,165,65,0)');
   sx.fillStyle = sg; sx.fillRect(0, 0, 128, 128);
@@ -7218,6 +7218,19 @@ const sand = (() => {
    (−4,6 ms). A areia PBR faz por pixel: reflexo do ambiente, rugosidade, normal com derivadas e 3 luzes físicas.
    Esta versão mantém a mesma textura, o mesmo relevo (normal map), as mesmas manchas da quadra e as mesmas luzes do cenário,
    mas calcula a luz difusa direto (a areia é quase fosca: o brilho especular era mínimo). */
+const SAND_BAKE = (IS_PHONE && !IS_SW_GL) || window.__SAND_BAKE ? (() => {
+  const W = 1024, H = 512, d = new Uint8Array(W * H * 4), fr = x => x - Math.floor(x), h1 = (x, y) => fr(Math.sin(x * 127.1 + y * 311.7) * 43758.5453);
+  const vn = (x, y) => { const ix = Math.floor(x), iy = Math.floor(y); let fx = x - ix, fy = y - iy; fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy); const a = h1(ix, iy) + (h1(ix + 1, iy) - h1(ix, iy)) * fx, b = h1(ix, iy + 1) + (h1(ix + 1, iy + 1) - h1(ix, iy + 1)) * fx; return a + (b - a) * fy; };
+  const ss = (e0, e1, x) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const x = (i + 0.5) / W * 160 - 80, z = (j + 0.5) / H * 80 - 40;
+    const sMacro = Math.sin(x * 0.38 + Math.sin(z * 0.26) * 1.4) * 0.5 + Math.cos(x * 0.72 - z * 0.64) * 0.5, sPatch = Math.sin(x * 1.55 + z * 1.25) * Math.cos(x * 1.05 - z * 1.85);
+    const sChurn = Math.sin(x * 3.1 - z * 2.7 + Math.sin(x * 1.4) * 1.6) * Math.cos(x * 2.3 + z * 3.4), inCourt = ss(10.8, 7.2, Math.abs(x)) * ss(6.2, 3.6, Math.abs(z));
+    const netWear = Math.exp(-Math.pow(x * 0.52, 2)) * ss(4.6, 2.6, Math.abs(z)), baseWear = Math.exp(-Math.pow((Math.abs(x) - 7.5) * 0.8, 2)) * ss(4.6, 2.6, Math.abs(z));
+    const tint = 1 + sMacro * 0.058 + sPatch * (0.044 + inCourt * 0.036) + sChurn * (0.022 + inCourt * 0.024) - (netWear * 0.052 + baseWear * 0.036);
+    const wB = ss(0.32, 0.68, vn(x * 0.11, z * 0.11) * 0.7 + vn(x * 0.37, z * 0.37) * 0.3), k = (j * W + i) * 4;
+    d[k] = Math.round(Math.min(1, Math.max(0, (tint - 0.8) / 0.4)) * 255); d[k + 1] = Math.round(wB * 255); d[k + 2] = Math.round(netWear * 255); d[k + 3] = 255; }
+  const t = new THREE.DataTexture(d, W, H, THREE.RGBAFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true; return t;
+})() : null;
 const SAND_LEVE_U = { uNrm: { value: SAND_PBR.normalMap }, uNs: { value: 1.7 }, uSunD: { value: new THREE.Vector3() }, uSunC: { value: new THREE.Color() }, uRimD: { value: new THREE.Vector3() }, uRimC: { value: new THREE.Color() }, uHemS: { value: new THREE.Color() }, uHemG: { value: new THREE.Color() }, uEnvA: { value: new THREE.Color(0.30, 0.31, 0.33) } };
 const sandMatLeve = new THREE.MeshBasicMaterial({ map: SAND_PBR.map, vertexColors: true });
 sandMatLeve.onBeforeCompile = sh => {
@@ -7238,6 +7251,12 @@ sandMatLeve.onBeforeCompile = sh => {
     vec3 n = normalize(T * tn.x + B * tn.y + N0 * tn.z);
     vec3 lit = mix(uHemG, uHemS, n.y * 0.5 + 0.5) + uSunC * max(dot(n, uSunD), 0.0) + uRimC * max(dot(n, uRimD), 0.0) + uEnvA;
     vec3 outgoingLight = diffuseColor.rgb * lit;`);
+  /* v151 (M2.2): no celular, o desenho de desgaste/manchas da areia (12 senos e 8 ruídos por pixel) vem pré-calculado numa textura (mesma aparência, uma leitura) */
+  if (SAND_BAKE) { sh.uniforms.uSB = { value: SAND_BAKE };
+    sh.fragmentShader = 'uniform sampler2D uSB;\n' + sh.fragmentShader
+      .replace(/float wB = smoothstep\([^;]*;/, 'vec4 sbk = texture2D(uSB, vec2((vSandW.x + 80.0) / 160.0, (vSandW.z + 40.0) / 80.0)); float wB = sbk.g;')
+      .replace(/float sMacro =[\s\S]*?diffuseColor\.rgb \*= vec3\(tint, tint \* \(1\.0 - netWear \* 0\.015\), tint \* \(1\.0 - netWear \* 0\.028\)\);/, 'vec4 sbk2 = texture2D(uSB, vec2((vSandW.x + 80.0) / 160.0, (vSandW.z + 40.0) / 80.0)); float tint = 0.8 + sbk2.r * 0.4, netWear = sbk2.b; diffuseColor.rgb *= vec3(tint, tint * (1.0 - netWear * 0.015), tint * (1.0 - netWear * 0.028));');
+    if (!/uniform sampler2D uSB;[\s\S]*sbk2/.test(sh.fragmentShader)) console.warn('v151: areia pré-calculada não aplicada'); }
 };
 sandMatLeve.customProgramCacheKey = () => 'sandLeve_a1';
 function sandLeveSync() { // luzes do cenário (mudam com o horário da partida) → uniformes da areia leve
@@ -8090,7 +8109,7 @@ const CROWD = (() => {
      fica um substituto por código com os mesmos degraus, então a torcida nunca flutua. */
   const AQ = A3ARQ, arqFb = [], tentFb = [];
   const aqW = m => m.W, aqMat = (m, lx, ly, lz) => new THREE.Vector3(lx * m.W, (ly - AQ.Y0) * m.W, lz * m.W).applyAxisAngle(new THREE.Vector3(0, 1, 0), m.rot).add(new THREE.Vector3(m.x, 0, m.z));
-  for (const m of AQ.mods) {
+  for (const m of AQ.mods.filter(m => !m.quarto)) { /* v151: o 4º lado (ginásio/pro) não tem bloco provisório */
     /* substituto: um bloco por degrau, do chão até o piso do degrau */
     for (const t of AQ.TIER) {
       const h = (t.y - AQ.Y0) * m.W, c = aqMat(m, 0, AQ.Y0, t.z);
@@ -8647,7 +8666,7 @@ function torcMonta(gs, glod, gemp) {
   TORC.grupos = grupos; TORC.ims = todos; TORC.f = 1; TORC.sd = 0;
   CROWD._troca(todos); TORC.ok = true; torcReparte(true);
   ENV.mats.push(() => { const g = (typeof G !== 'undefined' && G) ? G : null; if (g && g.ball) TORC.bola.value.set(g.ball.x, Math.max(0.3, g.ball.y), g.ball.z); else TORC.bola.value.set(Math.sin(ENV.t * 0.3) * 5, 1.2, 0);
-    const sd_ = (typeof camInp !== 'undefined' && camInp.sd < 0) ? -1 : 1; if (sd_ !== TORC.sd) torcReparte();
+    const sd_ = (typeof camInp !== 'undefined' && camInp.sd < 0) ? -1 : 1; if (sd_ !== TORC.sd) torcReparte(); else if (TORC_CULL && ++TORC.qd % 6 === 0) torcReparte(true); /* v151: recorte pela câmera */
     TORC.luz.value.copy(hemi.color).multiplyScalar(hemi.intensity * 0.95).add(_tlz.copy(sun.color).multiplyScalar(sun.intensity * 0.42)); });
 }
 const _tlz = new THREE.Color();
@@ -8659,13 +8678,15 @@ function A3Quarto(on) {
   (AQ.arqIm || []).forEach(im => { im.count = on ? n : n - n4; }); if (AQ.faixaArq4) AQ.faixaArq4.visible = !!on;
   if (typeof TORC !== 'undefined') { TORC.q4 = !!on; torcReparte(true); }
 }
+const TORC_CULL = IS_PHONE; const _tfr = new THREE.Frustum(), _tfm = new THREE.Matrix4(), _tsp = new THREE.Sphere(new THREE.Vector3(), 1.3);
 function torcReparte(forca) {
   if (!TORC.ok) return; const sdc = (typeof camInp !== 'undefined' && camInp.sd < 0) ? -1 : 1; if (!forca && sdc === TORC.sd) return; TORC.sd = sdc;
-  const cx = sdc * 13.5, f = TORC.f, v = new THREE.Vector3();
+  const cx = sdc * 13.5, f = TORC.f, v = new THREE.Vector3(); TORC.qd = TORC.qd || 0;
+  const cull = TORC_CULL && typeof camera !== 'undefined' && camera && !TORC.semCull; if (cull) { camera.updateMatrixWorld(); _tfm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); _tfr.setFromProjectionMatrix(_tfm); }
   for (const G_ of TORC.grupos) {
     const P = G_.P, n = G_.lista.length, lim = Math.max(1, Math.round(n * f)), alvo = [G_.perto, G_.medio, G_.longe || G_.medio], cont = [0, 0, 0];
     for (let j = 0; j < lim; j++) {
-      v.setFromMatrixPosition(P.mats[j]); if (!TORC.q4 && v.z < -9.5) continue; const d = Math.hypot(v.x - cx, v.z), q = d < TORC_DIST.perto ? 0 : d < TORC_DIST.meio ? 1 : 2, im = alvo[q], c = (q === 2 && !G_.longe) ? cont[1]++ : cont[q]++;
+      v.setFromMatrixPosition(P.mats[j]); if (!TORC.q4 && v.z < -9.5) continue; if (cull) { _tsp.center.set(v.x, v.y + 0.6, v.z); if (!_tfr.intersectsSphere(_tsp)) continue; } const d = Math.hypot(v.x - cx, v.z), q = d < TORC_DIST.perto ? 0 : d < TORC_DIST.meio ? 1 : 2, im = alvo[q], c = (q === 2 && !G_.longe) ? cont[1]++ : cont[q]++;
       im.setMatrixAt(c, P.mats[j]); const A = im.geometry.attributes;
       A.aSeed.array[c] = P.aS[j]; A.aWave.array[c] = P.aWv[j]; A.aStyle.array[c] = P.aSt[j];
       for (let e = 0; e < 3; e++) { A.aCam.array[c * 3 + e] = P.cC[j * 3 + e]; A.aBer.array[c * 3 + e] = P.cB[j * 3 + e]; A.aPele.array[c * 3 + e] = P.cP[j * 3 + e]; A.aCab.array[c * 3 + e] = P.cH[j * 3 + e]; }
@@ -12337,10 +12358,10 @@ const ARENA = (() => {
     for (const k in grupos) { if (k === tipo) { grupos[k].visible = true; continue; } /* v148 (M2): libera a arena anterior da memória da placa */
       const gk = grupos[k]; scene.remove(gk); gk.traverse(o => { if (o.isMesh) { if (o.isInstancedMesh) o.dispose && o.dispose(); if (!GLBGEO.has(o.geometry)) o.geometry.dispose(); (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m.map && !GLBTEX.has(m.map)) m.map.dispose(); m.dispose(); }); } }); delete grupos[k]; }
     const semMar = tipo === 'clube' || tipo === 'ginasio', fechado = tipo === 'ginasio';
-    const pr = PRAIA(); pr.forEach(o => { o.visible = !semMar; });
+    const pr = PRAIA(); pr.forEach(o => { o.visible = !semMar && !(IS_PHONE && (o === SKYR.cirros || o === SKYR.horiz)); });
     if (tipo === 'pro') { if (COQ.meshes) Object.values(COQ.meshes).forEach(o => { o.visible = false; }); scene.traverse(o => { if (o.userData && o.userData.praia) o.visible = false; }); }
     if (fechado) { const m = scene.getObjectByName('arena_ginasio'); if (m) m.visible = true; }
-    for (const o of [SKYR.sky, SKYR.clouds, SKYR.sunS, SKYR.sunGlow, SKYR.cirros, SKYR.horiz]) if (o) o.visible = !fechado && (o !== SKYR.cirros && o !== SKYR.horiz || !semMar);
+    for (const o of [SKYR.sky, SKYR.clouds, SKYR.sunS, SKYR.sunGlow, SKYR.cirros, SKYR.horiz]) if (o) o.visible = !fechado && (o !== SKYR.cirros && o !== SKYR.horiz || (!semMar && !IS_PHONE));
     A3Quarto(tipo === 'ginasio' || tipo === 'pro'); /* 4 lados: arena grande ou sem vista; clube (pequeno) e praias ficam com 3 */
     ceuOff = fechado; atual = tipo; return tipo;
   }
@@ -13129,7 +13150,8 @@ function diagAplica(F) {
   if (opts.gfx !== B.gfx) { opts.gfx = B.gfx; applyGfx(true); }
   CROWD.vis(true); GFX.pr = B.pr; renderer.setPixelRatio(B.pr); resize();
   const dpr = window.devicePixelRatio || 1, vis = (arr, b) => arr.forEach(o => o && (o.visible = b));
-  vis(models.map(m => m.root), true); vis([sea, sand, SKYR.sky, SKYR.clouds, SKYR.sunS, SKYR.sunGlow], true); vis(CROWD_ARQ, true);
+  vis(models.map(m => m.root), true); vis([sea, sand, SKYR.sky, SKYR.clouds, SKYR.sunS, SKYR.sunGlow], true); vis(CROWD_ARQ, true); if (A3ARQ.ok) A3ARQ.fb.forEach(o => o && (o.visible = false)); /* v151: bug — o teste reativava os blocos provisórios (arquibancadas brancas) */
+  if (!F.arena && typeof ARENA !== 'undefined') ARENA.set(ARENA.atual); /* v151: volta mar/céu/coqueiros conforme a arena */
   if (F.pr) { renderer.setPixelRatio(Math.min(F.pr, dpr)); resize(); } else if (id !== 'aquece' && id !== 'normal') { renderer.setPixelRatio(Math.min(2, dpr)); resize(); } // 2ª rodada: tudo em 2×
   document.body.classList.toggle('fluSemHud', F.hud === 'off'); document.body.classList.toggle('fluSemSombra', F.hud === 'sombra'); // v78
   if (F.sem === 'areia') vis([sand], false); if (F.sem === 'mar') vis([sea], false); if (F.sem === 'ceu') vis([SKYR.sky, SKYR.clouds, SKYR.sunS, SKYR.sunGlow], false); if (F.sem === 'arq') { vis(CROWD_ARQ, false); CROWD.vis(false); } if (F.sem === 'atl') vis(models.map(m => m.root), false);
@@ -13300,14 +13322,28 @@ window.FTV.flu2Start = () => flu2Start();
    memória e aquecimento (~5 min, sem jogar). Não muda gráficos nem jogabilidade: só mede e devolve tudo como estava. ===== */
 const M1_FASES = (() => { const F = [{ id: 'aquece', n: 'Aquecimento', dur: 6, conta: false, pr: 2, arena: 'praia', hora: 'tarde' }];
   for (const a of ['praia', 'urbana', 'clube', 'resort', 'ginasio', 'pro']) for (const h of ['tarde', 'noite']) F.push({ id: `${a}_${h}`, n: `${a} · ${h === 'tarde' ? 'dia' : 'noite'} · 1,75×`, dur: 8, pr: 1.75, arena: a, hora: h, g: 'arena' });
-  for (const [pr, a, h] of [[2, 'praia', 'tarde'], [1.5, 'praia', 'tarde'], [2, 'pro', 'noite'], [1.5, 'pro', 'noite']]) F.push({ id: `r${pr}_${a}`, n: `${a} · ${h === 'tarde' ? 'dia' : 'noite'} · ${String(pr).replace('.', ',')}×`, dur: 7, pr, arena: a, hora: h, g: 'res' });
-  for (let i = 1; i <= 6; i++) F.push({ id: `q${i}`, n: `Aquecimento ${i * 30 - 30}–${i * 30} s · praia · 1,75×`, dur: 30, pr: 1.75, arena: 'praia', hora: 'tarde', g: 'calor' });
+  for (const [id, n] of [['base', 'completo'], ['torcida', 'sem torcida'], ['arquib', 'sem arquibancadas'], ['atletas', 'sem atletas'], ['areia', 'sem areia'], ['mar', 'sem mar'], ['ceu', 'sem céu e nuvens'], ['veg', 'sem coqueiros e morros'], ['arena', 'sem estruturas da arena']]) F.push({ id: `iso_${id}`, n: `pro · dia · 1,75× · ${n}`, dur: 8, pr: 1.75, arena: 'pro', hora: 'tarde', sem2: id === 'base' ? null : id, g: 'iso' });
+  for (const [pr, a, h] of [[2, 'praia', 'tarde'], [1.5, 'praia', 'tarde']]) F.push({ id: `r${pr}_${a}`, n: `${a} · ${h === 'tarde' ? 'dia' : 'noite'} · ${String(pr).replace('.', ',')}×`, dur: 7, pr, arena: a, hora: h, g: 'res' });
+  for (let i = 1; i <= 4; i++) F.push({ id: `q${i}`, n: `Aquecimento ${i * 30 - 30}–${i * 30} s · praia · 1,75×`, dur: 30, pr: 1.75, arena: 'praia', hora: 'tarde', g: 'calor' });
   return F; })();
 const M1 = { carga: {}, mem: {} };
+function m1Esconde(id, on) { /* v151: liga/desliga uma parte da cena (fases de isolamento do teste) */
+  const vis = (arr, b) => arr.forEach(o => o && (o.visible = b)), A4 = FTV._a4 ? FTV._a4() : {}, T = A4.TORC, Q = A4.A3ARQ;
+  if (id === 'torcida' && T) { vis(T.ims || [], on); vis(T.empe || [], on); }
+  if (id === 'arquib' && Q) { vis(Q.arqIm || [], on); vis([Q.faixaArq, Q.faixaArq4], on); vis(Q.tendaIm || [], on); }
+  if (id === 'atletas') vis(models.map(m => m.root), on);
+  if (id === 'areia') vis([sand], on);
+  if (id === 'mar') vis([sea], on);
+  if (id === 'ceu') vis([SKYR.sky, SKYR.clouds, SKYR.sunS, SKYR.sunGlow], on);
+  if (id === 'veg') { vis(COQ.meshes ? Object.values(COQ.meshes) : [], on); scene.traverse(o => { if (o.userData && o.userData.a6) o.visible = on; }); }
+  if (id === 'arena') { const g = scene.getObjectByName('arena_' + ARENA.atual); if (g) g.visible = on; }
+}
 function m1Aplica(F) {
+  if (M1.sem2) { m1Esconde(M1.sem2, true); M1.sem2 = null; }
   const t0 = performance.now(), novo = !M1.carga[F.arena];
   ARENA.set(F.arena); AMB.set(F.hora);
   const ms = performance.now() - t0; if (novo) M1.carga[F.arena] = { montar: ms, t0, total: null };
+  if (F.sem2) { m1Esconde(F.sem2, false); M1.sem2 = F.sem2; }
 }
 function m1Frame() { for (const [a, c] of Object.entries(M1.carga)) if (c.total == null && ARENA_CARGA.n === 0) c.total = performance.now() - c.t0; }
 function m1Mem() {
@@ -13339,8 +13375,10 @@ function m1Fim() {
   const conc = [];
   if (ar.length) conc.push(`Média nas 6 arenas a 1,75×: ${fp(ar.reduce((a, x) => a + x.s.fps, 0) / ar.length)} FPS. Pior: ${pior.f.n} (${fp(pior.s.fps)} FPS, 1% mais lento ${fp(1000 / pior.s.p99)} FPS). Melhor: ${melhor.f.n} (${fp(melhor.s.fps)}).`);
   if (cal.length >= 2) { const a = cal[0], b = cal[cal.length - 1]; conc.push(`Aquecimento (${DIAG.m10 ? '30 min alternando as arenas' : '3 min na praia'} a 1,75×): ${fp(a.s.fps)} FPS no início → ${fp(b.s.fps)} FPS no fim (${f1((1 - b.s.fps / a.s.fps) * 100)}% de perda).`); }
-  const r = id => R.find(x => x.f.id === id), dia = r('praia_tarde'); if (dia && r('r2_praia') && r('r1.5_praia')) conc.push(`Resolução na praia de dia: 2× ${fp(r('r2_praia').s.fps)} · 1,75× ${fp(dia.s.fps)} · 1,5× ${fp(r('r1.5_praia').s.fps)} FPS.`);
-  const txt = [(DIAG.m10 ? 'FTV — TESTE PROLONGADO 30 MIN (v150) ' : 'FTV — TESTE COMPLETO DE DESEMPENHO (v150) ') + new Date().toLocaleString('pt-BR'), `Tela ${screen.width}×${screen.height} · dpr ${window.devicePixelRatio} · ${navigator.userAgent.replace(/^.*?\(|\).*$/g, '')}`,
+  const iso = R.filter(x => x.f.g === 'iso'), ib = iso.find(x => x.f.id === 'iso_base');
+  if (ib) conc.push('Custo de cada parte (pro de dia, 1,75×, ms a menos sem ela): ' + iso.filter(x => x !== ib).map(x => ({ n: x.f.n.split('· sem ')[1], c: ib.s.med - x.s.med })).sort((a, b) => b.c - a.c).map(x => `${x.n} ${f1(x.c)}`).join(' · '));
+  const r = id => R.find(x => x.f.id === id), dia = r('praia_tarde'); if (dia && r('r2_praia') && r('r1.5_praia') && true) conc.push(`Resolução na praia de dia: 2× ${fp(r('r2_praia').s.fps)} · 1,75× ${fp(dia.s.fps)} · 1,5× ${fp(r('r1.5_praia').s.fps)} FPS.`);
+  const txt = [(DIAG.m10 ? 'FTV — TESTE PROLONGADO 30 MIN (v151) ' : 'FTV — TESTE COMPLETO DE DESEMPENHO (v151) ') + new Date().toLocaleString('pt-BR'), `Tela ${screen.width}×${screen.height} · dpr ${window.devicePixelRatio} · ${navigator.userAgent.replace(/^.*?\(|\).*$/g, '')}`,
     `Carregamento da página: ${nav ? fp(nav.loadEventEnd) + ' ms' : '-'} · duração do teste: ${fp((performance.now() - M1.t0) / 1000)} s`,
     'Fase | FPS médio | FPS 1% pior | FPS mínimo | ms médio | ms p95 | quadros >25 ms | quadros >40 ms | resolução | triângulos | draw calls | ms JS', ...R.map(linha),
     'Carregamento das arenas (1ª vez): ' + Object.entries(M1.carga).map(([a, c]) => `${a} monta ${fp(c.montar)} ms, modelos prontos em ${c.total == null ? '?' : fp(c.total)} ms`).join(' · '),

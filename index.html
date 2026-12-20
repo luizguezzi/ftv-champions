@@ -804,7 +804,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v156</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v157</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -3987,7 +3987,7 @@ const PROG = (() => {
     // Circuito (C4): ctx.kind === 'circ', ctx.s = { cat, minha, dobro, temp: { pos } | null }
     { id: 'circEt', grupo: 'Circuito', nome: 'Primeira etapa', desc: 'Conclua uma etapa do Circuito.', fc: 30, ok: c => c.kind === 'circ' },
     { id: 'circCamp', grupo: 'Circuito', nome: 'Campeão de etapa', desc: 'Vença uma etapa do Circuito.', fc: 80, ok: c => c.kind === 'circ' && c.s.minha === 'campeao' },
-    { id: 'circFinal', grupo: 'Circuito', nome: 'Campeão da Grande Final', desc: 'Vença a Grande Final de Itacaré.', fc: 150, ok: c => c.kind === 'circ' && c.s.minha === 'campeao' && c.s.dobro },
+    { id: 'circFinal', grupo: 'Circuito', nome: 'Campeão da Grande Final', desc: 'Vença a Grande Final do Circuito (a 6ª etapa da temporada, em dobro).', fc: 150, ok: c => c.kind === 'circ' && c.s.minha === 'campeao' && c.s.dobro },
     ...CAT_IDS.map((cat, i) => ({ id: 'circT_' + cat, grupo: 'Circuito', nome: `Campeão do Circuito ${S.catById(cat).nome}`, desc: `Termine uma temporada do Circuito ${S.catById(cat).nome} em 1º lugar no ranking.`, fc: [60, 80, 110, 140, 180, 250][i], ok: c => c.kind === 'circ' && c.s.temp && c.s.temp.pos === 1 && c.s.cat === cat })),
     // metas individuais (marcos cumulativos, cada um paga uma vez)
     { id: 'jogos10', grupo: 'Metas', nome: '10 partidas', desc: 'Conclua 10 partidas.', fc: 40, ok: c => c.P.stats.jogos >= 10 },
@@ -12701,7 +12701,7 @@ function updateMarkers(dt) {
   const pt = g.players[1];
   if (E.sua && inf.role === 'parceiro' && !(session && session.def && session.def.partner === 'park')) { placeEl(indP, toScreen(pt.x, 2.2 + pt.jy, pt.z)); indP.style.display = 'block'; } else indP.style.display = 'none';
   if (callT > 0) { callT -= dt; placeEl(callEl, toScreen(pt.x, 2.45 + pt.jy, pt.z)); callEl.style.display = callT > 0 ? 'block' : 'none'; } // Etapa 5: parceiro avisa SUA!/MINHA!
-  if (fbT > 0) { fbT -= dt; placeEl(indFb, toScreen(human.x, 2.25 + human.jy, human.z), -46); if (fbT <= 0) indFb.style.opacity = 0; }
+  if (fbT > 0) { fbT -= dt; placeEl(indFb, toScreen(human.x, 2.25 + human.jy, human.z), indEl.style.display === 'none' ? -46 : -46 - (indEl.offsetHeight || 0)); if (fbT <= 0) indFb.style.opacity = 0; } /* v157 (M5): com o indicador SUA BOLA na tela, o aviso do toque sobe acima dele (antes os dois textos se sobrepunham) */
   // mira do saque
   if (g.state === 'serving' && g.serve.server === human) {
     const so = -sd, L = S.CFG.L, W = S.CFG.W;
@@ -13394,6 +13394,7 @@ function diagFrame(dt) {
     if (DIAG.perda) { if (mot) DIAG.perda[mot] = (DIAG.perda[mot] || 0) + w; else if (DIAG.t <= 1.5 || DIAG.fases[DIAG.fase].conta === false) DIAG.perda['troca de fase (1,5 s descartados)'] = (DIAG.perda['troca de fase (1,5 s descartados)'] || 0) + w; else DIAG.perda._med = (DIAG.perda._med || 0) + w; }
     if (mot) return; }
   const F = DIAG.fases[DIAG.fase], D = DIAG.dados[DIAG.fase], ms = Math.min(1000, DIAG.raw || dt * 1000); DIAG.t += ms / 1000; // tempo real do quadro (sem o limite de 0,1 s da física)
+  if (DIAG.flu === 3 && M1.trava) { if (ms > 100) M1.trava.n100++; if (ms > 250) M1.trava.n250++; if (ms > M1.trava.max) M1.trava.max = ms; if (DIAG.t <= 1.5) D.trans = Math.max(D.trans || 0, ms); } /* v157 (M5): travadas longas e pior quadro na troca de arena */
   if (F.conta !== false && DIAG.t > 1.5) { // os primeiros 1,5 s de cada fase são descartados (troca de configuração)
     D.dts.push(ms); D.n++; if (DIAG.js0) D.js += performance.now() - DIAG.js0;
     const c = PROF && PROF.cur; if (c) for (const k of ['sim', 'anim', 'hev', 'hud', 'markers', 'cam', 'render']) if (c[k] != null) D.cpu[k] = (D.cpu[k] || 0) + c[k];
@@ -13538,8 +13539,8 @@ function m1Esconde(id, on) { /* v151: liga/desliga uma parte da cena (fases de i
 function m1Aplica(F) {
   if (M1.sem2) { m1Esconde(M1.sem2, true); M1.sem2 = null; }
   const t0 = performance.now(), novo = !M1.carga[F.arena];
-  ARENA.set(F.arena); AMB.set(F.hora);
-  const ms = performance.now() - t0; if (novo) M1.carga[F.arena] = { montar: ms, t0, total: null };
+  ARENA.set(F.arena); AMB.set(F.hora); if (DIAG.m10) CROWD.fama(1); /* v157 (M5): fama máxima (Ídolo) e arquibancadas cheias em todas as arenas — pior caso */
+  const ms = performance.now() - t0; if (novo) M1.carga[F.arena] = { montar: ms, t0, total: null }; (M1.trocas || (M1.trocas = [])).push(ms);
   if (F.sem2) { m1Esconde(F.sem2, false); M1.sem2 = F.sem2; }
 }
 function m1Frame() { for (const [a, c] of Object.entries(M1.carga)) if (c.total == null && ARENA_CARGA.n === 0) c.total = performance.now() - c.t0; }
@@ -13550,9 +13551,9 @@ function m1Mem() {
     if (o.geometry && !gs.has(o.geometry.uuid)) { gs.add(o.geometry.uuid); for (const at of Object.values(o.geometry.attributes)) gb += at.array.byteLength; if (o.geometry.index) gb += o.geometry.index.array.byteLength; } });
   const im = renderer.info.memory; return { tex: Math.round(tb / 1048576), geo: Math.round(gb / 1048576), ntex: im.textures, ngeo: im.geometries, heap: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null };
 }
-function m1FimFase(D) { const F = DIAG.fases[DIAG.fase]; if (F.g === 'arena') M1.mem[F.id] = m1Mem(); D.pr = renderer.getPixelRatio(); D.px = renderer.domElement.width + '×' + renderer.domElement.height; }
+function m1FimFase(D) { const F = DIAG.fases[DIAG.fase]; if (F.g === 'arena') M1.mem[F.id] = m1Mem(); if (DIAG.m10) (M1.serie || (M1.serie = [])).push({ t: Math.round((performance.now() - M1.t0) / 60000), ...m1Mem() }); /* v157 (M5): memória ao longo dos 30 min */ D.pr = renderer.getPixelRatio(); D.px = renderer.domElement.width + '×' + renderer.domElement.height; }
 const M10_FASES = (() => { const A = ['praia', 'urbana', 'clube', 'resort', 'ginasio', 'pro'], F = [{ id: 'aquece', n: 'Aquecimento', dur: 6, conta: false, pr: 1.75, arena: 'praia', hora: 'tarde' }];
-  for (let i = 0; i < 60; i++) { const a = A[i % 6], h = i % 2 ? 'noite' : 'tarde'; /* v150: 30 min (meta do Luiz: 60 FPS após 20–30 min) */ F.push({ id: `q${i + 1}`, n: `${i * 30}–${i * 30 + 30} s · ${a} · ${h === 'tarde' ? 'dia' : 'noite'} · 1,75×`, dur: 30, pr: 1.75, arena: a, hora: h, g: 'calor' }); }
+  for (let i = 0; i < 60; i++) { const a = A[i % 6], h = Math.floor(i / 6) % 2 ? 'noite' : 'tarde'; /* v157 (M5): antes (i % 2) cada arena só aparecia de dia OU de noite; agora as 6 passam de dia e de noite, 5 vezes cada */ /* v150: 30 min (meta do Luiz: 60 FPS após 20–30 min) */ F.push({ id: `q${i + 1}`, n: `${i * 30}–${i * 30 + 30} s · ${a} · ${h === 'tarde' ? 'dia' : 'noite'} · 1,75×`, dur: 30, pr: 1.75, arena: a, hora: h, g: 'calor' }); }
   return F; })();
 /* v153: tela acesa durante o teste (sem isso o iPhone apaga a tela e o teste para até ser desbloqueado) */
 const WAKE = { l: null, quer: false };
@@ -13563,10 +13564,15 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && WA
 function m10Start() { DIAG.m10 = true; m1Start(M10_FASES); }
 function m1Start(fases) { wakeLiga();
   if (!fases) DIAG.m10 = false;
-  DIAG.nit = false; DIAG.flu = 3; DIAG.fases = window.__M1_RAPIDO ? (fases || M1_FASES).map(f => ({ ...f, dur: Math.max(2, f.dur * window.__M1_RAPIDO) })) : (fases || M1_FASES); DIAG.k = 1; M1.carga = {}; M1.mem = {}; M1.t0 = performance.now(); DIAG.perda = {}; DIAG.w0 = 0;
+  DIAG.nit = false; DIAG.flu = 3; DIAG.fases = window.__M1_RAPIDO ? (fases || M1_FASES).map(f => ({ ...f, dur: Math.max(2, f.dur * window.__M1_RAPIDO) })) : (fases || M1_FASES); DIAG.k = 1; M1.carga = {}; M1.mem = {}; M1.serie = []; M1.trocas = []; M1.resp = []; M1.trava = { n100: 0, n250: 0, max: 0 }; M1.t0 = performance.now(); m5Sonda(); DIAG.perda = {}; DIAG.w0 = 0;
   tryLandscape(); paused = false;
   startGame({ demo: true, sets: 5, cat: opts.cat || 'profissional' });
 }
+/* v157 (M5): sonda de resposta — a cada 0,25 s simula a chegada de um toque (mensagem na fila) e mede quanto tempo leva até o próximo quadro começar.
+   É o atraso que um toque real teria entre o dedo e a primeira imagem que reage (estimativa: não inclui o tempo da tela sensível ao toque). */
+function m5Sonda() { if (M1.sondaOn) return; M1.sondaOn = true; const ch = new MessageChannel(); let t0 = 0;
+  ch.port1.onmessage = () => requestAnimationFrame(() => { if (DIAG.on && DIAG.flu === 3 && M1.resp && !document.hidden) M1.resp.push(performance.now() - t0); });
+  const tick = () => { if (!(DIAG.on && DIAG.flu === 3)) { M1.sondaOn = false; return; } t0 = performance.now(); ch.port2.postMessage(0); setTimeout(tick, 250); }; setTimeout(tick, 250); }
 function m1Fim() { wakeSolta();
   DIAG.on = false; DIAG.flu = false; diagBadge(''); diagAplica({ id: 'normal' }); PROF = window.__FTV_PROF ? { frames: [], cur: null, t0: 0 } : null;
   const R = DIAG.fases.map((f, i) => ({ f, s: diagStats(DIAG.dados[i]), d: DIAG.dados[i] })).filter(x => x.f.conta !== false && x.s);
@@ -13578,13 +13584,23 @@ function m1Fim() { wakeSolta();
   const conc = [];
   if (ar.length) conc.push(`Média nas 6 arenas a 1,75×: ${fp(ar.reduce((a, x) => a + x.s.fps, 0) / ar.length)} FPS. Pior: ${pior.f.n} (${fp(pior.s.fps)} FPS, 1% mais lento ${fp(1000 / pior.s.p99)} FPS). Melhor: ${melhor.f.n} (${fp(melhor.s.fps)}).`);
   if (cal.length >= 2) { const a = cal[0], b = cal[cal.length - 1]; conc.push(`Aquecimento (${DIAG.m10 ? '30 min alternando as arenas' : '3 min na praia'} a 1,75×): ${fp(a.s.fps)} FPS no início → ${fp(b.s.fps)} FPS no fim (${f1((1 - b.s.fps / a.s.fps) * 100)}% de perda).`); }
+  if (DIAG.m10 && cal.length) { const G = {}; cal.forEach(x => { const k = `${x.f.arena} ${x.f.hora === 'noite' ? 'noite' : 'dia'}`; (G[k] = G[k] || []).push(x.s.fps); }); /* v157 (M5): média de cada arena de dia e de noite nas 5 passagens */
+    conc.push('Por arena (média das passagens): ' + Object.entries(G).map(([k, v]) => `${k} ${fp(v.reduce((p, q) => p + q, 0) / v.length)}`).join(' · '));
+    const ab = cal.filter(x => x.s.fps < 58); conc.push(ab.length ? `Fases abaixo de 58 FPS: ${ab.length} de ${cal.length} (pior: ${ab.sort((p, q) => p.s.fps - q.s.fps)[0].f.n}).` : `Todas as ${cal.length} fases ficaram em 58 FPS ou mais.`); }
   const iso = R.filter(x => x.f.g === 'iso'), ib = iso.find(x => x.f.id === 'iso_base');
   if (ib) conc.push('Custo de cada parte (pro de dia, 1,75×, ms a menos sem ela): ' + iso.filter(x => x !== ib).map(x => ({ n: x.f.n.split('· sem ')[1], c: ib.s.med - x.s.med })).sort((a, b) => b.c - a.c).map(x => `${x.n} ${f1(x.c)}`).join(' · '));
   const r = id => R.find(x => x.f.id === id), dia = r('praia_tarde'); if (dia && r('r2_praia') && r('r1.5_praia') && true) conc.push(`Resolução na praia de dia: 2× ${fp(r('r2_praia').s.fps)} · 1,75× ${fp(dia.s.fps)} · 1,5× ${fp(r('r1.5_praia').s.fps)} FPS.`);
-  const txt = [(DIAG.m10 ? 'FTV — TESTE PROLONGADO 30 MIN (v156) ' : 'FTV — TESTE COMPLETO DE DESEMPENHO (v156) ') + new Date().toLocaleString('pt-BR'), `Tela ${screen.width}×${screen.height} · dpr ${window.devicePixelRatio} · ${navigator.userAgent.replace(/^.*?\(|\).*$/g, '')}`,
+  const txt = [(DIAG.m10 ? 'FTV — TESTE PROLONGADO 30 MIN (v157) ' : 'FTV — TESTE COMPLETO DE DESEMPENHO (v157) ') + new Date().toLocaleString('pt-BR'), `Tela ${screen.width}×${screen.height} · dpr ${window.devicePixelRatio} · ${navigator.userAgent.replace(/^.*?\(|\).*$/g, '')}`,
     `Carregamento da página: ${nav ? fp(nav.loadEventEnd) + ' ms' : '-'} · duração do teste: ${fp((performance.now() - M1.t0) / 1000)} s`, (() => { const P = DIAG.perda || {}, f = v => (v / 1000).toFixed(0) + ' s'; const soma = Object.values(P).reduce((x, y) => x + y, 0), resto = Math.max(0, performance.now() - M1.t0 - soma); return `Tempo do teste: medindo ${f(P._med || 0)} · ` + Object.entries(P).filter(([k]) => k !== '_med').concat([['travadas de carregamento e outros', resto]]).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${f(v)}`).join(' · '); })(),
     'Fase | FPS médio | FPS 1% pior | FPS mínimo | ms médio | ms p95 | quadros >25 ms | quadros >40 ms | resolução | triângulos | draw calls | ms JS', ...R.map(linha),
     'Carregamento das arenas (1ª vez): ' + Object.entries(M1.carga).map(([a, c]) => `${a} monta ${fp(c.montar)} ms, modelos prontos em ${c.total == null ? '?' : fp(c.total)} ms`).join(' · '),
+    ...(DIAG.m10 ? (() => { const L = [], f1 = x => x.toFixed(1), P = (a, q) => { const b = a.slice().sort((x, y) => x - y); return b.length ? b[Math.min(b.length - 1, Math.floor(q * b.length))] : 0; };
+      L.push('Lotação: fama máxima (Ídolo) e arquibancadas cheias em todas as arenas, inclusive 4 lados no ginásio e na pro (pior caso).');
+      const tv = M1.trava || {}; L.push(`Travadas: ${tv.n100 || 0} quadros > 100 ms · ${tv.n250 || 0} quadros > 250 ms · pior quadro ${Math.round(tv.max || 0)} ms`);
+      const tr = DIAG.dados.map(d => d.trans).filter(x => x), tc = M1.trocas || []; if (tc.length) L.push(`Trocas de arena (${tc.length}): montagem média ${f1(tc.reduce((a, b) => a + b, 0) / tc.length)} ms, pior ${Math.round(Math.max(...tc))} ms · pior quadro logo após a troca: média ${tr.length ? Math.round(tr.reduce((a, b) => a + b, 0) / tr.length) : '-'} ms, pior ${tr.length ? Math.round(Math.max(...tr)) : '-'} ms`);
+      const rp = M1.resp || []; if (rp.length) L.push(`Resposta dos controles (estimativa, ${rp.length} medições): mediana ${f1(P(rp, 0.5))} ms · 95% até ${f1(P(rp, 0.95))} ms · pior ${Math.round(Math.max(...rp))} ms (meta: até ~17 ms a 60 FPS)`);
+      const se = M1.serie || []; if (se.length >= 2) { const a = se[0], b = se[se.length - 1], m = se[Math.floor(se.length / 2)]; L.push(`Memória ao longo do teste (min ${a.t} → ${m.t} → ${b.t}): texturas ${a.tex} → ${m.tex} → ${b.tex} MB · nº texturas ${a.ntex} → ${m.ntex} → ${b.ntex} · nº geometrias ${a.ngeo} → ${m.ngeo} → ${b.ngeo} · heap JS ${a.heap == null ? 'não informado pelo Safari' : `${a.heap} → ${m.heap} → ${b.heap} MB`}`); }
+      return L; })() : []),
     'Memória ao fim de cada arena (texturas MB · geometria MB · nº texturas · nº geometrias · heap JS MB): ' + Object.entries(M1.mem).map(([k, m]) => `${k} ${m.tex}·${m.geo}·${m.ntex}·${m.ngeo}·${m.heap == null ? '-' : m.heap}`).join(' | '),
     ...conc].join('\n');
   try { localStorage.setItem('ftv-m1', txt); } catch (_) {}
@@ -14486,11 +14502,11 @@ function renderCar() {
   if (!PROFILE.car) return carIntro();
   carPhone();
 }
-function carIntro() {
+function carIntro() { /* v157 (M5): Over inicial calculado pelo estilo (antes dizia sempre 42) */
   carPvStop();
   $('carBody').innerHTML = `<div class="carIntro"><h3>Sua história começa na areia</h3>
     <p>Crie o seu atleta do zero: rosto, cabelo, físico, estilo de jogo. Ele começa desconhecido no <b>Aprendiz</b> e vive a carreira pelo celular: mensagens, convites, agenda e ranking.</p>
-    <ul><li>Você começa com Over 42, abaixo dos adversários do Aprendiz (50 a 56). Over máximo: <b>90</b>, por volta dos 30 anos.</li><li>Shark e Bloqueio só a partir do <b>Amador</b>.</li><li>96 atletas no circuito, de 6 categorias, com 2 duplas subindo e 2 descendo por temporada.</li><li>Cada temporada é 1 ano: auge, veteranice e aposentadoria rumo ao Hall da Fama.</li><li>O atleta da carreira é só da carreira; os prêmios em FuteCoins valem na loja.</li></ul>
+    <ul><li>${(() => { const L = CAR.ESTILOS.map(e => ({ n: e.nome, o: CAR.overall(CAR.inicial(e.id)) })), mn = Math.min(...L.map(x => x.o)), mx = Math.max(...L.map(x => x.o)); return mn === mx ? `Você começa com Over ${mn}` : `Você começa com Over ${mn} a ${mx}, conforme o estilo (${L.map(x => `${esc(x.n)} ${x.o}`).join(', ')})`; })()}, abaixo dos adversários do Aprendiz (50 a 56). Over máximo: <b>90</b>, por volta dos 30 anos.</li><li>Shark e Bloqueio só a partir do <b>Amador</b>.</li><li>96 atletas no circuito, de 6 categorias, com 2 duplas subindo e 2 descendo por temporada.</li><li>Cada temporada é 1 ano: auge, veteranice e aposentadoria rumo ao Hall da Fama.</li><li>O atleta da carreira é só da carreira; os prêmios em FuteCoins valem na loja.</li></ul>
     <div><button class="go" id="carNew">Criar meu atleta</button></div></div>`;
   $('carNew').onclick = () => { carDraft = CAR.rascunho(); carStep = 0; carEdit = false; carErr = []; carView = 'corpo'; renderCar(); };
 }
@@ -14537,7 +14553,7 @@ function carEditor() {
   if (carStep === 2) {
     const s0 = CAR.inicial(D.estilo), p0 = CAR.potencial(D.estilo);
     body = `<div class="carF">
-      <div><label class="l">Estilo de jogo (define seu ponto forte e o limite de cada atributo)</label><div class="estG">${CAR.ESTILOS.map(e => `<button class="est ${D.estilo === e.id ? 'on' : ''}" data-est="${e.id}"><b>${esc(e.nome)}</b><span>${esc(e.desc)}</span></button>`).join('')}</div></div>
+      <div><label class="l">Estilo de jogo (define seu ponto forte e o limite de cada atributo)</label><div class="estG">${CAR.ESTILOS.map(e => `<button class="est ${D.estilo === e.id ? 'on' : ''}" data-est="${e.id}"><b>${esc(e.nome)}</b><span>${esc(e.desc)} <em style="font-style:normal;opacity:.75">· Over inicial ${CAR.overall(CAR.inicial(e.id))}</em></span></button>`).join('')}</div></div>
       <div><label class="l">Pé dominante</label>${seg([{ id: 'D', n: 'Destro' }, { id: 'E', n: 'Canhoto' }], D.pe, 'pe')}</div>
       <div><label class="l">Lado da quadra</label>${seg([{ id: 'D', n: 'Direito' }, { id: 'E', n: 'Esquerdo' }], D.lado, 'lado')}</div>
       <div><label class="l">Atributos iniciais e limite (potencial)</label>${carBars(s0, p0, true)}

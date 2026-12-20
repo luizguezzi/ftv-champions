@@ -804,7 +804,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v153</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v154</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -7858,7 +7858,7 @@ try { coqMonta(); } catch (e) { console.warn('A5: coqueiros novos falharam', e);
           mat.customProgramCacheKey = () => 'morroMeshy';
           const im = new THREE.InstancedMesh(m.geometry, mat, mats.length); mats.forEach((X, i) => im.setMatrixAt(i, X)); im.instanceMatrix.needsUpdate = true;
           im.frustumCulled = false; im.receiveShadow = false; im.castShadow = false; im.userData.a6 = 'morroMeshy'; scene.add(im);
-          if (TORC_CULL) { m.geometry.computeBoundingSphere(); instCullReg(im, mats, 1); const rg = INST_CULL[INST_CULL.length - 1]; if (rg && rg.im === im) rg.esf = mats.map(X => m.geometry.boundingSphere.clone().applyMatrix4(X)); } /* v153: morro fora da câmera não é desenhado */
+          if (TORC_CULL) instCullReg(im, mats, 1); /* v153: morro fora da câmera não é desenhado */
         });
         morros.visible = false; window.FTV && (window.FTV._a6m = { ok: true, tris: ms.reduce((a, m) => a + (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3, 0) * mats.length });
       }).catch(e => console.warn('A6: morro Meshy não carregou; fica o morro por código', e)); }
@@ -8707,7 +8707,8 @@ function A3Quarto(on) {
 const TORC_CULL = IS_PHONE || !!window.__CULL;
 /* v152 (M2.3): recorte por instância — módulos de arquibancada e peças das arenas fora da câmera não são desenhados (celular) */
 const INST_CULL = []; const _icS = new THREE.Sphere(new THREE.Vector3(), 1), _icV = new THREE.Vector3(); const ARQ_LOD_D = window.__ARQ_D || 22; /* v153: módulo de arquibancada além de 22 m da câmera usa a malha leve (só na pro) */
-function instCullReg(im, mats, raio, filtro) { if (!TORC_CULL) return; INST_CULL.push({ im, mats: mats.map(m => m.clone()), raio, filtro }); }
+function instCullReg(im, mats, raio, filtro) { if (!TORC_CULL) return; /* v154: esfera real de cada peça (antes: estimada pela escala e centrada perto do chão — partes altas na borda da tela podiam sumir) */
+  im.geometry.computeBoundingSphere(); const bs = im.geometry.boundingSphere; INST_CULL.push({ im, mats: mats.map(m => m.clone()), raio, filtro, esf: mats.map(M => bs.clone().applyMatrix4(M)) }); }
 function instCull() {
   if (!INST_CULL.length || typeof camera === 'undefined' || !camera) return; camera.updateMatrixWorld(); _tfm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); _tfr.setFromProjectionMatrix(_tfm);
   for (let k = INST_CULL.length - 1; k >= 0; k--) { const C = INST_CULL[k]; if (!C.im.parent) { INST_CULL.splice(k, 1); continue; } let c = 0;
@@ -8829,7 +8830,7 @@ const AMB = (() => {
   }
   function set(id) {
     const p = P[id] || P.tarde; if (cur === (P[id] ? id : 'tarde')) return; cur = P[id] ? id : 'tarde';
-    lastSkyS = -1;
+    lastSkyS = -1; window.__NOITE = !!p.noite; (window.__PRO_NOITE || []).forEach(m => { m.emissiveIntensity = p.noite ? 1.1 : 0.2; });
     SKYR.clouds.material.opacity = p.cloud; if (SKYR.cirros) SKYR.cirros.material.opacity = Math.min(1, p.cloud * 0.9); if (SKYR.horiz) SKYR.horiz.material.opacity = p.noite ? 0.35 : 1;
     if (p.noite) {
       paintSky(p.sky, p.sky, 0);
@@ -12222,6 +12223,7 @@ window.FTV._a5 = () => ({ COQ, PALM_SPOTS }); /* v139: testes e fotos da vegeta�
    Quadra, física, câmeras e arquibancada A3 ficam iguais. Nada novo entra na área das câmeras (|x| < 30 e |z| < 18).
    praia (a de sempre) · urbana (prédios + calçadão) · clube (grama, cerca, árvores, sede; sem mar) · resort (bangalôs, hotel, piscina, jardim)
    ginasio (fechado: paredes, cobertura com treliças, refletores; sem céu/mar) · pro (anel de arquibancadas gigante, torres de luz, telões). ===== */
+const PRO_NOITE = window.__PRO_NOITE = []; /* v154: materiais com brilho próprio que acendem mais à noite */
 const ARENA_CARGA = { n: 0 }; /* v147 (M1): modelos de arena ainda carregando (para medir o tempo de carregamento) */
 const ARENA = (() => {
   const R = (() => { let s = 9001; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
@@ -12369,15 +12371,58 @@ const ARENA = (() => {
     mesh(junta(pub), std({ map: cad, roughness: 0.9 }), grp);
   };
 
+  /* v154 (M3): acabamento do estádio — preenche os vãos entre os setores (portões nas cabeceiras, sob os telões; torres de escada nas laterais),
+     corredor azul em volta da arena. Tudo em 4 malhas (~250 triângulos), sem luz nova. */
+  const proAcabamento = grp => {
+    const bx = [], fr = [], to = [], cor = [], plano = (w, h, x, y, z, ry) => { const g = new THREE.PlaneGeometry(w, h); g.rotateY(ry); g.translate(x, y, z); return g; };
+    /* portões (cabeceiras): vão entre os dois setores de cada fundo, de x = ±47 a ±69, z −8..8 */
+    for (const s of [-1, 1]) { bx.push(box(21, 13.5, 16, s * 58.5, 6.75, 0)); bx.push(box(23, 1.2, 17, s * 58.5, 14.1, 0));
+      fr.push(plano(16, 13.5, s * 47.95, 6.75, 0, -s * Math.PI / 2)); }
+    /* torres de escada (laterais): vãos de ~4 m entre os setores, em x = ±21 */
+    for (const xs of [-21, 21]) for (const [z0, z1, f] of [[25.5, 49.5, -1], [-51.5, -27.5, 1]]) { const zc = (z0 + z1) / 2, d = z1 - z0;
+      bx.push(box(4.8, 8, d, xs, 4, zc)); to.push(plano(4.8, 8, xs, 4, (f < 0 ? z0 : z1) + f * 0.05, f < 0 ? Math.PI : 0)); }
+    mesh(junta(bx), std({ color: 0x55585d, roughness: 0.92 }), grp);
+    const fachada = cv(512, 448, (x, w, h) => { x.fillStyle = '#8f9397'; x.fillRect(0, 0, w, h);
+      x.fillStyle = '#7a7e83'; for (let i = 0; i < 6; i++) x.fillRect(0, 40 + i * 70, w, 6); /* juntas horizontais */
+      x.fillStyle = '#83878c'; for (const px of [40, 150, 362, 472]) x.fillRect(px - 10, 0, 20, h); /* pilares */
+      x.fillStyle = '#1d3f73'; x.fillRect(0, 0, w, 34); x.fillStyle = '#ffd23f'; x.fillRect(0, 34, w, 5);
+      x.fillStyle = '#ffffff'; x.font = 'bold 24px sans-serif'; x.textAlign = 'center'; x.fillText('ACESSO PRINCIPAL · FTV CHAMPIONS', w / 2, 25);
+      const tg = x.createLinearGradient(0, 250, 0, h); tg.addColorStop(0, '#3a3125'); tg.addColorStop(1, '#151210'); /* túnel (vomitório) */
+      x.fillStyle = '#5d6166'; x.fillRect(176, 222, 160, h - 222); x.fillStyle = tg; x.beginPath(); x.moveTo(190, h); x.lineTo(190, 268); x.quadraticCurveTo(256, 228, 322, 268); x.lineTo(322, h); x.fill();
+      x.fillStyle = 'rgba(255,214,150,0.55)'; x.fillRect(200, 300, 112, 10); /* luz do corredor */
+      for (const px of [70, 442]) { x.fillStyle = '#2b2f35'; x.fillRect(px - 26, 330, 52, h - 330); x.fillStyle = '#cfd3d6'; x.fillRect(px - 26, 322, 52, 8); } /* portas laterais */
+      x.fillStyle = '#37414d'; for (let r = 0; r < 2; r++) for (let c = 0; c < 6; c++) if (c !== 2 && c !== 3) x.fillRect(30 + c * 78, 70 + r * 70, 56, 34); /* janelas do saguão */
+      x.fillStyle = 'rgba(160,200,235,0.45)'; for (let r = 0; r < 2; r++) for (let c = 0; c < 6; c++) if (c !== 2 && c !== 3) x.fillRect(34 + c * 78, 74 + r * 70, 48, 10); });
+    fachada.wrapS = fachada.wrapT = THREE.ClampToEdgeWrapping;
+    const luzF = cv(512, 448, (x, w, h) => { x.fillStyle = '#000'; x.fillRect(0, 0, w, h); x.fillStyle = '#ffd9a0'; x.fillRect(200, 300, 112, 10); x.fillStyle = '#5a4a32'; x.beginPath(); x.moveTo(190, h); x.lineTo(190, 268); x.quadraticCurveTo(256, 228, 322, 268); x.lineTo(322, h); x.fill();
+      x.fillStyle = '#ffffff'; x.font = 'bold 24px sans-serif'; x.textAlign = 'center'; x.fillText('ACESSO PRINCIPAL · FTV CHAMPIONS', w / 2, 25); x.fillStyle = '#6f8aa8'; for (let r = 0; r < 2; r++) for (let c = 0; c < 6; c++) if (c !== 2 && c !== 3) x.fillRect(34 + c * 78, 74 + r * 70, 48, 10); });
+    luzF.wrapS = luzF.wrapT = THREE.ClampToEdgeWrapping;
+    const mF = std({ map: fachada, emissiveMap: luzF, emissive: 0xffffff, emissiveIntensity: window.__NOITE ? 1.1 : 0.2, roughness: 0.85 }); PRO_NOITE.push(mF); mesh(junta(fr), mF, grp);
+    const torre = cv(128, 256, (x, w, h) => { x.fillStyle = '#868a8f'; x.fillRect(0, 0, w, h); x.strokeStyle = '#7d8185'; x.lineWidth = 5;
+      for (let i = 0; i < 4; i++) { x.beginPath(); x.moveTo(10, 40 + i * 56); x.lineTo(w - 10, 80 + i * 56); x.stroke(); } /* rampas */
+      x.strokeStyle = '#d7dadd'; x.lineWidth = 2; for (let i = 0; i < 4; i++) { x.beginPath(); x.moveTo(10, 30 + i * 56); x.lineTo(w - 10, 70 + i * 56); x.stroke(); } /* guarda-corpo */
+      x.fillStyle = '#1d3f73'; x.fillRect(0, 0, w, 18); x.fillStyle = '#2b2f35'; x.fillRect(w / 2 - 16, h - 46, 32, 46); });
+    torre.wrapS = torre.wrapT = THREE.ClampToEdgeWrapping; mesh(junta(to), std({ map: torre, roughness: 0.9 }), grp);
+    /* corredor azul (borracha) junto aos setores */
+    const faixa = (x0, x1, z0, z1, y) => { const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0); g.rotateX(-Math.PI / 2); g.translate((x0 + x1) / 2, y, (z0 + z1) / 2); return g; };
+    cor.push(faixa(-47, 47, 19.6, 22.8, 0.05), faixa(-47, 47, -24.8, -21.6, 0.05), faixa(-47, -43.6, -21.6, 19.6, 0.05), faixa(43.6, 47, -21.6, 19.6, 0.05));
+    mesh(junta(cor), std({ color: 0x08142c, roughness: 1 }), grp);
+  };
+
   /* ---------- ARENA PROFISSIONAL ---------- */
   T.pro = grp => {
     /* anel de arquibancadas de estádio (Meshy, PBR) com cobertura; os assentos ficam ocupados por torcida (pintada no shader, por célula de 0,55 m) */
     const set = [];
     for (const x of [-42, 0, 42]) { set.push([x, 0, 36, Math.PI, 15]); set.push([x, 0, -38, 0, 15]); }
     for (const z of [-21, 21]) { set.push([-60, 0, z, Math.PI / 2, 15]); set.push([60, 0, z, -Math.PI / 2, 15]); }
-    instancia('arquib', set, grp); /* anel externo do estádio (só a estrutura, sem torcida pintada) */
+    instancia('arquib', set, grp, mt => mt.color.setHex(0xd6d9dd)); /* v154: tom um pouco menos estourado no sol */ /* anel externo do estádio (só a estrutura, sem torcida pintada) */
     /* v142: pátio de concreto entre a arena e o anel (integra as arquibancadas ao estádio) */
-    anel(-30, 30, -18, 18, 'patio', std({ color: 0x8a8d90, roughness: 0.75 }), grp);
+    /* v154 (M3): pátio com placas de concreto (antes: cinza liso que estourava em branco no sol) */
+    const texPatio = cv(256, 256, (x, w, h) => { x.fillStyle = '#7d8084'; x.fillRect(0, 0, w, h);
+      for (let i = 0; i < 900; i++) { const c = 112 + Math.floor(R() * 30); x.fillStyle = `rgba(${c},${c + 2},${c + 5},0.35)`; x.fillRect(R() * w, R() * h, 2 + R() * 5, 2 + R() * 5); }
+      x.strokeStyle = 'rgba(55,58,62,0.75)'; x.lineWidth = 3; for (let k = 0; k <= 2; k++) { x.beginPath(); x.moveTo(k * 128, 0); x.lineTo(k * 128, h); x.stroke(); x.beginPath(); x.moveTo(0, k * 128); x.lineTo(w, k * 128); x.stroke(); } });
+    anel(-30, 30, -18, 18, 'patio', std({ map: texPatio, color: 0x8a8a8a, roughness: 0.9 }), grp);
+    proAcabamento(grp);
     /* 4 torres de iluminação com painéis acesos */
     const tw = [], lp = [];
     for (const [x, z] of [[-62, -52], [62, -52], [-62, 50], [62, 50]]) { tw.push(box(1.4, 44, 1.4, x, 22, z)); for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++) lp.push(box(1.6, 1.2, 0.5, x - 3.6 + i * 2.4, 42 + j * 1.6, z - Math.sign(z) * 0.9)); }
@@ -13427,7 +13472,7 @@ function m1Fim() { wakeSolta();
   const iso = R.filter(x => x.f.g === 'iso'), ib = iso.find(x => x.f.id === 'iso_base');
   if (ib) conc.push('Custo de cada parte (pro de dia, 1,75×, ms a menos sem ela): ' + iso.filter(x => x !== ib).map(x => ({ n: x.f.n.split('· sem ')[1], c: ib.s.med - x.s.med })).sort((a, b) => b.c - a.c).map(x => `${x.n} ${f1(x.c)}`).join(' · '));
   const r = id => R.find(x => x.f.id === id), dia = r('praia_tarde'); if (dia && r('r2_praia') && r('r1.5_praia') && true) conc.push(`Resolução na praia de dia: 2× ${fp(r('r2_praia').s.fps)} · 1,75× ${fp(dia.s.fps)} · 1,5× ${fp(r('r1.5_praia').s.fps)} FPS.`);
-  const txt = [(DIAG.m10 ? 'FTV — TESTE PROLONGADO 30 MIN (v153) ' : 'FTV — TESTE COMPLETO DE DESEMPENHO (v153) ') + new Date().toLocaleString('pt-BR'), `Tela ${screen.width}×${screen.height} · dpr ${window.devicePixelRatio} · ${navigator.userAgent.replace(/^.*?\(|\).*$/g, '')}`,
+  const txt = [(DIAG.m10 ? 'FTV — TESTE PROLONGADO 30 MIN (v154) ' : 'FTV — TESTE COMPLETO DE DESEMPENHO (v154) ') + new Date().toLocaleString('pt-BR'), `Tela ${screen.width}×${screen.height} · dpr ${window.devicePixelRatio} · ${navigator.userAgent.replace(/^.*?\(|\).*$/g, '')}`,
     `Carregamento da página: ${nav ? fp(nav.loadEventEnd) + ' ms' : '-'} · duração do teste: ${fp((performance.now() - M1.t0) / 1000)} s`, (() => { const P = DIAG.perda || {}, f = v => (v / 1000).toFixed(0) + ' s'; const soma = Object.values(P).reduce((x, y) => x + y, 0), resto = Math.max(0, performance.now() - M1.t0 - soma); return `Tempo do teste: medindo ${f(P._med || 0)} · ` + Object.entries(P).filter(([k]) => k !== '_med').concat([['travadas de carregamento e outros', resto]]).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${f(v)}`).join(' · '); })(),
     'Fase | FPS médio | FPS 1% pior | FPS mínimo | ms médio | ms p95 | quadros >25 ms | quadros >40 ms | resolução | triângulos | draw calls | ms JS', ...R.map(linha),
     'Carregamento das arenas (1ª vez): ' + Object.entries(M1.carga).map(([a, c]) => `${a} monta ${fp(c.montar)} ms, modelos prontos em ${c.total == null ? '?' : fp(c.total)} ms`).join(' · '),

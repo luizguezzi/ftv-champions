@@ -793,6 +793,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
       <div class="opt"><label>Teste de fluidez LONGO <small style="opacity:.7">(3 min, sem jogar: esquenta o celular e depois mede o que pesa; bateria acima de 30%, sem gravar a tela)</small></label><button class="go ghost" id="flu2Go" style="font-size:15px;min-height:40px">Começar o teste longo</button></div>
       <div class="opt"><label>Teste automático de fluidez <small style="opacity:.7">(1 min, sem jogar: os 4 atletas jogam sozinhos; deixe o celular deitado e não grave a tela)</small></label><button class="go ghost" id="fluGo" style="font-size:15px;min-height:40px">Começar o teste de fluidez</button></div>
       <div class="opt"><label>Teste automático de nitidez <small style="opacity:.7">(1,5 min, sem jogar: os 4 atletas jogam sozinhos; deixe o celular deitado)</small></label><button class="go ghost" id="nitGo" style="font-size:15px;min-height:40px">Começar o teste de nitidez</button></div>
+      <div class="opt"><label>Teste completo de desempenho <small style="opacity:.7">(~5 min, sem jogar: passa pelas 6 arenas de dia e à noite, compara resoluções e mede o aquecimento; deixe o celular deitado, na tomada se puder, e não toque)</small></label><button class="go" id="m1Go" style="font-size:15px;min-height:44px">Começar o teste completo</button></div>
       <div class="opt"><label>Laboratório de movimentos</label><button class="go ghost" id="devLab" style="font-size:15px;min-height:40px">Abrir o laboratório</button></div>
       <div class="opt"><label>FuteCoins de teste</label><button class="go ghost" id="devCoins" style="font-size:15px;min-height:40px">+1.000 FuteCoins</button></div>
       <div class="opt"><label>Sair do modo desenvolvedor <small style="opacity:.7">(esconde tudo isto e desliga o contador de FPS)</small></label><button class="go ghost" id="devOff" style="font-size:15px;min-height:40px">Desligar</button></div>
@@ -802,7 +803,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v146</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v147</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -11581,7 +11582,7 @@ function handleEvents() {
 /* ---------- Jogo ---------- */
 let models = [];
 function startGame(ov) { // ov (Circuito): { ids, cat, sets, circ }
-  if (DIAG.armado || (ov && ov.demo && (DIAG.nit || DIAG.flu))) setTimeout(diagStart, 0); // diagnóstico de desempenho pedido nas Configurações
+  if (!DIAG.on && (DIAG.armado || (ov && ov.demo && (DIAG.nit || DIAG.flu)))) setTimeout(diagStart, 0); // diagnóstico de desempenho pedido nas Configurações
   CELEB = null;
   if (IS_PHONE) { let seen = false; try { seen = localStorage.getItem('ftv-cap') === '1'; } catch (_) {}
     if (seen) document.body.classList.add('capDone'); else { document.body.classList.remove('capDone'); setTimeout(() => { document.body.classList.add('capDone'); try { localStorage.setItem('ftv-cap', '1'); } catch (_) {} }, 30000); } } // legendas dos botões só na primeira partida no celular
@@ -12136,6 +12137,7 @@ window.FTV._a5 = () => ({ COQ, PALM_SPOTS }); /* v139: testes e fotos da vegeta�
    Quadra, física, câmeras e arquibancada A3 ficam iguais. Nada novo entra na área das câmeras (|x| < 30 e |z| < 18).
    praia (a de sempre) · urbana (prédios + calçadão) · clube (grama, cerca, árvores, sede; sem mar) · resort (bangalôs, hotel, piscina, jardim)
    ginasio (fechado: paredes, cobertura com treliças, refletores; sem céu/mar) · pro (anel de arquibancadas gigante, torres de luz, telões). ===== */
+const ARENA_CARGA = { n: 0 }; /* v147 (M1): modelos de arena ainda carregando (para medir o tempo de carregamento) */
 const ARENA = (() => {
   const R = (() => { let s = 9001; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
   const cv = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = IS_PHONE ? 2 : 8; return t; };
@@ -12161,10 +12163,10 @@ const ARENA = (() => {
         const sz = bb.getSize(new THREE.Vector3()), k = 1 / sz.y; ms.forEach(m => { m.geometry.translate(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2); m.geometry.scale(k, k, k); });
         return { ms, prop: [sz.x * k, 1, sz.z * k] }; }); })());
   /* lista: [x, y, z, rotY, altura] */
-  const instancia = (nome, lista, grp, mat) => carrega(nome).then(({ ms }) => { const M = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0);
+  const instancia = (nome, lista, grp, mat) => (ARENA_CARGA.n++, carrega(nome)).then(({ ms }) => { const M = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0);
     ms.forEach(m => { const mt = m.material.clone(); mt.side = THREE.DoubleSide; mt.envMapIntensity = 0.6; if (mt.map) mt.map.anisotropy = IS_PHONE ? 2 : 8; if (mat) mat(mt);
       const im = new THREE.InstancedMesh(m.geometry, mt, lista.length); lista.forEach(([x, y, z, ry, h], i) => { M.compose(new THREE.Vector3(x, y, z), q.setFromAxisAngle(Y, ry), new THREE.Vector3(h, h, h)); im.setMatrixAt(i, M); });
-      im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; im.receiveShadow = true; grp.add(im); }); }).catch(e => console.warn('A8: modelo da arena não carregou', nome, e));
+      im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; im.receiveShadow = true; grp.add(im); }); }).catch(e => console.warn('A8: modelo da arena não carregou', nome, e)).then(() => { ARENA_CARGA.n--; });
   /* torcida pintada sobre os assentos do setor de estádio (Meshy): reaproveitada no pro, no ginásio e no clube */
   const torcidaMat = mt => { mt.onBeforeCompile = sh => {
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAW;').replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 wp = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\n wp = instanceMatrix * wp;\n#endif\n vAW = (modelMatrix * wp).xyz; }');
@@ -13114,6 +13116,7 @@ function diagAplica(F) {
   if (id === 'res2') { renderer.setPixelRatio(Math.min(2, dpr)); resize(); }
   if (id === 'res3') { renderer.setPixelRatio(Math.min(3, dpr)); resize(); }
   if (id === 'alto') { opts.gfx = 'alto'; applyGfx(true); renderer.setPixelRatio(Math.min(2, dpr)); resize(); }
+  if (F.arena) m1Aplica(F);
 }
 /* v74 — TESTE AUTOMÁTICO DE NITIDEZ (sem jogar): partida de demonstração com os 4 atletas no automático.
    Para enxergar além do teto de 60 FPS, cada quadro é desenhado 2 vezes (k = 2): o custo de UM desenho = tempo do quadro ÷ 2. */
@@ -13142,6 +13145,8 @@ function diagStart() {
   diagAplica(DIAG.fases[0]); diagBadge(DIAG.flu === 2 ? 'Teste longo: deixe o celular deitado, sem tocar (3 min)' : DIAG.flu ? 'Teste de fluidez: deixe o celular deitado, sem tocar (1 min)' : DIAG.nit ? 'Teste de nitidez: deixe o celular deitado, sem tocar (1,5 min)' : 'Diagnóstico: ' + DIAG.fases[0].n + '… jogue normalmente');
 }
 function diagFrame(dt) {
+  if (DIAG.flu === 3 && G && G.state === 'end' && !DIAG.m1re) { DIAG.m1re = true; setTimeout(() => { DIAG.m1re = false; paused = false; startGame({ demo: true, sets: 5, cat: opts.cat || 'profissional' }); diagAplica(DIAG.fases[DIAG.fase]); }, 300); return; }
+  if (DIAG.flu === 3) m1Frame();
   if (!G || paused || G.state === 'end' || document.querySelector('.ov.show') || document.hidden) return; // só conta jogo de verdade
   const F = DIAG.fases[DIAG.fase], D = DIAG.dados[DIAG.fase], ms = Math.min(1000, DIAG.raw || dt * 1000); DIAG.t += ms / 1000; // tempo real do quadro (sem o limite de 0,1 s da física)
   if (F.conta !== false && DIAG.t > 1.5) { // os primeiros 1,5 s de cada fase são descartados (troca de configuração)
@@ -13150,8 +13155,8 @@ function diagFrame(dt) {
     D.calls += renderer.info.render.calls; D.tris += renderer.info.render.triangles;
   }
   const resta = Math.ceil(DIAG.fases.slice(DIAG.fase).reduce((a, f) => a + f.dur, 0) - DIAG.t);
-  diagBadge(`${DIAG.flu ? 'Teste de fluidez (não toque)' : DIAG.nit ? 'Teste de nitidez (não toque)' : 'Diagnóstico'} ${DIAG.fase + 1}/${DIAG.fases.length}: ${F.n} · ${resta}s`);
-  if (DIAG.t >= F.dur) { DIAG.fase++; DIAG.t = 0; if (DIAG.fase >= DIAG.fases.length) return DIAG.flu === 2 ? flu2Fim() : DIAG.flu ? fluFim() : DIAG.nit ? nitFim() : diagFim(); diagAplica(DIAG.fases[DIAG.fase]); }
+  diagBadge(`${DIAG.flu === 3 ? 'Teste completo (não toque)' : DIAG.flu ? 'Teste de fluidez (não toque)' : DIAG.nit ? 'Teste de nitidez (não toque)' : 'Diagnóstico'} ${DIAG.fase + 1}/${DIAG.fases.length}: ${F.n} · ${resta}s`);
+  if (DIAG.t >= F.dur) { if (DIAG.flu === 3) m1FimFase(D); DIAG.fase++; DIAG.t = 0; if (DIAG.fase >= DIAG.fases.length) return DIAG.flu === 3 ? m1Fim() : DIAG.flu === 2 ? flu2Fim() : DIAG.flu ? fluFim() : DIAG.nit ? nitFim() : diagFim(); diagAplica(DIAG.fases[DIAG.fase]); }
 }
 function diagStats(D) {
   const a = D.dts.slice().sort((x, y) => x - y), n = a.length; if (!n) return null;
@@ -13265,6 +13270,61 @@ function flu2Fim() {
     [{ t: 'Copiar relatório', fn: () => { try { navigator.clipboard.writeText(txt); toast('Teste longo', 'Relatório copiado'); } catch (_) {} exitToMenu(); } }, { t: 'Voltar ao menu', ghost: true, fn: () => exitToMenu() }]);
 }
 window.FTV.flu2Start = () => flu2Start();
+/* ===== v147 (M1-D): TESTE COMPLETO DE DESEMPENHO — 6 arenas de dia e à noite, resoluções internas, travadas, carregamento,
+   memória e aquecimento (~5 min, sem jogar). Não muda gráficos nem jogabilidade: só mede e devolve tudo como estava. ===== */
+const M1_FASES = (() => { const F = [{ id: 'aquece', n: 'Aquecimento', dur: 6, conta: false, pr: 2, arena: 'praia', hora: 'tarde' }];
+  for (const a of ['praia', 'urbana', 'clube', 'resort', 'ginasio', 'pro']) for (const h of ['tarde', 'noite']) F.push({ id: `${a}_${h}`, n: `${a} · ${h === 'tarde' ? 'dia' : 'noite'} · 2×`, dur: 8, pr: 2, arena: a, hora: h, g: 'arena' });
+  for (const [pr, a, h] of [[1.75, 'praia', 'tarde'], [1.5, 'praia', 'tarde'], [1.75, 'pro', 'noite'], [1.5, 'pro', 'noite']]) F.push({ id: `r${pr}_${a}`, n: `${a} · ${h === 'tarde' ? 'dia' : 'noite'} · ${String(pr).replace('.', ',')}×`, dur: 7, pr, arena: a, hora: h, g: 'res' });
+  for (let i = 1; i <= 6; i++) F.push({ id: `q${i}`, n: `Aquecimento ${i * 30 - 30}–${i * 30} s · praia · 2×`, dur: 30, pr: 2, arena: 'praia', hora: 'tarde', g: 'calor' });
+  return F; })();
+const M1 = { carga: {}, mem: {} };
+function m1Aplica(F) {
+  const t0 = performance.now(), novo = !M1.carga[F.arena];
+  ARENA.set(F.arena); AMB.set(F.hora);
+  const ms = performance.now() - t0; if (novo) M1.carga[F.arena] = { montar: ms, t0, total: null };
+}
+function m1Frame() { for (const [a, c] of Object.entries(M1.carga)) if (c.total == null && ARENA_CARGA.n === 0) c.total = performance.now() - c.t0; }
+function m1Mem() {
+  const tx = new Set(); let tb = 0, gb = 0; const gs = new Set();
+  scene.traverse(o => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+    for (const m of ms) for (const k of ['map', 'normalMap', 'roughnessMap', 'emissiveMap', 'alphaMap', 'bumpMap']) { const t = m[k]; if (t && t.image && !tx.has(t.uuid)) { tx.add(t.uuid); tb += (t.image.width || 0) * (t.image.height || 0) * 4 * 1.33; } }
+    if (o.geometry && !gs.has(o.geometry.uuid)) { gs.add(o.geometry.uuid); for (const at of Object.values(o.geometry.attributes)) gb += at.array.byteLength; if (o.geometry.index) gb += o.geometry.index.array.byteLength; } });
+  const im = renderer.info.memory; return { tex: Math.round(tb / 1048576), geo: Math.round(gb / 1048576), ntex: im.textures, ngeo: im.geometries, heap: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null };
+}
+function m1FimFase(D) { const F = DIAG.fases[DIAG.fase]; if (F.g === 'arena') M1.mem[F.id] = m1Mem(); D.pr = renderer.getPixelRatio(); D.px = renderer.domElement.width + '×' + renderer.domElement.height; }
+function m1Start() {
+  DIAG.nit = false; DIAG.flu = 3; DIAG.fases = window.__M1_RAPIDO ? M1_FASES.map(f => ({ ...f, dur: Math.max(2, f.dur * window.__M1_RAPIDO) })) : M1_FASES; DIAG.k = 1; M1.carga = {}; M1.mem = {}; M1.t0 = performance.now();
+  tryLandscape(); paused = false;
+  startGame({ demo: true, sets: 5, cat: opts.cat || 'profissional' });
+}
+function m1Fim() {
+  DIAG.on = false; DIAG.flu = false; diagBadge(''); diagAplica({ id: 'normal' }); PROF = window.__FTV_PROF ? { frames: [], cur: null, t0: 0 } : null;
+  const R = DIAG.fases.map((f, i) => ({ f, s: diagStats(DIAG.dados[i]), d: DIAG.dados[i] })).filter(x => x.f.conta !== false && x.s);
+  const f1 = x => (x == null ? '-' : x.toFixed(1)), fp = x => Math.round(x);
+  const linha = x => `${x.f.n} | ${fp(x.s.fps)} | ${fp(1000 / x.s.p99)} | ${fp(1000 / x.s.max)} | ${f1(x.s.med)} | ${f1(x.s.p95)} | ${f1(x.s.eng)}% | ${x.s.eng2} | ${x.d.px || ''} | ${Math.round(x.s.tris / 1000)}k | ${Math.round(x.s.calls)}`;
+  const nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || null;
+  const ar = R.filter(x => x.f.g === 'arena'), cal = R.filter(x => x.f.g === 'calor');
+  const pior = ar.slice().sort((a, b) => a.s.fps - b.s.fps)[0], melhor = ar.slice().sort((a, b) => b.s.fps - a.s.fps)[0];
+  const conc = [];
+  if (ar.length) conc.push(`Média nas 6 arenas a 2×: ${fp(ar.reduce((a, x) => a + x.s.fps, 0) / ar.length)} FPS. Pior: ${pior.f.n} (${fp(pior.s.fps)} FPS, 1% mais lento ${fp(1000 / pior.s.p99)} FPS). Melhor: ${melhor.f.n} (${fp(melhor.s.fps)}).`);
+  if (cal.length >= 2) { const a = cal[0], b = cal[cal.length - 1]; conc.push(`Aquecimento (3 min na praia a 2×): ${fp(a.s.fps)} FPS no início → ${fp(b.s.fps)} FPS no fim (${f1((1 - b.s.fps / a.s.fps) * 100)}% de perda).`); }
+  const r = id => R.find(x => x.f.id === id), dia = r('praia_tarde'); if (dia && r('r1.75_praia') && r('r1.5_praia')) conc.push(`Resolução na praia de dia: 2× ${fp(dia.s.fps)} · 1,75× ${fp(r('r1.75_praia').s.fps)} · 1,5× ${fp(r('r1.5_praia').s.fps)} FPS.`);
+  const txt = ['FTV — TESTE COMPLETO DE DESEMPENHO (M1) ' + new Date().toLocaleString('pt-BR'), `Tela ${screen.width}×${screen.height} · dpr ${window.devicePixelRatio} · ${navigator.userAgent.replace(/^.*?\(|\).*$/g, '')}`,
+    `Carregamento da página: ${nav ? fp(nav.loadEventEnd) + ' ms' : '-'} · duração do teste: ${fp((performance.now() - M1.t0) / 1000)} s`,
+    'Fase | FPS médio | FPS 1% pior | FPS mínimo | ms médio | ms p95 | quadros >25 ms | quadros >40 ms | resolução | triângulos | draw calls', ...R.map(linha),
+    'Carregamento das arenas (1ª vez): ' + Object.entries(M1.carga).map(([a, c]) => `${a} monta ${fp(c.montar)} ms, modelos prontos em ${c.total == null ? '?' : fp(c.total)} ms`).join(' · '),
+    'Memória ao fim de cada arena (texturas MB · geometria MB · nº texturas · nº geometrias · heap JS MB): ' + Object.entries(M1.mem).map(([k, m]) => `${k} ${m.tex}·${m.geo}·${m.ntex}·${m.ngeo}·${m.heap == null ? '-' : m.heap}`).join(' | '),
+    ...conc].join('\n');
+  try { localStorage.setItem('ftv-m1', txt); } catch (_) {}
+  const cor = v => (v >= 58 ? '#1fa86a' : v >= 50 ? '#e0a11b' : '#e0562a');
+  showCard(`<h1 style="font-size:22px;margin:0 0 6px">Teste completo pronto</h1>
+    <div style="overflow-x:auto;max-height:46vh"><table class="rkT" style="font-size:12px;white-space:nowrap"><tr class="h"><td>Fase</td><td>FPS</td><td>1% pior</td><td>mín.</td><td>travadas</td></tr>${R.map(x => `<tr><td>${esc(x.f.n)}</td><td style="color:${cor(x.s.fps)}"><b>${fp(x.s.fps)}</b></td><td>${fp(1000 / x.s.p99)}</td><td>${fp(1000 / x.s.max)}</td><td>${x.s.eng2}</td></tr>`).join('')}</table></div>
+    <p class="note" style="margin:6px 0 0">${conc.map(esc).join('<br>')}</p>
+    <p class="lead" style="margin:8px 0 0;font-size:15px">Toque em <b>Copiar relatório</b> e cole na conversa com o Claude.</p>`,
+    [{ t: 'Copiar relatório', fn: () => { try { navigator.clipboard.writeText(txt); toast('Teste completo', 'Relatório copiado'); } catch (_) {} exitToMenu(); } }, { t: 'Voltar ao menu', ghost: true, fn: () => exitToMenu() }]);
+}
+window.FTV.m1Start = () => m1Start();
+window.FTV.m1 = () => ({ on: DIAG.on && DIAG.flu === 3, fase: DIAG.fase, de: M1_FASES.length, ultimo: localStorage.getItem('ftv-m1') });
 window.FTV.flu2 = () => ({ on: DIAG.on && DIAG.flu === 2, fase: DIAG.fase, ultimo: localStorage.getItem('ftv-flu2') });
 
 window.FTV.flu = () => ({ on: DIAG.on && !!DIAG.flu, fase: DIAG.fase, ultimo: localStorage.getItem('ftv-flu') });
@@ -15055,6 +15115,7 @@ function cnFim() {
 
 if ($('diagGo')) $('diagGo').onclick = () => { window.FTV.diagArmar(); toast('Diagnóstico armado', 'Comece uma partida e jogue normalmente por 1 minuto. O gráfico muda de propósito por alguns segundos.'); };
 if ($('nitGo')) $('nitGo').onclick = () => window.FTV.nitStart();
+if ($('m1Go')) $('m1Go').onclick = () => window.FTV.m1Start(); /* v147: teste completo M1 */
 if ($('fluGo')) $('fluGo').onclick = () => window.FTV.fluStart();
 if ($('flu2Go')) $('flu2Go').onclick = () => window.FTV.flu2Start();
 /* v81 — MODO DESENVOLVEDOR escondido (decisão do Luiz: um jogo só). Liga com 7 toques na versão (fim das Configurações). */

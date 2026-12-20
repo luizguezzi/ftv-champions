@@ -793,7 +793,8 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
       <div class="opt"><label>Teste de fluidez LONGO <small style="opacity:.7">(3 min, sem jogar: esquenta o celular e depois mede o que pesa; bateria acima de 30%, sem gravar a tela)</small></label><button class="go ghost" id="flu2Go" style="font-size:15px;min-height:40px">Começar o teste longo</button></div>
       <div class="opt"><label>Teste automático de fluidez <small style="opacity:.7">(1 min, sem jogar: os 4 atletas jogam sozinhos; deixe o celular deitado e não grave a tela)</small></label><button class="go ghost" id="fluGo" style="font-size:15px;min-height:40px">Começar o teste de fluidez</button></div>
       <div class="opt"><label>Teste automático de nitidez <small style="opacity:.7">(1,5 min, sem jogar: os 4 atletas jogam sozinhos; deixe o celular deitado)</small></label><button class="go ghost" id="nitGo" style="font-size:15px;min-height:40px">Começar o teste de nitidez</button></div>
-      <div class="opt"><label>Teste completo de desempenho <small style="opacity:.7">(~5 min, sem jogar: passa pelas 6 arenas de dia e à noite, compara resoluções e mede o aquecimento; deixe o celular deitado, na tomada se puder, e não toque)</small></label><button class="go" id="m1Go" style="font-size:15px;min-height:44px">Começar o teste completo</button></div>
+      <div class="opt"><label>Teste completo de desempenho <small style="opacity:.7">(~5 min, sem jogar: passa pelas 6 arenas de dia e à noite na resolução normal (1,75×), compara com 2× e 1,5× e mede o aquecimento; deixe o celular deitado, na tomada se puder, e não toque)</small></label><button class="go" id="m1Go" style="font-size:15px;min-height:44px">Começar o teste completo</button></div>
+      <div class="opt"><label>Teste prolongado de 10 minutos <small style="opacity:.7">(sem jogar: alterna as 6 arenas de dia e à noite na resolução normal e mostra se o FPS cai com o aquecimento; celular deitado, sem tocar)</small></label><button class="go ghost" id="m10Go" style="font-size:15px;min-height:44px">Começar o teste de 10 minutos</button></div>
       <div class="opt"><label>Laboratório de movimentos</label><button class="go ghost" id="devLab" style="font-size:15px;min-height:40px">Abrir o laboratório</button></div>
       <div class="opt"><label>FuteCoins de teste</label><button class="go ghost" id="devCoins" style="font-size:15px;min-height:40px">+1.000 FuteCoins</button></div>
       <div class="opt"><label>Sair do modo desenvolvedor <small style="opacity:.7">(esconde tudo isto e desliga o contador de FPS)</small></label><button class="go ghost" id="devOff" style="font-size:15px;min-height:40px">Desligar</button></div>
@@ -803,7 +804,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v147</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v148</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -6958,13 +6959,37 @@ rimLight.position.set(14, 11, -14); scene.add(rimLight);
 
 const blobGeo = new THREE.CircleGeometry(1, 20), blobMat = new THREE.MeshBasicMaterial({ color: 0x4a3418, transparent: true, opacity: 0.26, depthWrite: false });
 const blobs = [];
+/* v148 (M2): sombra de contato natural no celular — mancha macia (gradiente), alongada na direção oposta ao sol, com núcleo mais escuro sob os pés; some com a altura do salto */
+const CONTATO = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.35, 'rgba(0,0,0,.7)'); g.addColorStop(0.7, 'rgba(0,0,0,.22)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+  const tex = new THREE.CanvasTexture(c), geo = new THREE.PlaneGeometry(1, 1); geo.rotateX(-Math.PI / 2);
+  const mat = op => new THREE.MeshBasicMaterial({ map: tex, color: 0x2a1a08, transparent: true, opacity: op, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, fog: false });
+  const L = []; const pega = i => L[i] || (L[i] = (() => { const a = new THREE.Mesh(geo, mat(0.5)), b = new THREE.Mesh(geo, mat(0.5)); a.renderOrder = b.renderOrder = 1; scene.add(a, b); return { a, b }; })());
+  const sd = new THREE.Vector3();
+  function poe(i, X, Y, Z, r, alt) {
+    const P = pega(i), k = 1 / (1 + alt * 1.4), f = Math.max(0, 1 - alt / 2.2); sd.set(sun.position.x, 0, sun.position.z); if (sd.lengthSq() < 1e-4) sd.set(1, 0, 0); sd.normalize();
+    const ang = Math.atan2(sd.x, sd.z), long = 1 + 0.5 * Math.min(1, 9 / Math.max(3, sun.position.y));
+    P.a.visible = P.b.visible = f > 0.02;
+    P.a.position.set(X - sd.x * r * 0.35, Y + 0.012, Z - sd.z * r * 0.35); P.a.rotation.y = ang; P.a.scale.set(r * 2.6 * k, 1, r * 2.6 * long * k); P.a.material.opacity = 0.34 * f;
+    P.b.position.set(X, Y + 0.014, Z); P.b.rotation.y = ang; P.b.scale.set(r * 1.15 * k, 1, r * 1.3 * k); P.b.material.opacity = 0.42 * f;
+  }
+  const esc = () => L.forEach(P => P && (P.a.visible = P.b.visible = false));
+  const wp = new THREE.Vector3();
+  return { poe, esc, frame(players, models, ball, ref) {
+    players.forEach((p, i) => { const r_ = models[i] && models[i].root.position; if (r_) poe(i, r_.x, 0, r_.z, 0.36, p.jy || 0); });
+    if (ball) poe(6, ball.position.x, 0, ball.position.z, 0.13, Math.max(0, ball.position.y - 0.11));
+    if (ref && ref.root && ref.root.parent) { ref.root.getWorldPosition(wp); poe(7, wp.x, wp.y - 0.04, wp.z, 0.3, 0); }
+  } };
+})();
 function blobAt(i, x, z, r, op) { let b = blobs[i]; if (!b) { b = blobs[i] = new THREE.Mesh(blobGeo, blobMat); b.rotation.x = -Math.PI / 2; b.renderOrder = 1; scene.add(b); } b.visible = true; b.position.set(x, 0.015, z); b.scale.set(r, r, 1); }
 function gfxLevel() { return opts.gfx === 'alto' ? 'alto' : opts.gfx === 'leve' ? 'leve' : IS_PHONE ? 'leve' : 'alto'; }
+function m2Nitidez() { /* v148 (M2) */ if (!IS_PHONE || IS_SW_GL) return; const mx = Math.min(4, renderer.capabilities.getMaxAnisotropy()); scene.traverse(o => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const m of ms) for (const k of ['map', 'normalMap', 'roughnessMap']) { const t = m[k]; if (t && t.anisotropy < mx) { t.anisotropy = mx; t.needsUpdate = true; } } }); }
 function applyGfx(force) {
   const lv = gfxLevel(); if (lv === GFX.level && !force) return; GFX.level = lv; (GFX.cbs || []).forEach(f => f(lv));
   const dpr = window.devicePixelRatio || 1;
   // v73 (diagnóstico no iPhone 15 Pro): 1,5× → 60 FPS com folga; 2× fica no limite (16,7–25 ms). Celular passa a 1,75× e nunca desce abaixo de 1,25× (antes caía até 1×: era o "pixelado")
-  GFX.cap = IS_SW_GL ? 1 : Math.min(dpr, 2); GFX.prMin = IS_SW_GL ? 1 : Math.min(1.5, GFX.cap); GFX.pr = GFX.cap; // v76: teste de nitidez no iPhone 15 Pro — 9,4 ms por imagem a 2× (folga). Celular também a 2×; se pesar, desce sozinho até 1,5×
+  GFX.cap = IS_SW_GL ? 1 : Math.min(dpr, IS_PHONE ? 1.75 : 2); GFX.prMin = IS_SW_GL ? 1 : Math.min(1.5, GFX.cap); GFX.pr = GFX.cap; /* v148 (M2): teste no iPhone — 2× cai para 30 FPS quente; 1,75× fica em 60 */ // v76: teste de nitidez no iPhone 15 Pro — 9,4 ms por imagem a 2× (folga). Celular também a 2×; se pesar, desce sozinho até 1,5×
   renderer.setPixelRatio(GFX.pr); resize();
   const st = THREE.PCFSoftShadowMap, en = lv !== 'leve', stChg = renderer.shadowMap.enabled !== en; renderer.shadowMap.type = st; renderer.shadowMap.enabled = en; sun.castShadow = en;
   const ms = 2048; if (sun.shadow.mapSize.x !== ms) { sun.shadow.mapSize.set(ms, ms); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
@@ -8627,7 +8652,7 @@ function torcMonta(gs, glod, gemp) {
 }
 const _tlz = new THREE.Color();
 /* distribui as pessoas entre perto (malha completa), meio (malha leve) e longe (impostor) conforme o lado da câmera; respeita a lotação */
-const TORC_DIST = { perto: 19, meio: 27 };
+const TORC_DIST = IS_PHONE ? { perto: 15, meio: 23 } : { perto: 19, meio: 27 }; /* v148 (M2): celular passa a usar malha leve/impostor mais cedo */
 /* v141 (A8): liga/desliga a 4ª arquibancada (estrutura, faixas e torcida sentada nela) */
 function A3Quarto(on) {
   const AQ = A3ARQ; AQ.q4 = !!on; const n = AQ.mods.length, n4 = AQ.mods.filter(m => m.quarto).length;
@@ -11597,7 +11622,7 @@ function startGame(ov) { // ov (Circuito): { ids, cat, sets, circ }
   G = S.createGame({ ids: ov && ov.ids ? ov.ids : [pick[0], pick[1], rest[0], rest[1]], human: ov && ov.demo ? -1 : 0, assist: ov && ov.circ && ov.circ.car ? false : opts.assist !== '0', leve: ov && ov.circ && ov.circ.car ? false : opts.assist === 'L', /* v96: carreira SEMPRE manual (antes usava o toque das Configurações, que vem como Assistido) */ setsToWin: ov ? ov.sets : +opts.mode, setTarget: ov && ov.target ? ov.target : 0, court: opts.court, cat: ov ? ov.cat : opts.cat, marc: opts.marc || 'auto' });
   G.circ = ov && ov.circ ? ov.circ : null; G.setHist = []; G.demo = !!(ov && ov.demo); // demo: os 4 atletas no automático (teste de nitidez)
   { const E0 = G.circ && CIRC.ETAPAS[G.circ.e], tipo = ARENA.set(E0 && E0.tipo ? E0.tipo : (window.__FTV_ARENA || 'praia')); /* v141 (A8): arena da etapa; capacidade dela limita a lotação */
-    CROWD.fama((G.circ && G.circ.car && PROFILE.car ? CAR.famaFator(PROFILE.car) : 1) * ARENA.cap(tipo)); }
+    CROWD.fama((G.circ && G.circ.car && PROFILE.car ? CAR.famaFator(PROFILE.car) : 1) * ARENA.cap(tipo)); setTimeout(m2Nitidez, 4000); }
   { const E = G.circ && CIRC.ETAPAS[G.circ.e]; AMB.set(E ? E.hora : 'tarde'); BAN.draw(E ? (E.dobro ? `${E.nome} · ${E.praia}` : E.nome) : null); } // C5: horário e faixas da etapa
   matchCounted = false; lastMatchResult = null; matchTotalPts = 0; mpKey = ''; DIVE_BIRD.reset(); refAnim.whistleT = 0; refAnim.prevState = '';
   human = G.players[0]; sharkBtnSync(); IV.on = false; IV.done = -1; IV.fim = 0; ivReset(); JOGO = [ivJZ(), ivJZ()]; jogoLast = null; $('ivBox').className = ''; document.body.classList.remove('ivOn');
@@ -12155,13 +12180,13 @@ const ARENA = (() => {
     for (let i = 0; i < uv.count; i++) { const ax = Math.abs(n.getX(i)) > 0.5 ? p.getZ(i) : p.getX(i); uv.setXY(i, (ax + 50) / 3, (p.getY(i) + h / 2) / 3); }
     g.rotateY(ry || 0); g.translate(x, h / 2, z); return g; };
   /* modelos Meshy das arenas: carregam uma vez (promessa em cache), normalizados (centro no chão, altura 1) e instanciados */
-  const GLBC = {};
+  const GLBC = {}, GLBGEO = new Set(), GLBTEX = new Set(); /* geometrias dos modelos (cache): não são descartadas */
   const carrega = nome => GLBC[nome] || (GLBC[nome] = (() => { const n = 'arena_' + nome + (IS_PHONE ? '_mobile' : '_pc'), dir = window.__NA_BASE || 'meshy/';
     return (THREE.GLTFLoader ? Promise.resolve() : naScript(dir + 'GLTFLoader.js')).then(() => (window.__GLB && window.__GLB[n]) ? null : naScript(dir + n + '.glb.js'))
       .then(() => new Promise((ok, err) => new THREE.GLTFLoader().parse(naB64(n), '', ok, err))).then(gl => { gl.scene.updateMatrixWorld(true); const ms = []; gl.scene.traverse(o => { if (o.isMesh) ms.push(o); });
         const bb = new THREE.Box3(); ms.forEach(m => { m.geometry.applyMatrix4(m.matrixWorld); m.geometry.computeBoundingBox(); bb.union(m.geometry.boundingBox); });
         const sz = bb.getSize(new THREE.Vector3()), k = 1 / sz.y; ms.forEach(m => { m.geometry.translate(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2); m.geometry.scale(k, k, k); });
-        return { ms, prop: [sz.x * k, 1, sz.z * k] }; }); })());
+        ms.forEach(m => { GLBGEO.add(m.geometry); for (const t of [m.material.map, m.material.normalMap, m.material.roughnessMap]) if (t) GLBTEX.add(t); }); return { ms, prop: [sz.x * k, 1, sz.z * k] }; }); })());
   /* lista: [x, y, z, rotY, altura] */
   const instancia = (nome, lista, grp, mat) => (ARENA_CARGA.n++, carrega(nome)).then(({ ms }) => { const M = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0);
     ms.forEach(m => { const mt = m.material.clone(); mt.side = THREE.DoubleSide; mt.envMapIntensity = 0.6; if (mt.map) mt.map.anisotropy = IS_PHONE ? 2 : 8; if (mat) mat(mt);
@@ -12309,7 +12334,8 @@ const ARENA = (() => {
   function set(tipo) {
     tipo = CIRC.ARENAS[tipo] ? tipo : 'praia';
     if (tipo !== 'praia' && !grupos[tipo]) { const g = new THREE.Group(); g.name = 'arena_' + tipo; try { T[tipo](g); } catch (e) { console.warn('A8: arena', tipo, e); } scene.add(g); grupos[tipo] = g; }
-    for (const k in grupos) grupos[k].visible = k === tipo;
+    for (const k in grupos) { if (k === tipo) { grupos[k].visible = true; continue; } /* v148 (M2): libera a arena anterior da memória da placa */
+      const gk = grupos[k]; scene.remove(gk); gk.traverse(o => { if (o.isMesh) { if (o.isInstancedMesh) o.dispose && o.dispose(); if (!GLBGEO.has(o.geometry)) o.geometry.dispose(); (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m.map && !GLBTEX.has(m.map)) m.map.dispose(); m.dispose(); }); } }); delete grupos[k]; }
     const semMar = tipo === 'clube' || tipo === 'ginasio', fechado = tipo === 'ginasio';
     const pr = PRAIA(); pr.forEach(o => { o.visible = !semMar; });
     if (tipo === 'pro') { if (COQ.meshes) Object.values(COQ.meshes).forEach(o => { o.visible = false; }); scene.traverse(o => { if (o.userData && o.userData.praia) o.visible = false; }); }
@@ -13273,9 +13299,9 @@ window.FTV.flu2Start = () => flu2Start();
 /* ===== v147 (M1-D): TESTE COMPLETO DE DESEMPENHO — 6 arenas de dia e à noite, resoluções internas, travadas, carregamento,
    memória e aquecimento (~5 min, sem jogar). Não muda gráficos nem jogabilidade: só mede e devolve tudo como estava. ===== */
 const M1_FASES = (() => { const F = [{ id: 'aquece', n: 'Aquecimento', dur: 6, conta: false, pr: 2, arena: 'praia', hora: 'tarde' }];
-  for (const a of ['praia', 'urbana', 'clube', 'resort', 'ginasio', 'pro']) for (const h of ['tarde', 'noite']) F.push({ id: `${a}_${h}`, n: `${a} · ${h === 'tarde' ? 'dia' : 'noite'} · 2×`, dur: 8, pr: 2, arena: a, hora: h, g: 'arena' });
-  for (const [pr, a, h] of [[1.75, 'praia', 'tarde'], [1.5, 'praia', 'tarde'], [1.75, 'pro', 'noite'], [1.5, 'pro', 'noite']]) F.push({ id: `r${pr}_${a}`, n: `${a} · ${h === 'tarde' ? 'dia' : 'noite'} · ${String(pr).replace('.', ',')}×`, dur: 7, pr, arena: a, hora: h, g: 'res' });
-  for (let i = 1; i <= 6; i++) F.push({ id: `q${i}`, n: `Aquecimento ${i * 30 - 30}–${i * 30} s · praia · 2×`, dur: 30, pr: 2, arena: 'praia', hora: 'tarde', g: 'calor' });
+  for (const a of ['praia', 'urbana', 'clube', 'resort', 'ginasio', 'pro']) for (const h of ['tarde', 'noite']) F.push({ id: `${a}_${h}`, n: `${a} · ${h === 'tarde' ? 'dia' : 'noite'} · 1,75×`, dur: 8, pr: 1.75, arena: a, hora: h, g: 'arena' });
+  for (const [pr, a, h] of [[2, 'praia', 'tarde'], [1.5, 'praia', 'tarde'], [2, 'pro', 'noite'], [1.5, 'pro', 'noite']]) F.push({ id: `r${pr}_${a}`, n: `${a} · ${h === 'tarde' ? 'dia' : 'noite'} · ${String(pr).replace('.', ',')}×`, dur: 7, pr, arena: a, hora: h, g: 'res' });
+  for (let i = 1; i <= 6; i++) F.push({ id: `q${i}`, n: `Aquecimento ${i * 30 - 30}–${i * 30} s · praia · 1,75×`, dur: 30, pr: 1.75, arena: 'praia', hora: 'tarde', g: 'calor' });
   return F; })();
 const M1 = { carga: {}, mem: {} };
 function m1Aplica(F) {
@@ -13292,8 +13318,13 @@ function m1Mem() {
   const im = renderer.info.memory; return { tex: Math.round(tb / 1048576), geo: Math.round(gb / 1048576), ntex: im.textures, ngeo: im.geometries, heap: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null };
 }
 function m1FimFase(D) { const F = DIAG.fases[DIAG.fase]; if (F.g === 'arena') M1.mem[F.id] = m1Mem(); D.pr = renderer.getPixelRatio(); D.px = renderer.domElement.width + '×' + renderer.domElement.height; }
-function m1Start() {
-  DIAG.nit = false; DIAG.flu = 3; DIAG.fases = window.__M1_RAPIDO ? M1_FASES.map(f => ({ ...f, dur: Math.max(2, f.dur * window.__M1_RAPIDO) })) : M1_FASES; DIAG.k = 1; M1.carga = {}; M1.mem = {}; M1.t0 = performance.now();
+const M10_FASES = (() => { const A = ['praia', 'urbana', 'clube', 'resort', 'ginasio', 'pro'], F = [{ id: 'aquece', n: 'Aquecimento', dur: 6, conta: false, pr: 1.75, arena: 'praia', hora: 'tarde' }];
+  for (let i = 0; i < 20; i++) { const a = A[i % 6], h = i % 2 ? 'noite' : 'tarde'; F.push({ id: `q${i + 1}`, n: `${i * 30}–${i * 30 + 30} s · ${a} · ${h === 'tarde' ? 'dia' : 'noite'} · 1,75×`, dur: 30, pr: 1.75, arena: a, hora: h, g: 'calor' }); }
+  return F; })();
+function m10Start() { DIAG.m10 = true; m1Start(M10_FASES); }
+function m1Start(fases) {
+  if (!fases) DIAG.m10 = false;
+  DIAG.nit = false; DIAG.flu = 3; DIAG.fases = window.__M1_RAPIDO ? (fases || M1_FASES).map(f => ({ ...f, dur: Math.max(2, f.dur * window.__M1_RAPIDO) })) : (fases || M1_FASES); DIAG.k = 1; M1.carga = {}; M1.mem = {}; M1.t0 = performance.now();
   tryLandscape(); paused = false;
   startGame({ demo: true, sets: 5, cat: opts.cat || 'profissional' });
 }
@@ -13306,10 +13337,10 @@ function m1Fim() {
   const ar = R.filter(x => x.f.g === 'arena'), cal = R.filter(x => x.f.g === 'calor');
   const pior = ar.slice().sort((a, b) => a.s.fps - b.s.fps)[0], melhor = ar.slice().sort((a, b) => b.s.fps - a.s.fps)[0];
   const conc = [];
-  if (ar.length) conc.push(`Média nas 6 arenas a 2×: ${fp(ar.reduce((a, x) => a + x.s.fps, 0) / ar.length)} FPS. Pior: ${pior.f.n} (${fp(pior.s.fps)} FPS, 1% mais lento ${fp(1000 / pior.s.p99)} FPS). Melhor: ${melhor.f.n} (${fp(melhor.s.fps)}).`);
-  if (cal.length >= 2) { const a = cal[0], b = cal[cal.length - 1]; conc.push(`Aquecimento (3 min na praia a 2×): ${fp(a.s.fps)} FPS no início → ${fp(b.s.fps)} FPS no fim (${f1((1 - b.s.fps / a.s.fps) * 100)}% de perda).`); }
-  const r = id => R.find(x => x.f.id === id), dia = r('praia_tarde'); if (dia && r('r1.75_praia') && r('r1.5_praia')) conc.push(`Resolução na praia de dia: 2× ${fp(dia.s.fps)} · 1,75× ${fp(r('r1.75_praia').s.fps)} · 1,5× ${fp(r('r1.5_praia').s.fps)} FPS.`);
-  const txt = ['FTV — TESTE COMPLETO DE DESEMPENHO (M1) ' + new Date().toLocaleString('pt-BR'), `Tela ${screen.width}×${screen.height} · dpr ${window.devicePixelRatio} · ${navigator.userAgent.replace(/^.*?\(|\).*$/g, '')}`,
+  if (ar.length) conc.push(`Média nas 6 arenas a 1,75×: ${fp(ar.reduce((a, x) => a + x.s.fps, 0) / ar.length)} FPS. Pior: ${pior.f.n} (${fp(pior.s.fps)} FPS, 1% mais lento ${fp(1000 / pior.s.p99)} FPS). Melhor: ${melhor.f.n} (${fp(melhor.s.fps)}).`);
+  if (cal.length >= 2) { const a = cal[0], b = cal[cal.length - 1]; conc.push(`Aquecimento (${DIAG.m10 ? '10 min alternando as arenas' : '3 min na praia'} a 1,75×): ${fp(a.s.fps)} FPS no início → ${fp(b.s.fps)} FPS no fim (${f1((1 - b.s.fps / a.s.fps) * 100)}% de perda).`); }
+  const r = id => R.find(x => x.f.id === id), dia = r('praia_tarde'); if (dia && r('r2_praia') && r('r1.5_praia')) conc.push(`Resolução na praia de dia: 2× ${fp(r('r2_praia').s.fps)} · 1,75× ${fp(dia.s.fps)} · 1,5× ${fp(r('r1.5_praia').s.fps)} FPS.`);
+  const txt = [(DIAG.m10 ? 'FTV — TESTE PROLONGADO 10 MIN (M2) ' : 'FTV — TESTE COMPLETO DE DESEMPENHO (M2) ') + new Date().toLocaleString('pt-BR'), `Tela ${screen.width}×${screen.height} · dpr ${window.devicePixelRatio} · ${navigator.userAgent.replace(/^.*?\(|\).*$/g, '')}`,
     `Carregamento da página: ${nav ? fp(nav.loadEventEnd) + ' ms' : '-'} · duração do teste: ${fp((performance.now() - M1.t0) / 1000)} s`,
     'Fase | FPS médio | FPS 1% pior | FPS mínimo | ms médio | ms p95 | quadros >25 ms | quadros >40 ms | resolução | triângulos | draw calls', ...R.map(linha),
     'Carregamento das arenas (1ª vez): ' + Object.entries(M1.carga).map(([a, c]) => `${a} monta ${fp(c.montar)} ms, modelos prontos em ${c.total == null ? '?' : fp(c.total)} ms`).join(' · '),
@@ -13323,7 +13354,7 @@ function m1Fim() {
     <p class="lead" style="margin:8px 0 0;font-size:15px">Toque em <b>Copiar relatório</b> e cole na conversa com o Claude.</p>`,
     [{ t: 'Copiar relatório', fn: () => { try { navigator.clipboard.writeText(txt); toast('Teste completo', 'Relatório copiado'); } catch (_) {} exitToMenu(); } }, { t: 'Voltar ao menu', ghost: true, fn: () => exitToMenu() }]);
 }
-window.FTV.m1Start = () => m1Start();
+window.FTV.m1Start = () => m1Start(); window.FTV.m10Start = () => m10Start();
 window.FTV.m1 = () => ({ on: DIAG.on && DIAG.flu === 3, fase: DIAG.fase, de: M1_FASES.length, ultimo: localStorage.getItem('ftv-m1') });
 window.FTV.flu2 = () => ({ on: DIAG.on && DIAG.flu === 2, fase: DIAG.fase, ultimo: localStorage.getItem('ftv-flu2') });
 
@@ -13437,8 +13468,8 @@ function frame(now) {
       const by = b.y, pb = FX.by; FX.by = by; if (pb != null && pb > S.R + 0.05 && by <= S.R + 0.03) { SANDP.burst(b.x, b.z, 16, 1.3); AUD.sand(scrX(b.x, 0, b.z), 1); }
       G.players.forEach((p, i) => { const pj = FX.jy[i] || 0, pd = FX.dv[i] || 0; if (pj > 0.12 && p.jy <= 0.001) SANDP.burst(p.x, p.z, p.anim === 'shark' || p.jumpType === 'shark' ? 18 : 9, 0.9); if (p.dive > 0.9 && pd <= 0.9) SANDP.burst(p.x, p.z, 16, 1.5); FX.jy[i] = p.jy; FX.dv[i] = p.dive || 0; });
     }
-    if (GFX.level === 'leve') { G.players.forEach((p, i) => { const r_ = models[i].root.position; blobAt(i, r_.x, r_.z, 0.34 / (1 + (p.jy || 0) * 1.2), 1); }); const by = Math.max(0, ballMesh.position.y); blobAt(4, ballMesh.position.x, ballMesh.position.z, 0.16 + Math.min(0.12, by * 0.02), 1); }
-    else { G.players.forEach((p, i) => { const r_ = models[i].root.position; blobAt(i, r_.x, r_.z, 0.3 / (1 + (p.jy || 0) * 1.5), 1); }); if (blobs[4]) blobs[4].visible = false; } // Etapa 6: sombra de contato suave sob os pés também no modo alto (o atleta "pisa" na areia)
+    if (GFX.level === 'leve') { blobs.forEach(b => b && (b.visible = false)); CONTATO.frame(G.players, models, ballMesh, courtRef); } /* v148 (M2): sombras de contato naturais no celular */
+    else { CONTATO.esc(); G.players.forEach((p, i) => { const r_ = models[i].root.position; blobAt(i, r_.x, r_.z, 0.3 / (1 + (p.jy || 0) * 1.5), 1); }); if (blobs[4]) blobs[4].visible = false; } // Etapa 6: sombra de contato suave sob os pés também no modo alto (o atleta "pisa" na areia)
     blobMat.opacity = GFX.level === 'leve' ? 0.28 : 0.16;
     ballMesh.rotation.x += (b.vz || 0) * dt * 6; ballMesh.rotation.z -= (b.vx || 0) * dt * 6;
     pfE('anim');
@@ -15116,6 +15147,7 @@ function cnFim() {
 if ($('diagGo')) $('diagGo').onclick = () => { window.FTV.diagArmar(); toast('Diagnóstico armado', 'Comece uma partida e jogue normalmente por 1 minuto. O gráfico muda de propósito por alguns segundos.'); };
 if ($('nitGo')) $('nitGo').onclick = () => window.FTV.nitStart();
 if ($('m1Go')) $('m1Go').onclick = () => window.FTV.m1Start(); /* v147: teste completo M1 */
+if ($('m10Go')) $('m10Go').onclick = () => window.FTV.m10Start(); /* v148: teste prolongado de 10 min */
 if ($('fluGo')) $('fluGo').onclick = () => window.FTV.fluStart();
 if ($('flu2Go')) $('flu2Go').onclick = () => window.FTV.flu2Start();
 /* v81 — MODO DESENVOLVEDOR escondido (decisão do Luiz: um jogo só). Liga com 7 toques na versão (fim das Configurações). */

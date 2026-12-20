@@ -804,7 +804,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v148</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v149</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -6984,7 +6984,7 @@ const CONTATO = (() => {
 })();
 function blobAt(i, x, z, r, op) { let b = blobs[i]; if (!b) { b = blobs[i] = new THREE.Mesh(blobGeo, blobMat); b.rotation.x = -Math.PI / 2; b.renderOrder = 1; scene.add(b); } b.visible = true; b.position.set(x, 0.015, z); b.scale.set(r, r, 1); }
 function gfxLevel() { return opts.gfx === 'alto' ? 'alto' : opts.gfx === 'leve' ? 'leve' : IS_PHONE ? 'leve' : 'alto'; }
-function m2Nitidez() { /* v148 (M2) */ if (!IS_PHONE || IS_SW_GL) return; const mx = Math.min(4, renderer.capabilities.getMaxAnisotropy()); scene.traverse(o => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const m of ms) for (const k of ['map', 'normalMap', 'roughnessMap']) { const t = m[k]; if (t && t.anisotropy < mx) { t.anisotropy = mx; t.needsUpdate = true; } } }); }
+function m2Nitidez() { /* v148 (M2); v149: desligado — o teste no iPhone mostrou custo alto quente */ if (true || !IS_PHONE || IS_SW_GL) return; const mx = Math.min(4, renderer.capabilities.getMaxAnisotropy()); scene.traverse(o => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const m of ms) for (const k of ['map', 'normalMap', 'roughnessMap']) { const t = m[k]; if (t && t.anisotropy < mx) { t.anisotropy = mx; t.needsUpdate = true; } } }); }
 function applyGfx(force) {
   const lv = gfxLevel(); if (lv === GFX.level && !force) return; GFX.level = lv; (GFX.cbs || []).forEach(f => f(lv));
   const dpr = window.devicePixelRatio || 1;
@@ -13332,7 +13332,7 @@ function m1Fim() {
   DIAG.on = false; DIAG.flu = false; diagBadge(''); diagAplica({ id: 'normal' }); PROF = window.__FTV_PROF ? { frames: [], cur: null, t0: 0 } : null;
   const R = DIAG.fases.map((f, i) => ({ f, s: diagStats(DIAG.dados[i]), d: DIAG.dados[i] })).filter(x => x.f.conta !== false && x.s);
   const f1 = x => (x == null ? '-' : x.toFixed(1)), fp = x => Math.round(x);
-  const linha = x => `${x.f.n} | ${fp(x.s.fps)} | ${fp(1000 / x.s.p99)} | ${fp(1000 / x.s.max)} | ${f1(x.s.med)} | ${f1(x.s.p95)} | ${f1(x.s.eng)}% | ${x.s.eng2} | ${x.d.px || ''} | ${Math.round(x.s.tris / 1000)}k | ${Math.round(x.s.calls)}`;
+  const linha = x => `${x.f.n} | ${fp(x.s.fps)} | ${fp(1000 / x.s.p99)} | ${fp(1000 / x.s.max)} | ${f1(x.s.med)} | ${f1(x.s.p95)} | ${f1(x.s.eng)}% | ${x.s.eng2} | ${x.d.px || ''} | ${Math.round(x.s.tris / 1000)}k | ${Math.round(x.s.calls)} | ${f1(x.d.js / Math.max(1, x.d.n))}`;
   const nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || null;
   const ar = R.filter(x => x.f.g === 'arena'), cal = R.filter(x => x.f.g === 'calor');
   const pior = ar.slice().sort((a, b) => a.s.fps - b.s.fps)[0], melhor = ar.slice().sort((a, b) => b.s.fps - a.s.fps)[0];
@@ -13340,9 +13340,9 @@ function m1Fim() {
   if (ar.length) conc.push(`Média nas 6 arenas a 1,75×: ${fp(ar.reduce((a, x) => a + x.s.fps, 0) / ar.length)} FPS. Pior: ${pior.f.n} (${fp(pior.s.fps)} FPS, 1% mais lento ${fp(1000 / pior.s.p99)} FPS). Melhor: ${melhor.f.n} (${fp(melhor.s.fps)}).`);
   if (cal.length >= 2) { const a = cal[0], b = cal[cal.length - 1]; conc.push(`Aquecimento (${DIAG.m10 ? '10 min alternando as arenas' : '3 min na praia'} a 1,75×): ${fp(a.s.fps)} FPS no início → ${fp(b.s.fps)} FPS no fim (${f1((1 - b.s.fps / a.s.fps) * 100)}% de perda).`); }
   const r = id => R.find(x => x.f.id === id), dia = r('praia_tarde'); if (dia && r('r2_praia') && r('r1.5_praia')) conc.push(`Resolução na praia de dia: 2× ${fp(r('r2_praia').s.fps)} · 1,75× ${fp(dia.s.fps)} · 1,5× ${fp(r('r1.5_praia').s.fps)} FPS.`);
-  const txt = [(DIAG.m10 ? 'FTV — TESTE PROLONGADO 10 MIN (M2) ' : 'FTV — TESTE COMPLETO DE DESEMPENHO (M2) ') + new Date().toLocaleString('pt-BR'), `Tela ${screen.width}×${screen.height} · dpr ${window.devicePixelRatio} · ${navigator.userAgent.replace(/^.*?\(|\).*$/g, '')}`,
+  const txt = [(DIAG.m10 ? 'FTV — TESTE PROLONGADO 10 MIN (v149) ' : 'FTV — TESTE COMPLETO DE DESEMPENHO (v149) ') + new Date().toLocaleString('pt-BR'), `Tela ${screen.width}×${screen.height} · dpr ${window.devicePixelRatio} · ${navigator.userAgent.replace(/^.*?\(|\).*$/g, '')}`,
     `Carregamento da página: ${nav ? fp(nav.loadEventEnd) + ' ms' : '-'} · duração do teste: ${fp((performance.now() - M1.t0) / 1000)} s`,
-    'Fase | FPS médio | FPS 1% pior | FPS mínimo | ms médio | ms p95 | quadros >25 ms | quadros >40 ms | resolução | triângulos | draw calls', ...R.map(linha),
+    'Fase | FPS médio | FPS 1% pior | FPS mínimo | ms médio | ms p95 | quadros >25 ms | quadros >40 ms | resolução | triângulos | draw calls | ms JS', ...R.map(linha),
     'Carregamento das arenas (1ª vez): ' + Object.entries(M1.carga).map(([a, c]) => `${a} monta ${fp(c.montar)} ms, modelos prontos em ${c.total == null ? '?' : fp(c.total)} ms`).join(' · '),
     'Memória ao fim de cada arena (texturas MB · geometria MB · nº texturas · nº geometrias · heap JS MB): ' + Object.entries(M1.mem).map(([k, m]) => `${k} ${m.tex}·${m.geo}·${m.ntex}·${m.ngeo}·${m.heap == null ? '-' : m.heap}`).join(' | '),
     ...conc].join('\n');

@@ -374,7 +374,7 @@ body:has(#login.show) .ov:not(#login){visibility:hidden!important}
 .xpb{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;font-size:13px;margin:8px 0 2px}.xpb .tr{position:relative;height:10px;border-radius:6px;background:rgba(255,255,255,.1)}.xpb .vl{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:#ffd23f}
 .ptsBox{background:rgba(25,194,160,.14);border:1px solid rgba(25,194,160,.5);border-radius:12px;padding:8px 10px;margin:8px 0;font-size:14px}.ptsBox small{opacity:.75}
 .abar{grid-template-columns:110px 1fr 58px auto}.plb{display:flex;gap:4px}.plb button{min-width:38px;min-height:34px;border-radius:8px;border:0;background:#19c2a0;color:#10202b;font:900 16px Barlow,sans-serif;cursor:pointer;position:relative;padding:0 6px}.plb button:disabled{opacity:.25}.plb button[data-d="-1"]{background:rgba(255,255,255,.15);color:#fff}.plb small{font:700 9px Barlow,sans-serif;position:absolute;right:3px;bottom:1px}
-.msgI:disabled{opacity:.4;cursor:not-allowed}.cena{position:relative;height:min(78vh,560px);max-width:1100px;margin:0 auto;border-radius:18px;overflow:hidden;background:#1b2f4a}.cnFundo{position:absolute;inset:0;width:100%;height:100%;display:block}.cnPalco{position:absolute;inset:0;z-index:1}.cnPalco canvas{width:100%;height:100%;display:block}.cnBox{position:absolute;z-index:2;left:10px;right:10px;bottom:10px;max-height:52%;display:flex;flex-direction:column;gap:6px;background:rgba(10,18,28,.84);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:10px 14px;overflow:auto}.cnTag{display:flex;gap:8px;align-items:baseline}.cnTag.dir{justify-content:flex-end}.cnTag b{font-size:16px;color:#ffd23f}.cnTag span{font-size:12px;opacity:.75}.cnTxt{font-size:18px;line-height:1.35;cursor:pointer;animation:cnIn .25s ease-out both}@keyframes cnIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}.cnBts{display:flex;flex-wrap:wrap;gap:6px}.cnEsc{flex:1 1 30%;min-height:42px;text-align:left;padding:8px 11px;border-radius:12px;border:1px solid rgba(94,240,200,.5);background:rgba(94,240,200,.12);color:#fff;font:inherit;font-size:14.5px;cursor:pointer;animation:cnIn .3s ease-out both}.cnEsc:active{transform:scale(.98)}.cnGo{flex:1;font-size:16px;min-height:42px}.cnEf{margin:0;font-size:13px;color:#5ef0c8}.cnPular{background:none;border:0;color:#9aa7b4;font:inherit;font-size:13px;cursor:pointer;padding:4px 8px}@media (max-height:430px){.cena{height:calc(100vh - 64px)}.cnBox{max-height:56%;padding:8px 12px}.cnTxt{font-size:15.5px}.cnEsc{min-height:36px;font-size:13px;padding:6px 9px}.cnTag b{font-size:14px}.cnGo{min-height:36px;font-size:15px}}@media (orientation:portrait){.cena{height:calc(100vh - 90px)}.cnBox{max-height:50%}.cnEsc{flex-basis:100%}}.msgI.wr span{white-space:normal;max-width:none}.msgI.wr span span{display:inline}.msgI.ok:disabled{opacity:1;cursor:default}
+.msgI:disabled{opacity:.4;cursor:not-allowed}.cena{position:relative;height:min(78vh,560px);max-width:1100px;margin:0 auto;border-radius:18px;overflow:hidden;background:#1b2f4a}.cnFundo{position:absolute;inset:0;width:100%;height:100%;display:block}.cnBg{position:absolute;inset:0;background:var(--bgL) center/cover no-repeat #1b2f4a}@media (orientation:portrait){.cnBg{background-image:var(--bgP)}}.cnPalco{position:absolute;inset:0;z-index:1}.cnPalco canvas{width:100%;height:100%;display:block}.cnBox{position:absolute;z-index:2;left:10px;right:10px;bottom:10px;max-height:52%;display:flex;flex-direction:column;gap:6px;background:rgba(10,18,28,.84);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:10px 14px;overflow:auto}.cnTag{display:flex;gap:8px;align-items:baseline}.cnTag.dir{justify-content:flex-end}.cnTag b{font-size:16px;color:#ffd23f}.cnTag span{font-size:12px;opacity:.75}.cnTxt{font-size:18px;line-height:1.35;cursor:pointer;animation:cnIn .25s ease-out both}@keyframes cnIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}.cnBts{display:flex;flex-wrap:wrap;gap:6px}.cnEsc{flex:1 1 30%;min-height:42px;text-align:left;padding:8px 11px;border-radius:12px;border:1px solid rgba(94,240,200,.5);background:rgba(94,240,200,.12);color:#fff;font:inherit;font-size:14.5px;cursor:pointer;animation:cnIn .3s ease-out both}.cnEsc:active{transform:scale(.98)}.cnGo{flex:1;font-size:16px;min-height:42px}.cnEf{margin:0;font-size:13px;color:#5ef0c8}.cnPular{background:none;border:0;color:#9aa7b4;font:inherit;font-size:13px;cursor:pointer;padding:4px 8px}@media (max-height:430px){.cena{height:calc(100vh - 64px)}.cnBox{max-height:56%;padding:8px 12px}.cnTxt{font-size:15.5px}.cnEsc{min-height:36px;font-size:13px;padding:6px 9px}.cnTag b{font-size:14px}.cnGo{min-height:36px;font-size:15px}}@media (orientation:portrait){.cena{height:calc(100vh - 90px)}.cnBox{max-height:50%}.cnEsc{flex-basis:100%}}.msgI.wr span{white-space:normal;max-width:none}.msgI.wr span span{display:inline}.msgI.ok:disabled{opacity:1;cursor:default}
 
 /* (01/12) chave do Circuito mais legível: letras e números maiores, mais contraste e fundo mais escuro */
 .mbox{background:rgba(8,20,30,.82);border-color:rgba(255,255,255,.28);font:700 15px Barlow,sans-serif;padding:7px 9px}.mbox .ln{min-height:24px}.mbox .ln em{font:900 17px 'Barlow Condensed',Barlow,sans-serif;color:#fff;min-width:22px;text-align:right}
@@ -804,7 +804,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v155</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v156</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -5610,8 +5610,8 @@ const HIST = (() => {
       esc: [{ t: 'Quero. E vou voltar no primeiro ano.', ef: { conf: 2, rel: { trein: 1 } }, r: [['trein', 'Então amanhã às seis. Sem desculpa.']] },
         { t: 'Preciso entender o que deu errado.', ef: { conf: 1, rel: { trein: 2 } }, r: [['trein', 'Vamos ver os jogos juntos. A resposta tá lá.']] }] },
     { id: 'lesao', lugar: 'consultorio', ev: 'lesao', chave: (C, d) => 'lesao:' + C.ano + ':' + (C.lesN || 0), se: (C, d) => d.tipo === 'moderada' || d.tipo === 'grave',
-      var: [(C, d) => [['fisio', `De novo aqui, {eu}? Lesão ${d.tipo}.`], ['fisio', 'O corpo tá pedindo atenção. Alongamento e sono não são opcionais.'], ['trein', 'Usa esse tempo pra ver jogo, estudar adversário. Cabeça também treina.']], (C, d) => [['fisio', `Tá vendo esse inchaço? Lesão ${d.tipo}.`], ['fisio', 'Se fizer tudo certinho, você volta melhor do que estava.'], ['trein', 'E aí, como você quer encarar essa parada?']]],
-      falas: (C, d) => [['fisio', `Lesão ${d.tipo}, {eu}. ${d.tipo === 'grave' ? 'Vai ter que ter paciência.' : 'Nada que a gente não resolva.'}`], ['fisio', 'O corpo é seu instrumento de trabalho. Se voltar antes da hora, piora.'], ['trein', 'O que você vai fazer com esse tempo fora?']],
+      var: [(C, d) => [['fisio', `De novo aqui, {eu}? Lesão ${d.tipo || 'moderada'}.`], ['fisio', 'O corpo tá pedindo atenção. Alongamento e sono não são opcionais.'], ['trein', 'Usa esse tempo pra ver jogo, estudar adversário. Cabeça também treina.']], (C, d) => [['fisio', `Tá vendo esse inchaço? Lesão ${d.tipo || 'moderada'}.`], ['fisio', 'Se fizer tudo certinho, você volta melhor do que estava.'], ['trein', 'E aí, como você quer encarar essa parada?']]],
+      falas: (C, d) => [['fisio', `Lesão ${d.tipo || 'moderada'}, {eu}. ${d.tipo === 'grave' ? 'Vai ter que ter paciência.' : 'Nada que a gente não resolva.'}`], ['fisio', 'O corpo é seu instrumento de trabalho. Se voltar antes da hora, piora.'], ['trein', 'O que você vai fazer com esse tempo fora?']],
       esc: [{ t: 'Seguir a recuperação à risca.', ef: { rel: { trein: 1 } }, r: [['fisio', 'É assim que se volta forte.']] },
         { t: 'Estudar os jogos e os adversários.', ef: { conf: 1 }, r: [['trein', 'Cabeça também se treina. Volta enxergando a quadra melhor.']] },
         { t: 'Quero voltar o quanto antes.', ef: { conf: 1, rel: { trein: -1 } }, r: [['fisio', 'Entendo a vontade... mas não me faz arrepender.']] }] },
@@ -12513,6 +12513,59 @@ window.FTV.arena = t => { ARENA.set(t); return ARENA.atual; };
 window.FTV._a6 = () => ({ sea, SKYR, COQ }); /* v140: vídeo do mar e fotos do céu */
 window.FTV._amb = h => AMB.set(h); window.FTV._ref = () => courtRef; window.FTV._ball = () => ballMesh; /* A0 (ambientes): testes e fotos de referência por horário */
 window.FTV._start = ov => startGame(ov);
+/* v156 (M4): foto da arena da etapa para as conversas da carreira — mesma arena, horário e lotação pela fama, sem jogadores, bola, marcas nem HUD.
+   Uma imagem por conversa (cache por etapa/horário/lotação); depois a cena volta como estava. Não roda durante partidas. */
+const FOTO = { cache: new Map(), ocupado: null };
+/* peças temporárias que só existem na foto (zona mista: painel de patrocinadores e grade; CT: cones, bolas, escada de agilidade) */
+const FOTO_TEX = {};
+const fotoTex = (k, w, h, f) => FOTO_TEX[k] || (FOTO_TEX[k] = (() => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t; })());
+const FOTO_EXTRAS = {
+  zona: o => { const g = new THREE.Group(), [ox, oz] = o.palco ? o.palco.O : [0, 0], ry = o.palco ? o.palco.ry || 0 : 0; g.position.set(ox, 0, oz); g.rotation.y = ry;
+    const tx = fotoTex('zona2', 1024, 640, (x, w, h) => { x.fillStyle = '#f5f7fa'; x.fillRect(0, 0, w, h); const L = [['FTV', 'CHAMPIONS', '#0f4c81', '#ffb400'], ['LE PETIT', 'moda infantil', '#e0262f', '#555'], ['PETRA', 'PISOS', '#222', '#c58a2a'], ['LUIZ FELIPE', 'designer de jogos', '#1565c0', '#666']];
+      x.textAlign = 'center'; x.textBaseline = 'middle'; for (let r = 0; r < 5; r++) for (let c = 0; c < 4; c++) { const [a, b, ca, cb] = L[(r + c * 3) % 4], cx = 128 + c * 256 + (r % 2 ? 0 : 0), cy = 64 + r * 128;
+        x.fillStyle = ca; x.font = 'bold 40px sans-serif'; x.fillText(a, cx, cy - 12); x.fillStyle = cb; x.font = 'bold 22px sans-serif'; x.fillText(b.toUpperCase(), cx, cy + 22); }
+      x.fillStyle = '#0f4c81'; x.fillRect(0, h - 14, w, 14); x.fillStyle = '#ffd23f'; x.fillRect(0, h - 18, w, 4); });
+    const pain = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 2.75), new THREE.MeshStandardMaterial({ map: tx, roughness: 0.55 })); pain.position.set(0.85, 1.42, -2.4); g.add(pain); /* painel de patrocinadores atrás, um pouco à direita: a arena aparece do outro lado */
+    const mol = new THREE.MeshStandardMaterial({ color: 0x2b2f35, metalness: 0.6, roughness: 0.4 }); for (const x of [-1.38, 3.08]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.85, 0.08), mol); p.position.set(x, 1.42, -2.4); g.add(p); }
+    const tap = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 3.6), new THREE.MeshStandardMaterial({ color: 0x07142a, roughness: 0.95 })); tap.rotation.x = -Math.PI / 2; tap.position.set(0.5, 0.03, -0.7); g.add(tap); /* tapete azul da zona mista */
+    const luzP = new THREE.PointLight(0xfff4e0, 0.8, 9); luzP.position.set(0, 2.6, 1.8); g.add(luzP); /* luz de TV */
+    return g; },
+  ct: o => { const g = new THREE.Group(), cone = new THREE.MeshStandardMaterial({ color: 0xff6a1a, roughness: 0.6 }), bola = new THREE.MeshStandardMaterial({ color: 0xffd23f, roughness: 0.5 }), esc = new THREE.MeshStandardMaterial({ color: 0xffd23f, roughness: 0.6 });
+    for (let i = 0; i < 8; i++) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.3, 14), cone); c.position.set(-6 + i * 1.6, 0.15, 3.0 + (i % 2) * 0.6); g.add(c); }
+    for (const [x, z] of [[-3.2, -1.5], [4.5, 2.2], [5.1, 2.0], [-6.5, 1.2], [6.8, -2.5]]) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.11, 20, 14), bola); b.position.set(x, 0.11, z); g.add(b); }
+    for (let i = 0; i < 9; i++) { const d = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.02, 0.5), esc); d.position.set(1 + i * 0.45, 0.02, -2.6); g.add(d); } for (const z of [-2.85, -2.35]) { const l = new THREE.Mesh(new THREE.BoxGeometry(4.1, 0.015, 0.03), esc); l.position.set(2.8, 0.02, z); g.add(l); }
+    if (o.ctBanner) { const tx = fotoTex('ct', 1024, 256, (x, w, h) => { x.fillStyle = '#0f4c81'; x.fillRect(0, 0, w, h); x.fillStyle = '#ffd23f'; x.fillRect(0, h - 18, w, 18); x.fillStyle = '#fff'; x.font = 'bold 96px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('CT FTV CHAMPIONS', w / 2, h / 2 - 6); });
+      const bn = new THREE.Mesh(new THREE.PlaneGeometry(12, 3), new THREE.MeshStandardMaterial({ map: tx, roughness: 0.8 })); bn.position.set(...o.ctBanner); bn.rotation.y = Math.PI; g.add(bn); }
+    return g; },
+};
+window.FTV.fotoCena = (o = {}) => {
+  const tipo = o.tipo || 'praia', hora = o.hora || 'tarde', fama = o.fama == null ? 1 : o.fama, W = o.w || 1280, H = o.h || 640;
+  const key = [tipo, hora, Math.round(fama * 10), o.vista || 'quadra', o.nome || '', W, H, JSON.stringify(o.cam || 0), JSON.stringify(o.palco || 0), o.orient || '', o.extras || ''].join('|');
+  if (FOTO.cache.has(key)) return Promise.resolve(FOTO.cache.get(key));
+  if (G && G.state && G.state !== 'end' && !paused) return Promise.reject(new Error('partida em andamento'));
+  const ant = { arena: ARENA.atual, hora: AMB_PEDIDO };
+  const espera = () => new Promise(ok => { const t0 = performance.now(); const f = () => { const a3 = !A3ARQ.carregando || A3ARQ.ok; if ((ARENA_CARGA.n === 0 && a3 && (TORC.ok || performance.now() - t0 > 2500)) || performance.now() - t0 > 6000) ok(); else setTimeout(f, 80); }; setTimeout(f, 120); });
+  const corre = () => { ARENA.set(tipo); AMB.set(hora); CROWD.fama(fama * ARENA.cap(tipo)); if (o.nome && BAN.draw) BAN.draw(o.nome); return espera().then(() => {
+    let V = { quadra: [[-14.5, 1.6, -2.6], [8, 2.3, 2.2], 50], zona: [[-11, 1.6, -7.2], [12, 2.6, 9], 50] }[o.vista || 'quadra'] || [];
+    if (o.cam) V = o.cam.slice();
+    if (o.palco) { const [ox, oz] = o.palco.O, ry = o.palco.ry || 0, c = Math.cos(ry), s_ = Math.sin(ry), w = (lx, ly, lz) => [ox + lx * c + lz * s_, ly, oz - lx * s_ + lz * c]; /* local da conversa → mundo (ry = giro em torno de y) */
+      V = o.orient === 'P' ? [w(0, 1.5, 9.49), w(0, 1.33, 0), 30] : [w(0.95, 1.25, 3.752), w(0.95, 1.12, 0), 30]; }
+    const extra = o.extras && FOTO_EXTRAS[o.extras] ? FOTO_EXTRAS[o.extras](o) : null; if (extra) scene.add(extra);
+    const q4 = !!A3ARQ.q4, rel = sand.geometry.userData.relevo ? sand.geometry.userData.relevo.f : 1; if (o.palco) { if (q4) A3Quarto(false); const alvo = o.relevo != null ? o.relevo : 0.3; if (rel > alvo) sandRelevo(alvo); } /* palco no lado aberto: sem o 4º lado entre a câmera e os personagens; dunas baixas sob a câmera */
+    const oc = [...models.map(m => m.root), ballMesh, courtRef && courtRef.root, standRing, landDot, meRing, respRing, aimRing, mound, ...blobs].filter(Boolean), vis0 = oc.map(x => x.visible);
+    oc.forEach(x => { x.visible = false; }); CONTATO.esc();
+    const c0 = { p: camera.position.clone(), q: camera.quaternion.clone(), fov: camera.fov, asp: camera.aspect }, sz = renderer.getSize(new THREE.Vector2()), pr = renderer.getPixelRatio();
+    camera.position.set(...V[0]); camera.lookAt(new THREE.Vector3(...V[1])); camera.fov = V[2]; camera.aspect = W / H; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    if (typeof instCull === 'function' && INST_CULL.length) instCull(); if (TORC.ok) torcReparte(true);
+    renderer.setPixelRatio(1); renderer.setSize(W, H, false); renderer.render(scene, camera); let url = '';
+    try { url = renderer.domElement.toDataURL('image/jpeg', 0.86); } catch (e) {}
+    renderer.setPixelRatio(pr); renderer.setSize(sz.x, sz.y, false); camera.position.copy(c0.p); camera.quaternion.copy(c0.q); camera.fov = c0.fov; camera.aspect = c0.asp; camera.updateProjectionMatrix();
+    if (o.palco) { if (q4) A3Quarto(true); sandRelevo(rel); }
+    oc.forEach((x, i) => { x.visible = vis0[i]; }); if (extra) { scene.remove(extra); extra.traverse(m => { if (m.geometry) m.geometry.dispose(); }); }
+    if (o.volta !== false) { ARENA.set(ant.arena); AMB.set(ant.hora); }
+    if (url) FOTO.cache.set(key, url); if (FOTO.cache.size > 6) FOTO.cache.delete(FOTO.cache.keys().next().value); return url; }); };
+  FOTO.ocupado = (FOTO.ocupado || Promise.resolve()).then(corre, corre); return FOTO.ocupado;
+};
 window.FTV._shkSync = () => sharkBtnSync();
 window.FTV.loginCam = on => { LOGINCAM.on = !!on; if (on) LOGINCAM.t = 0; else { camera.fov = camState.fov; camera.updateProjectionMatrix(); } };
 window.FTV._sand = { sand, sandMat, sandMatLeve, U: SAND_LEVE_U, sync: () => sandLeveSync(), phys: () => athPhysSync() }; // v79: inventário da cena (testes)
@@ -13528,7 +13581,7 @@ function m1Fim() { wakeSolta();
   const iso = R.filter(x => x.f.g === 'iso'), ib = iso.find(x => x.f.id === 'iso_base');
   if (ib) conc.push('Custo de cada parte (pro de dia, 1,75×, ms a menos sem ela): ' + iso.filter(x => x !== ib).map(x => ({ n: x.f.n.split('· sem ')[1], c: ib.s.med - x.s.med })).sort((a, b) => b.c - a.c).map(x => `${x.n} ${f1(x.c)}`).join(' · '));
   const r = id => R.find(x => x.f.id === id), dia = r('praia_tarde'); if (dia && r('r2_praia') && r('r1.5_praia') && true) conc.push(`Resolução na praia de dia: 2× ${fp(r('r2_praia').s.fps)} · 1,75× ${fp(dia.s.fps)} · 1,5× ${fp(r('r1.5_praia').s.fps)} FPS.`);
-  const txt = [(DIAG.m10 ? 'FTV — TESTE PROLONGADO 30 MIN (v155) ' : 'FTV — TESTE COMPLETO DE DESEMPENHO (v155) ') + new Date().toLocaleString('pt-BR'), `Tela ${screen.width}×${screen.height} · dpr ${window.devicePixelRatio} · ${navigator.userAgent.replace(/^.*?\(|\).*$/g, '')}`,
+  const txt = [(DIAG.m10 ? 'FTV — TESTE PROLONGADO 30 MIN (v156) ' : 'FTV — TESTE COMPLETO DE DESEMPENHO (v156) ') + new Date().toLocaleString('pt-BR'), `Tela ${screen.width}×${screen.height} · dpr ${window.devicePixelRatio} · ${navigator.userAgent.replace(/^.*?\(|\).*$/g, '')}`,
     `Carregamento da página: ${nav ? fp(nav.loadEventEnd) + ' ms' : '-'} · duração do teste: ${fp((performance.now() - M1.t0) / 1000)} s`, (() => { const P = DIAG.perda || {}, f = v => (v / 1000).toFixed(0) + ' s'; const soma = Object.values(P).reduce((x, y) => x + y, 0), resto = Math.max(0, performance.now() - M1.t0 - soma); return `Tempo do teste: medindo ${f(P._med || 0)} · ` + Object.entries(P).filter(([k]) => k !== '_med').concat([['travadas de carregamento e outros', resto]]).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${f(v)}`).join(' · '); })(),
     'Fase | FPS médio | FPS 1% pior | FPS mínimo | ms médio | ms p95 | quadros >25 ms | quadros >40 ms | resolução | triângulos | draw calls | ms JS', ...R.map(linha),
     'Carregamento das arenas (1ª vez): ' + Object.entries(M1.carga).map(([a, c]) => `${a} monta ${fp(c.montar)} ms, modelos prontos em ${c.total == null ? '?' : fp(c.total)} ms`).join(' · '),
@@ -15136,7 +15189,7 @@ const CN_BUMP = []; // tecido: a trama em relevo fica serrilhada de perto; na ce
 function cnBumpRestaura() { for (const [m, b] of CN_BUMP) m.bumpScale = b; CN_BUMP.length = 0; }
 const CN_PV = { ren: null, sc: null, cam: null, eu: null, out: null, keyEu: '', keyOut: '', raf: 0, cv: null, t0: 0, fala: 0, quem: 'out', last: 0, mic: null, extra: [] };
 let carCn = null; // { id, fase: 'falas', i } ou, depois da escolha, { fase: 'resp', i, resp, efeitos, pend }
-function cnStop() { cnBumpRestaura(); cnDespe(CN_PV.eu); cnDespe(CN_PV.out); if (CN_PV.raf) cancelAnimationFrame(CN_PV.raf); if (CN_PV.ren) { CN_PV.ren.dispose(); try { CN_PV.ren.forceContextLoss(); } catch (_) {} } Object.assign(CN_PV, { ren: null, sc: null, cam: null, eu: null, out: null, keyEu: '', keyOut: '', raf: 0, cv: null, mic: null, w: 0, h: 0, luz: null, lugar: '' }); }
+function cnStop() { cnBumpRestaura(); cnDespe(CN_PV.eu); cnDespe(CN_PV.out); if (CN_PV.raf) cancelAnimationFrame(CN_PV.raf); if (CN_PV.ren) { CN_PV.ren.dispose(); try { CN_PV.ren.forceContextLoss(); } catch (_) {} } Object.assign(CN_PV, { ren: null, sc: null, cam: null, eu: null, out: null, keyEu: '', keyOut: '', raf: 0, cv: null, mic: null, w: 0, h: 0, luz: null, lugar: '', conq: null, conqK: '' }); }
 function cnEnvMap(ren) { // céu de praia refletido na pele e na roupa (gerado na hora, sem baixar nada)
   const g = new THREE.SphereGeometry(10, 24, 16), cols = [], p = g.attributes.position, c = new THREE.Color();
   for (let i = 0; i < p.count; i++) { const y = p.getY(i) / 10; if (y > 0.1) c.setRGB(0.55 + 0.25 * (1 - y), 0.72 + 0.1 * (1 - y), 0.95); else if (y > -0.1) c.setRGB(1.0, 0.85, 0.62); else c.setRGB(0.86, 0.74, 0.55); cols.push(c.r, c.g, c.b); }
@@ -15144,9 +15197,21 @@ function cnEnvMap(ren) { // céu de praia refletido na pele e na roupa (gerado n
   const s = new THREE.Scene(); s.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
   const pm = new THREE.PMREMGenerator(ren), t = pm.fromScene(s, 0.04).texture; pm.dispose(); g.dispose(); return t;
 }
+/* v156: roupas por personagem (dentro do que o kit oferece: camiseta/regata, cores, boné, óculos, faixa). Calçados ainda não existem nos modelos. */
+const CN_ROUPA = {
+  trein: (lu, sol) => ({ bermuda: '#1b1b1b', acc: sol ? { bone: 1 } : {}, accCor: '#1b1b1b' }),
+  didi: (lu, sol) => ({ modelo: 'regata', bermuda: '#5a4a2a', acc: sol ? { bone: 1 } : {}, accCor: '#f2b322' }),
+  tor: (lu, sol) => ({ bermuda: '#1f2a3a', acc: sol ? { bone: 1 } : {}, accCor: '#e8452c' }),
+  emp: lu => ({ bermuda: '#2a2d33', cor: 0x1c2c44 }),
+  fisio: lu => ({ bermuda: '#2f3e4e', cor: 0xf4f6f8 }),
+  imp: lu => ({ bermuda: '#1f2a3a' }),
+  fam: (lu, sol) => ({ modelo: ['restaurante', 'casa', 'aeroporto'].includes(lu) ? 'camiseta' : 'regata', bermuda: '#3a3226', acc: sol ? { bone: 1 } : {}, accCor: '#f4f4f4' }),
+  bira: (lu, sol) => ({ bermuda: '#1b1b1b', acc: sol ? { bone: 1 } : {}, accCor: '#c8102e' }),
+};
 function cnAparencia(C, q, aid) { // { look, vis, cor } do personagem
   const V0 = { modelo: 'camiseta', bermuda: '#1f2a3a', accCor: '#f4f4f4', acc: {} };
-  if (HIST.PERS[q]) { const P = HIST.PERS[q]; return { look: P.look, vis: { ...V0, modelo: q === 'fam' ? 'regata' : 'camiseta' }, cor: P.cor, nid: 'h:' + q }; }
+  if (HIST.PERS[q]) { const P = HIST.PERS[q], lu = CN_PV.lugarAtual || '', sol = ['praia', 'quiosque', 'por', 'ct'].includes(lu) && !(lu === 'ct' && cnTopo(C)), R = (CN_ROUPA[q] || (() => ({})))(lu, sol, C) || {};
+    return { look: { ...P.look, num: null }, vis: { ...V0, modelo: q === 'fam' ? 'regata' : 'camiseta', ...R, acc: R.acc || {} }, cor: R.cor != null ? R.cor : P.cor, nid: 'h:' + q + (R.acc && R.acc.bone ? ':b' : '') + (R.cor != null ? ':' + R.cor : '') }; } /* v156: personagens da história sem número na camisa; roupa e acessórios conforme o lugar */
   if (aid === 'eu' || q === 'eu') return { look: C.eu.look, vis: C.eu.vis, cor: C.eu.cor };
   const x = (CAR.extras(C) || []).find(a => a.id === aid), b = S.athById(aid) || {};
   return { look: (x && x.look) || (typeof ATH_LOOK !== 'undefined' && ATH_LOOK[aid]) || C.eu.look, vis: V0, cor: (x && x.cor) || b.cor || 0x2c7be8, nid: aid || q };
@@ -15158,8 +15223,42 @@ const CN_LUZ = { // exposição, luz principal (cor, força), céu/chão (cor, f
   noite: { exp: 0.82, key: [0xa8bcff, 0.85], hemi: [0x5a6f9a, 0x3a3020, 0.55], rimW: 0.9, rimC: 0.7 },
   dentro: { exp: 1.05, key: [0xfff0d8, 1.25], hemi: [0xfff4e6, 0xb89a7a, 0.9], rimW: 0.55, rimC: 0.4 },
 };
+const CN_LUZ2 = { /* v156: luz principal na direção da luz do cenário; sombra real no chão (força 0–1) */
+  quarto_dia: { exp: 1.05, key: [0xfff1dc, 1.15], kp: [-2.2, 3.2, 1.2], hemi: [0xfff4e6, 0xb89a7a, .85], rimW: .55, rimC: .35, som: .32 },
+  quarto_noite: { exp: .86, key: [0xffd2a0, .72], kp: [2.4, 2.4, 1.5], hemi: [0xb8b0a8, 0x4a3a2c, .45], rimW: .25, rimC: .45, som: .4 },
+  escritorio: { exp: 1.05, key: [0xfff4e6, 1.2], kp: [-1.6, 3.2, 2.0], hemi: [0xf2f4f8, 0x9a8a78, .85], rimW: .5, rimC: .45, som: .3 },
+  clinica: { exp: 1.08, key: [0xf6faff, 1.2], kp: [-1.2, 3.4, 2.2], hemi: [0xf4fbff, 0xb8c4c8, .95], rimW: .4, rimC: .5, som: .26 },
+  varanda_por: { exp: 1.05, key: [0xffb36a, 1.35], kp: [3.0, 1.6, -3.0], hemi: [0xffc8a0, 0x7a4a30, .7], rimW: 1.2, rimC: .3, som: .4 },
+  praia_dia: { exp: 1.08, key: [0xfff0d6, 1.45], kp: [-3.0, 4.2, 1.6], hemi: [0xdff0ff, 0xc8a878, .85], rimW: .8, rimC: .6, som: .42 },
+  rua_noite: { exp: .74, key: [0xffd59a, .72], kp: [1.6, 3.6, -1.6], hemi: [0x4a5c88, 0x1c1814, .34], rimW: .6, rimC: .45, som: .42 },
+  praia_noite: { exp: .7, key: [0xbccaff, .55], kp: [-2.0, 3.8, 1.0], hemi: [0x3e5080, 0x1e1c18, .34], rimW: .5, rimC: .55, som: .38 },
+  praia_por: { exp: 1.02, key: [0xffb36a, 1.25], kp: [2.4, 1.8, -2.6], hemi: [0xffc8a0, 0x7a4a30, .65], rimW: 1.1, rimC: .3, som: .4 },
+  casa: { exp: 1.02, key: [0xffecd0, 1.05], kp: [-1.8, 3.0, 1.8], hemi: [0xfff1e0, 0x9a7a5a, .8], rimW: .5, rimC: .35, som: .32 },
+  coletiva: { exp: .95, key: [0xfff4e0, 1.3], kp: [0.4, 2.6, 3.2], hemi: [0xbcc8e6, 0x1e2430, .5], rimW: .35, rimC: .7, som: .36 },
+  vestiario: { exp: 1.02, key: [0xeef6ff, 1.1], kp: [0.6, 3.6, 1.2], hemi: [0xeef4fa, 0x6a6a6a, .8], rimW: .4, rimC: .45, som: .34 },
+  aeroporto: { exp: 1.06, key: [0xffffff, 1.1], kp: [-2.4, 4.0, -1.0], hemi: [0xeaf4ff, 0x9a9a9a, .95], rimW: .5, rimC: .55, som: .28 },
+  arena_noite: { exp: .94, key: [0xeef2ff, 1.05], kp: [0.5, 4.5, 1.0], hemi: [0x7a8ec4, 0x3a3428, .5], rimW: .75, rimC: .7, som: .45 },
+  gin: { exp: 1.05, key: [0xfff6e0, 1.2], kp: [0.4, 4.0, 1.4], hemi: [0xfff4e6, 0x8a7a68, .85], rimW: .6, rimC: .5, som: .35 },
+};
+const CN_LUZ_LUGAR = { hotel_simples: 'quarto_dia', hotel_sofisticado: 'quarto_noite', escritorio: 'escritorio', consultorio: 'clinica', restaurante: 'varanda_por', quiosque: 'praia_dia', cidade: 'rua_noite', ct_simples: 'praia_dia', ct_sofisticado: 'gin', arena: 'praia_dia', zona: 'praia_dia', casa: 'casa', coletiva: 'coletiva', vestiario: 'vestiario', aeroporto: 'aeroporto', praia: 'praia_dia', por: 'praia_por', noite: 'praia_noite' };
 const CN_LUGAR_LUZ = { quiosque: 'dia', hotel: 'dentro', escritorio: 'dentro', restaurante: 'dentro', aeroporto: 'dentro', coletiva: 'dentro', ct: 'dentro', vestiario: 'dentro', praia: 'dia', arena: 'dia', zona: 'dentro', casa: 'dentro', consultorio: 'dentro', noite: 'noite', cidade: 'noite', por: 'por' };
-function cnFundo(lugar) {
+/* v156 (M4): cenários renderizados com a MESMA câmera da conversa (deitado: L; em pé: P) — escala, perspectiva e chão batem com os personagens.
+   Hotel e CT têm versão simples e sofisticada (categoria amador para cima). Arena e zona mista usam a arena da etapa (horário e lotação pela fama). */
+const CN3 = { hotel: C => cnTopo(C) ? 'hotel_sofisticado' : 'hotel_simples', ct: C => cnTopo(C) ? 'ct_sofisticado' : 'ct_simples', escritorio: 'escritorio', consultorio: 'consultorio', restaurante: 'restaurante', quiosque: 'quiosque', cidade: 'cidade', arena: 'arena', zona: 'zona', casa: 'casa', coletiva: 'coletiva', vestiario: 'vestiario', aeroporto: 'aeroporto', praia: 'praia', por: 'por', noite: 'noite' };
+const cnTopo = C => { if (window.__CN_TOPO != null) return !!window.__CN_TOPO; /* testes */ try { return CAR.CATS.indexOf(C.cat) >= 3; } catch (_) { return false; } };
+const cnNome3 = (lugar, C) => { const v = CN3[lugar]; return typeof v === 'function' ? v(C) : v; };
+function cnEtapa(C) { if (window.__CN_ETAPA) return window.__CN_ETAPA; /* testes */ const T = C && C.temp; if (!T || T.fim) return null; if (T.mundial) return { tipo: 'pro', hora: 'noite', nome: (CAR.MUND && CAR.MUND.nome) || '' }; try { return CIRC.etapasDe(T)[T.etapa] || null; } catch (_) { return null; } }
+function cnFotoArena(C, lugar) { /* foto ao vivo da arena da etapa; enquanto não chega, fica a imagem padrão */
+  const E = cnEtapa(C); if (!E || !window.FTV || !FTV.fotoCena) return; const fama = (() => { try { return CAR.famaFator(C); } catch (_) { return 1; } })();
+  const base = { tipo: E.tipo || 'praia', hora: E.hora || 'tarde', fama, nome: E.nome, palco: lugar === 'zona' ? { O: [-8, -5], ry: Math.PI } : { O: [-4, -4], ry: Math.PI }, extras: lugar === 'zona' ? 'zona' : null };
+  const ori = matchMedia('(orientation:portrait)').matches ? ['P', 'L'] : ['L', 'P'];
+  CN_PV.luzArena = base.tipo === 'ginasio' ? 'dentro' : base.hora === 'noite' ? 'arena_noite' : base.hora === 'por' ? 'por' : 'dia'; CN_PV.lugar = '';
+  ori.reduce((p, o) => p.then(() => FTV.fotoCena({ ...base, orient: o, w: o === 'L' ? 1680 : 600, h: o === 'L' ? 600 : 800 }).then(url => { const el = $('cnBg'); if (el && url && el.dataset.lugar === lugar) el.style.setProperty(o === 'L' ? '--bgL' : '--bgP', `url(${url})`); }).catch(() => {})), Promise.resolve());
+}
+function cnFundo(lugar, C) {
+  const n3 = cnNome3(lugar, C);
+  if (n3) { const acab3 = '<svg class="cnFundo" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true"><defs><radialGradient id="cfVin3" cx=".5" cy=".48" r=".78"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></radialGradient></defs><rect width="1000" height="500" fill="url(#cfVin3)"/></svg>';
+    return `<div class="cnBg" id="cnBg" data-lugar="${lugar}" style="--bgL:url(meshy/cena3_${n3}_L.webp);--bgP:url(meshy/cena3_${n3}_P.webp)"></div>${acab3}`; }
   const pal = (x, y, s = 1, f = 1, c1 = '#2f8f4a', c2 = '#5cc06a', tr = '#8a6438') => `<g transform="translate(${x} ${y}) scale(${f * s} ${s})"><path d="M0 0 C5 -40 12 -90 2 -140" stroke="${tr}" stroke-width="12" fill="none" stroke-linecap="round"/>${[[-80, 20], [-62, -28], [-18, -56], [34, -52], [74, -16], [80, 26]].map(([dx, dy]) => `<path d="M2 -140 Q${dx * 0.5} ${-156 + dy * 0.3} ${dx} ${-140 + dy}" stroke="${c1}" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M2 -140 Q${dx * 0.5} ${-156 + dy * 0.3} ${dx} ${-140 + dy}" stroke="${c2}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`).join('')}</g>`;
   const nuv = (x, y, s, o = 0.9) => `<g fill="#fff" opacity="${o}"><ellipse cx="${x}" cy="${y}" rx="${46 * s}" ry="${14 * s}"/><ellipse cx="${x - 20 * s}" cy="${y - 9 * s}" rx="${22 * s}" ry="${15 * s}"/><ellipse cx="${x + 16 * s}" cy="${y - 12 * s}" rx="${25 * s}" ry="${18 * s}"/></g>`;
   const mar = (a, b, brilho) => `<path d="M-10 216 C60 170 120 150 170 158 C210 120 250 112 290 150 C330 176 380 186 420 216Z" fill="#3f6b5a" opacity=".55"/><path d="M640 216 C690 160 760 120 820 132 C850 96 900 92 930 140 C960 170 990 190 1010 216Z" fill="#3a6152" opacity=".6"/><path d="M800 140 C830 118 860 112 880 128" stroke="#9aa8a0" stroke-width="10" opacity=".35" fill="none"/><rect y="215" width="1000" height="45" fill="url(#cfMar)"/><path d="M0 224 Q125 220 250 224 T500 224 T750 224 T1000 224 M0 236 Q125 231 250 236 T500 236 T750 236 T1000 236" stroke="#fff" stroke-width="1.4" opacity=".28" fill="none"/><defs><linearGradient id="cfMar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>${brilho}`;
@@ -15213,6 +15312,19 @@ function cnFundo(lugar) {
   const acab = '<defs><radialGradient id="cfVin" cx=".5" cy=".45" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></radialGradient><linearGradient id="cfLuz" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6e0" stop-opacity=".14"/><stop offset=".6" stop-color="#fff6e0" stop-opacity="0"/></linearGradient></defs><rect width="1000" height="500" fill="url(#cfLuz)"/><rect width="1000" height="500" fill="url(#cfVin)"/>'; /* v143: luz suave e vinheta em todos os cenários */
   return `<svg class="cnFundo" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${g}${acab}</svg>`;
 }
+/* v156: troféus e medalhas da casa = conquistas reais do jogador (CAR.leg): títulos (ouro), vices (prata), Mundial (troféu grande), Opens e Rei da Praia (medalhas), subidas (bronze) */
+function cnConquistas(C) {
+  const g = new THREE.Group(); let L = {}; try { L = CAR.leg(C) || {}; } catch (_) {}
+  const tit = L.titulos || 0, vic = Math.max(0, (L.finais || 0) - tit), mund = L.mundTit || 0, med = (L.opens || 0) + (L.reis || 0), sub = L.subidas || 0;
+  const ouro = new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: .9, roughness: .25 }), prata = new THREE.MeshStandardMaterial({ color: 0xc8ccd2, metalness: .9, roughness: .25 }), bronze = new THREE.MeshStandardMaterial({ color: 0xb87333, metalness: .85, roughness: .3 }), base = new THREE.MeshStandardMaterial({ color: 0x1b1b1b, roughness: .4 });
+  const copa = (m, k) => { const t = new THREE.Group(), pts = []; for (let i = 0; i <= 12; i++) { const u = i / 12; pts.push(new THREE.Vector2(.02 + .07 * Math.sin(u * 1.4) ** 2 + (u > .85 ? .02 : 0), u * .22)); } const c = new THREE.Mesh(new THREE.LatheGeometry(pts, 20), m); c.position.y = .1; const h = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .1, 10), m); h.position.y = .05; const b = new THREE.Mesh(new THREE.BoxGeometry(.12, .045, .12), base); b.position.y = .022; t.add(c, h, b); t.scale.setScalar(k); return t; };
+  const medalha = (m, fita) => { const t = new THREE.Group(), d = new THREE.Mesh(new THREE.CylinderGeometry(.045, .045, .008, 24), m); d.rotation.x = Math.PI / 2; d.position.y = .09; const f = new THREE.Mesh(new THREE.PlaneGeometry(.035, .09), new THREE.MeshStandardMaterial({ color: fita, roughness: .9, side: THREE.DoubleSide })); f.position.set(0, .15, -.004); const s = new THREE.Mesh(new THREE.BoxGeometry(.07, .02, .05), base); s.position.y = .01; t.add(f, d, s); return t; };
+  const cima = [], baixo = []; for (let i = 0; i < Math.min(mund, 2); i++) cima.push(copa(ouro, 1.25)); for (let i = 0; i < Math.min(tit, 9 - cima.length); i++) cima.push(copa(ouro, .78 + (i % 3) * .08));
+  for (let i = 0; i < Math.min(vic, 5); i++) baixo.push(copa(prata, .72)); for (let i = 0; i < Math.min(med, 4); i++) baixo.push(medalha(ouro, 0x0f4c81)); for (let i = 0; i < Math.min(sub, 3); i++) baixo.push(medalha(bronze, 0x1fa86a));
+  if (!cima.length && !baixo.length) { const bola = new THREE.Mesh(new THREE.SphereGeometry(.11, 20, 14), new THREE.MeshStandardMaterial({ color: 0xffd23f, roughness: .5 })); bola.position.y = .11; cima.push(new THREE.Group().add(bola)); } /* começo de carreira: só a bola */
+  const larg = 3.2, poe = (arr, y) => arr.forEach((o, i) => { o.position.set(-larg / 2 + larg * (i + .5) / Math.max(arr.length, 4) + (arr.length < 4 ? larg * (4 - arr.length) / 8 : 0), y, 0); o.traverse(m => { if (m.isMesh) m.castShadow = true; }); g.add(o); });
+  poe(cima, 2.52); poe(baixo, 2.02); g.position.set(1.25, 0, -3.26); g.userData.n = cima.length + baixo.length; return g;
+}
 function cnBlob() { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 30); g.addColorStop(0, 'rgba(0,0,0,.42)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); }
 function cnModelo(A) {
   const v = A.vis, m = makeAthlete(A.cor, A.cor, 0, A.look, { modelo: v.modelo, bermuda: hex(v.bermuda), accCor: hex(v.accCor), acc: v.acc || {}, est: v.est || null, estB: v.estB || null });
@@ -15230,20 +15342,23 @@ function cnCena3D(cv, Aeu, Aout, quem, qOut, lugar) {
       const sc = new THREE.Scene(); sc.environment = cnEnvMap(r);
       const hemi = new THREE.HemisphereLight(0xe6f2ff, 0xd8b98a, 0.85); sc.add(hemi);
       const key = new THREE.DirectionalLight(0xfff1dc, 1.45); key.position.set(0.8, 3.0, 3.0); sc.add(key);
+      r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; key.castShadow = true; key.shadow.mapSize.set(1024, 1024); { const c = key.shadow.camera; c.left = c.bottom = -2.6; c.right = c.top = 2.6; c.near = .1; c.far = 12; } key.shadow.bias = -.0015; key.shadow.radius = 5;
+      const somb = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.ShadowMaterial({ opacity: .35 })); somb.rotation.x = -Math.PI / 2; somb.position.y = .002; somb.receiveShadow = true; somb.visible = false; sc.add(somb); CN_PV.somb = somb; CN_PV.blobs = [];
       const rimW = new THREE.DirectionalLight(0xffc58a, 0.85); rimW.position.set(-2.5, 2.2, -2.0); sc.add(rimW);
       const rimC = new THREE.DirectionalLight(0xbfe3ff, 0.6); rimC.position.set(2.5, 2.0, -2.0); sc.add(rimC);
       CN_PV.luz = { hemi, key, rimW, rimC };
-      const tb = cnBlob(); for (const x of [-0.56, 0.56]) { const sh = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.55), new THREE.MeshBasicMaterial({ map: tb, transparent: true, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.set(x, 0.005, 0); sc.add(sh); }
+      const tb = cnBlob(); for (const x of [-0.56, 0.56]) { const sh = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.55), new THREE.MeshBasicMaterial({ map: tb, transparent: true, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.set(x, 0.005, 0); sc.add(sh); CN_PV.blobs.push(sh); }
       Object.assign(CN_PV, { ren: r, sc, cam: new THREE.PerspectiveCamera(30, 1, 0.05, 40), t0: performance.now() });
     }
     cnTam();
-    { const P = CN_LUZ[CN_LUGAR_LUZ[lugar] || 'dia'], L = CN_PV.luz; if (L && CN_PV.lugar !== lugar) { CN_PV.lugar = lugar; CN_PV.ren.toneMappingExposure = P.exp; L.key.color.setHex(P.key[0]); L.key.intensity = P.key[1]; L.hemi.color.setHex(P.hemi[0]); L.hemi.groundColor.setHex(P.hemi[1]); L.hemi.intensity = P.hemi[2]; L.rimW.intensity = P.rimW; L.rimC.intensity = P.rimC; } }
+    { const pre = (lugar === 'arena' || lugar === 'zona') && CN_PV.luzArena ? ({ dentro: 'gin', arena_noite: 'arena_noite', por: 'varanda_por', dia: 'praia_dia' }[CN_PV.luzArena]) : CN_LUZ_LUGAR[lugar], P = pre ? CN_LUZ2[pre] : CN_LUZ[CN_LUGAR_LUZ[lugar] || 'dia'], L = CN_PV.luz, chave = lugar + '|' + (pre || ''); if (L && CN_PV.lugar !== chave) { CN_PV.lugar = chave; CN_PV.ren.toneMappingExposure = P.exp; L.key.color.setHex(P.key[0]); L.key.intensity = P.key[1]; L.key.position.set(...(P.kp || [0.8, 3.0, 3.0])); L.hemi.color.setHex(P.hemi[0]); L.hemi.groundColor.setHex(P.hemi[1]); L.hemi.intensity = P.hemi[2]; L.rimW.intensity = P.rimW; L.rimC.intensity = P.rimC; if (CN_PV.somb) { CN_PV.somb.visible = !!pre; CN_PV.somb.material.opacity = P.som || 0; } CN_PV.blobs.forEach(b => { b.material.opacity = pre ? .55 : 1; }); } }
     const kE = JSON.stringify([Aeu.look, Aeu.vis, Aeu.cor]), kO = JSON.stringify([Aout.look, Aout.vis, Aout.cor, qOut]);
     if (kE !== CN_PV.keyEu) { if (CN_PV.eu) { cnDespe(CN_PV.eu); CN_PV.sc.remove(CN_PV.eu.root); } const m = cnModelo(Aeu); m.root.position.set(-0.56, 0, 0); m.root.rotation.y = 0.8; CN_PV.sc.add(m.root); CN_PV.eu = m; CN_PV.keyEu = kE; cnVeste(m, 'eu'); }
     if (kO !== CN_PV.keyOut) { if (CN_PV.out) { cnDespe(CN_PV.out); CN_PV.sc.remove(CN_PV.out.root); } const m = cnModelo(Aout); m.root.position.set(0.56, 0, 0); m.root.rotation.y = -0.8; CN_PV.sc.add(m.root); CN_PV.out = m; CN_PV.keyOut = kO;
       CN_PV.mic = null; if (qOut === 'imp') { const g = new THREE.Group(), b = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.011, 0.17, 12), new THREE.MeshStandardMaterial({ color: 0x1b1b1b, roughness: 0.4 })), hd = new THREE.Mesh(new THREE.SphereGeometry(0.03, 16, 12), new THREE.MeshStandardMaterial({ color: 0x777b80, roughness: 0.35, metalness: 0.6 })), tag = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.035, 0.05), new THREE.MeshStandardMaterial({ color: 0x2c7be8 }));
         hd.position.y = -0.1; tag.position.y = -0.05; g.add(b, hd, tag); /* v122: cabeça do microfone para cima (estava de ponta-cabeça) */ g.position.set(0, -0.06, 0.03); g.rotation.x = -1.2; m.rw.add(g); CN_PV.mic = g; }
       cnVeste(m, Aout.nid || qOut || 'x'); }
+    { const quer = lugar === 'casa' && CN_PV.conqC ? 'casa:' + JSON.stringify((() => { try { return CAR.leg(CN_PV.conqC); } catch (_) { return 0; } })()) : ''; if (CN_PV.conqK !== quer) { if (CN_PV.conq) { CN_PV.sc.remove(CN_PV.conq); CN_PV.conq = null; } if (quer) { CN_PV.conq = cnConquistas(CN_PV.conqC); CN_PV.sc.add(CN_PV.conq); CN_PV.w = 0; cnTam(); } CN_PV.conqK = quer; } }
     if (CN_PV.quem !== quem) CN_PV.fala = performance.now(); CN_PV.quem = quem; CN_PV.qOut = qOut;
     if (!CN_PV.raf) CN_PV.raf = requestAnimationFrame(cnLoop);
   } catch (e) { /* sem WebGL: a conversa continua só com texto */ }
@@ -15276,6 +15391,7 @@ function cnTam() { // ajusta ao tamanho real da tela (também se a tela girar ou
   const lado = matchMedia('(orientation:landscape) and (max-height:520px)').matches; // v95: celular deitado → falas na direita, personagens à esquerda e de corpo quase inteiro
   if (lado) { const dx = 0.95; cam.position.set(dx, 1.25, dist * 1.12); cam.lookAt(dx, 1.12, 0); }
   else { cam.position.set(0, 1.5, dist); cam.lookAt(0, 1.33, 0); } // cabeças com folga em cima; a caixa de texto cobre só as pernas
+  if (CN_PV.conq) CN_PV.conq.position.x = lado ? 1.25 : 0.2; /* estante da casa: mesma posição da imagem de cada orientação */
   cam.updateProjectionMatrix();
 }
 function cnLoop(now) {
@@ -15285,14 +15401,17 @@ function cnLoop(now) {
   cnTam(); const t = (now - CN_PV.t0) / 1000;
   cnPose(CN_PV.eu, t, CN_PV.quem === 'eu', 0, false); cnPose(CN_PV.out, t, CN_PV.quem === 'out', 1.7, CN_PV.qOut === 'imp');
   if (window.FTV_NA) for (const mm of [CN_PV.eu, CN_PV.out]) if (mm.naAt) FTV_NA._sync(mm); /* v131: atleta novo copia o gesto */
+  if (!(CN_PV.nSom = (CN_PV.nSom || 0) + 1) || CN_PV.nSom % 20 === 1) for (const mm of [CN_PV.eu, CN_PV.out]) mm.root.traverse(o => { if (o.isMesh && !o.castShadow) o.castShadow = true; }); /* v156: os dois projetam sombra no chão do cenário */
   CN_PV.ren.render(CN_PV.sc, CN_PV.cam);
 }
 function cnTela(C, f, botoes, ef, outro, lugar) { // monta o HTML da cena e a parte 3D
   const lado = f.q === 'eu' ? 'esq' : 'dir';
-  $('carBody').innerHTML = `<div class="cena">${cnFundo(lugar)}<div class="cnPalco"><canvas id="cnCv" aria-label="Conversa"></canvas></div>
+  $('carBody').innerHTML = `<div class="cena">${cnFundo(lugar, C)}<div class="cnPalco"><canvas id="cnCv" aria-label="Conversa"></canvas></div>
     <div class="cnBox"><div class="cnTag ${lado}"><b>${esc(f.nome)}</b><span>${esc(f.papel)}</span></div><div class="cnTxt" id="cnTxt">${f.q === 'eu' && f.txt === '...' ? '<i>(você respira fundo)</i>' : esc(f.txt)}</div>${ef}<div class="cnBts">${botoes}</div></div></div>`;
-  requestAnimationFrame(() => cnCena3D($('cnCv'), cnAparencia(C, 'eu', 'eu'), cnAparencia(C, outro.q, outro.aid), f.q === 'eu' ? 'eu' : 'out', outro.q, lugar));
+  CN_PV.luzArena = null; CN_PV.lugarAtual = lugar; CN_PV.conqC = lugar === 'casa' ? C : null; if (lugar === 'arena' || lugar === 'zona') cnFotoArena(C, lugar);
+  requestAnimationFrame(() => cnCena3D($('cnCv'), cnAparencia(C, 'eu', 'eu'), cnAparencia(C, outro.q, outro.aid), f.q === 'eu' ? 'eu' : 'out', outro.q, cnLuzDe(lugar, C)));
 }
+function cnLuzDe(lugar, C) { const n = cnNome3(lugar, C); return n && CN_LUZ_LUGAR[n] ? n : lugar; }
 function cnOutro(lista, i) { // interlocutor da fala i (se você estiver falando, o último que falou com você)
   for (let k = i; k >= 0; k--) if (lista[k].q !== 'eu') return lista[k];
   return lista.find(x => x.q !== 'eu') || { q: 'trein', aid: null };

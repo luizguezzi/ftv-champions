@@ -804,7 +804,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v163</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v164</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -944,7 +944,12 @@ const SIM = (() => {
   const G = 9.81, R = 0.11, KD = 0.0136, DT = 1 / 120;
   const CFG = { L: 8, W: 4, net: 2.2 };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const rnd = (a = 0, b = 1) => a + Math.random() * (b - a);
+  /* J2.2 (21/12/2026): sorteio PRÓPRIO da partida — g.rng (semente g.seed). Som, câmera, torcida e demais efeitos continuam no Math.random
+     e não mudam mais o resultado; mesma semente + mesmos comandos = mesma partida (replay, testes e modo online). */
+  function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  let RNG = null; const RAND = () => (RNG ? RNG() : Math.random());
+  const usaRng = g => { RNG = g && g.rng ? g.rng : null; };
+  const rnd = (a = 0, b = 1) => a + RAND() * (b - a);
   const sgn = v => (v < 0 ? -1 : 1);
 
   const ROSTER = [
@@ -1104,7 +1109,7 @@ const SIM = (() => {
   // decisão ofensiva da IA em duas etapas: 1) destino tático viável; 2) golpe que alcança esse destino
   function chooseIntent(g, atk, o, cls, keep) {
     const P = prof(g, atk), opp = g.players.filter(q => q.team !== atk.team && !q.parked);
-    if (Math.random() >= P.tactic) return { simples: true, golpe: Math.random() < 0.05 + atk.s.toque / 1500 ? 'pingo' : 'cab' };
+    if (RAND() >= P.tactic) return { simples: true, golpe: RAND() < 0.05 + atk.s.toque / 1500 ? 'pingo' : 'cab' };
     let best = null, bs = -1e9;
     for (const Z of zonesFor(g, atk.team, o)) {
       if (keep && Z.golpe !== keep) continue;
@@ -1117,7 +1122,7 @@ const SIM = (() => {
     }
     if (!best) return { simples: true, golpe: 'cab' };
     let golpe = best.golpe === 'pingo' ? 'pingo' : 'cab';
-    if (golpe === 'cab' && sharkOk(g, atk) && (cls !== 'ruim' && cls !== 'extrema') && atk.s.shark >= atk.s.cab - 5 && Math.random() < Math.min(0.95, P.sharkProb * 1.5)) golpe = 'shark'; // levantamento ruim não permite shark
+    if (golpe === 'cab' && sharkOk(g, atk) && (cls !== 'ruim' && cls !== 'extrema') && atk.s.shark >= atk.s.cab - 5 && RAND() < Math.min(0.95, P.sharkProb * 1.5)) golpe = 'shark'; // levantamento ruim não permite shark
     return { zona: best.id, nome: best.nome, plano: best.plano, origem: o.tipo, s: o.s, golpe };
   }
 
@@ -1144,7 +1149,7 @@ const SIM = (() => {
     const P = prof(g, g.players.find(p => p.team === t) || {}), hum = g.players.some(p => p.team === t && p.human);
     const pref = g.opt.formAll ? g.opt.formAll : hum && g.opt.marc && g.opt.marc !== 'auto' ? g.opt.marc : null; // formAll: só para testes comparativos
     if (pref === 'none') return { type: null, pref, since: 0, changes: 0, last: null };
-    let type = pref || (P.formStart === 'rand' ? (Math.random() < 0.5 ? 'L' : 'X') : P.formStart);
+    let type = pref || (P.formStart === 'rand' ? (RAND() < 0.5 ? 'L' : 'X') : P.formStart);
     return { type, pref, since: 0, changes: 0, last: null };
   }
   // origem esperada do ataque adversário — só com o que é visível: trajetória do levantamento ou posição do atacante
@@ -1178,12 +1183,12 @@ const SIM = (() => {
     { const c = contactPoint(g, side(g, opp), 2.2), tt = c && c.t != null ? c.t + g.predT0 - g.t : 9; if (!g.players.some(q => q.team === opp && q.jumping) && tt > TAT.form.readT) return null; } // o corpo do atacante só "fala" na hora do salto
     let tg = null;
     const atk = g.players.find(q => q.team === opp && q !== g.touch.last && !q.parked);
-    if (atk && Math.random() < (P.readDef || 0)) {
+    if (atk && RAND() < (P.readDef || 0)) {
       const so = side(g, t), L = CFG.L, W = CFG.W;
       let truth = null;
       if (!atk.human && atk.atkIntent && !atk.atkIntent.simples) { const I = atk.atkIntent, Z = zonesFor(g, opp, { tipo: I.origem, s: I.s || 1 }).find(z => z.id === I.zona); if (Z) truth = { x: Z.x, z: Z.zz }; }
       else if (atk.human) { const my_ = g.input.my, dpt = my_ > 0.35 ? L - 0.9 : my_ < -0.35 ? 2.3 : L * 0.6; truth = { x: so * dpt, z: clamp(g.input.mx * side(g, opp) * -1 * (W - 0.7), -W + 0.7, W - 0.7) }; }
-      if (truth) tg = Math.random() < TAT.form.readHit ? truth : (() => { const zs = zonesFor(g, opp, oppOrigin(g, t)); const Z = zs[Math.floor(Math.random() * zs.length)]; return { x: Z.x, z: Z.zz }; })(); // às vezes lê errado
+      if (truth) tg = RAND() < TAT.form.readHit ? truth : (() => { const zs = zonesFor(g, opp, oppOrigin(g, t)); const Z = zs[Math.floor(RAND() * zs.length)]; return { x: Z.x, z: Z.zz }; })(); // às vezes lê errado
     }
     R_[t] = { k: key, tg }; return tg;
   }
@@ -1217,9 +1222,9 @@ const SIM = (() => {
   function decideForm(g, t) {
     const F = g.form[t]; if (!F || F.pref) return;
     const P = prof(g, g.players.find(p => p.team === t && !p.human) || g.players.find(p => p.team === t));
-    if (!F.type) { if (P.formStart) F.type = P.formStart === 'rand' ? (Math.random() < 0.5 ? 'L' : 'X') : P.formStart; return; }
+    if (!F.type) { if (P.formStart) F.type = P.formStart === 'rand' ? (RAND() < 0.5 ? 'L' : 'X') : P.formStart; return; }
     F.since++;
-    const O = g.obs[1 - t].slice(-TAT.form.window), ef0 = F.eff && F.eff[F.type]; if ((O.length < P.minObs && !(ef0 && ef0.n >= 3 && P.adaptForm > 0)) || F.since < TAT.form.minPoss || Math.random() >= P.adaptForm || !O.length) return;
+    const O = g.obs[1 - t].slice(-TAT.form.window), ef0 = F.eff && F.eff[F.type]; if ((O.length < P.minObs && !(ef0 && ef0.n >= 3 && P.adaptForm > 0)) || F.since < TAT.form.minPoss || RAND() >= P.adaptForm || !O.length) return;
     const r = k => O.filter(o => o[k]).length / O.length;
     const sX = r('curta') + 0.35 * r('meio'), sL = r('paralela') + 0.6 * r('diagonal') * r('profunda');
     const ef = F.eff || { L: { n: 0, d: 0 }, X: { n: 0, d: 0 } }, rate = k => (ef[k].n >= 3 ? ef[k].d / ef[k].n : null);
@@ -1356,9 +1361,10 @@ const SIM = (() => {
   /* ---------- Jogo ---------- */
   function createGame(opt) {
     // opt: { ids:[a0,a1,b0,b1], human: index|-1, assist, setsToWin, court:'16x8'|'18x9', aiBonus:[0,0] }
+    const seed = opt.seed != null ? opt.seed >>> 0 : Math.floor(Math.random() * 4294967296), rng = mulberry(seed); RNG = rng; // J2.2: semente da partida (única chamada ao Math.random global)
     if (opt.leve) opt.assist = true; // Assistido leve = toque automático + posicionamento por conta do jogador
     if (opt.court === '18x9') { CFG.L = 9; CFG.W = 4.5; } else { CFG.L = 8; CFG.W = 4; }
-    const g = {
+    const g = { seed, rng,
       t: 0, state: 'preServe', timer: 0, events: [], opt,
       ball: { x: 0, y: 1, z: 0, vx: 0, vy: 0, vz: 0, spin: 0 },
       teams: [{ side: -1 }, { side: 1 }], players: [],
@@ -1368,7 +1374,7 @@ const SIM = (() => {
       stats: { reasons: {}, attacks: {}, touchesPerPoss: [0, 0, 0, 0], rally: [], points: 0, attackResult: { ponto: 0, segue: 0, erro: 0, bloqueado: 0 }, blk: { team: [blkZero(), blkZero()], ath: {} } },
       blkAI: [{}, {}], sharkMem: {}, sharkN: 0, sharkT: -9, atkT: -9, possN: 0, setPlan: [null, null], blkPending: null,
     };
-    g.rules = new Rules(opt.setsToWin || 1, Math.random() < 0.5 ? 0 : 1, opt.setTarget || 0, opt.formato || null);
+    g.rules = new Rules(opt.setsToWin || 1, RAND() < 0.5 ? 0 : 1, opt.setTarget || 0, opt.formato || null);
     g.cat = opt.cat ? catById(opt.cat) : null; g.tend = { z: 0, n: 0 }; g.noHuman = !(opt.human >= 0); g.cat0 = opt.cat0 ? catById(opt.cat0) : null; g.recQ = [0.6, 0.6]; g.tat = { team: [tatZero(), tatZero()] };
     opt.ids.forEach((id, i) => {
       const r = athById(id);
@@ -1426,16 +1432,21 @@ const SIM = (() => {
   function doServe(g, aimZ, depth, power) {
     const p = g.serve.server, b = g.ball, sd = side(g, p.team), so = -sd, L = CFG.L, W = CFG.W, s = p.s;
     let err = (0.2 + 1.3 * (1 - s.saque / 100) + power * 0.8 * (1 - s.saque / 140)) * (p.human ? (g.training ? 1 : 1 + 0.6 * (1 - HF(s.saque))) : prof(g, p).exec);
-    if (!p.human && Math.random() < prof(g, p).tech * 1.5) err *= 2.6; // saque errado (erro técnico plausível)
-    const a = rnd(0, Math.PI * 2), r = Math.sqrt(Math.random()) * err;
+    if (!p.human && RAND() < prof(g, p).tech * 1.5) err *= 2.6; // saque errado (erro técnico plausível)
+    const a = rnd(0, Math.PI * 2), r = Math.sqrt(RAND()) * err;
     const tg = { x: so * (1.8 + depth * (L - 2.4)) + Math.cos(a) * r, y: R, z: aimZ * (W - 0.5) + Math.sin(a) * r };
     let T = 1.7 - power * 0.65, v;
+    if (FIS.on) { // J2.2: o sacador escolhe um arco que passa a rede; o erro do chute (ângulo, direção, força) decide rede e fora
+      v = arcoQuePassa(b, tg, T, FIS.folga.saque + 0.4 * (1 - power), 8); // saque fraco passa mais alto (como na praia); o forte, raspando
+      const sk = 1.3 - s.saque / 100, ex = (p.human ? 1 : Math.pow(prof(g, p).exec, 1.6)) * (g.training ? 0.6 : 1), sEl = (FIS.saqueEl.base + FIS.saqueEl.pot * power) * sk * ex;
+      v = limitaV(erroLanc(v, sEl, sEl * 0.5, (0.03 + 0.05 * power) * sk * ex), FIS.vmax.saque);
+    } else
     for (let i = 0; i < 8; i++) { v = solveLaunch(b, tg, T); if (netClearance(b, v) > 0.15) break; T *= 1.1; }
     // erro clássico de saque na rede / fita (plausível em saques forçados ou erro técnico, nunca em treinos)
-    if (!g.training && b.x * v.x < -0.1) {
+    if (!FIS.on && !g.training && b.x * v.x < -0.1) {
       const srvNetRisk = (0.09 + Math.max(0, power - 0.45) * 0.26) * (1.28 - s.saque / 160) * (p.human ? 0.90 : Math.max(0.95, prof(g, p).exec));
-      if (Math.random() < Math.min(0.22, srvNetRisk)) {
-        const hitTop = Math.random() < 0.36;
+      if (RAND() < Math.min(0.22, srvNetRisk)) {
+        const hitTop = RAND() < 0.36;
         aimAtNet(b, v, hitTop ? -rnd(0.02, 0.085) : -rnd(0.18, 0.48));
       }
     }
@@ -1471,7 +1482,7 @@ const SIM = (() => {
          A partir de ~1,3 m fora praticamente ninguém vai (antes a chance era a mesma a 40 cm ou a 5 m da linha). */
       const fora = Math.max(Math.abs(lnd.x) - CFG.L, Math.abs(lnd.z) - CFG.W), base = (0.55 + 0.42 * leit / 100) * prof(g, team[0]).leave;
       const kf = Math.min(1, Math.max(0, (fora - 0.35) / 0.95)), pDeixa = base + (0.995 - base) * kf * kf * (3 - 2 * kf);
-      if (Math.random() < pDeixa) { g.deixa = t; emit(g, { type: 'msg', text: 'Deixou sair!', small: true }); return null; }
+      if (RAND() < pDeixa) { g.deixa = t; emit(g, { type: 'msg', text: 'Deixou sair!', small: true }); return null; }
     }
     const P = contactPoint(g, sd, 1.3);
     let c = g.players.filter(p => p.team === t && !p.parked && !(g.touch.team === t && g.touch.last === p));
@@ -1486,7 +1497,7 @@ const SIM = (() => {
       g.touch = { team: p.team, count: 0, last: null }; g.possN++; g.setPlan[p.team] = null;
       const dt_ = 1 - p.team, F = g.form && g.form[dt_];
       if (F) { decideForm(g, dt_); F.cur = prof(g, g.players.find(q => q.team === dt_ && !q.human) || p).form > 0 || F.pref ? F.type : null; g.tat.team[dt_][F.cur === 'L' ? 'possL' : F.cur === 'X' ? 'possX' : 'possSem']++; }
-      for (const q of g.players) { const P_ = prof(g, q); q.sideFlip = !q.human && Math.random() > (P_.sideK == null ? 1 : P_.sideK) ? !q.sideFlip : false; }
+      for (const q of g.players) { const P_ = prof(g, q); q.sideFlip = !q.human && RAND() > (P_.sideK == null ? 1 : P_.sideK) ? !q.sideFlip : false; }
     }
     if (block) { g.touch.last = null; g.lastTeam = p.team; return true; }
     if (g.touch.last === p) { fault(g, p.team, 'Dois toques'); return false; }
@@ -1517,9 +1528,22 @@ const SIM = (() => {
     return clamp(q, 0.08, 1);
   }
 
-  function jitter(t, r) { const a = rnd(0, Math.PI * 2), m = Math.sqrt(Math.random()) * r; t.x += Math.cos(a) * m; t.z += Math.sin(a) * m; return t; }
+  function jitter(t, r) { const a = rnd(0, Math.PI * 2), m = Math.sqrt(RAND()) * r; t.x += Math.cos(a) * m; t.z += Math.sin(a) * m; return t; }
 
-  function passBall(g, p, q, kind) { // kind: 'recepcao' | 'levantamento'
+  /* J2.2: resposta do toque de passe à bola que chega. Controle = qualidade × quanto a superfície amortece aquela velocidade.
+     O que não é controlado sai como REBOTE na superfície (normal virada para a origem da bola e inclinada para cima). */
+  function respostaToque(g, p, v, q, part, vin) {
+    const F = FIS.sup[part], sp = Math.hypot(vin.x, vin.y, vin.z), u = clamp((sp - FIS.vCtl[0]) / (FIS.vCtl[1] - FIS.vCtl[0]), 0, 1);
+    const ctl = clamp(1 - u * (1 - F.ctl) * (0.35 + 1.5 * (1 - clamp(q, 0, 1))), 0, 1), w = clamp(Math.pow(1 - ctl, 0.9) * 0.9, 0, 0.85); // bola lenta (até 13 m/s): sempre controlável; a perda de controle cresce com a velocidade e com toque ruim
+    if (w < 0.02 || sp < 0.5) return v;
+    const hx = -vin.x, hz = -vin.z, hl = Math.hypot(hx, hz) || 1, c = Math.cos(F.inc), s_ = Math.sin(F.inc), n = { x: hx / hl * c, y: s_, z: hz / hl * c };
+    const dn = vin.x * n.x + vin.y * n.y + vin.z * n.z; if (dn >= 0) return v;
+    const k = (1 + F.e) * dn, r = { x: (vin.x - k * n.x) * 0.9, y: vin.y - k * n.y, z: (vin.z - k * n.z) * 0.9 };
+    g.stats.rebote = (g.stats.rebote || 0) + 1; g.lastReb = w;
+    return { x: v.x * (1 - w) + r.x * w, y: v.y * (1 - w) + r.y * w, z: v.z * (1 - w) + r.z * w };
+  }
+  function passBall(g, p, q, kind, part) { // kind: 'recepcao' | 'levantamento'
+    const vin = { x: g.ball.vx, y: g.ball.vy, z: g.ball.vz };
     const b = g.ball, sd = side(g, p.team), L = CFG.L, W = CFG.W, s = p.s, pt = partner(g, p);
     const skill = kind === 'recepcao' ? s.rec : s.lev;
     let tg, apex;
@@ -1544,10 +1568,10 @@ const SIM = (() => {
         if (req === 'M' || opt[req]) reg = req;
         else { reg = 'M'; msg = opt.why === 'atacante' ? 'PONTA INDISPONÍVEL' : 'RECEPÇÃO LIMITOU O LEVANTAMENTO'; }
       } else { // automático inteligente: ponta do lado em que o atacante está, quando viável; categorias menores preferem o meio
-        const side0 = pt.lado ? pt.lado : Math.abs(pt.z) > 0.3 * W ? (sgn(pt.z) === sd ? 'E' : 'D') : (Math.random() < 0.5 ? 'E' : 'D'); // bola de ponta vai para a ponta da RETA do atacante (lado dele), não para onde ele estiver no momento
+        const side0 = pt.lado ? pt.lado : Math.abs(pt.z) > 0.3 * W ? (sgn(pt.z) === sd ? 'E' : 'D') : (RAND() < 0.5 ? 'E' : 'D'); // bola de ponta vai para a ponta da RETA do atacante (lado dele), não para onde ele estiver no momento
         const alt = side0 === 'E' ? 'D' : 'E';
         const pref = p.human ? 0.45 : P.ponta;
-        reg = Math.random() < pref ? (opt[side0] ? side0 : opt[alt] && Math.random() < 0.3 ? alt : 'M') : 'M';
+        reg = RAND() < pref ? (opt[side0] ? side0 : opt[alt] && RAND() < 0.3 ? alt : 'M') : 'M';
       }
       if (g.forceSetZ != null) reg = Math.abs(g.forceSetZ) >= TAT.pontaOrigin * W ? (sgn(g.forceSetZ) === sd ? 'E' : 'D') : 'M'; // treino: região definida pelo exercício
       // plano do atacante: humano decide pelo botão; IA escolhe destino e golpe (duas etapas)
@@ -1577,8 +1601,9 @@ const SIM = (() => {
     apex += (1 - q) * rnd(-1.2, 0.8);
     if (tg.x * sd < 0.35) tg.x = sd * 0.35 + (1 - q) * -sd * rnd(0, 0.6); // pode passar a rede se for muito ruim
     const T = timeForApex(b.y, apex, tg.y);
-    const v = solveLaunch(b, tg, T);
-    b.vx = v.x; b.vy = v.y; b.vz = v.z;
+    let v = solveLaunch(b, tg, T);
+    g.lastReb = 0; if (FIS.on && part && FIS.sup[part]) v = respostaToque(g, p, v, q, part, vin); // J2.2: pancada forte nem sempre vira bola controlada
+    limitaV(v, FIS.vmax.passe); b.vx = v.x; b.vy = v.y; b.vz = v.z;
     g.lastPassQ = q;
   }
 
@@ -1633,10 +1658,10 @@ const SIM = (() => {
     }
     let best = null, bs = -1e9;
     for (const c of C) {
-      if (c.n === 'pingo' && (type !== 'cab' || Math.random() < 0.8)) continue;
+      if (c.n === 'pingo' && (type !== 'cab' || RAND() < 0.8)) continue;
       const x = so * c.d;
       const dmin = Math.min(...opp.map(o => Math.hypot(o.x - x, o.z - c.z)));
-      const P = prof(g, p); const sc = (Math.random() < P.smart ? dmin : rnd(0, 4)) + rnd(0, 2.2 - p.s.leit / 60) * P.aim - (c.n === p.lastTgt ? 0.9 * (P.variety - 0.2) : 0); // categorias altas evitam repetir o mesmo alvo
+      const P = prof(g, p); const sc = (RAND() < P.smart ? dmin : rnd(0, 4)) + rnd(0, 2.2 - p.s.leit / 60) * P.aim - (c.n === p.lastTgt ? 0.9 * (P.variety - 0.2) : 0); // categorias altas evitam repetir o mesmo alvo
       if (sc > bs) { bs = sc; best = { x, z: c.z, n: c.n, cn: c.n }; }
     }
     best.n = nameOf(b.z, best.z, Math.abs(best.x)); p.lastTgt = best.cn;
@@ -1664,8 +1689,33 @@ const SIM = (() => {
     }
     if (!E3.lobby || g.training) return { modo: null, pw: 0 };
     const opp = g.players.filter(q => q.team !== p.team && !q.parked);
-    if (opp.length === 2 && opp.every(q => Math.abs(q.x) < 0.55 * CFG.L) && Math.random() < ATQ.aiLob * (prof(g, p).smart || 0.5)) return { modo: 'lobby', pw: 0 }; // defesa adiantada: bola por cima
+    if (opp.length === 2 && opp.every(q => Math.abs(q.x) < 0.55 * CFG.L) && RAND() < ATQ.aiLob * (prof(g, p).smart || 0.5)) return { modo: 'lobby', pw: 0 }; // defesa adiantada: bola por cima
     return { modo: null, pw: 0 };
+  }
+  /* ---------- J2.2 (21/12/2026): física da bola sem atalhos ----------
+     · erro de execução no LANÇAMENTO (ângulo de subida, direção e força), pela qualidade do toque e pelo atributo: rede e fora surgem do golpe,
+       não de sorteio; · velocidade máxima por fundamento (nada de bola-foguete); · o atacante PRETENDE passar a rede (escolhe um arco que passa
+       com folga), mas a execução pode errar; · toque de recepção/defesa responde à velocidade de chegada e à superfície (amortecimento técnico
+       possível, reflexo contra pancada nem sempre controla); · fita e malha com colisão pela geometria. Gravidade, arrasto e alturas: iguais. */
+  const FIS = {
+    on: true,
+    vmax: { cab: 27, shark: 29, pingo: 12, chapa: 20, dev: 16, passe: 15, saque: 24 }, // m/s (97, 104, 43, 72, 58, 54, 86 km/h)
+    el: { min: 0.014, base: 0.026, q: 0.11, forte: 0.035 }, az: 0.55, vel: { min: 0.018, base: 0.05, q: 0.1 }, tipoEl: { dev: 0.7, shark: 0.55, cab: 0.8 }, tipoVel: { pingo: 1.5, dev: 0.7, shark: 0.7 }, // desvios (rad e fração) — escalados por (1,35 − atributo)
+    folga: { cab: 0.1, shark: 0.1, pingo: 0.14, dev: 0.18, chapa: 0.18, saque: 0.16 }, // folga sobre a fita que o atleta pretende (m)
+    saqueEl: { base: 0.012, pot: 0.018 }, sharkVsHum: 1, margemIA: 1.0, // 0,88 cumpriria a regra D6 (≥ 0,35 s), mas muda o arco do shark e descalibra o bloqueio (test_m5 F3): decisão para a J2.6/J2.7
+    sup: { peito: { e: 0.42, inc: 0.62, ctl: 0.62 }, 'cabeça': { e: 0.55, inc: 0.45, ctl: 0.5 }, coxa: { e: 0.5, inc: 0.95, ctl: 0.55 }, chapa: { e: 0.6, inc: 0.7, ctl: 0.45 }, carrinho: { e: 0.5, inc: 0.95, ctl: 0.35 } },
+    vCtl: [13, 25], // até 13 m/s (≈47 km/h: saques e passes) o amortecimento é pleno; a 25 m/s (≈90 km/h) cai até o controle mínimo da superfície
+  };
+  function limitaV(v, vmax) { const s_ = Math.hypot(v.x, v.y, v.z); if (s_ > vmax) { const k = vmax / s_; v.x *= k; v.y *= k; v.z *= k; } return v; }
+  function erroLanc(v, sEl, sAz, sV) { // perturba o lançamento em ângulos e força (distribuição normal)
+    const h = Math.hypot(v.x, v.z), sp = Math.hypot(h, v.y); if (sp < 1e-6) return v;
+    const el = Math.atan2(v.y, h) + gauss() * sEl, az = Math.atan2(v.z, v.x) + gauss() * sAz, s2 = Math.max(0.3, sp * (1 + gauss() * sV));
+    return { x: Math.cos(el) * Math.cos(az) * s2, y: Math.sin(el) * s2, z: Math.cos(el) * Math.sin(az) * s2 };
+  }
+  function arcoQuePassa(b, t, T0, folga, n = 6, passo = 1.12) { // o atleta escolhe o arco: começa no golpe pretendido e sobe um pouco até passar com a folga
+    let T = T0, v = solveLaunch(b, t, T);
+    for (let i = 0; i < n && netClearance(b, v) < folga; i++) { T *= passo; v = solveLaunch(b, t, T); }
+    return v;
   }
   const HUM_POW = (s, skill) => 0.6 + 0.4 * clamp(((s.forca + skill) / 2 - 35) / 50, 0, 1); // v54: força do SEU ataque cresce com os atributos (Over ~40 bate bem mais fraco que um Over 85); a IA já é escalada pela categoria
   function attackBall(g, p, type, q) {
@@ -1687,6 +1737,14 @@ const SIM = (() => {
     let err = (A.err + (1 - q) * 1.3 + (1 - skill / 100) * 1.5) * (p.human ? 1 : prof(g, p).exec * (prof(g, p).atkExec || 1)) * (type === 'shark' && g.cat ? 1 + (1 - g.cat.sharkPow) * 1.5 : 1); // shark mais fraco também é menos preciso
     if (M.modo === 'forte') { err += ATQ.forteErr * M.pw * M.pw; const hx = tg.x - b.x, hz = tg.z - b.z, hl = Math.hypot(hx, hz) || 1; tg.x += hx / hl * ATQ.forteD * M.pw; tg.z += hz / hl * ATQ.forteD * M.pw; } // forte: bola mais reta e mais longa (passa do alvo: risco de sair) else if (M.modo === 'colocada') err *= ATQ.colErr; else if (M.modo === 'lobby') err *= ATQ.lobErr;
     const t = jitter({ x: tg.x, y: R, z: tg.z }, err);
+    let fe = null;
+    if (FIS.on) { // J2.2: tamanho do erro de execução deste golpe (usado no lançamento); a IA mira com margem das linhas do tamanho do próprio erro
+      const ex = (p.human ? 1 : Math.pow(prof(g, p).exec * (prof(g, p).atkExec || 1), 1.6)) * (g.training ? 0.6 : 1), sk = 1.35 - skill / 100, piso = g.training ? 0 : 1;
+      fe = { el: (FIS.el.min * piso + (FIS.el.base + FIS.el.q * (1 - q)) * sk * ex + (M.modo === 'forte' ? FIS.el.forte * M.pw : 0)) * (FIS.tipoEl[type] || 1),
+        vel: (FIS.vel.min * piso + (FIS.vel.base + FIS.vel.q * (1 - q)) * sk * ex) * (FIS.tipoVel[type] || 1) };
+      if (!p.human && type !== 'pingo') { const d = Math.hypot(t.x - b.x, t.z - b.z), m = clamp(fe.el * d * FIS.margemIA, 0, 1.1), L = CFG.L, W = CFG.W;
+        if (Math.abs(t.x) > 0.55 * L) t.x -= sgn(t.x) * Math.min(m, Math.abs(t.x) - 0.55 * L); if (Math.abs(t.z) > 0.5 * W) t.z -= sgn(t.z) * Math.min(m * 0.7, Math.abs(t.z) - 0.5 * W); }
+    }
     let v;
     if (type === 'pingo') {
       const T = timeForApex(b.y, Math.max(b.y, CFG.net) + (E5.on ? E5.pingoH : 0.42) + rnd(0, 0.2), R); // Etapa 5: pingo um pouco mais baixo (cai mais rápido)
@@ -1695,19 +1753,27 @@ const SIM = (() => {
       v = solveLaunch(b, t, timeForApex(b.y, Math.max(b.y, CFG.net) + (M.modo === 'lobby' ? (E5.on ? E5.lobH : ATQ.lobH) : ATQ.colH) + rnd(0, 0.3), R));
     } else {
       const hs = (M.modo === 'forte' ? 1 + ATQ.forteV * M.pw : M.modo === 'colocada' ? ATQ.colV : 1) * A.vel * (0.72 + 0.28 * s.forca / 100) * (0.75 + 0.25 * skill / 100) * (0.85 + 0.15 * q) * (type === 'shark' && g.cat ? g.cat.sharkPow : 1) * (p.human ? HUM_POW(s, skill) : type === 'shark' ? Math.min(1, prof(g, p).atkPow || 1) : prof(g, p).atkPow || 1) * (type === 'shark' && !p.human && !g.noHuman && g.cat ? g.cat.sharkVel || 1 : 1); // v52: shark da IA contra você um pouco mais lento (dá para reagir)
-      let T = Math.max(0.2, Math.hypot(t.x - b.x, t.z - b.z) / hs), ok = false;
+      const hsV = FIS.on && type === 'shark' && !p.human && g.players.some(q2 => q2.human && q2.team !== p.team) ? hs * FIS.sharkVsHum : hs; // J2.2: regra de jogabilidade já aprovada (shark da IA contra você ≥ 0,35 s no Profissional); antes era cumprida só por causa das bolas sorteadas na rede
+      let T = Math.max(0.2, Math.hypot(t.x - b.x, t.z - b.z) / hsV), ok = false;
+      if (FIS.on) v = arcoQuePassa(b, t, T, FIS.folga[type] || 0.12, 14); // J2.2: intenção de passar a rede; sem garantia (a execução pode errar)
+      else {
       for (let i = 0; i < 20; i++) { v = solveLaunch(b, t, T); if (netClearance(b, v) > 0.08) { ok = true; break; } T *= 1.15; }
-      if (!ok) v = solveLaunch(b, t, timeForApex(b.y, Math.max(b.y, CFG.net) + 0.7, R));
+      if (!ok) v = solveLaunch(b, t, timeForApex(b.y, Math.max(b.y, CFG.net) + 0.7, R)); }
     }
     const noise = (1 - q) * (1 - skill / 160);
+    if (FIS.on) { // J2.2: erro de execução no lançamento — é daqui que saem rede e fora (antes: sorteio que mandava a bola para a rede)
+      // categoria pesa mais no erro (aprendiz erra bem mais que o profissional); piso: até o melhor atleta erra um pouco (no treino, não: o exercício precisa de bola repetível)
+      const w = erroLanc(v, fe.el, fe.el * FIS.az, fe.vel);
+      limitaV(w, FIS.vmax[type] || 25); b.vx = w.x; b.vy = w.y; b.vz = w.z;
+    } else {
     const k = 1 + rnd(-0.12, 0.12) * noise;
-    b.vx = v.x * k; b.vy = v.y * k + rnd(-1.4, 0.6) * noise; b.vz = v.z * k;
+    b.vx = v.x * k; b.vy = v.y * k + rnd(-1.4, 0.6) * noise; b.vz = v.z * k; }
     // erro clássico de ataque pegando na rede ou raspando na fita (plausível em ataques forçados/qualidade baixa, nunca em treinos ou lobby)
-    if (!g.training && M.modo !== 'lobby' && b.x * b.vx < -0.1) {
+    if (!FIS.on && !g.training && M.modo !== 'lobby' && b.x * b.vx < -0.1) {
       const atkNetBase = M.modo === 'forte' ? (0.16 + M.pw * 0.10) : type === 'pingo' ? 0.14 : type === 'shark' ? 0.13 : 0.11;
       const atkNetRisk = atkNetBase * (0.72 + 1.10 * (1 - q)) * (1.28 - skill / 160) * (p.human ? 0.88 : Math.max(0.95, prof(g, p).exec));
-      if (Math.random() < Math.min(0.26, atkNetRisk)) {
-        const hitTop = Math.random() < 0.35;
+      if (RAND() < Math.min(0.26, atkNetRisk)) {
+        const hitTop = RAND() < 0.35;
         const nv = aimAtNet(b, { x: b.vx, y: b.vy, z: b.vz }, hitTop ? -rnd(0.02, 0.085) : -rnd(0.18, 0.50));
         b.vy = nv.y;
       }
@@ -1817,7 +1883,7 @@ const SIM = (() => {
   }
   function shankBall(g, p) { /* bola espirra da recepção: sai baixa e para fora, longe do parceiro */
     if (!p._shank || g.state !== 'rally') return; p._shank = false;
-    const b = g.ball, sd = side(g, p.team), out = Math.abs(b.z) > 0.3 * CFG.W ? sgn(b.z) : (Math.random() < 0.5 ? -1 : 1), a = rnd(0.35, 1.1);
+    const b = g.ball, sd = side(g, p.team), out = Math.abs(b.z) > 0.3 * CFG.W ? sgn(b.z) : (RAND() < 0.5 ? -1 : 1), a = rnd(0.35, 1.1);
     const sp = rnd(5.5, 8.5); b.vx = sd * Math.cos(a) * sp * rnd(0.2, 0.7); b.vz = out * Math.sin(a) * sp + out * 1.5; b.vy = rnd(1.5, 3.2); b.spin = 0;
     emit(g, { type: 'msg', text: p._pf && p._pf.espirra ? `Pé fraco: a bola espirrou! (${p.nome.split(' ')[0]})` : 'Recepção espirrou!', small: true }); refreshPred(g);
   }
@@ -1841,10 +1907,10 @@ const SIM = (() => {
   function doTouch(g, p, kind, q, atkType, part) {
     p._tech = false; p._pf = null;
     if ((part === 'chapa' || part === 'carrinho') && !g.training) { const pf = pernaDoToque(g, p); p._pf = pf;
-      if (pf.fraco) { const st = pfEstrelas(p.s), i = st - 1; q *= 1 - PF.perdaQ[i] * (0.6 + 0.4 * Math.min(1, Math.abs(pf.lat) / 0.7)); pf.st = st; if (kind !== 'attack' && Math.random() < PF.espirra[i]) pf.espirra = true; } }
+      if (pf.fraco) { const st = pfEstrelas(p.s), i = st - 1; q *= 1 - PF.perdaQ[i] * (0.6 + 0.4 * Math.min(1, Math.abs(pf.lat) / 0.7)); pf.st = st; if (kind !== 'attack' && RAND() < PF.espirra[i]) pf.espirra = true; } }
     if (p.human && !g.training) { const sk = kind === 'recepcao' ? p.s.rec : kind === 'levantamento' ? p.s.lev : kind === 'attack' ? (atkType === 'pingo' ? p.s.toque : atkType === 'shark' ? p.s.shark : p.s.cab) : p.s.def; q *= 0.68 + 0.32 * HF(sk); } // v64: o toque do jogador depende do atributo do fundamento
     if (!p.human) q *= prof(g, p).tq || 1; // técnica da categoria (domínio, controle do contato) — só a IA; o jogador nunca é piorado
-    if (!p.human && Math.random() < prof(g, p).tech) { q *= rnd(0.3, 0.6); p._tech = true; } // erro técnico plausível
+    if (!p.human && RAND() < prof(g, p).tech) { q *= rnd(0.3, 0.6); p._tech = true; } // erro técnico plausível
     p._shank = !!(p._pf && p._pf.espirra); // pé fraco: a bola pode espirrar (vale para todos, inclusive você)
     if (kind === 'recepcao' && g.serveInfo) { /* recepção do saque: saque forte e perto das linhas pode espirrar (só a IA; o jogador nunca é piorado) */
       const si = g.serveInfo; g.serveInfo = null;
@@ -1852,13 +1918,13 @@ const SIM = (() => {
         const b = g.ball, W = CFG.W, L = CFG.L, edge = clamp(Math.max((Math.abs(b.z) - 0.55 * W) / (0.45 * W), (Math.abs(b.x) - 0.6 * L) / (0.4 * L)), 0, 1);
         const diff = Math.pow(si.power, 1.4) * (0.55 + 0.45 * edge), pS = (prof(g, p).aceK != null ? prof(g, p).aceK : 0.02) * diff * (1.4 - p.s.rec / 100);
         g.tat.team[p.team].srvRec++; g.tat.team[p.team].srvDiff += diff;
-        if (Math.random() < pS) { p._shank = true; q = Math.min(q, 0.05); g.tat.team[p.team].srvShank++; }
+        if (RAND() < pS) { p._shank = true; q = Math.min(q, 0.05); g.tat.team[p.team].srvShank++; }
       }
     }
     // 2º toque da IA: devolução de segurança quando nem o levantamento de meio é possível, ou devolução antecipada (categorias iniciais)
     if (kind === 'levantamento' && !p.human && !g.training && g.touch.team === p.team && g.touch.count === 1) {
       const ext = consClass(clamp(0.5 * g.recQ[p.team] + 0.5 * q, 0, 1)) === 'extrema' && q < 0.3;
-      if (ext || Math.random() < (prof(g, p).early || 0)) { kind = 'attack'; atkType = 'dev'; g.tat.team[p.team].devSeg++; }
+      if (ext || RAND() < (prof(g, p).early || 0)) { kind = 'attack'; atkType = 'dev'; g.tat.team[p.team].devSeg++; }
     }
     if (g.training && g.endOnOppTouch && p.team === 1) { emit(g, { type: 'touch', who: p.nome, part, kind, q, count: 1, human: false, team: 1 }); g.defQ = q; endRally(g, 1, 'Defendido'); return; }
     const manualH = p.human && !g.opt.assist;
@@ -1882,7 +1948,7 @@ const SIM = (() => {
       if (defCls === 'emergencial' || defCls === 'salva') q = Math.min(q, 0.45); // defesa emergencial nunca vira recepção perfeita
     }
     if (kind === 'attack') { p.anim = atkType === 'shark' ? 'shark' : atkType === 'pingo' ? 'pingo' : part; attackBall(g, p, atkType, q); }
-    else passBall(g, p, q, kind);
+    else passBall(g, p, q, kind, part);
     emit(g, { type: 'touch', perna: p._pf ? p._pf.perna : null, peFraco: !!(p._pf && p._pf.fraco), who: p.nome, part, kind, q, count: g.touch.count, human: p.human, team: p.team, d: Math.hypot(g.ball.x - p.x, g.ball.z - p.z), tech: !!p._tech, def: defCls, why: p._why || null }); p._why = null;
     refreshPred(g);
     g.recv[p.team] = g.touch.count < 3 ? partner(g, p) : null;
@@ -2141,7 +2207,7 @@ const SIM = (() => {
       }
     }
   }
-  function gauss() { return (Math.random() + Math.random() + Math.random() - 1.5) / 0.5; } // ≈ N(0,1) limitada
+  function gauss() { return (RAND() + RAND() + RAND() - 1.5) / 0.5; } // ≈ N(0,1) limitada
   function blockContact(g, p, L, q, isShark, dt) {
     const b = g.ball, B = p.blk, sd = side(g, p.team), k = clamp(p.s.blk / 100, 0, 1), bSave = { x: b.x, y: b.y, z: b.z };
     Object.assign(b, { x: q.c1.x, y: q.c1.y, z: q.c1.z });
@@ -2215,7 +2281,7 @@ const SIM = (() => {
           const who = cands.sort((a, c) => c.s.blk - a.s.blk)[0], kk = who.s.blk / 100;
           const pt = partner(g, who);
           const coverOk = P.smart < 0.8 || !pt || pt.parked || Math.abs(pt.x) > 2.2; // não deixa os dois na rede
-          if (coverOk && Math.random() < P.blkMark * (0.6 + 0.8 * (kk - 0.5))) {
+          if (coverOk && RAND() < P.blkMark * (0.6 + 0.8 * (kk - 0.5))) {
             st.phase = 'marca'; st.who = who; st.read = false; st.pressAt = null;
             // esperar colado na rede só contra quem costuma dar shark (lido do que esse atacante já fez na partida)
             const hh = (g.atkHist || {})[atk.r.id] || { n: 0, shark: 0 }; st.atNet = (hh.shark + 1) / (hh.n + 3) >= 0.4;
@@ -2236,12 +2302,12 @@ const SIM = (() => {
       if (st.phase === 'marca' && th && th.phase === 'prep') { // levantamento de shark visto: reconhecer (leitura) e decidir se ainda dá tempo
         const P = prof(g, p), c = sharkContactEst(g, th.atk);
         const favor = c && c.y - 0.35 <= blkFootTop(p) + 0.12; // atacante muito mais alto que o alcance do pé: a bola passaria por cima
-        if (c && favor && Math.random() < (0.5 + 0.5 * p.s.leit / 100) * P.blkRead) {
+        if (c && favor && RAND() < (0.5 + 0.5 * p.s.leit / 100) * P.blkRead) {
           // fecha um lado: diagonal (mais comum) ou paralela; com memória do lado que esse atacante usou (categorias que se adaptam)
-          const zs = Math.abs(c.z) > 0.8 ? sgn(c.z) : (Math.random() < 0.5 ? 1 : -1), mem = g.sharkMem[th.atk.r.id];
-          const close = mem && Math.random() < 0.45 + 0.45 * P.adapt ? mem : Math.random() < 0.6 ? -zs : zs;
+          const zs = Math.abs(c.z) > 0.8 ? sgn(c.z) : (RAND() < 0.5 ? 1 : -1), mem = g.sharkMem[th.atk.r.id];
+          const close = mem && RAND() < 0.45 + 0.45 * P.adapt ? mem : RAND() < 0.6 ? -zs : zs;
           // onde a bola desse corredor costuma passar na altura do pé: ~0,3 m para o lado do corredor (mediana medida nos sharks do jogo)
-          const sx = 0.5 + 0.2 * Math.random(), footZ = c.z + close * 0.3;
+          const sx = 0.5 + 0.2 * RAND(), footZ = c.z + close * 0.3;
           st.lat = close * 0.85;
           const spot = { x: sd * sx, z: clamp(footZ - st.lat * blkParams(p).lat + gauss() * (P.pos + 0.2 * (1 - p.s.blk / 100)), -CFG.W + 0.4, CFG.W - 0.4) };
           const vmax = 3.7 + 2.3 * p.s.vel / 100, need = Math.hypot(spot.x - p.x, spot.z - p.z) / vmax + 0.2;
@@ -2424,7 +2490,29 @@ const SIM = (() => {
   }
 
   /* ---------- Loop ---------- */
-  function step(g, dt = DT) {
+  /* J2.2: colisão da bola com a rede. Fita = cilindro horizontal no topo (raio 2,5 cm): reflete a componente normal com pouca restituição e
+     mantém a tangencial (a bola pode rolar por cima, morrer na fita ou voltar, conforme chega). Malha = plano macio: a bola perde quase toda a
+     velocidade, cai junto da rede do lado de onde veio. Só entre as antenas. */
+  const REDE = { on: true, fitaR: 0.025, eFita: 0.5, atrFita: 0.7, eMalha: 0.2, base: 0.9 };
+  function redeColisao(g, b, px) {
+    if (Math.abs(b.z) > CFG.W + 0.05) return false;
+    const dy = b.y - CFG.net, d = Math.hypot(b.x, dy), rr = R + REDE.fitaR;
+    if (d < rr && dy > -R * 0.6) { // fita
+      const nx = b.x / (d || 1), ny = dy / (d || 1), vn = b.vx * nx + b.vy * ny; if (vn >= 0) return false;
+      const tx = -ny, ty = nx, vt = b.vx * tx + b.vy * ty, vn2 = -vn * REDE.eFita, vt2 = vt * REDE.atrFita;
+      b.vx = vn2 * nx + vt2 * tx; b.vy = vn2 * ny + vt2 * ty; b.vz *= 0.85; b.x = nx * rr; b.y = CFG.net + ny * rr;
+      if (g.t - (g.fitaT || -9) > 0.25) { g.fitaT = g.t; emit(g, { type: 'net', z: b.z, y: b.y, dir: -sgn(px || b.x), top: true, spd: Math.abs(vn) }); emit(g, { type: 'msg', text: 'Pegou na fita da rede!', small: true }); }
+      return true;
+    }
+    if (Math.abs(b.x) < R && b.y < CFG.net && b.y > REDE.base - R && (px === 0 || sgn(px) * b.vx < 0)) { // malha
+      const lado = sgn(px) || sgn(b.x) || 1, sp = Math.hypot(b.vx, b.vy, b.vz);
+      b.x = lado * (R + 0.02); b.vx = -b.vx * REDE.eMalha; b.vz *= 0.5; b.vy = Math.min(b.vy * 0.5, -0.3);
+      if (g.t - (g.malhaT || -9) > 0.25) { g.malhaT = g.t; emit(g, { type: 'net', z: b.z, y: b.y, dir: -lado, top: false, spd: sp }); emit(g, { type: 'msg', text: 'Bola na rede!', small: true }); }
+      return true;
+    }
+    return false;
+  }
+  function step(g, dt = DT) { usaRng(g);
     g.t += dt;
     if (g.state !== 'end' && !(g.state === 'point' && g.waitT > 0)) for (const p of g.players) { const k = p.shk; /* P2: a espera de quem volta para o saque não recarrega o fôlego */ if (k && k.n < k.cap) { k.t += dt; if (k.t >= SHK.rec) { k.t -= SHK.rec; k.n++; } } else if (k) k.t = 0; } // recarga do fôlego do shark
     { const I = g.input; if (I.hold) I.holdDur = (I.holdDur || 0) + dt; else { if (I.holdDur > 0) { I.relDur = I.holdDur; I.relT = g.t; } I.holdDur = 0; } } // Etapa 3: duração do TOQUE segurado
@@ -2436,7 +2524,7 @@ const SIM = (() => {
         if (sv.t >= sv.aiDelay) {
           const rt = 1 - sv.server.team, recvs = g.players.filter(p => p.team === rt);
           const P = prof(g, sv.server);
-          const weak = Math.random() < P.serveSmart ? recvs.sort((a, b) => a.s.rec - b.s.rec)[0] : recvs[Math.floor(Math.random() * recvs.length)];
+          const weak = RAND() < P.serveSmart ? recvs.sort((a, b) => a.s.rec - b.s.rec)[0] : recvs[Math.floor(RAND() * recvs.length)];
           const z = clamp(weak.z / CFG.W + rnd(-0.35, 0.35), -0.95, 0.95);
           sv.kick = { t: 0, z, depth: rnd(0.45, 0.95), power: rnd(P.servePow[0], P.servePow[1]) }; // começa o movimento; a bola só sai no contato
         }
@@ -2482,9 +2570,10 @@ const SIM = (() => {
 
     const b = g.ball, px = b.x, b0 = { x: b.x, y: b.y, z: b.z };
     stepBall(b, dt);
+    if (FIS.on && REDE.on && redeColisao(g, b, px)) { refreshPred(g); if (Math.abs(b.x) <= R + 0.03 && b.y < CFG.net) return; } // J2.2: fita e malha pela geometria
     // rede / antenas
     if (px * b.x <= 0 && px !== b.x) {
-      if (Math.abs(b.z) <= CFG.W + 0.05 && b.y - R < CFG.net && b.y > 0.9) {
+      if (!(FIS.on && REDE.on) && Math.abs(b.z) <= CFG.W + 0.05 && b.y - R < CFG.net && b.y > 0.9) {
         const hitSpd = Math.hypot(b.vx, b.vy, b.vz), hitDir = -sgn(px);
         if (b.y > CFG.net - R * 0.8) {
           b.vx *= 0.40; b.vy = Math.abs(b.vy) * 0.25 + 0.72;
@@ -2571,7 +2660,7 @@ const SIM = (() => {
     }
   }
   /* ---------- Entrada do jogador humano ---------- */
-  function press(g, btn) { // 'toque' | 'shark' | 'pingo' | 'bloqueio'
+  function press(g, btn) { usaRng(g); // 'toque' | 'shark' | 'pingo' | 'bloqueio'
     const p = g.players.find(q => q.human); if (!p) return;
     if (btn === 'bloqueio') { // ação intencional, nunca automática (nem no toque assistido)
       const a = blockAvail(g, p);
@@ -2654,7 +2743,7 @@ const SIM = (() => {
   }
 
   /* ---------- Treino ---------- */
-  function trainingInit(g) {
+  function trainingInit(g) { usaRng(g);
     g.training = true; g.state = 'idle'; g.recv = [null, null]; for (const p of g.players) p.shk = null; // treino: shark sem limite g.touch = { team: -1, count: 0, last: null };
     for (const p of g.players) { p.parked = false; p.hold = null; p.blk = null; }
     g.blkAI = [{}, {}];
@@ -2664,7 +2753,7 @@ const SIM = (() => {
     if (on) { const sd = side(g, p.team); p.park = { x: sd * (CFG.L + 2.5), z: (p.slot ? 1 : -1) * (CFG.W + 2) }; }
   }
   function placeAt(p, x, z) { p.x = x; p.z = z; p.vx = p.vz = 0; p.jy = 0; p.jvy = 0; p.jumping = false; p.jumpQ = null; p.anim = null; p.cool = 0; p.intent = 0; p.dive = 0; p.tx = x; p.tz = z; p.blk = null; }
-  function launch(g, sp) {
+  function launch(g, sp) { usaRng(g);
     // sp: { from:{x,y,z}, to:{x,y,z}, apex?, speed?, touch:{team,count}, recv }
     const b = g.ball; Object.assign(b, { x: sp.from.x, y: sp.from.y, z: sp.from.z });
     const cross = sp.from.x * sp.to.x < 0;
@@ -2679,11 +2768,11 @@ const SIM = (() => {
     refreshPred(g);
     emit(g, { type: 'launch' });
   }
-  function trainingServe(g, p) {
+  function trainingServe(g, p) { usaRng(g);
     g.rules.serveTeam = p.team; g.rules.serverSlot = p.slot; setupServe(g);
   }
 
-  return { HF, PF, pfEstrelas, pernaDoToque, P2, CIRC_ATH, CIRC_DUPLAS, athById, setExtra, EXTRA, E5, SHK, shkCap, MOVE_H, TOQ, TOQ_H, LEVE, E3, ATQ, COL, aimPreview, atkMode, createGame, step, press, ROSTER, CFG, canShark, overall, Rules, PONTUACAO, formatoDe, placarWO, predict, R, DT,
+  return { HF, PF, pfEstrelas, pernaDoToque, P2, CIRC_ATH, CIRC_DUPLAS, athById, setExtra, EXTRA, E5, SHK, shkCap, MOVE_H, TOQ, TOQ_H, LEVE, E3, ATQ, COL, aimPreview, atkMode, createGame, step, press, ROSTER, CFG, canShark, overall, Rules, FIS, REDE, PONTUACAO, formatoDe, placarWO, mulberry, predict, R, DT,
     SERVE_KICK, trainingInit, park, placeAt, launch, trainingServe, BLK, blockOk, blockAvail, blockInfo, blkLeg, blkLegAt, blkFootTop, blkParams, _t: { startBlock, sharkThreat, chooseIntent }, assignSides, ladoZ, TAT, TAT_KEYS, tatZero, formSpots, assignRoles, oppOrigin, ROLE_NAME, blkCoverSpot, mkForm, setOptions, setSpot, zonesFor, originOf, classifyLanding, consClass, blkPeakT, blkZero, BLK_KEYS, sharkContactEst, CATEGORIES, PARTNER_AI, catById, sharkOk, side: (g, t) => side(g, t), hitH: (p, t) => hitH(p, t), assistInfo, WIN, stepBall };
 })();
 

@@ -804,7 +804,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v160</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v161</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -3197,17 +3197,17 @@ const ANIM = (() => {
     if (mode === 'parado') { // base esportiva: joelhos flexionados, peso à frente, braços prontos; respiração discreta
       const br = Math.sin((A.t || 0) * 2.2) * 0.015;
       P.lk = P.rk = 0.22 + 0.33 * ready; P.lhx = P.rhx = -0.08 - 0.12 * ready; P.lhz = 0.05 * ready; P.rhz = -0.05 * ready;
-      P.tx = 0.08 + 0.14 * ready + br; P.crouch = 0.02 + 0.08 * ready; P.lax = -0.15 * ready + br; P.rax = -0.15 * ready + br; P.laz = 0.26 + 0.22 * ready; P.raz = -P.laz; P.le = P.re = -0.35 - 0.3 * ready; /* v94: braços um pouco mais abertos e cotovelo menos dobrado — de costas (câmera atrás) o antebraço sumia atrás do corpo e parecia 'cortado' */
+      P.tx = 0.08 + 0.14 * ready + br; P.crouch = 0.02 + 0.08 * ready; P.lax = -0.22 * ready + br; P.rax = -0.22 * ready + br; P.laz = 0.17 + 0.11 * ready; P.raz = -P.laz; P.le = P.re = -0.5 - 0.38 * ready; /* J1.5: braços soltos à frente do quadril, cotovelos dobrados (sem 'asas' abertas) */ /* v94: braços um pouco mais abertos e cotovelo menos dobrado — de costas (câmera atrás) o antebraço sumia atrás do corpo e parecia 'cortado' */
     } else if (mode === 'lateral') { // passos laterais curtos sem cruzar as pernas
       const k = Math.min(1, sp / 2.2), dir = Math.sign(lat) || 1, o = Math.max(0, s), u = Math.max(0, -s);
       P.lhz = (0.1 + 0.22 * (dir > 0 ? o : u)) * k; P.rhz = -(0.1 + 0.22 * (dir > 0 ? u : o)) * k;
       P.lk = 0.42 + 0.25 * o * k; P.rk = 0.42 + 0.25 * u * k; P.lhx = P.rhx = -0.2; P.crouch = 0.1 + 0.05 * ready; P.tx = 0.2;
-      P.laz = 0.45; P.raz = -0.45; P.lax = P.rax = -0.25; P.le = P.re = -0.75; P.lift = Math.abs(s) * 0.018;
+      P.laz = 0.3 + 0.05 * o * k; P.raz = -(0.3 + 0.05 * u * k); P.lax = -0.3 + 0.06 * s * k; P.rax = -0.3 - 0.06 * s * k; P.le = P.re = -0.85; P.lift = Math.abs(s) * 0.018; // J1.5: braços menos abertos, balanço curto com os passos
     } else if (mode === 'recuo') { // andar de costas: passos curtos, tronco levemente à frente para equilibrar, olhos na bola
       const k = Math.min(1, sp / 3);
       const amp = clamp(stepLen / 1.8, 0.1, 0.4) * k, tri = (2 / Math.PI) * Math.asin(clamp(s, -1, 1));
       P.lhx = -0.12 - tri * amp; P.rhx = -0.12 + tri * amp; P.lk = 0.35 + Math.max(0, c) * 0.5 * k; P.rk = 0.35 + Math.max(0, -c) * 0.5 * k; // de costas: o pé de apoio desliza para a frente em relação ao corpo
-      P.tx = 0.18; P.crouch = 0.08; P.laz = 0.4; P.raz = -0.4; P.lax = -0.2 + s * 0.2; P.rax = -0.2 - s * 0.2; P.le = P.re = -0.7; P.lift = Math.abs(c) * 0.015;
+      P.tx = 0.18; P.crouch = 0.08; P.laz = 0.3; P.raz = -0.3; P.lax = -0.2 + s * 0.2; P.rax = -0.2 - s * 0.2; P.le = P.re = -0.7; P.lift = Math.abs(c) * 0.015;
     } else { // caminhada → corrida: amplitude e altura do passo crescem com a velocidade
       // passada com apoio de verdade: na fase de apoio o quadril varre em velocidade constante (onda triangular) e o pé fica parado na areia
       const amp = clamp(stepLen / 1.8, 0.12, 0.62), tri = (2 / Math.PI) * Math.asin(clamp(s, -1, 1));
@@ -3479,9 +3479,56 @@ const ANIM = (() => {
     G.x += clamp((tx - G.x) * k, -mx, mx); G.y += clamp((ty - G.y) * k, -mx, mx);
     P.hx += (G.x - P.hx) * A.gzW; P.hy = (P.hy || 0) + (G.y - (P.hy || 0)) * A.gzW; return P;
   }
+  /* ---------- J1.5 (21/12/2026): naturalidade corporal e estilo ----------
+     Camada só visual sobre a pose: transferência de peso para o pé de apoio, contrarrotação de ombros na corrida com a cabeça estável,
+     pequenas oscilações de espera, estilo fixo de cada atleta (sementes pelo nome) e variações pequenas entre um toque e outro.
+     Nunca mexe na cadeia que alcança a bola no toque; peito (J1.3), saque e shark ficam como estão. Sem Math.random (não altera o jogo). */
+  const NAT = { on: true };
+  function hsh(x) { let h = 2166136261; x = String(x); for (let i = 0; i < x.length; i++) h = Math.imul(h ^ x.charCodeAt(i), 16777619); return h >>> 0; }
+  const hr = (h, i) => (((h >>> (i * 4)) & 15) / 7.5) - 1; // -1..1
+  function estiloDe(A, p) {
+    if (A.sty) return A.sty; const h = hsh(p.nome || ((p.team || 0) + ':' + (p.idx != null ? p.idx : p.slot || 0)));
+    return (A.sty = { ph: (h % 997) / 997 * 6.283, arm: hr(h, 0) * 0.05, el: hr(h, 1) * 0.12, tx: hr(h, 2) * 0.035, wid: hr(h, 3) * 0.02, hd: hr(h, 4) * 0.035, sw: 0.85 + 0.15 * hr(h, 5), wt: 1 + 0.2 * hr(h, 6) });
+  }
+  const BRACO = ['lax', 'laz', 'rax', 'raz', 'le', 're'];
+  function natural(A, p, P, dt, src, C) {
+    const st = estiloDe(A, p), t = A.t || 0, solto = 1 + (1 - (C.stance != null ? C.stance : 1)) * 0.8; // categorias menores: transferência de peso menos econômica
+    const base = src === 'base' || src === 'land', w = base ? 1 : 0; // só na base/aterrissagem: preparação e toque continuam exatos (a fusão de fase do finish suaviza a troca)
+    P = { ...P };
+    if (base) { // estilo fixo do atleta (postura do tronco, carregamento dos braços, abertura da base)
+      P.tx += st.tx * w; P.laz += st.arm * w; P.raz -= st.arm * w; P.le += st.el * w; P.re += st.el * w; P.hx += st.hd * w;
+      if (base) { P.lhz += st.wid; P.rhz -= st.wid; }
+    }
+    const sp = Math.hypot(p.vx || 0, p.vz || 0), run = Math.min(sp / 4.5, 1), md = A.bmode || 'parado', F = A.ft, sh = src === 'shark' || p.anim === 'shark';
+    // transferência de peso: a pelve passa por cima do pé que está apoiado enquanto o outro está no ar
+    let alvo = 0;
+    if (FOOT.on && F && !sh && p.jy <= 0.001 && base) {
+      const ls = F.l.st === 'swing', rs = F.r.st === 'swing';
+      if (ls !== rs) alvo = (rs ? 1 : -1) * 0.028 * (1 - 0.45 * run) * solto * st.wt; // lado esquerdo = +x local
+      else if (md === 'parado' && base) alvo = Math.sin(t * 0.55 * st.sw + st.ph) * 0.012 * solto; // espera: o peso passeia devagar de um pé para o outro
+    }
+    A.wsh = (A.wsh || 0) + (alvo - (A.wsh || 0)) * (1 - Math.exp(-dt * 9)); if (base) { P.bx = (P.bx || 0) + A.wsh; P.tz = (P.tz || 0) - A.wsh * 1.2; } // ombros compensam levemente // ombros compensam levemente
+    if (base) {
+      if (md === 'frente' && run > 0.05) { // contrarrotação de ombros com o balanço dos braços; pescoço segura a cabeça olhando o jogo
+        const s = Math.sin(A.phase || 0), r = -s * 0.1 * run * w; P.ty = (P.ty || 0) + r; P.hy = (P.hy || 0) - r * 0.85;
+      } else if (md === 'parado') { // espera viva: respiração nos ombros, braços e cabeça com micro-oscilações lentas (nunca parados como boneco)
+        const b = Math.sin(t * 1.9 + st.ph), d = Math.sin(t * 0.73 + st.ph * 1.7);
+        P.lax += 0.025 * b * w; P.rax += 0.025 * b * w; P.laz += 0.03 * d * w; P.raz += 0.03 * d * w; P.hy = (P.hy || 0) + 0.035 * Math.sin(t * 0.41 + st.ph) * w; P.tx += 0.012 * b * w;
+      }
+    }
+    // variações pequenas entre toques (braço livre e tronco na preparação e na continuidade) — nunca no peito, saque e shark
+    const c = A.contact || A.prep;
+    if (c && c !== A._vc) { A._vc = c; A.nT = (A.nT || 0) + 1; A.vr = hsh(st.ph + ':' + A.nT); }
+    if (c && A.vr != null && c.part !== 'peito' && !sh && (src === 'prep' || (src === 'contact' && (A.ct || 0) > 0.06) || src === 'air' && (A.ct || 0) > 0.06)) {
+      const v = A.vr, k = src === 'prep' ? 0.6 : 1, sd = c.side === 'l' ? 'l' : 'r', fr = sd === 'l' ? 'r' : 'l';
+      P[fr + 'ax'] += hr(v, 0) * 0.09 * k; P[fr + 'az'] += hr(v, 1) * 0.07 * k * (fr === 'l' ? 1 : -1); P[fr + 'e'] += hr(v, 2) * 0.12 * k; P.ty = (P.ty || 0) + hr(v, 3) * 0.04 * k;
+    }
+    return P;
+  }
   function finish(A, p, P, dt, C, exact, src) {
     const err = P._ikErr;
     if (dt > 0) P = gaze(A, p, P, dt, src);
+    if (NAT.on && dt > 0) P = natural(A, p, P, dt, src, C);
     // transição: quando a fonte da pose muda (base → preparação → contato → recuperação…), faz uma fusão curta a partir da última pose desenhada
     if (src !== A.src) { A.src = src; if (A.prevP && !exact) { A.from = A.prevP; A.fadeT = 0; A.fadeDur = 3 / (C.smooth || 20); } else A.from = null; }
     if (A.from && dt > 0) { A.fadeT += dt; if (A.fadeT >= A.fadeDur || exact) A.from = null; else P = mix(A.from, P, ease(A.fadeT / A.fadeDur)); }
@@ -3668,7 +3715,7 @@ const ANIM = (() => {
     else { const j = Math.max(0, s(t * 6)); P.rax = up + 0.25 * s(t * 12); P.raz = -0.15; P.re = -0.35; P.lax = -0.3; P.laz = 0.2; P.le = -0.6; P.lift = 0.14 * j; P.lk = P.rk = 0.25 * (1 - j); P.hx = -0.35; } // 'punho'
     return P;
   }
-  return { celeb, BLEND, FOOT, GAZE, BRACOS, legIK, update, face, noteAttack, point, ik, reach, plant, KEYS, zero, mirror, mix, nextContact, partOf, CAT, T, poses: { chapa, peito, coxa, cab, shark, landing, airCab } };
+  return { celeb, BLEND, FOOT, GAZE, NAT, BRACOS, legIK, update, face, noteAttack, point, ik, reach, plant, KEYS, zero, mirror, mix, nextContact, partOf, CAT, T, poses: { chapa, peito, coxa, cab, shark, landing, airCab } };
 })();
 
 </script>

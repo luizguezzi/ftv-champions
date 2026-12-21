@@ -804,7 +804,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v157</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v158</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -3121,7 +3121,7 @@ const ANIM = (() => {
       A.bhold = (A.bhold || 0) + dt; if (A.bhold < BLEND.hold && !(mode === 'parado' && sp < 0.15)) mode = A.bmode; else A.bhold = 0;
     } else A.bhold = 0;
     const stepLen = mode === 'frente' ? 0.42 + 0.13 * sp : 0.34 + 0.06 * sp; // passo cresce com a velocidade: a frequência acompanha o deslocamento (pé não patina)
-    A.phase = (A.phase || 0) + dt * Math.PI * sp / stepLen;
+    A.phase = FOOT.on ? lerpAng(A.phase || 0, A.gaitPh || 0, 1 - Math.exp(-dt * 16)) : (A.phase || 0) + dt * Math.PI * sp / stepLen; // J1.2: braços acompanham o passo de verdade (fase contínua, sem estalo)
     const s = Math.sin(A.phase), c = Math.cos(A.phase), ready = ctx.ready ? C.stance : 0.35, run = Math.min(sp / 4.5, 1);
     if (mode === 'parado') { // base esportiva: joelhos flexionados, peso à frente, braços prontos; respiração discreta
       const br = Math.sin((A.t || 0) * 2.2) * 0.015;
@@ -3144,6 +3144,12 @@ const ANIM = (() => {
       P.lk = 0.18 + Math.max(0, -c) * (0.5 + 0.7 * run); P.rk = 0.18 + Math.max(0, c) * (0.5 + 0.7 * run); // joelho só dobra na perna que está voltando à frente
       P.lax = -s * 0.7 * run + 0.1; P.rax = s * 0.7 * run + 0.1; P.laz = 0.15; P.raz = -0.15; P.le = P.re = -0.4 - 0.6 * run;
       P.tx = 0.08 + 0.14 * run; P.lift = Math.abs(c) * 0.035 * run;
+    }
+    if (FOOT.on && mode !== 'parado') { // J1.2: pernas na base (os passos e o IK colocam cada pé); joelhos e largura conforme o deslocamento
+      const k = Math.min(1, sp / 3);
+      if (mode === 'lateral') { P.lhx = P.rhx = -0.18; P.lhz = 0.1 + 0.06 * k; P.rhz = -P.lhz; P.lk = P.rk = 0.5; P.crouch = 0.12 + 0.04 * ready; P.tz += clamp(-lat * 0.025, -0.08, 0.08); }
+      else if (mode === 'recuo') { P.lhx = P.rhx = -0.12; P.lhz = 0.06; P.rhz = -0.06; P.lk = P.rk = 0.42; P.crouch = 0.1; }
+      else { P.lhx = P.rhx = -0.1 - 0.08 * run; P.lhz = 0.04; P.rhz = -0.04; P.lk = P.rk = 0.18 + 0.12 * run; P.crouch = 0.03 + 0.03 * run; P.lift = Math.abs(c) * 0.03 * run; }
     }
     { const ln = clamp(A.acc * 0.025, -0.28, BLEND.on ? 0.2 : 0.3); P.tx += ln; if (BLEND.on && ln > 0) P.hx -= ln * 0.8; } if (A.acc < -3) P.crouch += clamp(-A.acc * 0.008, 0, 0.1); // freada: abaixa e joga o tronco para trás · P3: na arrancada o tronco inclina menos e a cabeça fica erguida (olhando o jogo)
     // inclinação na curva (mudança de direção)
@@ -3273,7 +3279,9 @@ const ANIM = (() => {
     }
     if ((p.sharkCue || (p.jy > 0 && p.jumpType === 'shark') || p.anim === 'shark' || A.fallT != null) && !p.blk) yaw = toNet + (A.sharkSide === 'l' ? -1 : 1) * SHARK_YAW; // Etapa 4: de costas/lado para a rede (gira para trás e a perna passa por cima)
     if (force != null) yaw = force;
-    A.yaw = lerpAng(A.yaw == null ? yaw : A.yaw, yaw, 1 - Math.exp(-dt * 10)); // independente do FPS
+    const y0 = A.yaw == null ? yaw : A.yaw; let ny = lerpAng(y0, yaw, 1 - Math.exp(-dt * 10)); // independente do FPS
+    if (FOOT.on && dt > 0 && force == null && !(p.jy > 0) && p.anim !== 'shark' && A.fallT == null && !p.blk) { const dd = wrapA(ny - y0), mx = FOOT.maxTurn * dt; if (Math.abs(dd) > mx) ny = y0 + Math.sign(dd) * mx; } // J1.2: sem pião
+    A.yaw = ny;
     return A.yaw;
   }
   function noteAttack(A, e) { A.atkType = e.atk; A.atkSoft = e.atk === 'pingo' || (e.spd || 0) < 32; } // chega antes do toque: define cabeçada forte × colocada
@@ -3384,7 +3392,160 @@ const ANIM = (() => {
       A.limP = P;
     }
     P = plant({ x: p.x, jy: p.jy, z: p.z }, P, A.yaw || 0); if (err != null) P._ikErr = err;
-    A.prevP = P; return P;
+    A.prevP = P; // a fusão e o limitador continuam trabalhando sobre a pose 'pura' (sem a correção dos pés)
+    if (FOOT.on) {
+      P = footLock(A, p, P, dt, src, A.rq ? { x: A.rq.x, jy: p.jy, z: A.rq.z } : { x: p.x, jy: p.jy, z: p.z }, A.yaw || 0); if (err != null) P._ikErr = err;
+      // troca de fase (base ↔ preparação ↔ recuperação): as pernas saem do último quadro desenhado em ~0,1 s (sem corte); no toque, no saque e no shark a pose manda (precisão do contato)
+      const semXf = src === 'contact' || src === 'serveF' || src === 'shark' || p.jy > 0.001;
+      if (A.lastQ && A.lastSrc !== src && !semXf) { A.xfFrom = A.lastQ; A.xfT = 0.1; }
+      if (semXf) A.xfT = 0;
+      if (A.xfT > 0) { const w = ease(A.xfT / 0.1); for (const k of PERNA) P[k] += (A.xfFrom[k] - P[k]) * w; A.xfT -= dt; const P2 = plant({ x: p.x, jy: p.jy, z: p.z }, P, A.yaw || 0); if ((P2.lift || 0) > (P.lift || 0)) P = P2; } // na mistura o pé nunca entra na areia
+      const L = A.lastQ || (A.lastQ = {}); for (const k of PERNA) L[k] = P[k]; if (A.lastSrc !== src) A.lastQ = { ...L }; A.lastSrc = src;
+    }
+    return P;
+  }
+  /* ---------- J1.2 (20/12/2026): pés travados na areia + passos de ajuste ----------
+     O pé de apoio fica PARADO no mundo enquanto o corpo passa por cima (IK analítico da perna: quadril, joelho e tornozelo).
+     Quando o pé fica longe de onde a pose o quer (ou torce demais com o giro do corpo), ele dá um passo em arco até a nova posição.
+     Um pé por vez; o passo cresce e fica mais rápido com a velocidade. Só visual: a física, a IA e os comandos não mudam. */
+  const FOOT = { on: true, maxTurn: 12, kLim: true };
+  const mm = (X, Y) => X.map(r => [0, 1, 2].map(j => r[0] * Y[0][j] + r[1] * Y[1][j] + r[2] * Y[2][j]));
+  const trp = X => [[X[0][0], X[1][0], X[2][0]], [X[0][1], X[1][1], X[2][1]], [X[0][2], X[1][2], X[2][2]]];
+  const wrapA = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
+  const KPHI = Math.atan2(0.044, 0.4048), KR = Math.hypot(0.4048, 0.044), LMAX = Math.sqrt(0.4077 + KR); // coxa 0,44 + perna 0,46 (pé 5 cm à frente)
+  function hipFrame(q, P, yaw, R) { // rotação da pelve no mundo e posição da junta do quadril (mesma montagem de point())
+    const o = bodyOff(P.brx, P.brz), rr = eul(0, yaw, 0), br = eul(P.brx || 0, 0, P.brz || 0), pr = eul(0, 0, P.pz || 0), sx = R ? -1 : 1;
+    const hp = mv(pr, [sx * 0.09, -0.04, 0]); hp[1] += 0.92;
+    const hb = mv(br, hp), bT = [(P.bx || 0) + o[0], q.jy - P.crouch * 0.6 + (P.lift || 0) + o[1], (P.bz || 0) + o[2]];
+    const hw = mv(rr, [hb[0] + bT[0], hb[1] + bT[1], hb[2] + bT[2]]);
+    return { Rp: mm(mm(rr, br), pr), hip: [hw[0] + q.x, hw[1], hw[2] + q.z] };
+  }
+  function legIK(q, P, yaw, R, tgt, hy, upW) { // upW: direção 'para cima' do pé no mundo (padrão: vertical = pé plano) // tornozelo no ponto 'tgt' (mundo), giro da perna 'hy' fixo; pé plano na areia
+    const F = hipFrame(q, P, yaw, R), T = mv(trp(F.Rp), [tgt[0] - F.hip[0], tgt[1] - F.hip[1], tgt[2] - F.hip[2]]), dd0 = Math.hypot(T[0], T[1], T[2]);
+    // 'IK suave': perto da perna esticada o joelho não trava reto de uma vez (evita o estalo típico do IK de 2 ossos); o tornozelo fica até ~2 cm aquém
+    const SOFT = 0.045, dS = LMAX - SOFT, dd = dd0 > dS ? dS + SOFT * (1 - Math.exp(-(dd0 - dS) / SOFT)) : dd0; if (dd !== dd0) { const f_ = dd / dd0; T[0] *= f_; T[1] *= f_; T[2] *= f_; }
+    const k = clamp(KPHI + Math.acos(clamp((dd * dd - 0.4077) / KR, -1, 1)), KPHI, 2.3);
+    const Ay = -0.44 - 0.46 * Math.cos(k) - 0.05 * Math.sin(k), Az = -0.46 * Math.sin(k) + 0.05 * Math.cos(k), c = Math.cos(hy), sn = Math.sin(hy);
+    const f = clamp((sn * Az - T[0]) / (c * Ay), -0.85, 0.85), hz = Math.asin(f), e = Math.cos(hz), u = [-f * Ay, e * Ay, Az], v = [c * u[0] + sn * u[2], u[1], -sn * u[0] + c * u[2]];
+    const hx = clamp(wrapA(Math.atan2(T[2], T[1]) - Math.atan2(v[2], v[1])), -2.0, 1.0);
+    const Mk = mm(mm(F.Rp, eul(hx, hy, hz)), eul(k, 0, 0)), m = upW ? mv(trp(Mk), upW) : Mk[1];
+    return { hx, hy, hz, k, fx: clamp(Math.atan2(m[2], m[1]), -1.2, 1.2), fz: clamp(-Math.asin(clamp(m[0], -1, 1)), -0.45, 0.45), sobra: dd0 - LMAX };
+  }
+  const LIVRE = { chapa: 1, coxa: 1, carrinho: 1 }; // nesses toques a perna que vai na bola fica com a pose (a outra continua apoiada)
+  const PERNA = ['lhx', 'lhy', 'lhz', 'lk', 'lfx', 'lfz', 'rhx', 'rhy', 'rhz', 'rk', 'rfx', 'rfz'];
+  function footLock(A, p, P, dt, src, q, yaw) {
+    const S_ = A.ft || (A.ft = { l: { st: 'free', w: 0 }, r: { st: 'free', w: 0 }, last: 'l', lt: 1 });
+    if (A.ftQ && Math.hypot(q.x - A.ftQ[0], q.z - A.ftQ[1]) > 0.5) for (const s of ['l', 'r']) { const F = S_[s]; F.st = 'free'; F.drawn = null; F.alvo = null; F.dY = null; F.kPrev = null; } // atleta reposicionado entre pontos: os pés recomeçam sob o corpo (sem esticar a perna até o lugar antigo)
+    A.ftQ = [q.x, q.z];
+    const air = q.jy > 0.001 || A.fallT != null || src === 'shark' || src === 'air' || !!p.blk || (A.contact && A.contact.part === 'carrinho') || (src === 'prep' && A.prep && A.prep.part === 'carrinho'); // carrinho (bola rente à areia): o corpo desce inteiro, sem travar os pés
+    let act = null;
+    if (A.contact && LIVRE[A.contact.part]) act = A.contact.side; else if (src === 'prep' && A.prep && LIVRE[A.prep.part]) act = A.prep.side;
+    if (src === 'serve' || src === 'serveF') act = (p.pe || (p.lado === 'E' ? 'E' : 'D')) === 'E' ? 'l' : 'r';
+    const canStep = !air && src !== 'contact' && src !== 'serve' && src !== 'serveF';
+    const vx = p.vx || 0, vz = p.vz || 0, sp = Math.hypot(vx, vz), run = Math.min(sp / 5, 1);
+    const Ls = clamp(0.3 + 0.17 * sp, 0.3, 1.3), Ts = clamp(0.3 - 0.015 * sp, 0.22, 0.3);
+    S_.lt += dt;
+    const home = {}; for (const s of ['l', 'r']) { const h = point(q, P, yaw, (s === 'r' ? 'R' : 'L') + 'foot'); home[s] = [h[0], 0, h[2]]; }
+    for (const s of ['l', 'r']) {
+      const F = S_[s];
+      if (air || s === act) { if (F.st !== 'free') F.st = 'free'; F.w = (s === act && (src === 'contact' || src === 'serve')) || (A.contact && A.contact.part === 'carrinho') || (src === 'prep' && A.prep && A.prep.part === 'carrinho') ? 0 : Math.max(0, F.w - dt / 0.1); continue; } // a perna que vai na bola fica com a pose do toque (contato exato)
+      if (F.st === 'free') { const pv = F.drawn || home[s]; F.pos = [pv[0], 0, pv[2]]; F.yaw = yaw + (P[s + 'hy'] || 0); F.st = 'lock'; }
+      F.w = Math.min(1, F.w + dt / 0.08);
+    }
+    const corpoLivre = src === 'base' || src === 'land'; // só no deslocamento o corpo é ajustado pelos pés; na preparação e no toque a pose (e o alcance da bola) manda
+    const Q = { ...P }, adj = { lift: 0, pz: 0, bx: 0 }; if (!air && src === 'base') adj.lift -= 0.08 * run; // correndo, o quadril fica um pouco mais baixo: joelho flexionado no apoio e passada mais longa sem esticar a perna
+    const hipNow = {}; for (const s of ['l', 'r']) hipNow[s] = hipFrame(q, Q, yaw, s === 'r').hip;
+    const reachG = h => Math.sqrt(Math.max(0.01, (0.96 * LMAX) ** 2 - (h - 0.075) ** 2)), reachH = h => Math.sqrt(Math.max(0.01, (0.96 * LMAX) ** 2 - h * h)); // alcance horizontal do tornozelo (que fica ~7,5 cm acima da areia) com o quadril a esta altura // alcance horizontal da perna com o quadril a esta altura
+    const iniciaPasso = s => { const F = S_[s]; F.gd = null; F.Tp = null; F.st = 'swing'; F.u = 0; F.to = null; F.from = (F.drawn || F.pos).slice(); /* o passo começa de onde o pé está desenhado */ F.y0 = F.yaw; F.Ts = Ts; S_.last = s; };
+    const gait = canStep && src === 'base' && sp > 1.6 && !act && (vx * Math.sin(yaw) + vz * Math.cos(yaw)) > 0.7 * sp; // só correndo de frente (lateral e recuo continuam em passos curtos, sem cruzar as pernas) // corrida: ritmo de passadas alternadas (cadência real), um pé por vez
+    if (!gait) A.gph = 0.85;
+    if (gait) {
+      const cad = clamp(sp / 0.84, 2.2, 3.5), Tp = 1 / cad; // cadência casada com o alcance da perna: o pé de apoio fica na areia quase o passo inteiro (pouca fase de voo)
+      A.gph = (A.gph == null ? 0.85 : A.gph) + cad * dt;
+      if (A.gph >= 1) {
+        let s = S_.last === 'l' ? 'r' : 'l';
+        if (S_.l.st === 'lock' && S_.r.st === 'lock' && S_.l.w >= 1 && S_.r.w >= 1) { // com os dois pés no chão sai o que está mais para trás (o apoio que está acabando): evita os dois pés saírem juntos (galope)
+          const atr = k => (S_[k].pos[0] - hipNow[k][0]) * vx + (S_[k].pos[2] - hipNow[k][2]) * vz; s = atr('l') <= atr('r') ? 'l' : 'r'; }
+        const F = S_[s], Ou = S_[s === 'l' ? 'r' : 'l'];
+        if (F.st === 'lock' && F.w >= 1 && !(Ou.st === 'swing' && Ou.u < 0.8)) { // o outro pé precisa estar quase pousando (fase de voo curta, sem galope)
+          const d = Math.min(0.85 * reachG(hipNow[s][1]), 0.6), Tst = (2 * d + 0.18) / sp;
+          iniciaPasso(s); F.Ts = clamp(Math.min(2 * Tp - Math.min(Tst, 0.84 / sp), 0.9 / sp), 0.17, 0.42); F.gd = d; F.Tp = Tp; A.gph -= 1;
+        } else A.gph = 1; // o pé ainda está no ar: sai assim que pousar
+      }
+      for (const s of ['l', 'r']) { const F = S_[s]; if (F.st === 'lock' && F.w >= 1 && S_[s === 'l' ? 'r' : 'l'].st === 'lock' && Math.hypot(F.pos[0] - hipNow[s][0], F.pos[2] - hipNow[s][2]) - reachG(hipNow[s][1]) > 0.05) { iniciaPasso(s); F._why = 'seg'; F.gd = Math.min(0.75 * reachG(hipNow[s][1]), 0.55); } } // segurança: perna esticada demais
+    } else if (canStep) {
+      const nSw = ['l', 'r'].filter(s => S_[s].st === 'swing').length, thr = sp < 0.3 ? 0.08 : Math.max(0.1, 0.42 * Ls);
+      let best = null, be = 1;
+      const latV = sp > 0.3 ? (vx * Math.cos(yaw) - vz * Math.sin(yaw)) / sp : 0, lider = latV > 0.5 ? 'l' : latV < -0.5 ? 'r' : null; // deslocamento lateral: o pé do lado para onde vai sai primeiro (passo de "abre e fecha")
+      const uSw = Math.max(0, ...['l', 'r'].map(s => S_[s].st === 'swing' ? S_[s].u : 0));
+      const foras = ['l', 'r'].map(s => { const F = S_[s]; if (F.st !== 'lock' || F.w < 1) return -9; return Math.hypot(F.pos[0] - hipNow[s][0], F.pos[2] - hipNow[s][2]) - reachH(hipNow[s][1]); });
+      const ordem = foras[0] >= foras[1] ? ['l', 'r'] : ['r', 'l'];
+      for (const s of ordem) {
+        const F = S_[s]; if (F.st !== 'lock' || F.w < 1) continue;
+        const fora = foras[s === 'l' ? 0 : 1], nAgora = ['l', 'r'].filter(x => S_[x].st === 'swing').length;
+        if (fora > -0.03 && (nAgora === 0 || (sp > 2.5 && uSw > 0.55))) { const lid = lider && s !== lider && S_[lider].st === 'lock' && S_[lider].w >= 1 && S_.last !== lider ? lider : s; iniciaPasso(lid); if (lid !== s) break; continue; } // corrida: o pé sai antes de a perna esticar demais; os pés alternam (o 2º só sai quando o 1º já passou da metade: fase de voo curta)
+        if (nSw > 0 || S_.lt < 0.03) continue;
+        const e = Math.hypot(home[s][0] + vx * Ts * 0.5 - F.pos[0], home[s][2] + vz * Ts * 0.5 - F.pos[2]), tw = Math.abs(wrapA(F.yaw - yaw - (P[s + 'hy'] || 0)));
+         // deslocamento lateral: o pé do lado para onde vai sai primeiro (passo de "abre e fecha")
+        const sc = Math.max(e / thr, tw / 0.55) + (s !== S_.last ? 0.04 : 0) + (lider && s === lider && S_.last !== s ? 0.35 : 0);
+        if (sc > be) { be = sc; best = s; }
+      }
+      if (best && lider && best !== lider && S_[lider].st === 'lock' && S_[lider].w >= 1 && S_.last !== lider) best = lider; // abre (pé da frente) e fecha (pé de trás), sem cruzar
+      if (best && S_[best].st === 'lock') iniciaPasso(best);
+    }
+    for (const s of ['l', 'r']) {
+      const F = S_[s]; if (F.st !== 'swing') continue;
+      F.u += dt / F.Ts; const u = Math.min(1, F.u), rem = (1 - u) * F.Ts, e = ease(u);
+      // destino: onde a pose quer o pé, adiantado pela velocidade, sem passar do alcance da perna no momento de pousar
+      let tx = home[s][0] + vx * (rem + F.Ts * 0.5), tz = home[s][2] + vz * (rem + F.Ts * 0.5);
+      if (F.gd != null && sp > 0.5) { tx = hipNow[s][0] + vx * rem + vx / sp * F.gd; tz = hipNow[s][2] + vz * rem + vz / sp * F.gd; } // corrida: pousa um pouco à frente do quadril e o corpo passa por cima do pé
+      const px_ = hipNow[s][0] + vx * rem, pz_ = hipNow[s][2] + vz * rem, dx = tx - px_, dz = tz - pz_, dh = Math.hypot(dx, dz), R_ = (F.gd != null ? reachG : reachH)(hipNow[s][1]) * 0.85;
+      if (dh > R_) { tx = px_ + dx * R_ / dh; tz = pz_ + dz * R_ / dh; }
+      { // os pés não se cruzam: o esquerdo fica sempre à esquerda do direito (no eixo lateral do corpo), com um vão mínimo
+        const O = S_[s === 'l' ? 'r' : 'l'], op = (O.st === 'swing' ? (O.to ? [O.to[0], 0, O.to[1]] : O.cur || O.from) : O.st === 'lock' ? O.pos : null) || O.drawn || home[s === 'l' ? 'r' : 'l'];
+        const cx = Math.cos(yaw), cz = -Math.sin(yaw), lat = (x, z) => x * cx + z * cz, sep = 0.17 + 0.05 * run;
+        const dl = lat(tx, tz) - lat(op[0], op[2]), need_ = s === 'l' ? sep - dl : dl + sep;
+        if (need_ > 0) { const k_ = s === 'l' ? need_ : -need_; tx += cx * k_; tz += cz * k_; }
+      }
+      if (u > 0.5 && F.to) { tx = F.to[0]; tz = F.to[1]; } else F.to = [tx, tz]; // na 2ª metade do passo o destino fica fixo: o pé pousa parado (sem arrastar na chegada)
+      const hk = sp > 0.5 ? 0.1 * run * Math.sin(Math.PI * u) * (1 - u) * 2 / sp : 0; // correndo, o calcanhar sobe para trás no começo do passo
+      F.cur = [F.from[0] + (tx - F.from[0]) * e - vx * hk, (0.045 + 0.1 * run) * Math.sin(Math.PI * u), F.from[2] + (tz - F.from[2]) * e - vz * hk];
+      F.yaw = lerpAng(F.y0, yaw + (P[s + 'hy'] || 0), e); // o pé gira junto com o passo (sem estalo do quadril ao pousar)
+      const sw = Math.sin(Math.PI * u), sg = s === 'r' ? 1 : -1; // transferência de peso: a pelve desce do lado do pé no ar e o corpo vai para cima do pé de apoio
+      if (corpoLivre) { adj.pz += sg * 0.05 * sw * (1 - 0.5 * run); adj.bx += sg * 0.025 * sw * (1 - run); }
+      if (s === S_.last) A.gaitPh = (s === 'r' ? 0 : Math.PI) + Math.PI * (F.gd != null && F.Tp ? Math.min(1, F.u * F.Ts / F.Tp) : u); // braços seguem o passo mais recente (na fase de voo os dois pés estão no ar)
+      if (F.u >= 1) { F.st = 'lock'; F.pos = [tx, 0, tz]; F.yaw = yaw + (P[s + 'hy'] || 0); S_.lt = 0; F.cur = F.pos; }
+    }
+    { // ajustes do corpo pelos pés (abaixar correndo, peso sobre o pé de apoio) entram e saem suavemente: sem estalo de joelho nas trocas base ↔ preparação ↔ toque
+      const J = A.ftAdj || (A.ftAdj = { lift: 0, pz: 0, bx: 0 }), k = air || act ? 1 : 1 - Math.exp(-dt * 14); // com uma perna livre na areia (toque/saque) o corpo volta já à altura da pose (a perna livre não pode entrar na areia)
+      for (const key of ['lift', 'pz', 'bx']) { J[key] += ((corpoLivre ? adj[key] : 0) - J[key]) * k; Q[key] += J[key]; }
+    }
+    // pés longe demais (base larga/afundo): o corpo abaixa um pouco em vez de esticar a perna além do possível
+    let need = 0;
+    for (const s of ['l', 'r']) { const F = S_[s]; if (F.st === 'free' || (F.st === 'swing' && F.gd != null)) continue; const t = F.st === 'swing' ? F.cur : F.pos, H = hipFrame(q, Q, yaw, s === 'r'); need = Math.max(need, Math.hypot(t[0] - H.hip[0], t[1] - H.hip[1], t[2] - H.hip[2]) - 0.995 * LMAX); }
+    { const nd_ = need > 0 && corpoLivre ? Math.min(0.08, need * 1.15) : 0; A.ftNeed = (A.ftNeed || 0) + (nd_ - (A.ftNeed || 0)) * (air || act ? 1 : 1 - Math.exp(-dt * 25)); Q.lift -= A.ftNeed; } // abaixa o corpo quando os pés estão longe (suave)
+    for (const s of ['l', 'r']) {
+      const F = S_[s], Rr = s === 'r', nm = (Rr ? 'R' : 'L') + 'foot';
+      if (F.st !== 'free') F.alvo = F.st === 'swing' ? F.cur : F.pos;
+      if (q.jy > 0.001 && F.w > 0 && F.sol) { const w = ease(F.w), o = F.sol; for (const k of ['hx', 'hy', 'hz', 'k', 'fx', 'fz']) Q[s + k] += (o[k] - Q[s + k]) * w; } // decolagem: as pernas saem da posição travada para a pose do salto (mistura de ângulos: o corpo já está subindo)
+      else if (F.w > 0 && F.alvo) {
+        // a mistura entre a pose e o pé travado é feita na POSIÇÃO do tornozelo (misturar ângulos fazia o pé entrar na areia)
+        const pa = point(q, P, yaw, nm), w = ease(F.w), t = [pa[0] + (F.alvo[0] - pa[0]) * w, pa[1] + F.alvo[1] * w, pa[2] + (F.alvo[2] - pa[2]) * w];
+        if (F.st === 'lock' && F.gd != null && sp > 1) { const Hh = hipNow[s], atras = -((F.pos[0] - Hh[0]) * vx + (F.pos[2] - Hh[2]) * vz) / sp; t[1] += clamp((atras - 0.08) * 0.55, 0, 0.11) * w; } // correndo: no fim do apoio o calcanhar sobe (rolamento até a ponta do pé) — a passada fica mais longa sem saltitar // altura do tornozelo e inclinação do pé vêm da pose (a areia continua garantida pelo plant); o passo só soma o arco
+        let dY = wrapA((F.yaw == null ? yaw : F.yaw) - yaw); if (F.dY != null && Math.abs(dY - F.dY) > 1) dY = F.dY + clamp(wrapA(dY - F.dY), -0.3, 0.3); F.dY = clamp(dY, -0.6, 0.6); // giro grande do corpo sobre o pé travado: sem troca de sinal (o pé não "pula" de lado)
+        if (Math.abs(dY) > 0.6 && F.st === 'lock') F.yaw = yaw + F.dY; // o pé acompanha o limite (o passo de ajuste vem a seguir)
+        const hyT = (P[s + 'hy'] || 0) + (F.dY - (P[s + 'hy'] || 0)) * w;
+        const Hp = hipFrame(q, P, yaw, Rr).Rp, Mp = mm(mm(mm(Hp, eul(P[s + 'hx'], P[s + 'hy'], P[s + 'hz'])), eul(P[s + 'k'], 0, 0)), eul(P[s + 'fx'], 0, P[s + 'fz'])), up = [Mp[0][1], Mp[1][1], Mp[2][1]];
+        const o = legIK(q, Q, yaw, Rr, t, hyT, up); F.sol = o; // o pé mantém no mundo a mesma inclinação da pose (sola na areia como o plant garantiu)
+        F._sob = o.sobra; const Ou_ = S_[Rr ? 'l' : 'r'], espera = gait && Ou_.st === 'swing' && Ou_.u < 0.8 && o.sobra < 0.12; if (F.st === 'lock' && o.sobra > (gait ? 0.05 : 0.03) && !espera) { F._why = 'sobra'; if (gait) { iniciaPasso(s); F.Ts = clamp(0.9 / sp, 0.17, 0.3); F.gd = Math.min(0.75 * reachG(hipNow[s][1]), 0.55); A.gph = Math.min(A.gph, 0.5); } else F.st = 'free'; } // correndo: a perna que esticou demais sai num passo (em vez de soltar o pé e deixá-lo escorregar)
+        Q[s + 'hx'] = o.hx; Q[s + 'hy'] = o.hy; Q[s + 'hz'] = o.hz; Q[s + 'k'] = o.k; Q[s + 'fx'] = o.fx; Q[s + 'fz'] = o.fz;
+        if (FOOT.kLim && F.st === 'swing' && F.gd != null && F.u < 0.35 && F.kPrev != null) { const mx = 24 * dt; Q[s + 'k'] = F.kPrev + clamp(Q[s + 'k'] - F.kPrev, -mx, mx); } // corrida: o joelho dobra no ritmo de um passo real (sem estalo no início do balanço)
+        F.kPrev = Q[s + 'k'];
+      }
+      if (F.st === 'free' && F.w <= 0) F.alvo = null;
+      const dr = point(q, Q, yaw, nm); F.drawn = [dr[0], 0, dr[2]];
+    }
+    return Q;
   }
   /* Fase C (07/12/2026): comemorações da carreira, só estética. t em segundos; devolve uma pose completa (mesmas convenções acima). */
   function celeb(id, t) {
@@ -3397,7 +3558,7 @@ const ANIM = (() => {
     else { const j = Math.max(0, s(t * 6)); P.rax = up + 0.25 * s(t * 12); P.raz = -0.15; P.re = -0.35; P.lax = -0.3; P.laz = 0.2; P.le = -0.6; P.lift = 0.14 * j; P.lk = P.rk = 0.25 * (1 - j); P.hx = -0.35; } // 'punho'
     return P;
   }
-  return { celeb, BLEND, update, face, noteAttack, point, ik, reach, plant, KEYS, zero, mirror, mix, nextContact, partOf, CAT, T, poses: { chapa, peito, coxa, cab, shark, landing, airCab } };
+  return { celeb, BLEND, FOOT, legIK, update, face, noteAttack, point, ik, reach, plant, KEYS, zero, mirror, mix, nextContact, partOf, CAT, T, poses: { chapa, peito, coxa, cab, shark, landing, airCab } };
 })();
 
 </script>
@@ -10893,8 +11054,9 @@ function bodyTf(m, P, jy) {
   m.body.position.set((P.bx || 0) - vx, jy - P.crouch * 0.6 + P.lift + h - vy, (P.bz || 0) - vz);
 }
 let CELEB = null; const CELEB_MS = 2200; // Fase C: comemoração do seu atleta ao vencer a partida na carreira (atrasa a tela final 2,2 s)
-function poseAthlete(m, p, dt, g, ev) {
+function poseAthlete(m, p, dt, g, ev, rq) {
   m.A = m.A || {};
+  m.A.yaw = m.root.rotation.y; const yaw_ = p.blk ? m.A.yaw : ANIM.face(m.A, p, g, dt, S); m.A.rq = rq || null; /* J1.2: o corpo gira ANTES da pose (os pés travados usam o giro deste quadro) e o IK usa a posição desenhada (interpolada) do atleta */
   if (m.clothU) {
     const tSpd = Math.hypot(p.vx || 0, p.vz || 0) + Math.abs(p.jvy || 0) * 0.85 + (p.dive ? 3.8 : 0) + (p.blk ? 2.8 : 0);
     m.clothU.uSpd.value += (tSpd - m.clothU.uSpd.value) * Math.min(1, dt * 8.5);
@@ -10910,7 +11072,7 @@ function poseAthlete(m, p, dt, g, ev) {
   m.torso.rotation.set(P.tx, P.ty, P.tz); m.head.rotation.set(P.hx, P.hy, 0); m.pelvis.rotation.z = P.pz;
   bodyTf(m, P, p.jy);
   m.root.position.set(p.x, 0, p.z);
-  m.A.yaw = m.root.rotation.y; m.root.rotation.y = ANIM.face(m.A, p, g, dt, S);
+  m.root.rotation.y = yaw_;
 }
 function poseBlock(m, p, dt) {
   const L = S.blkLeg(p), B = p.blk, fr = L.fr;
@@ -13208,13 +13370,14 @@ function labPose(dt, ev, forceYaw) {
     m.clothU.uSpd.value += (tSpd - m.clothU.uSpd.value) * Math.min(1, dt * 8.5);
   }
   const cat = S.catById(LAB.cat);
+  const yaw_ = ANIM.face(m.A, p, g, dt, S, forceYaw); m.A.rq = null; /* J1.2: gira antes da pose (pés travados) */
   const P = ANIM.update(m.A, p, g, dt, { S, cat: LAB.cat, ev, sharkPow: cat.sharkPow || 0 });
   m.lh.rotation.set(P.lhx, P.lhy, P.lhz); m.rh.rotation.set(P.rhx, P.rhy, P.rhz); m.lk.rotation.x = P.lk; m.rk.rotation.x = P.rk;
   m.lf.rotation.set(P.lfx, 0, P.lfz); m.rf.rotation.set(P.rfx, 0, P.rfz);
   m.la.rotation.x = P.lax; m.ra.rotation.x = P.rax; m.la.rotation.z = P.laz; m.ra.rotation.z = P.raz; m.le.rotation.x = P.le; m.re.rotation.x = P.re;
   m.torso.rotation.set(P.tx, P.ty, P.tz); m.head.rotation.set(P.hx, P.hy, 0); m.pelvis.rotation.z = P.pz; m.pelvis.rotation.x = 0;
   bodyTf(m, P, p.jy); m.root.position.set(p.x, 0, p.z);
-  m.root.rotation.y = ANIM.face(m.A, p, g, dt, S, forceYaw);
+  m.root.rotation.y = yaw_;
   LAB.P = P; LAB.yaw = m.root.rotation.y; if (!ev && p.anim === 'saque' && !LAB.hitPose && m.A.serveTgt) LAB.hitPose = { P: { ...P }, yaw: LAB.yaw, q: { x: p.x, jy: p.jy, z: p.z }, b: m.A.serveTgt, side: LAB.side }; if (ev) LAB.hitPose = { P: { ...P }, yaw: LAB.yaw, q: { x: p.x, jy: p.jy, z: p.z }, b: ev._b, side: m.A.contact ? m.A.contact.side : m.A.sharkSide }; return P;
 }
 function labFrame(dt) {
@@ -13675,9 +13838,9 @@ function frame(now) {
     pfS('hev'); handleEvents(); pfE('hev'); pfS('hud'); updHUD(); updServeUI(); pfE('hud'); pfE('ui'); pfS('markers'); updateMarkers(dt); pfE('markers');
     if (session) drillFrame(dt);
     pfS('anim');
-    G.players.forEach((p, i) => { const m_ = models[i]; m_.A = m_.A || {}; if (animEv[p.nome + '#atk']) ANIM.noteAttack(m_.A, animEv[p.nome + '#atk']); poseAthlete(m_, p, sdt, G, animEv[p.nome] || null); });
     // interpolação entre passos da física (120 Hz) para o desenho ficar liso em qualquer taxa de quadros — só visual
     const al = Math.min(1, acc / S.DT), ip = (a, c) => (a == null || Math.abs(c - a) > 1 ? c : a + (c - a) * al);
+    G.players.forEach((p, i) => { const m_ = models[i]; m_.A = m_.A || {}; if (animEv[p.nome + '#atk']) ANIM.noteAttack(m_.A, animEv[p.nome + '#atk']); poseAthlete(m_, p, sdt, G, animEv[p.nome] || null, { x: ip(p._px, p.x) + (m_.ox || 0), z: ip(p._pz, p.z) + (m_.oz || 0) }); });
     G.players.forEach((p, i) => { const m_ = models[i], r_ = m_.root.position; r_.x += ip(p._px, p.x) - p.x; r_.z += ip(p._pz, p.z) - p.z;
       // P2: ajuste final do saque (até ~0,7 m) vira um deslize curto em vez de pulo; troca de lado (≈10 m) fica coberta pelo escurecer
       if (m_.lx != null && G.state !== 'rally') { const jx = p.x - m_.lx, jz = p.z - m_.lz, d = Math.hypot(jx, jz); if (d > 0.25 && d < 3) { m_.ox = (m_.ox || 0) - jx; m_.oz = (m_.oz || 0) - jz; } }

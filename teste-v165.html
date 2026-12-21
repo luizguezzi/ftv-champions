@@ -804,7 +804,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v165b</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v165</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -1509,7 +1509,7 @@ const SIM = (() => {
   function partOf(h) { return h < 0.38 ? 'carrinho' : h < 0.72 ? 'chapa' : h < 1.08 ? 'coxa' : h < 1.62 ? 'peito' : 'cabeça'; }
   const PART_Q = { carrinho: 0.55, chapa: 0.86, coxa: 0.86, peito: 1, 'cabeça': 0.9 };
   // janelas reais de contato (usadas pelo jogo E pelos indicadores)
-  const WIN = { intent: 0.2, atk: 0.25, /* v165: janelas curtas (antes 0,42 s e 0,9 s) — o comando vale para o instante, não espera a bola */  jumpQ: 0.35, reach: 0.85, readyAssist: 1.45, readyManual: 1.58 };
+  const WIN = { intent: 0.25, atk: 0.25, /* v165: janelas curtas (antes 0,42 s e 0,9 s) — o comando vale para o instante, não espera a bola */  jumpQ: 0.35, reach: 0.85, readyAssist: 1.45, readyManual: 1.58 };
 
   /* Etapa 2: toque com habilidade (manual) — tempo do botão e altura do contato contam; posição já pesa em touchQuality */
   const TOQ = { cedo: 0.3, cedoQ: 0.86, idealLo: 0.95, baixoQ: 0.62, longe: 0.6 };

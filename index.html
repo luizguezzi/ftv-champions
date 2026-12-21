@@ -776,7 +776,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <h2>Configurações</h2>
     <div class="opts">
       <div class="opt"><label>Gráficos</label><div class="seg" data-k="gfx"><button data-v="auto" class="on">Automático</button><button data-v="leve">Leve</button><button data-v="alto">Alto</button></div></div>
-      <div class="opt"><label>Toque (partidas e treinos)</label><div class="seg" data-k="assist"><button data-v="1" class="on">Assistido</button><button data-v="L">Leve</button><button data-v="0">Manual</button></div><p class="note" style="margin-top:4px">Assistido: o jogo ajusta a posição e o tempo do toque. Leve: só ajusta bem de perto. Manual: tudo por sua conta. A carreira é sempre manual.</p></div>
+      <div class="opt" style="display:none"><label>Toque (partidas e treinos)</label><div class="seg" data-k="assist"><button data-v="1" class="on">Assistido</button><button data-v="L">Leve</button><button data-v="0">Manual</button></div><p class="note" style="margin-top:4px">Assistido: o jogo ajusta a posição e o tempo do toque. Leve: só ajusta bem de perto. Manual: tudo por sua conta. A carreira é sempre manual.</p></div>
       <div class="opt"><label>Som</label><div class="seg" data-k="som"><button data-v="0">Desligado</button><button data-v="1">Baixo</button><button data-v="2" class="on">Médio</button><button data-v="3">Alto</button></div></div>
       <div class="opt"><label>Bola</label><div class="seg" data-k="bola"><button data-v="amarela" class="on">Amarela</button><button data-v="branca">Branca</button><button data-v="rosa">Rosa</button></div></div>
       <div class="opt"><label>Música</label><div class="seg" data-k="mus"><button data-v="0">Desligada</button><button data-v="1" class="on">Só nos menus</button><button data-v="2">Menus e partida</button></div></div>
@@ -804,7 +804,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v164</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v165</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -852,7 +852,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
       <div class="catinfo"><span id="catStats"></span><span id="catRec"></span></div>
       <div class="quick">
         <div class="q"><span>Partida</span><div class="seg" data-k="mode"><button data-v="1" class="on">Rápida</button><button data-v="2">Oficial</button></div></div>
-        <div class="q"><span>Toque</span><div class="seg" data-k="assist"><button data-v="1" class="on">Assistido</button><button data-v="L">Leve</button><button data-v="0">Manual</button></div></div>
+        <div class="q" style="display:none"><span>Toque</span><div class="seg" data-k="assist"><button data-v="1" class="on">Assistido</button><button data-v="L">Leve</button><button data-v="0">Manual</button></div></div>
       </div>
       <details class="more" id="playMore"><summary>Mais ajustes <small>marcação, câmera, assistência visual e estatísticas</small></summary>
         <div class="opts" style="margin-top:8px">
@@ -922,7 +922,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
 <div class="ov" id="pauseOv"><div class="wrap" style="max-width:560px;padding-top:6vh">
   <h1 style="font-size:40px">Pausa</h1><p class="lead" id="pauseSub"></p>
   <div class="stack-btn" id="pauseBtns"></div>
-  <div class="opt" id="pauseAssist" style="margin-top:14px"><label>Toque</label><div class="seg" data-k="assist"><button data-v="1" class="on">Assistido</button><button data-v="L">Leve</button><button data-v="0">Manual</button></div></div>
+  <div class="opt" id="pauseAssist" style="margin-top:14px;display:none"><label>Toque</label><div class="seg" data-k="assist"><button data-v="1" class="on">Assistido</button><button data-v="L">Leve</button><button data-v="0">Manual</button></div></div>
   <div class="opt" style="margin-top:14px"><label>Assistência visual</label><div class="seg visSeg"><button data-v="completa">Completa</button><button data-v="moderada">Moderada</button><button data-v="minima">Mínima</button><button data-v="desligada">Off</button></div></div>
   <div class="opt" style="margin-top:10px"><label>Câmera <span style="opacity:.7;font-weight:500">(tecla C)</span></label><div class="seg" id="camSeg2"><button data-v="padrao">Padrão</button><button data-v="proxima">Próxima</button><button data-v="ampla">Ampla</button><button data-v="classica">Clássica</button></div></div>
 </div></div>
@@ -1509,7 +1509,7 @@ const SIM = (() => {
   function partOf(h) { return h < 0.38 ? 'carrinho' : h < 0.72 ? 'chapa' : h < 1.08 ? 'coxa' : h < 1.62 ? 'peito' : 'cabeça'; }
   const PART_Q = { carrinho: 0.55, chapa: 0.86, coxa: 0.86, peito: 1, 'cabeça': 0.9 };
   // janelas reais de contato (usadas pelo jogo E pelos indicadores)
-  const WIN = { intent: 0.42, jumpQ: 0.35, reach: 0.85, readyAssist: 1.45, readyManual: 1.58 };
+  const WIN = { intent: 0.25, atk: 0.25, /* v165: janelas curtas (antes 0,42 s e 0,9 s) — o comando vale para o instante, não espera a bola */  jumpQ: 0.35, reach: 0.85, readyAssist: 1.45, readyManual: 1.58 };
 
   /* Etapa 2: toque com habilidade (manual) — tempo do botão e altura do contato contam; posição já pesa em touchQuality */
   const TOQ = { cedo: 0.3, cedoQ: 0.86, idealLo: 0.95, baixoQ: 0.62, longe: 0.6 };
@@ -1851,7 +1851,7 @@ const SIM = (() => {
       }
       if (p.jumping) return;
       // sem salto: devolução baixa (chapa/peito)
-      const pressed = manual ? (p.intent > 0 || g.t - (p.lastAtkPress || -9) < 0.9) : true;
+      const pressed = manual ? (p.intent > 0 || g.t - (p.lastAtkPress || -9) < WIN.atk) : true;
       if (d <= 0.85 && ((b.vy < 0 && b.y <= 1.5) || b.y <= 0.6) && pressed) {
         const part = partOf(b.y);
         doTouch(g, p, 'attack', touchQuality(g, p, d, part, 0.85), b.y < 1.1 ? 'chapa' : 'dev', part);
@@ -1866,7 +1866,7 @@ const SIM = (() => {
     const kind = next === 1 ? 'recepcao' : 'levantamento';
     const spd = Math.hypot(b.vx, b.vy, b.vz), reach = spd > 13 ? 0.85 * (0.68 + 0.32 * p.s.def / 100) : 0.85;
     if (d <= reach && b.y >= 0.12 && b.y <= 2.05 + p.jy) {
-      const ready = manual ? (b.y <= 1.58 || (b.vy < 0 && p.intent < 0.06) || b.y <= 0.7)
+      const ready = manual ? (b.y <= 1.58 || b.y <= 0.7) /* v165: sem 'terminar a janela' sozinho */
                            : ((b.vy < 0 && b.y <= 1.45) || b.y <= 0.6);
       if (ready) {
         const part = partOf(b.y);
@@ -2638,7 +2638,7 @@ const SIM = (() => {
     }
   }
   function aimPreview(g) { // Etapa 3: alvo da mira do jogador no 3º toque (só quando o direcional está mirando)
-    const p = g.players.find(q => q.human); if (!p || g.state !== 'rally' || g.recv[p.team] !== p || g.touch.team !== p.team || g.touch.count !== 2) return null;
+    const p = g.players.find(q => q.human); if (!p || g.state !== 'rally' || g.touch.team !== p.team || g.touch.count !== 2 || g.touch.last === p || (g.opt.assist && g.recv[p.team] !== p)) return null; // v165: no Manual a mira aparece sempre que o 3º toque pode ser seu
     const I = g.input; if (Math.abs(I.mx) <= 0.25 && Math.abs(I.my) <= 0.25) return null;
     const sd = side(g, p.team), L = CFG.L, W = CFG.W, dpt = I.my > 0.35 ? L - 0.9 : I.my < -0.35 ? 2.3 : L * 0.6, z = clamp(I.mx * -sd * (W - 0.7), -W + 0.7, W - 0.7);
     return { x: -sd * dpt, z, n: nameOf(g.ball.z, z, dpt), lobby: I.my > 0.35 };
@@ -2673,7 +2673,7 @@ const SIM = (() => {
     else if (g.t - g.input.typeT > 0.8) g.input.type = null;
     if (g.state !== 'rally') return;
     const own = g.touch.team === p.team, next = (own ? g.touch.count : 0) + 1;
-    p.intent = WIN.intent; p.pressT = g.t;
+    if (btn === 'toque' || g.opt.assist) { p.intent = WIN.intent; p.pressT = g.t; } // v165: no manual, só TOQUE prepara recepção/levantamento; PINGO e SHARK só escolhem o ataque
     if (!g.opt.assist) {
       if (next === 3 || (next === 2 && btn !== 'toque' && Math.abs(p.x) < 2)) {
         let type = btn === 'shark' ? 'shark' : btn === 'pingo' ? 'pingo' : 'cab';
@@ -4344,7 +4344,7 @@ const DRILLS = (() => {
   const TUTORIAL = [
     { id: 't1', drill: 'mov', titulo: 'Movimentação', assist: true, ind: [] },
     { id: 't2', drill: 'pos', titulo: 'Posicionamento', assist: true, ind: ['anel', 'traj'], indTxt: 'ANEL AMARELO = onde a bola chega na altura do peito; ele fica VERDE quando você está no lugar certo. PONTO BRANCO = onde a bola cairia na areia. PONTINHOS = trajetória prevista da bola.' },
-    { id: 't3', drill: 'rec', titulo: 'Recepção — toque assistido', assist: true, ind: ['sua', 'traj', 'anel', 'parte', 'feedback'], extra: 'No toque ASSISTIDO, basta estar no anel: o toque sai sozinho.', indTxt: 'SUA BOLA aparece em cima do seu atleta quando o próximo toque é seu. Embaixo aparece a parte do corpo que vai tocar (PEITO, COXA, PÉ, CABEÇA).' },
+    { id: 't3', drill: 'rec', titulo: 'Recepção — chegar no anel', assist: false, ind: ['sua', 'traj', 'anel', 'parte', 'tempo', 'feedback'], extra: 'Vá até o ANEL AMARELO e aperte TOQUE quando a bola chegar. Sem apertar, a bola cai.', indTxt: 'SUA BOLA aparece em cima do seu atleta quando o próximo toque é seu. Embaixo aparece a parte do corpo que vai tocar (PEITO, COXA, PÉ, CABEÇA).' },
     { id: 't3b', drill: 'rec', titulo: 'Recepção — toque manual', assist: false, ind: ['sua','traj','anel','parte','tempo','feedback'], extra: 'No toque MANUAL, aperte TOQUE quando a bola estiver chegando no peito. Cedo ou tarde demais piora o toque.', indTxt: 'Fique no anel. PREPARE-SE (azul) avisa que está chegando; quando aparecer TOQUE AGORA (verde), aperte. Se errar, aparece MUITO CEDO, MUITO TARDE ou FORA DE POSIÇÃO.' },
     { id: 't4', drill: 'lev', titulo: 'Levantamento', assist: true, ind: ['sua','traj','anel','parte','tempo','feedback'], indTxt: 'Quando a bola é do parceiro, aparece PARCEIRO em cima dele: espere e vá para o anel quando virar SUA BOLA.' },
     { id: 't5', drill: 'atq', titulo: 'Cabeceio e ataque', assist: true, ind: ['sua','traj','anel','parte','tempo','feedback'], indTxt: 'No 3º toque o indicador mostra o golpe: CABEÇA · CABEÇADA. O alvo laranja é onde você deve mirar.' },
@@ -4358,8 +4358,8 @@ const DRILLS = (() => {
   /* v83 — PRIMEIROS PASSOS (obrigatório na conta nova, pedido do Luiz: "básico mesmo"): 4 lições curtas, toque assistido, 2 acertos cada */
   const INICIO = [
     { id: 'i1', drill: 'mov', titulo: 'Andar pela quadra', assist: true, req: 2, ind: [], extra: 'Arraste o dedo no lado esquerdo da tela (no PC: WASD ou setas) para levar o atleta até o alvo azul.' },
-    { id: 'i2', drill: 'rec', titulo: 'Receber a bola', assist: true, req: 2, ind: ['sua', 'traj', 'anel', 'feedback'], extra: 'Vá até o ANEL AMARELO. Quando estiver no lugar certo ele fica verde e o toque sai sozinho.' },
-    { id: 'i3', drill: 'atq', titulo: 'Mandar para o outro lado', assist: true, req: 2, ind: ['sua', 'traj', 'anel', 'parte', 'feedback'], extra: 'No 3º toque é a hora de atacar: fique no anel e a bola vai para a quadra deles. Tente acertar o alvo laranja.' },
+    { id: 'i2', drill: 'rec', titulo: 'Receber a bola', assist: true, req: 2, ind: ['sua', 'traj', 'anel', 'feedback'], extra: 'Vá até o ANEL AMARELO. Quando ele ficar verde e aparecer TOQUE AGORA, aperte TOQUE (no PC: J ou Espaço).', ind: ['sua', 'traj', 'anel', 'tempo', 'feedback'] },
+    { id: 'i3', drill: 'atq', titulo: 'Mandar para o outro lado', assist: true, req: 2, ind: ['sua', 'traj', 'anel', 'parte', 'feedback'], extra: 'No 3º toque é a hora de atacar: fique no anel e aperte TOQUE quando a bola chegar (segure para bater forte). Tente acertar o alvo laranja.', ind: ['sua', 'traj', 'anel', 'parte', 'tempo', 'feedback'] },
     { id: 'i4', drill: 'saque', titulo: 'Sacar', assist: true, req: 2, ind: ['feedback'], extra: 'Segure TOQUE (no PC: J ou Espaço) para encher a força e solte. A direção escolhe para onde vai.' },
   ];
   const TUTORIAL_ATHLETES = ['davi', 'juca'];
@@ -7316,7 +7316,8 @@ vec4 kBarbaZ(vec3 P, float cx, float zF, vec4 R, float E, vec3 EA, float Qz, out
 const $ = id => document.getElementById(id);
 const S = SIM;
 const LBL = { rec: 'Recepção', lev: 'Levant.', cab: 'Cabeceio', shark: 'Shark', toque: 'Toque fino', saque: 'Saque', def: 'Defesa', imp: 'Impulsão', vel: 'Velocid.', forca: 'Força', leit: 'Leitura', blk: 'Bloq. shark' };
-const opts = { mode: '1', court: '16x8', assist: '1', cat: 'aprendiz', marc: 'auto', gfx: 'auto', fps: '0', som: '2', vib: '1', slowmo: '0', mus: '1', bola: 'amarela' };
+const SO_MANUAL = true; // v165 (decisão do Luiz): só o modo Manual nas partidas e treinos (Assistido e Leve ficam no código, desligados)
+const opts = { mode: '1', court: '16x8', assist: '0', cat: 'aprendiz', marc: 'auto', gfx: 'auto', fps: '0', som: '2', vib: '1', slowmo: '0', mus: '1', bola: 'amarela' };
 let pick = ['nando', 'juca'];
 
 /* ---------- Menu ---------- */
@@ -11550,7 +11551,7 @@ function showZones(e) {
   zoneT = 3; toast(`Zonas · ${e.reg === 'M' || e.reg === 'emerg' ? 'meio' : 'ponta ' + e.reg}`, 'azul = plano A · laranja = plano B');
 }
 const respRing = new THREE.Mesh(new THREE.RingGeometry(0.66, 0.82, 40), ringM(0xff2e9a, 0.9)); respRing.rotation.x = -Math.PI / 2; respRing.position.y = 0.007; respRing.visible = false; ringEdge(respRing, 0.82, 0.88); /* v96: marcação em rosa forte com borda escura (o azul-claro sumia na areia) */ scene.add(respRing);
-const aimRing = new THREE.Mesh(new THREE.RingGeometry(0.35, 0.5, 32), ringM(0xff6a2a, 0.9)); aimRing.rotation.x = -Math.PI / 2; aimRing.position.y = 0.009; scene.add(aimRing);
+const aimRing = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.55, 32), ringM(0x18e6ff, 0.95)); /* v165: ciano (o laranja se confundia com a areia) */ aimRing.rotation.x = -Math.PI / 2; aimRing.position.y = 0.009; scene.add(aimRing);
 // montinho orgânico bem visível de areia moldado à mão para o saque (valeta úmida raspada ao redor + cone alto de areia fofa + covinha no topo para apoiar a bola elevada)
 const mound = (() => {
   const segR = 32, segH = 11, pos = [], uvs = [], cols = [], idx = [];
@@ -12217,7 +12218,7 @@ function startGame(ov) { // ov (Circuito): { ids, cat, sets, circ }
   if (!ov) setSel(pick);
   try { localStorage.setItem('ftv-opts', JSON.stringify({ opts, pick })); } catch (e) {}
   const rest = S.ROSTER.map(a => a.id).filter(id => !pick.includes(id)).sort(() => Math.random() - 0.5); // adversários: qualquer atleta, inclusive os da loja
-  G = S.createGame({ ids: ov && ov.ids ? ov.ids : [pick[0], pick[1], rest[0], rest[1]], human: ov && ov.demo ? -1 : 0, assist: ov && ov.circ && ov.circ.car ? false : opts.assist !== '0', leve: ov && ov.circ && ov.circ.car ? false : opts.assist === 'L', /* v96: carreira SEMPRE manual (antes usava o toque das Configurações, que vem como Assistido) */ setsToWin: ov ? ov.sets : +opts.mode, setTarget: ov && ov.target ? ov.target : 0, formato: ov && ov.formato ? ov.formato : null, /* v163: pontuação oficial (sim.js PONTUACAO) */ court: opts.court, cat: ov ? ov.cat : opts.cat, marc: opts.marc || 'auto' });
+  G = S.createGame({ ids: ov && ov.ids ? ov.ids : [pick[0], pick[1], rest[0], rest[1]], human: ov && ov.demo ? -1 : 0, assist: SO_MANUAL || (ov && ov.circ && ov.circ.car) ? false : opts.assist !== '0', leve: SO_MANUAL ? false : (ov && ov.circ && ov.circ.car ? false : opts.assist === 'L'), /* v96: carreira SEMPRE manual (antes usava o toque das Configurações, que vem como Assistido) */ setsToWin: ov ? ov.sets : +opts.mode, setTarget: ov && ov.target ? ov.target : 0, formato: ov && ov.formato ? ov.formato : null, /* v163: pontuação oficial (sim.js PONTUACAO) */ court: opts.court, cat: ov ? ov.cat : opts.cat, marc: opts.marc || 'auto' });
   G.circ = ov && ov.circ ? ov.circ : null; G.setHist = []; G.demo = !!(ov && ov.demo); // demo: os 4 atletas no automático (teste de nitidez)
   { const E0 = G.circ && CIRC.ETAPAS[G.circ.e], tipo = ARENA.set(E0 && E0.tipo ? E0.tipo : (window.__FTV_ARENA || 'praia')); /* v141 (A8): arena da etapa; capacidade dela limita a lotação */
     CROWD.fama((G.circ && G.circ.car && PROFILE.car ? CAR.famaFator(PROFILE.car) : 1) * ARENA.cap(tipo)); setTimeout(m2Nitidez, 4000); }
@@ -13117,6 +13118,7 @@ function saveVis() { try { localStorage.setItem('ftv-vis', JSON.stringify(vis));
 function setVisLevel(l) { vis.level = l; vis.t = { ...VIS_PRESETS[l] }; saveVis(); syncVisUI(); }
 function effVis() { // no tutorial, a etapa liga só o que ensina (sem mexer na preferência salva)
   if (typeof appMode !== 'undefined' && appMode === 'tutorial' && drillInfo && drillInfo.st && drillInfo.st.ind) { const o = {}; for (const [k] of VIS_KEYS) o[k] = drillInfo.st.ind.includes(k) ? 1 : 0; return o; }
+  if (typeof appMode !== 'undefined' && appMode === 'match' && !(typeof LAB !== 'undefined' && LAB.on)) return Object.assign({}, vis.t, { sua: 0, tempo: 0, parte: 0, feedback: 0 }); // v165 (pedido do Luiz): nas partidas, nada de texto em cima do atleta (escondia a bola); anel, trajetória e L/X continuam. Tutorial e treinos seguem ensinando com os textos
   return vis.t;
 }
 // HTML dos indicadores (tamanho fixo na tela = sempre legível)
@@ -13412,7 +13414,7 @@ function startTutorial(i, inicio) {
   const st = (inicio ? DRILLS.INICIO : DRILLS.TUTORIAL)[i]; if (!st) return;
   appMode = 'tutorial'; if (!inicio) { tutState.cur = i; saveProfile(PROFILE); }
   const ids = [...DRILLS.TUTORIAL_ATHLETES, ...restOf(DRILLS.TUTORIAL_ATHLETES).slice(0, 2)];
-  buildDrillGame(ids, st.assist, '16x8');
+  buildDrillGame(ids, SO_MANUAL ? false : st.assist, '16x8');
   const d = DRILLS.D[st.drill], req = st.req || DRILLS.CONFIG.tutorialReq;
   drillInfo = { mode: 'tutorial', i, st, d, req, inicio: !!inicio };
   if (inicio) return showCard(`<p class="lead" style="margin:0">Primeiros passos · ${i + 1} de ${DRILLS.INICIO.length}</p><h1>${esc(st.titulo)}</h1><p>${esc(st.extra || d.desc)}</p><p class="note">Faça ${req} acertos para seguir.</p>`,
@@ -13473,7 +13475,7 @@ function startTraining(id) {
   const d = DRILLS.D[id]; appMode = 'treino';
   let rest = restOf(trPick); if (d.needBlock) rest = rest.sort((a, b) => S.canShark(S.ROSTER.find(x => x.id === b).s) - S.canShark(S.ROSTER.find(x => x.id === a).s)); // atacante habilitado para shark
   const ids = [trPick[0], trPick[1], ...rest.slice(0, 2)];
-  buildDrillGame(ids, trOpts.assist !== '0', trOpts.court, trOpts.assist === 'L');
+  buildDrillGame(ids, SO_MANUAL ? false : trOpts.assist !== '0', trOpts.court, SO_MANUAL ? false : trOpts.assist === 'L');
   drillInfo = { mode: 'treino', id, d };
   const I = DRILLS.INT[trOpts.int];
   showCard(`<p class="lead" style="margin:0">Treinamento · ${esc(I.nome)} · ${trOpts.auto === '1' ? 'lançamento automático' : 'lançamento manual'}</p><h1>${esc(d.nome)}</h1><p>${esc(d.desc)}</p><div class="cmd">${cmdText(d)}</div><p><b>Objetivo:</b> ${esc(d.objetivo)}${d.free ? '' : ` — ${DRILLS.CONFIG.sessionTotal} tentativas.`}</p>`,
@@ -13512,6 +13514,7 @@ function exitToMenu(sec) {
 // (01/12) toque Assistido / Leve / Manual: uma opção só, sincronizada em todas as telas e aplicada na hora (também no meio da partida)
 function setAssist(v) {
   if (!['1', 'L', '0'].includes(v)) return;
+  if (SO_MANUAL) v = '0'; // v165: migra configurações antigas (Assistido/Leve) para Manual
   opts.assist = v; if (typeof trOpts !== 'undefined') trOpts.assist = v;
   document.querySelectorAll('.seg[data-k="assist"], #trAssist').forEach(sg => sg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.v === v)));
   try { const sv0 = JSON.parse(localStorage.getItem('ftv-opts') || '{}'); sv0.opts = { ...(sv0.opts || {}), assist: v }; localStorage.setItem('ftv-opts', JSON.stringify(sv0)); localStorage.setItem('ftv-tropts', JSON.stringify(trOpts)); } catch (e) {}

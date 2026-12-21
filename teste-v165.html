@@ -618,6 +618,7 @@ body.carModo #secCar>.pbar>b{flex:1}
 .endSt table{width:100%;border-collapse:collapse;font:600 15px system-ui,sans-serif}.endSt td{padding:3px 6px;text-align:center}.endSt td:first-child{text-align:left;opacity:.9}
 .endSt tr.h td{font:italic 800 15px 'Barlow Condensed',sans-serif;color:#ffd23f}.endSt small{opacity:.6;font-size:12px}
 .endSt tr+tr td{border-top:1px solid rgba(255,255,255,.07)}
+.stTabs{display:flex;gap:4px;margin:2px 0 6px}.stTab{flex:1;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,210,63,.3);border-radius:8px;padding:5px 2px;font:700 13px system-ui,sans-serif}.stTab small{display:block;opacity:.75;font-size:11px}.stTab.on{background:#ffd23f;color:#0b1d36}
 .endMe{margin:6px 0 0;font-size:14px;opacity:.9}.endMe b{color:#ffd23f}
 @media (orientation:landscape) and (max-height:520px){#endOv .wrap{padding-top:10px!important;display:grid;grid-template-columns:1fr 1fr;column-gap:16px;align-items:start;max-width:820px}#endOv #endStats{grid-column:2;grid-row:1/6}#endOv .endSt{margin:0}#endOv h1{font-size:30px;margin:6px 0 0}.endSt table{font-size:13px}.endSt td{padding:2px 5px}}
 @media (orientation:landscape) and (max-height:520px){#endOv #again,#endOv #toMenu{display:inline-block;width:calc(50% - 6px);margin:8px 0 0;font-size:20px;min-height:48px}#endOv #endS{font-size:15px}}
@@ -804,7 +805,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v165</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v166</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -12256,30 +12257,44 @@ function ivReset() { IV.st = [ivZ(), ivZ()]; IV.last = null; }
 /* v107 — estatística da PARTIDA inteira (aparece no fim de todo jogo) */
 const ivJZ = () => ({ pts: 0, atkPts: 0, erros: 0, def: 0, at: { porrada: 0, pingo: 0, shark: 0 }, pt: { porrada: 0, pingo: 0, shark: 0 }, rec: 0, recBoa: 0, lev: 0, levBoa: 0, humPts: 0, humAtk: 0, humErr: 0 });
 let JOGO = null, jogoLast = null;
+/* v166: além do total, guarda a estatística de cada set (JOGO.ps[set] = [time0, time1]) */
 function jogoStat(e) {
   if (!JOGO) return;
+  if (!JOGO.ps) { JOGO.ps = [[ivJZ(), ivJZ()]]; JOGO.cur = 0; JOGO.placar = []; }
+  const P = JOGO.ps[JOGO.cur], AL = [JOGO, P];
   const tp = a => (a === 'shark' ? 'shark' : a === 'pingo' ? 'pingo' : 'porrada');
-  if (e.type === 'attack' && JOGO[e.team]) { const s = JOGO[e.team]; s.at[tp(e.atk)]++; if (human && e.who === human.nome) s.humAtk++; jogoLast = e; }
-  else if (e.type === 'touch' && JOGO[e.team]) { const s = JOGO[e.team];
+  if (e.type === 'attack' && JOGO[e.team]) { for (const X of AL) { const s = X[e.team]; s.at[tp(e.atk)]++; if (human && e.who === human.nome) s.humAtk++; } jogoLast = e; }
+  else if (e.type === 'touch' && JOGO[e.team]) { for (const X of AL) { const s = X[e.team];
     if (e.def) s.def++;
     if (e.kind === 'recepcao' && !e.def) { s.rec++; if (e.q >= 0.6) s.recBoa++; }
-    if (e.kind === 'levantamento') { s.lev++; if (e.q >= 0.6) s.levBoa++; } }
+    if (e.kind === 'levantamento') { s.lev++; if (e.q >= 0.6) s.levBoa++; } } }
   else if (e.type === 'point' && e.winner != null && JOGO[e.winner]) {
-    const w = e.winner, s = JOGO[w], la = jogoLast; s.pts++;
-    if (la && la.team === w && /chão/.test(e.reason || '')) { s.atkPts++; s.pt[tp(la.atk)]++; if (human && la.who === human.nome) s.humPts++; }
-    else if (!/^Ponto/.test(e.reason || '')) { JOGO[1 - w].erros++; }
+    const w = e.winner, la = jogoLast;
+    for (const X of AL) { const s = X[w]; s.pts++;
+      if (la && la.team === w && /chão/.test(e.reason || '')) { s.atkPts++; s.pt[tp(la.atk)]++; if (human && la.who === human.nome) s.humPts++; }
+      else if (!/^Ponto/.test(e.reason || '')) { X[1 - w].erros++; } }
     jogoLast = null;
+    if (e.ev && e.ev.setEnd) { JOGO.placar[JOGO.cur] = e.ev.setScore; if (!e.ev.matchEnd) { JOGO.cur++; JOGO.ps[JOGO.cur] = [ivJZ(), ivJZ()]; } }
   }
 }
-function jogoHtml() {
-  if (!JOGO || !human) return ''; const ht = human.team, me = JOGO[ht], op = JOGO[1 - ht];
+function jogoTab(me, op, total) {
   const fr = (a, b) => `${a}<small>/${b}</small>`, pc = (a, b) => (b ? Math.round(100 * a / b) + '%' : '—');
   const L = [['Pontos', me.pts, op.pts], ['Pontos de ataque', me.atkPts, op.atkPts]];
   for (const [k, n] of [['porrada', 'Cabeceio / porrada'], ['pingo', 'Pingo'], ['shark', 'Shark']]) if (me.at[k] + op.at[k]) L.push([n, fr(me.pt[k], me.at[k]), fr(op.pt[k], op.at[k])]);
-  try { const bk = t => G.stats.blk.team[t]; const b0 = bk(ht), b1 = bk(1 - ht); if (b0 && b1 && (b0.tent || b1.tent)) L.push(['Bloqueios de shark', fr(b0.sucesso || 0, b0.tent || 0), fr(b1.sucesso || 0, b1.tent || 0)]); } catch (_) {}
+  if (total) try { const ht = human.team, bk = t => G.stats.blk.team[t]; const b0 = bk(ht), b1 = bk(1 - ht); if (b0 && b1 && (b0.tent || b1.tent)) L.push(['Bloqueios de shark', fr(b0.sucesso || 0, b0.tent || 0), fr(b1.sucesso || 0, b1.tent || 0)]); } catch (_) {}
   L.push(['Recepções boas', `${pc(me.recBoa, me.rec)}`, `${pc(op.recBoa, op.rec)}`], ['Levantamentos bons', pc(me.levBoa, me.lev), pc(op.levBoa, op.lev)], ['Defesas', me.def, op.def], ['Erros', me.erros, op.erros]);
   const mvp = me.humPts || me.humAtk ? `<p class="endMe">Você: <b>${me.humPts}</b> ponto${me.humPts === 1 ? '' : 's'} de ataque em ${me.humAtk} ataque${me.humAtk === 1 ? '' : 's'}</p>` : '';
-  return `<div class="endSt"><table><tr class="h"><td></td><td>Vocês</td><td>Eles</td></tr>${L.map(([n, a, b]) => `<tr><td>${n}</td><td>${a}</td><td>${b}</td></tr>`).join('')}</table>${mvp}</div>`;
+  return `<table><tr class="h"><td></td><td>Vocês</td><td>Eles</td></tr>${L.map(([n, a, b]) => `<tr><td>${n}</td><td>${a}</td><td>${b}</td></tr>`).join('')}</table>${mvp}`;
+}
+function jogoHtml() {
+  if (!JOGO || !human) return ''; const ht = human.team;
+  const ps = (JOGO.ps || []).filter(x => x[0].pts + x[1].pts > 0);
+  if (ps.length < 2) return `<div class="endSt">${jogoTab(JOGO[ht], JOGO[1 - ht], true)}</div>`;
+  // v166: melhor de 3 — abas Total / 1º set / 2º set / 3º set
+  const sc = i => { const p = JOGO.placar[i] || [ps[i][0].pts, ps[i][1].pts]; return `${p[ht]}×${p[1 - ht]}`; };
+  const ab = [`<button class="stTab on" data-i="t">Total</button>`].concat(ps.map((_, i) => `<button class="stTab" data-i="${i}">${i + 1}º set <small>${sc(i)}</small></button>`)).join('');
+  const pn = [`<div class="stPn" data-i="t">${jogoTab(JOGO[ht], JOGO[1 - ht], true)}</div>`].concat(ps.map((x, i) => `<div class="stPn" data-i="${i}" style="display:none">${jogoTab(x[ht], x[1 - ht], false)}</div>`)).join('');
+  return `<div class="endSt"><div class="stTabs" onclick="const b=event.target.closest('.stTab');if(!b)return;const r=this.parentNode;r.querySelectorAll('.stTab').forEach(x=>x.classList.toggle('on',x===b));r.querySelectorAll('.stPn').forEach(x=>x.style.display=x.dataset.i===b.dataset.i?'':'none')">${ab}</div>${pn}</div>`;
 }
 function ivStat(e) {
   if (!G || !IV.st || IV.on) return;

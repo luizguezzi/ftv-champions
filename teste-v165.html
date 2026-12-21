@@ -2638,7 +2638,7 @@ const SIM = (() => {
     }
   }
   function aimPreview(g) { // Etapa 3: alvo da mira do jogador no 3º toque (só quando o direcional está mirando)
-    const p = g.players.find(q => q.human); if (!p || g.state !== 'rally' || g.recv[p.team] !== p || g.touch.team !== p.team || g.touch.count !== 2) return null;
+    const p = g.players.find(q => q.human); if (!p || g.state !== 'rally' || g.touch.team !== p.team || g.touch.count !== 2 || g.touch.last === p || (g.opt.assist && g.recv[p.team] !== p)) return null; // v165: no Manual a mira aparece sempre que o 3º toque pode ser seu
     const I = g.input; if (Math.abs(I.mx) <= 0.25 && Math.abs(I.my) <= 0.25) return null;
     const sd = side(g, p.team), L = CFG.L, W = CFG.W, dpt = I.my > 0.35 ? L - 0.9 : I.my < -0.35 ? 2.3 : L * 0.6, z = clamp(I.mx * -sd * (W - 0.7), -W + 0.7, W - 0.7);
     return { x: -sd * dpt, z, n: nameOf(g.ball.z, z, dpt), lobby: I.my > 0.35 };
@@ -11551,7 +11551,7 @@ function showZones(e) {
   zoneT = 3; toast(`Zonas · ${e.reg === 'M' || e.reg === 'emerg' ? 'meio' : 'ponta ' + e.reg}`, 'azul = plano A · laranja = plano B');
 }
 const respRing = new THREE.Mesh(new THREE.RingGeometry(0.66, 0.82, 40), ringM(0xff2e9a, 0.9)); respRing.rotation.x = -Math.PI / 2; respRing.position.y = 0.007; respRing.visible = false; ringEdge(respRing, 0.82, 0.88); /* v96: marcação em rosa forte com borda escura (o azul-claro sumia na areia) */ scene.add(respRing);
-const aimRing = new THREE.Mesh(new THREE.RingGeometry(0.35, 0.5, 32), ringM(0xff6a2a, 0.9)); aimRing.rotation.x = -Math.PI / 2; aimRing.position.y = 0.009; scene.add(aimRing);
+const aimRing = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.55, 32), ringM(0x18e6ff, 0.95)); /* v165: ciano (o laranja se confundia com a areia) */ aimRing.rotation.x = -Math.PI / 2; aimRing.position.y = 0.009; scene.add(aimRing);
 // montinho orgânico bem visível de areia moldado à mão para o saque (valeta úmida raspada ao redor + cone alto de areia fofa + covinha no topo para apoiar a bola elevada)
 const mound = (() => {
   const segR = 32, segH = 11, pos = [], uvs = [], cols = [], idx = [];

@@ -13118,6 +13118,7 @@ function saveVis() { try { localStorage.setItem('ftv-vis', JSON.stringify(vis));
 function setVisLevel(l) { vis.level = l; vis.t = { ...VIS_PRESETS[l] }; saveVis(); syncVisUI(); }
 function effVis() { // no tutorial, a etapa liga só o que ensina (sem mexer na preferência salva)
   if (typeof appMode !== 'undefined' && appMode === 'tutorial' && drillInfo && drillInfo.st && drillInfo.st.ind) { const o = {}; for (const [k] of VIS_KEYS) o[k] = drillInfo.st.ind.includes(k) ? 1 : 0; return o; }
+  if (typeof appMode !== 'undefined' && appMode === 'match' && !(typeof LAB !== 'undefined' && LAB.on)) return Object.assign({}, vis.t, { sua: 0, tempo: 0, parte: 0, feedback: 0 }); // v165 (pedido do Luiz): nas partidas, nada de texto em cima do atleta (escondia a bola); anel, trajetória e L/X continuam. Tutorial e treinos seguem ensinando com os textos
   return vis.t;
 }
 // HTML dos indicadores (tamanho fixo na tela = sempre legível)

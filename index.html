@@ -804,7 +804,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v162</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v163</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -1251,19 +1251,38 @@ const SIM = (() => {
   const HF = v => Math.max(0, Math.min(1, ((v || 0) - 35) / 50));
   const overall = s => Math.round((s.rec + s.lev + s.cab + s.shark + s.toque + s.saque + s.def + s.imp + s.vel + s.forca + s.leit) / 11);
 
+  /* ---------- PONTUAÇÃO OFICIAL do FTV Champions (v163, 21/12/2026, regra do Luiz) — fonte única para partida rápida, carreira, circuito,
+     torneios e o futuro modo online. Partida normal: set único de 12. Final de campeonato: melhor de 3 (12 / 12 / 10).
+     Todo set exige 2 pontos de diferença, sem teto (11×11 segue até alguém abrir 2). Troca de lado a cada 6 pontos somados (5 no set de 10).
+     econ: fator para manter recompensas por ponto iguais às do set de 18 de antes (18/12 = 15/10 = 1,5) — a economia não muda. */
+  const PONTUACAO = {
+    difMin: 2,
+    normal: { id: 'normal', nome: 'set único de 12', setsToWin: 1, alvos: [12], troca: [6], econ: 1.5 },
+    final: { id: 'final', nome: 'melhor de 3: 12 / 12 / 10', setsToWin: 2, alvos: [12, 12, 10], troca: [6, 6, 5], econ: 1.5 },
+  };
+  // formato de uma partida a partir das opções do jogo: { formato:'normal'|'final' } ou setsToWin (1 → normal, 2+ → final); setTarget = regra personalizada (racha, Rei da Praia)
+  function formatoDe(setsToWin, setTarget, formato) {
+    if (setTarget) { const t = Math.round(setTarget / 2); return { id: 'pers', nome: `set de ${setTarget}`, setsToWin: setsToWin || 1, alvos: [setTarget], troca: [t], econ: 1 }; }
+    const F = PONTUACAO[formato] || ((setsToWin || 1) > 1 ? PONTUACAO.final : PONTUACAO.normal);
+    return { ...F, setsToWin: formato ? F.setsToWin : (setsToWin || 1) };
+  }
+  // placar de W.O. (derrota sem jogar) no formato oficial
+  const placarWO = formato => PONTUACAO[formato === 'final' ? 'final' : 'normal'].alvos.slice(0, formato === 'final' ? 2 : 1).map(a => [0, a]); // [[nós, eles], ...]
+
   /* ---------- Regras: placar, sets, vai a 2, troca de lado, ordem de saque ---------- */
   class Rules {
-    constructor(setsToWin, firstServe, setTarget) {
-      this.setsToWin = setsToWin; this.targets = [18, 18, 15]; this.sideEvery = [6, 6, 5];
-      if (setTarget) { this.targets = [setTarget, setTarget, setTarget]; this.sideEvery = [Math.round(setTarget / 2), Math.round(setTarget / 2), Math.round(setTarget / 2)]; } // racha da carreira: set curto (10 pontos)
+    constructor(setsToWin, firstServe, setTarget, formato) {
+      const F = formatoDe(setsToWin, setTarget, formato);
+      this.formato = F.id; this.nomeFormato = F.nome; this.econ = F.econ; this.difMin = PONTUACAO.difMin;
+      this.setsToWin = F.setsToWin; this.targets = F.alvos.slice(); this.sideEvery = F.troca.slice();
       this.set = 0; this.score = [0, 0]; this.sets = [0, 0]; this.lastServer = [-1, -1];
       this.over = false; this.firstServe = firstServe; this.giveServe(firstServe);
     }
     giveServe(t) { this.lastServer[t] = (this.lastServer[t] + 1) % 2; this.serveTeam = t; this.serverSlot = this.lastServer[t]; }
-    target() { return this.targets[Math.min(this.set, 2)]; }
+    target() { return this.targets[Math.min(this.set, this.targets.length - 1)]; }
     // ponto decisivo: o próximo ponto de um time fecha o set (e a partida, se for o set que decide). null se não houver
     decisive() {
-      for (const t of [0, 1]) { const s = this.score[t], o = this.score[1 - t]; if (s + 1 >= this.target() && s + 1 - o >= 2) return { team: t, match: this.sets[t] + 1 === this.setsToWin }; }
+      for (const t of [0, 1]) { const s = this.score[t], o = this.score[1 - t]; if (s + 1 >= this.target() && s + 1 - o >= this.difMin) return { team: t, match: this.sets[t] + 1 === this.setsToWin }; }
       return null;
     }
     point(w) {
@@ -1271,13 +1290,13 @@ const SIM = (() => {
       this.score[w]++;
       if (w !== this.serveTeam) this.giveServe(w);
       const [a, b] = this.score;
-      if (Math.max(a, b) >= this.target() && Math.abs(a - b) >= 2) {
+      if (Math.max(a, b) >= this.target() && Math.abs(a - b) >= this.difMin) {
         this.sets[w]++; ev.setEnd = true; ev.setScore = [a, b];
         if (this.sets[w] === this.setsToWin) { this.over = true; ev.matchEnd = true; }
         else { this.set++; this.score = [0, 0]; this.giveServe((this.firstServe + this.set) % 2); }
         return ev;
       }
-      if ((a + b) % this.sideEvery[Math.min(this.set, 2)] === 0) ev.sideChange = true;
+      if ((a + b) % this.sideEvery[Math.min(this.set, this.sideEvery.length - 1)] === 0) ev.sideChange = true;
       return ev;
     }
   }
@@ -1349,7 +1368,7 @@ const SIM = (() => {
       stats: { reasons: {}, attacks: {}, touchesPerPoss: [0, 0, 0, 0], rally: [], points: 0, attackResult: { ponto: 0, segue: 0, erro: 0, bloqueado: 0 }, blk: { team: [blkZero(), blkZero()], ath: {} } },
       blkAI: [{}, {}], sharkMem: {}, sharkN: 0, sharkT: -9, atkT: -9, possN: 0, setPlan: [null, null], blkPending: null,
     };
-    g.rules = new Rules(opt.setsToWin || 1, Math.random() < 0.5 ? 0 : 1, opt.setTarget || 0);
+    g.rules = new Rules(opt.setsToWin || 1, Math.random() < 0.5 ? 0 : 1, opt.setTarget || 0, opt.formato || null);
     g.cat = opt.cat ? catById(opt.cat) : null; g.tend = { z: 0, n: 0 }; g.noHuman = !(opt.human >= 0); g.cat0 = opt.cat0 ? catById(opt.cat0) : null; g.recQ = [0.6, 0.6]; g.tat = { team: [tatZero(), tatZero()] };
     opt.ids.forEach((id, i) => {
       const r = athById(id);
@@ -2664,7 +2683,7 @@ const SIM = (() => {
     g.rules.serveTeam = p.team; g.rules.serverSlot = p.slot; setupServe(g);
   }
 
-  return { HF, PF, pfEstrelas, pernaDoToque, P2, CIRC_ATH, CIRC_DUPLAS, athById, setExtra, EXTRA, E5, SHK, shkCap, MOVE_H, TOQ, TOQ_H, LEVE, E3, ATQ, COL, aimPreview, atkMode, createGame, step, press, ROSTER, CFG, canShark, overall, Rules, predict, R, DT,
+  return { HF, PF, pfEstrelas, pernaDoToque, P2, CIRC_ATH, CIRC_DUPLAS, athById, setExtra, EXTRA, E5, SHK, shkCap, MOVE_H, TOQ, TOQ_H, LEVE, E3, ATQ, COL, aimPreview, atkMode, createGame, step, press, ROSTER, CFG, canShark, overall, Rules, PONTUACAO, formatoDe, placarWO, predict, R, DT,
     SERVE_KICK, trainingInit, park, placeAt, launch, trainingServe, BLK, blockOk, blockAvail, blockInfo, blkLeg, blkLegAt, blkFootTop, blkParams, _t: { startBlock, sharkThreat, chooseIntent }, assignSides, ladoZ, TAT, TAT_KEYS, tatZero, formSpots, assignRoles, oppOrigin, ROLE_NAME, blkCoverSpot, mkForm, setOptions, setSpot, zonesFor, originOf, classifyLanding, consClass, blkPeakT, blkZero, BLK_KEYS, sharkContactEst, CATEGORIES, PARTNER_AI, catById, sharkOk, side: (g, t) => side(g, t), hitH: (p, t) => hitH(p, t), assistInfo, WIN, stepBall };
 })();
 
@@ -3503,7 +3522,7 @@ const ANIM = (() => {
   const REACT = { on: true, n: 0, log: null };
   function reacEscolhe(A, p, g) {
     const ev = g.pending || {}, w = ev.winner, r = g.rules, st = estiloDe(A, p), ganhou = p.team === w;
-    const sc = ev.setEnd && ev.setScore ? ev.setScore : r ? r.score : [0, 0], sw = sc[w] || 0, so = sc[1 - w] || 0, tgt = r && r.target ? (ev.setEnd ? r.targets[Math.max(0, r.set - (ev.matchEnd ? 0 : 1))] || 18 : r.target()) : 18;
+    const sc = ev.setEnd && ev.setScore ? ev.setScore : r ? r.score : [0, 0], sw = sc[w] || 0, so = sc[1 - w] || 0, tgt = r && r.target ? (ev.setEnd ? r.targets[Math.min(r.targets.length - 1, Math.max(0, r.set - (ev.matchEnd ? 0 : 1)))] || 12 : r.target()) : 18;
     let I = 0; if (ev.matchEnd) I = 3; else if (ev.setEnd) I = 2;
     if (!ev.setEnd && sw - 1 < so && sw >= so && sw >= 4) I = Math.max(I, 1.5); // virada (empatou ou passou à frente)
     if (so + 1 >= tgt && so - (sw - 1) >= 1) I = Math.max(I, 1.5); // set point salvo
@@ -4505,7 +4524,7 @@ const PROG = (() => {
   /* ---------- Recompensas ---------- */
   function matchCoins(s) {
     const E = ECON.partida, m = ECON.catMult[s.cat] || 1;
-    const parts = [{ r: 'Partida concluída', v: E.concluir }, { r: `${s.pts[0]} pontos da sua dupla`, v: E.porPonto * s.pts[0] }];
+    const parts = [{ r: 'Partida concluída', v: E.concluir }, { r: `${s.pts[0]} pontos da sua dupla${(s.econ || 1) !== 1 ? ` (×${String(s.econ).replace('.', ',')} no set de 12)` : ''}`, v: Math.round(E.porPonto * s.pts[0] * (s.econ || 1)) }];
     if (s.sets[0]) parts.push({ r: `${s.sets[0]} set(s) vencido(s)`, v: E.porSet * s.sets[0] });
     if (s.win) parts.push({ r: 'Vitória', v: E.vitoria });
     const base = parts.reduce((x, p) => x + p.v, 0);
@@ -4745,19 +4764,19 @@ const CIRC = (() => {
   }
   const meuJogo = T => T.cur && !T.cur.fim ? T.cur.jogos.find(j => j.r === T.cur.round && j.w == null && (j.a === 'eu' || j.b === 'eu')) || null : null;
   function proximoJogoMeu(T) { usar(T); const j = meuJogo(T); if (!j) return null; return { jogo: j, adv: dupla(T, j.a === 'eu' ? j.b : j.a), rodada: RODADA[j.r], final: j.r === 2, sets: j.r === 2 ? 2 : 1 }; }
-  // placar simulado: set até 18 (vai a 2); final em melhor de 3 (18/18/15)
+  // placar simulado na pontuação oficial (v163): set único de 12 (vai a 2); final em melhor de 3 (12/12/10) — sim.js PONTUACAO
   // (01/12) placar mais variado e realista: quanto mais equilibradas as duplas, mais apertado; às vezes vai a 2 (19×17, 20×18, 21×19...)
   function setSim(rng, alvo, ganhaA, pa) {
     const eq = pa == null ? 0.5 : 1 - Math.abs(pa - 0.5) * 2; // 1 = duplas iguais, 0 = muito diferentes
     if (rng() < 0.06 + 0.16 * eq) { let p = alvo - 1; while (rng() < 0.38 && p < alvo + 6) p++; return ganhaA ? [p + 2, p] : [p, p + 2]; } // vai a 2
-    const media = (alvo - 18) * 0.7 + 8 + 6 * eq, g = (rng() + rng() + rng() - 1.5) * 4.2; // distribuição em sino em volta da média
+    const k = alvo / 18, media = (8 + 6 * eq) * k, g = (rng() + rng() + rng() - 1.5) * 4.2 * k; /* v163: proporcional ao alvo do set (para 18 continua igual) */ // distribuição em sino em volta da média
     const p = Math.max(Math.round(alvo * 0.2), Math.min(alvo - 2, Math.round(media + g)));
     return ganhaA ? [alvo, p] : [p, alvo];
   }
   function simular(S, T, j, rng) {
     const fa = forca(S, dupla(T, j.a)), fb = forca(S, dupla(T, j.b)), pa = 1 / (1 + Math.exp(-(fa - fb) / 5));
-    if (j.r < 2) { const wa = rng() < pa; j.w = wa ? j.a : j.b; j.placar = [setSim(rng, 18, wa, pa)]; return; }
-    const sets = [], alvo = [18, 18, 15]; let wa = 0, wb = 0;
+    if (j.r < 2) { const wa = rng() < pa; j.w = wa ? j.a : j.b; j.placar = [setSim(rng, S.PONTUACAO ? S.PONTUACAO.normal.alvos[0] : 12, wa, pa)]; return; }
+    const sets = [], alvo = S.PONTUACAO ? S.PONTUACAO.final.alvos : [12, 12, 10]; let wa = 0, wb = 0;
     while (wa < 2 && wb < 2) { const a = rng() < pa; sets.push(setSim(rng, alvo[sets.length], a, pa)); a ? wa++ : wb++; }
     j.w = wa > wb ? j.a : j.b; j.placar = sets;
   }
@@ -5634,7 +5653,7 @@ const CAR = (() => {
   // W.O. nos jogos que faltam da sua dupla (lesão no meio da etapa ou ficar de fora); depois o resto da chave é simulado
   function woRestantes(S, C, T, rng) {
     const CC = CI(), R = rng || Math.random; let n = 0;
-    while (T.cur && !T.cur.fim && n < 4) { const p = CC.proximoJogoMeu(T); if (!p) break; CC.registrarMeu(S, T, false, Array.from({ length: p.sets === 2 ? 2 : 1 }, () => [0, 18]), R, true); n++; }
+    while (T.cur && !T.cur.fim && n < 4) { const p = CC.proximoJogoMeu(T); if (!p) break; CC.registrarMeu(S, T, false, S.placarWO ? S.placarWO(p.sets === 2 ? 'final' : 'normal') : Array.from({ length: p.sets === 2 ? 2 : 1 }, () => [0, 12]), R, true); n++; }
     if (T.cur && !T.cur.fim) CC.avancar(S, T, R); return n;
   }
   function abandonarEtapa(S, C, rng) { const T = C.mund || C.temp; if (!T || !T.cur || T.cur.fim) return { ok: false, err: 'Nenhuma etapa em andamento.' }; return { ok: true, wo: woRestantes(S, C, T, rng) }; }
@@ -5699,7 +5718,7 @@ const CAR = (() => {
      Eventos da semana (gastam 1 ação, entre as etapas). Inscrição e prêmios em FuteCoins: quem chama cobra/paga (PROG); aqui só a regra.
      Valores são estimativas calibradas por simulação (test_econ_faseB.js). Lendas e torneios têm nomes fictícios. */
   const EV = {
-    open: { n: 'Torneio aberto', cada: 2, insc: 1, premio: { campeao: 4, vice: 1.5 }, fama: { campeao: 8, vice: 3 }, xp: 0.8, alvo: 15, les: 1 },
+    open: { n: 'Torneio aberto', cada: 2, insc: 1, premio: { campeao: 4, vice: 1.5 }, fama: { campeao: 8, vice: 3 }, xp: 0.8, alvo: 15, /* v163: 15 = referência de pontos do XP (o jogo usa a pontuação oficial) */ les: 1 },
     rei: { n: 'Rei da Praia', insc: 2, premio: { 1: 8, 2: 3 }, /* v68: era 6×/2× (teste de economia: prejuízo para jogador médio) */ fama: { 1: 15, 2: 5 }, xp: 0.6, alvo: 10, les: 0.5, desde: 3 },
     clin: { insc: 2, xp: 25, bonus: 3 }, // v69: 2,5× → 2× (simulação: a evolução quase não muda; o que acelera é o XP, mantido em 25)
   };
@@ -5748,9 +5767,14 @@ const CAR = (() => {
     C.hist = (C.hist || []).concat([{ t: 'evento', tipo: k, custo, ano: C.ano }]).slice(-60);
     return { ok: true, custo, ev: C.ev };
   }
+  // v163: pontos de uma partida do evento para XP/resultado. Torneio aberto (pontuação oficial): média por set convertida para o set de 15 de antes (XP igual); Rei da Praia: placar do set de 10
+  function placarEvento(tipo, sets) {
+    if (tipo !== 'open') return sets[0].slice();
+    const n = sets.length, f = EV.open.alvo / 12; return [Math.round(sets.reduce((x, p) => x + p[0], 0) / n * f), Math.round(sets.reduce((x, p) => x + p[1], 0) / n * f)];
+  }
   function jogoEvento(C) { // quem joga a próxima partida do evento: [eu, parceiro, adv1, adv2]
     const E = C.ev; if (!E) return null;
-    if (E.tipo === 'open') return { ids: ['eu', E.par, E.adv[E.fase][0], E.adv[E.fase][1]], alvo: EV.open.alvo, rodada: `${E.nome} · ${E.fase ? 'Final' : 'Semifinal'}` };
+    if (E.tipo === 'open') return { ids: ['eu', E.par, E.adv[E.fase][0], E.adv[E.fase][1]], formato: E.fase ? 'final' : 'normal', rodada: /* v163: torneio aberto na pontuação oficial (semifinal set de 12; final melhor de 3) */ `${E.nome} · ${E.fase ? 'Final' : 'Semifinal'}` };
     const j = E.fase, par = E.atl[j], adv = E.atl.filter((_, i) => i !== j); return { ids: ['eu', par, adv[0], adv[1]], alvo: EV.rei.alvo, rodada: `Rei da Praia · jogo ${j + 1} de 3` };
   }
   function reiClassif(E) { // pontos individuais: vitórias e saldo; os outros 3 ganham/perdem junto com o seu lado em cada jogo
@@ -5864,7 +5888,7 @@ const CAR = (() => {
     return true;
   }
   const naoLidas = C => (C && C.msgs ? C.msgs.filter(m => !m.lida).length : 0);
-  return { ESTAMPAS, estampasDisp, estampaDeC, diaFeito, calTemporada, compromisso, acoesPendentes, dataTxt, diaSem, anoCal, MESES, CONF_ATTRS, confDe, mudarConf, histOk, somaQuim, CAMISAS_EST, BERMUDAS_EST, COMEMORACOES, CASAS, PRECO_CAMISA, PRECO_BERMUDA, estDe, temItem, bermudasDisp, camisasDisp, comemoracao, itemLoja, comprarEstilo, usarComemoracao, faseCOk, EV, OPENS, LENDAS, precoEv, premioEv, podeEvento, inscrever, jogoEvento, reiClassif, registrarEvento, desistirEvento, lendasLiberadas, clinica, clinBonus, faseBOk, VIAGENS, VIAGEM_BASE, VIAGEM_FINAL, EQUIPE, EQ_PRECO, EQ_EF, LES, NOME_LES, eqById, temEq, eqXP, bonusPct, descansoVal, etapaVal, precoEquipe, podeContratar, contratar, precoViagem, viajou, precisaViajar, viajar, fora, lesPen, chanceLesao, rolarLesao, precoTrat, tratar, abandonarEtapa, ficarFora, faseAOk, MUND, criaMundial, mundOk, recusarMundial, fecharMundial, legado, leg, pontosLegado, FAMA_NIV, FAMA, famaDe, famaNivel, famaFator, ganhaFama, PATS, patById, patProg, assinarPatrocinio, bermudasLiberadas, rivalAtleta, registrarConfronto, ENTR, ENTR_EFEITO, criaEntrevista, responderEntrevista, famaMinParceiro, COND, condDe, condPen, descansar, podeRacha, rachaAdversarios, registrarRacha, QUIM, quimDe, quimBonus, candidatos, trocarParceiro, extras, escolherParceiro, novaTemporada, abrirTemporada, registrarJogo, fecharEtapa, fecharTemporada, aposentar, tempOk, envelhecerAtleta, PERDA, APOSENTA, envelhecer, XP_NIVEL, xpNivel, NIVEL_MAX, PTS_NIVEL, TREINOS_INTERVALO, custo, XP, xpPartida, TREINOS, treinoById, treinoLiberado, XP_ACADEMIA, BONUS_PCT, xpTreino, intensidade, treinosRestantes, ganharXP, registrarTreino, custoPlano, aplicarPlano, atletaJogo, V, VIS, TRAVADOS, SHARK_LIB, BLK_LIB, travado, ESC, escAtivo, escPct, escEtapa, escGanho, atualiza, visOk, ATTRS, KEYS, ESTILOS, estById, TETO, LOOK, CIDADES, CATS, POR_CAT, FAIXA, overall, inicial, potencial, rascunho, criarAtleta, gerarMundo, nova, valida, statsDe, naoLidas, nomeOk, lookOk, KIT_KEYS, kitOk, kitLimpo };
+  return { ESTAMPAS, estampasDisp, estampaDeC, diaFeito, calTemporada, compromisso, acoesPendentes, dataTxt, diaSem, anoCal, MESES, CONF_ATTRS, confDe, mudarConf, histOk, somaQuim, CAMISAS_EST, BERMUDAS_EST, COMEMORACOES, CASAS, PRECO_CAMISA, PRECO_BERMUDA, estDe, temItem, bermudasDisp, camisasDisp, comemoracao, itemLoja, comprarEstilo, usarComemoracao, faseCOk, EV, OPENS, LENDAS, precoEv, premioEv, podeEvento, inscrever, jogoEvento, placarEvento, reiClassif, registrarEvento, desistirEvento, lendasLiberadas, clinica, clinBonus, faseBOk, VIAGENS, VIAGEM_BASE, VIAGEM_FINAL, EQUIPE, EQ_PRECO, EQ_EF, LES, NOME_LES, eqById, temEq, eqXP, bonusPct, descansoVal, etapaVal, precoEquipe, podeContratar, contratar, precoViagem, viajou, precisaViajar, viajar, fora, lesPen, chanceLesao, rolarLesao, precoTrat, tratar, abandonarEtapa, ficarFora, faseAOk, MUND, criaMundial, mundOk, recusarMundial, fecharMundial, legado, leg, pontosLegado, FAMA_NIV, FAMA, famaDe, famaNivel, famaFator, ganhaFama, PATS, patById, patProg, assinarPatrocinio, bermudasLiberadas, rivalAtleta, registrarConfronto, ENTR, ENTR_EFEITO, criaEntrevista, responderEntrevista, famaMinParceiro, COND, condDe, condPen, descansar, podeRacha, rachaAdversarios, registrarRacha, QUIM, quimDe, quimBonus, candidatos, trocarParceiro, extras, escolherParceiro, novaTemporada, abrirTemporada, registrarJogo, fecharEtapa, fecharTemporada, aposentar, tempOk, envelhecerAtleta, PERDA, APOSENTA, envelhecer, XP_NIVEL, xpNivel, NIVEL_MAX, PTS_NIVEL, TREINOS_INTERVALO, custo, XP, xpPartida, TREINOS, treinoById, treinoLiberado, XP_ACADEMIA, BONUS_PCT, xpTreino, intensidade, treinosRestantes, ganharXP, registrarTreino, custoPlano, aplicarPlano, atletaJogo, V, VIS, TRAVADOS, SHARK_LIB, BLK_LIB, travado, ESC, escAtivo, escPct, escEtapa, escGanho, atualiza, visOk, ATTRS, KEYS, ESTILOS, estById, TETO, LOOK, CIDADES, CATS, POR_CAT, FAIXA, overall, inicial, potencial, rascunho, criarAtleta, gerarMundo, nova, valida, statsDe, naoLidas, nomeOk, lookOk, KIT_KEYS, kitOk, kitLimpo };
 })();
 
 /* ===== FTV HISTÓRIA — cenas de conversa da Carreira (H1 motor · H2 primeiro ano · H3 arcos) — 07/12/2026 =====
@@ -6201,7 +6225,7 @@ const HIST = (() => {
     { id: 'cic_semi', lugar: 'praia', ev: 'etapa', emb: true, chave: (C, d) => 'cicsemi:' + C.ano + ':' + d.e, se: (C, d) => d.col === 'semi' && C.ano >= 2 && vez(C, 's' + C.ano + d.e, 40),
       var: [
         { f: [['trein', 'Semifinal, {eu}. Bate na porta e não entra. Isso tá virando hábito?'], ['trein', 'Não é cobrança. É pergunta mesmo.']],
-          esc: [E('Falta pegada no fim do jogo.', { conf: 1, rel: { trein: 1 } }, [['trein', 'Então vamos treinar fim de jogo: 18 a 18, todo dia.']]), E('Falta sorte. Só isso.', {}, [['trein', 'Sorte é quando o preparo encontra a chance. Prepara mais.']])] },
+          esc: [E('Falta pegada no fim do jogo.', { conf: 1, rel: { trein: 1 } }, [['trein', 'Então vamos treinar fim de jogo: 11 a 11, todo dia.']]), E('Falta sorte. Só isso.', {}, [['trein', 'Sorte é quando o preparo encontra a chance. Prepara mais.']])] },
         { f: [['par', 'Semi de novo, {eu}. Tô cansado de ver a final da arquibancada.'], ['par', 'Bora mudar alguma coisa? Eu topo qualquer ideia.']],
           esc: [E('Bora trocar os lados da quadra uns jogos.', { quim: 2 }, [['par', 'Ideia doida. Gostei. Vamos testar no treino.']]), E('Mais sinais e menos improviso.', { quim: 3, flag: 'par:sinais' }, [['par', 'Fechado. Dupla que conversa chega na final.']])] },
         { f: [['tor', 'Ô {eu}! Zeca aqui de novo. Vi a semi inteira, foi por pouco!'], ['tor', 'Lá na rua em {cidade} o pessoal já conhece teu nome, sabia? Até a dona Neide.']],
@@ -12104,7 +12128,7 @@ function startGame(ov) { // ov (Circuito): { ids, cat, sets, circ }
   if (!ov) setSel(pick);
   try { localStorage.setItem('ftv-opts', JSON.stringify({ opts, pick })); } catch (e) {}
   const rest = S.ROSTER.map(a => a.id).filter(id => !pick.includes(id)).sort(() => Math.random() - 0.5); // adversários: qualquer atleta, inclusive os da loja
-  G = S.createGame({ ids: ov && ov.ids ? ov.ids : [pick[0], pick[1], rest[0], rest[1]], human: ov && ov.demo ? -1 : 0, assist: ov && ov.circ && ov.circ.car ? false : opts.assist !== '0', leve: ov && ov.circ && ov.circ.car ? false : opts.assist === 'L', /* v96: carreira SEMPRE manual (antes usava o toque das Configurações, que vem como Assistido) */ setsToWin: ov ? ov.sets : +opts.mode, setTarget: ov && ov.target ? ov.target : 0, court: opts.court, cat: ov ? ov.cat : opts.cat, marc: opts.marc || 'auto' });
+  G = S.createGame({ ids: ov && ov.ids ? ov.ids : [pick[0], pick[1], rest[0], rest[1]], human: ov && ov.demo ? -1 : 0, assist: ov && ov.circ && ov.circ.car ? false : opts.assist !== '0', leve: ov && ov.circ && ov.circ.car ? false : opts.assist === 'L', /* v96: carreira SEMPRE manual (antes usava o toque das Configurações, que vem como Assistido) */ setsToWin: ov ? ov.sets : +opts.mode, setTarget: ov && ov.target ? ov.target : 0, formato: ov && ov.formato ? ov.formato : null, /* v163: pontuação oficial (sim.js PONTUACAO) */ court: opts.court, cat: ov ? ov.cat : opts.cat, marc: opts.marc || 'auto' });
   G.circ = ov && ov.circ ? ov.circ : null; G.setHist = []; G.demo = !!(ov && ov.demo); // demo: os 4 atletas no automático (teste de nitidez)
   { const E0 = G.circ && CIRC.ETAPAS[G.circ.e], tipo = ARENA.set(E0 && E0.tipo ? E0.tipo : (window.__FTV_ARENA || 'praia')); /* v141 (A8): arena da etapa; capacidade dela limita a lotação */
     CROWD.fama((G.circ && G.circ.car && PROFILE.car ? CAR.famaFator(PROFILE.car) : 1) * ARENA.cap(tipo)); setTimeout(m2Nitidez, 4000); }
@@ -12120,7 +12144,7 @@ function startGame(ov) { // ov (Circuito): { ids, cat, sets, circ }
   camState = CAM.create(); // enquadra a nova partida sem atravessar a arena
   warmUp(); HUDC.key = ''; serveShown = null; shkKey = ''; $('shkHud').classList.remove('on');
   $('menu').classList.remove('show'); $('endOv').classList.remove('show');
-  if (G.circ) { const E = CIRC.ETAPAS[G.circ.e]; toast(E.nome, `${G.circ.rodada || ''} · ${E.praia} · ${AMB.HORA[E.hora]} · ${G.cat.nome}`); } else toast('Bom jogo!', `${G.cat.nome} · ${G.rules.setsToWin === 1 ? 'set único de 18' : 'melhor de 3: 18 / 18 / 15'} · quadra ${opts.court.replace('x', ' × ')} m`);
+  if (G.circ) { const E = CIRC.ETAPAS[G.circ.e]; toast(E.nome, `${G.circ.rodada || ''} · ${E.praia} · ${AMB.HORA[E.hora]} · ${G.cat.nome}`); } else toast('Bom jogo!', `${G.cat.nome} · ${G.rules.nomeFormato} · vai a 2 · quadra ${opts.court.replace('x', ' × ')} m`);
   $('catBadge').textContent = G.cat.nome.toUpperCase(); $('catBadge').style.color = G.cat.cor;
   last = performance.now(); acc = 0;
   startCountdown(); // v19: 3, 2, 1 antes de a partida começar
@@ -12469,7 +12493,7 @@ let circLast = null;
 function circEnd(venceu, wo) { // resultado entra na chave; os outros jogos da rodada são simulados (wo = desistência: derrota por W.O.)
   if (G.circ && G.circ.car) return carEnd(venceu, wo);
   const T = JSON.parse(JSON.stringify(PROFILE.circ)); if (!T || !T.cur) return;
-  const placar = wo ? Array.from({ length: G.rules.setsToWin }, () => [0, 18]) : G.setHist && G.setHist.length ? G.setHist : [G.rules.score.slice()];
+  const placar = wo ? S.placarWO(G.rules.formato) : G.setHist && G.setHist.length ? G.setHist : [G.rules.score.slice()];
   CIRC.registrarMeu(S, T, venceu, placar, circRng(), wo);
   circLast = { venceu, rodada: G.circ.rodada, fimEtapa: T.cur.fim, col: CIRC.colocacao(T, 'eu') };
   circSave(T);
@@ -12497,11 +12521,11 @@ function carRacha() { // jogo extra da semana: você e o parceiro contra 2 atlet
 function carEvento() { // Fase B: próxima partida do torneio aberto / Rei da Praia
   const C = JSON.parse(JSON.stringify(PROFILE.car)), g = CAR.jogoEvento(C); if (!g) return false;
   S.setExtra(CAR.extras(C)); paused = false; const T = C.temp, e = T ? Math.min(T.etapa, CIRC.ETAPAS.length - 1) : 0;
-  startGame({ ids: g.ids, cat: C.cat, sets: 1, target: g.alvo, circ: { e, rodada: g.rodada, adv: null, car: true, ev: true } }); return true;
+  startGame({ ids: g.ids, cat: C.cat, sets: g.formato === 'final' ? 2 : 1, target: g.alvo || 0, formato: g.formato || null, circ: { e, rodada: g.rodada, adv: null, car: true, ev: true } }); return true;
 }
 function carEventoEnd(venceu, wo) {
   const C = JSON.parse(JSON.stringify(PROFILE.car)); if (!C.ev) return; const alvo = CAR.EV[C.ev.tipo].alvo;
-  const sc = wo ? [0, alvo] : (G.setHist && G.setHist.length ? G.setHist[0] : G.rules.score.slice()), x = CAR.registrarEvento(C, { venceu: !!venceu && !wo, pontos: sc[0], ptsAdv: sc[1] });
+  const sc = wo ? [0, alvo] : CAR.placarEvento(C.ev.tipo, G.setHist && G.setHist.length ? G.setHist : [G.rules.score.slice()]), x = CAR.registrarEvento(C, { venceu: !!venceu && !wo, pontos: sc[0], ptsAdv: sc[1] });
   if (!x.ok) { circLast = { ev: true, erro: x.err, car: true }; return; }
   const P = JSON.parse(JSON.stringify(PROFILE)); let fc = 0;
   if (x.fim && x.premio && progAllowed()) { const g = PROG.grantOnce(P, `carEv:${C.seed}-${x.chave}`, x.premio, `Carreira · ${x.nome}: ${x.txt}`, Date.now()); fc = g ? g.valor : 0; }
@@ -12520,9 +12544,9 @@ function carEnd(venceu, wo) {
   if (G.circ && G.circ.racha) return carRachaEnd(venceu, wo);
   if (G.circ && G.circ.ev) return carEventoEnd(venceu, wo);
   const C = JSON.parse(JSON.stringify(PROFILE.car)), T = C && (G.circ.mund ? C.mund : C.temp); if (!T || !T.cur) return;
-  const placar = wo ? Array.from({ length: G.rules.setsToWin }, () => [0, 18]) : G.setHist && G.setHist.length ? G.setHist : [G.rules.score.slice()];
+  const placar = wo ? S.placarWO(G.rules.formato) : G.setHist && G.setHist.length ? G.setHist : [G.rules.score.slice()];
   CIRC.registrarMeu(S, T, venceu, placar, circRng(), wo);
-  const pts = wo ? 0 : placar.reduce((x, p) => x + p[0], 0), dAdv = CIRC.dupla(T, G.circ.adv), xr = wo ? { xp: 0, niveis: 0 } : CAR.registrarJogo(C, { S, venceu, pontos: pts, adv: dAdv ? [dAdv.a, dAdv.b] : [] });
+  const pts = wo ? 0 : Math.round(placar.reduce((x, p) => x + p[0], 0) * (G.rules.econ || 1)), /* v163: pontos equivalentes ao set de 18 (economia igual) */ dAdv = CIRC.dupla(T, G.circ.adv), xr = wo ? { xp: 0, niveis: 0 } : CAR.registrarJogo(C, { S, venceu, pontos: pts, adv: dAdv ? [dAdv.a, dAdv.b] : [] });
   const les = xr.lesao || null; if (les && les.fora && T.cur && !T.cur.fim) CAR.abandonarEtapa(S, C, circRng());
   if (les) HIST.ev(C, 'lesao', { tipo: les.tipo }); if (!wo || !venceu) HIST.ev(C, 'jogo', { venceu: !!venceu, wo: !!wo, mund: !!G.circ.mund, rival: !!(xr.confronto && xr.confronto.rival), novoRival: !!(xr.confronto && xr.confronto.novo) }); // História // Fase A: lesão que tira da etapa = W.O. no resto (decisão do Luiz)
   circLast = { lesao: les, venceu, rodada: G.circ.rodada, fimEtapa: T.cur.fim, col: CIRC.colocacao(T, 'eu'), xp: xr.xp, niveis: xr.niveis, nivel: C.eu.nivel, car: true, rival: xr.confronto && xr.confronto.rival, rivalBonus: xr.confronto && xr.confronto.bonus, rivalNovo: xr.confronto && xr.confronto.novo };
@@ -14271,7 +14295,7 @@ function matchSummary(abandoned) {
   const r = G.rules, b = (G.stats.blk.ath || {})[G.players[0].r.id] || {};
   MT.hum.blk = { tent: b.tent || 0, validos: b.validos || 0, pontos: b.pontos || 0 };
   return { id: MT.id, humano: !!(G.players[0] && G.players[0].human) && progAllowed(), abandoned: !!abandoned, cat: G.cat.id, mode: r.setsToWin, court: opts.court, marc: opts.marc || 'auto',
-    me: G.circ && G.circ.car ? 'carreira' : G.players[0].r.id, par: G.circ && G.circ.car ? 'carreira_par' : G.players[1].r.id, opp: G.circ && G.circ.car ? ['carreira_adv', 'carreira_adv'] : [G.players[2].r.id, G.players[3].r.id], /* revisão: partidas da carreira não gravam códigos internos (eu, k12) nas estatísticas */ win: r.sets[0] > r.sets[1], sets: [...r.sets], pts: G.matchPts ? [...G.matchPts] : [0, 0], dur: Math.round(G.t || 0), hum: MT.hum, tat: { ...G.tat.team[0] } };
+    me: G.circ && G.circ.car ? 'carreira' : G.players[0].r.id, par: G.circ && G.circ.car ? 'carreira_par' : G.players[1].r.id, opp: G.circ && G.circ.car ? ['carreira_adv', 'carreira_adv'] : [G.players[2].r.id, G.players[3].r.id], /* revisão: partidas da carreira não gravam códigos internos (eu, k12) nas estatísticas */ win: r.sets[0] > r.sets[1], sets: [...r.sets], pts: G.matchPts ? [...G.matchPts] : [0, 0], econ: r.econ || 1, /* v163: recompensa por ponto equivalente ao set de 18 */ dur: Math.round(G.t || 0), hum: MT.hum, tat: { ...G.tat.team[0] } };
 }
 function progMatch(abandoned) {
   if (!MT || !progAllowed()) return;
@@ -14785,7 +14809,7 @@ function circChaveHtml(T) {
   const E = T.mundial ? { nome: CAR.MUND.nome, praia: CAR.MUND.sede, hora: 'noite' } : CIRC.etapasDe(T)[T.etapa], cur = T.cur;
   const head = `<p class="cNote" style="margin:0 0 8px"><b>${E.nome}</b> · ${E.praia} · ${HORA_NOME[E.hora]}${E.dobro ? ' · <b style="color:#ffd23f">pontos em dobro</b>' : ''}</p>`;
   if (!cur) { // etapa ainda não começou: mostra quem entra e o botão de começar
-    return head + `<p class="cNote">8 duplas, mata-mata: quartas e semifinal em set único até 18; final em melhor de 3 (18/18/15). As cabeças de chave saem do ranking.</p><button class="go cPlay" id="circPlay">Começar a etapa</button>`;
+    return head + `<p class="cNote">8 duplas, mata-mata: quartas e semifinal em set único de 12; final em melhor de 3 (12/12/10). Todo set vai a 2 pontos de diferença. As cabeças de chave saem do ranking.</p><button class="go cPlay" id="circPlay">Começar a etapa</button>`;
   }
   const seedOf = id => cur.seeds.indexOf(id) + 1, J = r => cur.jogos.filter(j => j.r === r).sort((a, b) => a.i - b.i);
   const myPath = new Set(); // jogos futuros que a sua dupla pode jogar se for ganhando
@@ -15427,7 +15451,7 @@ let carMdRec = false;
 const COL_TXT = { campeao: 'Campeão', vice: 'Vice', semi: 'Semifinal', quartas: 'Quartas' };
 function carMundHtml(C) {
   const M = C.mund, MU = CAR.MUND;
-  const top = `<b>🌎 ${esc(MU.nome)}</b><p class="phS">Convite para as 2 melhores duplas do Profissional. 8 duplas — você contra as melhores do mundo (Over ${MU.faixa[0]}–${MU.faixa[1]}) — em ${esc(MU.sede)}. Quartas e semifinal em set único até 18; final em melhor de 3.</p>
+  const top = `<b>🌎 ${esc(MU.nome)}</b><p class="phS">Convite para as 2 melhores duplas do Profissional. 8 duplas — você contra as melhores do mundo (Over ${MU.faixa[0]}–${MU.faixa[1]}) — em ${esc(MU.sede)}. Quartas e semifinal em set único de 12; final em melhor de 3 (12/12/10), sempre com 2 pontos de diferença.</p>
     <div class="ptsBox">Prêmios: campeão ${PROG.circPremio('profissional', MU.fc.campeao)} FC · +${MU.fama.campeao} fama · +${MU.xp.campeao} XP<br><small>Vice ${PROG.circPremio('profissional', MU.fc.vice)} FC · semifinal ${PROG.circPremio('profissional', MU.fc.semi)} FC · quartas ${PROG.circPremio('profissional', MU.fc.quartas)} FC</small></div>`;
   const fim = M.cur && M.cur.fim ? `<button class="go cPlay top" id="mdFim" style="width:100%;margin:6px 0">Encerrar o Mundial · ${esc(COL_TXT[{ 1: 'campeao', 2: 'vice', 3: 'semi', 5: 'quartas' }[CIRC.colocacao(M, 'eu')]] || '')}</button>` : '';
   const rec = !M.cur ? `<button class="go ghost" id="mdRec" style="width:100%;margin-top:8px;font-size:15px">${carMdRec ? 'Toque de novo para recusar o convite' : 'Recusar o convite'}</button>` : '';
@@ -15516,7 +15540,7 @@ function carEventosHtml(C) {
     return `<div class="ptsBox" style="border-color:#ffd23f"><b>🏆 ${esc(nome)} em andamento</b><br>Próximo: ${esc(g.rodada)} · ${esc(dNomeIds(g.ids))}${tab}</div><button class="go cPlay" data-tr="evjogar" style="width:100%;margin:4px 0">Jogar ${esc(g.rodada.split(' · ').pop().toLowerCase())}</button><button class="go ghost" data-tr="evdesist" style="width:100%;margin:0 0 8px;font-size:14px">${carEvDes ? 'Toque de novo para desistir' : 'Desistir do evento'}</button>`; }
   const btn = (k, ic, tit, sub) => { const p = CAR.podeEvento(C, k), pr = CAR.precoEv(C, k), dis = !p.ok || (sal != null && sal < pr);
     return `<button class="msgI wr" data-tr="${k}" ${dis ? 'disabled' : ''}><span class="av">${ic}</span><span><b>${esc(tit)} · ${fcTxt(pr)}</b><span>${esc(sub)}${!p.ok ? ` · ${esc(p.err)}` : sal != null && sal < pr ? ' · saldo insuficiente' : ''}</span></span></button>`; };
-  const op = btn('open', '🎟️', 'Torneio aberto', `Semifinal e final (set único até ${CAR.EV.open.alvo}) com seu parceiro; a final pode ser contra uma dupla da categoria de cima. Campeão ${fcTxt(CAR.premioEv(C, 'open', 'campeao'))} e +${CAR.EV.open.fama.campeao} fama; vice ${fcTxt(CAR.premioEv(C, 'open', 'vice'))} · um a cada 2 semanas · gasta 1 ação`);
+  const op = btn('open', '🎟️', 'Torneio aberto', `Semifinal em set único de 12 e final em melhor de 3 (12/12/10), sempre com 2 pontos de diferença, com seu parceiro; a final pode ser contra uma dupla da categoria de cima. Campeão ${fcTxt(CAR.premioEv(C, 'open', 'campeao'))} e +${CAR.EV.open.fama.campeao} fama; vice ${fcTxt(CAR.premioEv(C, 'open', 'vice'))} · um a cada 2 semanas · gasta 1 ação`);
   const rei = btn('rei', '👑', 'Desafio Rei da Praia', `Você e 3 dos melhores da categoria: 3 jogos até ${CAR.EV.rei.alvo}, trocando de parceiro a cada jogo; ganha quem somar mais vitórias (desempate pelo saldo). Rei ${fcTxt(CAR.premioEv(C, 'rei', 1))} e +${CAR.EV.rei.fama[1]} fama; 2º ${fcTxt(CAR.premioEv(C, 'rei', 2))} · 1 vez por temporada`);
   const cb = CAR.clinBonus(C), pc = CAR.podeEvento(C, 'clin'), prc = CAR.precoEv(C, 'clin');
   const cl = CAR.lendasLiberadas(C).map(l => `<button class="msgI wr" data-tr="clin:${l.id}" ${!pc.ok || (sal != null && sal < prc) ? 'disabled' : ''}><span class="av">🎓</span><span><b>${esc(l.n)} · ${esc(l.tema)}</b><span>${fcTxt(prc)} · +${CAR.EV.clin.xp} XP e +${CAR.EV.clin.bonus} em ${esc(CAR.ATTRS.find(a => a.k === l.attr).n)} só na próxima etapa · gasta 1 ação</span></span></button>`).join('');

@@ -809,7 +809,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v169</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v170</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -1015,6 +1015,10 @@ const SIM = (() => {
      smart: chance de escolher o melhor espaço vazio · variety: multiplicador de pingos/variação · sharkProb: chance de usar shark
      shark: categoria permite shark (regra da partida, vale para todos) · sharkPow: potência do shark nessa categoria
      coord: coordenação defensiva da dupla · adapt: adaptação às tendências observadas do jogador · leave: deixa sair bolas que vão para fora */
+  /* J2.5 — nível físico da categoria para os atletas da IA (impulsão e força efetivas; cada atleta mantém as próprias diferenças).
+     O seu atleta usa os próprios atributos (evolução da carreira). Bloqueio (jmax0) calibrado à parte: não muda. */
+  const FIS_CAT = { aprendiz: 0.62, iniciante: 0.76, intermediario: 0.85, amador: 0.92, qualify: 0.97, profissional: 1.0 };
+  const fisCat = (g, p) => (p.human || !g.cat ? 1 : FIS_CAT[g.cat.id] || 1);
   const CATEGORIES = [
     { id: 'aprendiz', nome: 'Aprendiz', cor: '#8a8f99', desc: 'Conhecendo os fundamentos. Adversários previsíveis e com muitos erros.', defK: 1.0, pingoDef: 0.3 /* v52: defesa por categoria (gradual) */, react: 1.6, read: 1.6, pos: 0.7, exec: 1.6, tech: 0.1, serveSmart: 0.1, servePow: [0.15, 0.4], aim: 2.2, smart: 0.25, variety: 0.2, sharkProb: 0, shark: false, sharkPow: 0, coord: 0, adapt: 0, leave: 0.5, blkMark: 0, blkRead: 0 },
     { id: 'iniciante', nome: 'Iniciante', cor: '#2fa65c', desc: 'Já conhece os comandos. Recepção mais firme, ainda erra bastante.', defK: 0.8, pingoDef: 0.75 /* v52: defesa por categoria (gradual) */, react: 1.3, read: 1.3, pos: 0.42, exec: 1.28, tech: 0.065, serveSmart: 0.35, servePow: [0.2, 0.55], aim: 1.5, smart: 0.45, variety: 0.5, sharkProb: 0, shark: false, sharkPow: 0, coord: 0.3, adapt: 0, leave: 0.75, blkMark: 0.03, blkRead: 0.3 },
@@ -1419,6 +1423,7 @@ const SIM = (() => {
     g.players.filter(p => p.team === rt).forEach(p => { p.tx = rs * L * 0.68; p.tz = ladoZ(g, p) * W * 0.45; });
   }
   function setupServe(g) {
+    g.rallyN = (g.rallyN || 0) + 1; for (const q of g.players) { q.intencao = null; q.mira = null; q.miraAtiva = null; } // J2.5: intenção vale só para a jogada
     const R_ = g.rules, st = R_.serveTeam, sd = side(g, st), L = CFG.L, W = CFG.W;
     const server = g.players.find(p => p.team === st && p.slot === R_.serverSlot);
     const pt = partner(g, server);
@@ -1577,6 +1582,9 @@ const SIM = (() => {
     return clamp(q, 0.08, 1);
   }
 
+  function jitterCone(b, t, r) { // erro angular + de profundidade em volta da direção bola→alvo (mesma escala do erro antigo)
+    const dx = t.x - b.x, dz = t.z - b.z, D = Math.hypot(dx, dz) || 1, u = Math.sqrt(RAND()), f = rnd(0, Math.PI * 2), a = Math.atan2(dx, dz) + Math.cos(f) * u * Math.min(0.6, r / D), Dn = Math.max(0.6, D + Math.sin(f) * u * r); // mesmo tamanho do disco antigo, em ângulo + profundidade
+    t.x = b.x + Math.sin(a) * Dn; t.z = b.z + Math.cos(a) * Dn; return t; }
   function jitter(t, r) { const a = rnd(0, Math.PI * 2), m = Math.sqrt(RAND()) * r; t.x += Math.cos(a) * m; t.z += Math.sin(a) * m; return t; }
 
   /* J2.2: resposta do toque de passe à bola que chega. Controle = qualidade × quanto a superfície amortece aquela velocidade.
@@ -1639,7 +1647,7 @@ const SIM = (() => {
       if (g.forceSetZ != null) reg = Math.abs(g.forceSetZ) >= TAT.pontaOrigin * W ? (sgn(g.forceSetZ) === sd ? 'E' : 'D') : 'M'; // treino: região definida pelo exercício
       // plano do atacante: humano decide pelo botão; IA escolhe destino e golpe (duas etapas)
       let plan, intent = null;
-      if (pt.human) plan = g.input.type && g.t - g.input.typeT < 1.5 ? g.input.type : 'cab'; // humano: cabeçada, a não ser que tenha pedido SHARK/PINGO
+      if (pt.human) plan = pt.intencao && pt.intencao.rally === (g.rallyN || 0) ? pt.intencao.type : 'cab'; // J2.5: intenção da jogada (antes expirava em 1,5 s) // humano: cabeçada, a não ser que tenha pedido SHARK/PINGO
       else {
         const spot0 = reg === 'emerg' ? { z: 0 } : setSpot(g, p.team, reg, 'cab');
         intent = chooseIntent(g, pt, originOf(g, p.team, spot0.z), opt.cls); plan = intent.golpe;
@@ -1711,14 +1719,18 @@ const SIM = (() => {
         const x = so * rnd(0.45, 0.8) * L, z = rnd(-0.5, 0.5) * W; return { x, z, n: nameOf(b.z, z, Math.abs(x)), intencao: 'Simples', plano: null, origem: o };
       }
     }
-    const hum = p.human && (Math.abs(g.input.mx) > 0.25 || Math.abs(g.input.my) > 0.25);
+    // J2.5: mira do jogador = direcional agora, ou a última direção escolhida NESTA jogada (soltar o direcional antes do contato não apaga a intenção)
+    const rn = g.rallyN || 0, I = !p.human ? null : (Math.abs(g.input.mx) > 0.25 || Math.abs(g.input.my) > 0.25) ? { mx: g.input.mx, my: g.input.my } : p.mira && p.mira.rally === rn ? p.mira : null;
+    const hum = !!I;
     if (type === 'pingo') {
-      const z = hum ? g.input.mx * -sd * (W - 1.2) : (opp[0].z + opp[1].z) / 2 > 0 ? -(W - 1.6) : W - 1.6;
+      if (I) { const my = I.my, z = I.mx * -sd * (W - 1.2); // J2.5: lado E profundidade do pingo pela direção escolhida
+        return { x: so * (my > 0.35 ? 2.4 : my < -0.35 ? 0.85 : 1.15), z, n: my > 0.35 ? 'pingo no fundo' : 'pingo' }; }
+      const z = (opp[0].z + opp[1].z) / 2 > 0 ? -(W - 1.6) : W - 1.6;
       return { x: so * rnd(0.8, 1.4), z, n: 'pingo' };
     }
     if (hum) {
-      const my = g.input.my, dpt = my > 0.35 ? L - 0.9 : my < -0.35 ? 2.3 : L * 0.6;
-      const z = clamp(g.input.mx * -sd * (W - 0.7), -W + 0.7, W - 0.7);
+      const my = I.my, dpt = my > 0.35 ? L - 0.9 : my < -0.35 ? 2.3 : L * 0.6;
+      const z = clamp(I.mx * -sd * (W - 0.7), -W + 0.7, W - 0.7);
       return { x: so * dpt, z, n: nameOf(b.z, z, dpt) };
     }
     let best = null, bs = -1e9;
@@ -1749,7 +1761,8 @@ const SIM = (() => {
     if (p.human) {
       const I = g.input;
       if (I.hold && (I.holdDur || 0) >= ATQ.tap) return { modo: 'forte', pw: clamp((I.holdDur - ATQ.tap) / ATQ.full, 0, 1) };
-      if (I.hold || (I.relT != null && g.t - I.relT < ATQ.mem && I.relDur < ATQ.tap)) return { modo: I.my > 0.35 ? 'lobby' : 'colocada', pw: 0 };
+      const myA = Math.abs(I.mx) > 0.25 || Math.abs(I.my) > 0.25 ? I.my : p.mira && p.mira.rally === (g.rallyN || 0) ? p.mira.my : 0; // J2.5: direção guardada da jogada
+      if (I.hold || (I.relT != null && g.t - I.relT < ATQ.mem && I.relDur < ATQ.tap)) return { modo: myA > 0.35 ? 'lobby' : 'colocada', pw: 0 };
       return { modo: null, pw: 0 };
     }
     if (!E3.lobby || g.training) return { modo: null, pw: 0 };
@@ -1801,7 +1814,8 @@ const SIM = (() => {
     const skill = type === 'shark' ? s.shark : type === 'pingo' ? s.toque : type === 'cab' ? s.cab : (s.toque + s.cab) / 2;
     let err = (A.err + (1 - q) * 1.3 + (1 - skill / 100) * 1.5) * (p.human ? 1 : prof(g, p).exec * (prof(g, p).atkExec || 1)) * (type === 'shark' && g.cat ? 1 + (1 - g.cat.sharkPow) * 1.5 : 1); // shark mais fraco também é menos preciso
     if (M.modo === 'forte') { err += ATQ.forteErr * M.pw * M.pw; const hx = tg.x - b.x, hz = tg.z - b.z, hl = Math.hypot(hx, hz) || 1; tg.x += hx / hl * ATQ.forteD * M.pw; tg.z += hz / hl * ATQ.forteD * M.pw; } // forte: bola mais reta e mais longa (passa do alvo: risco de sair) else if (M.modo === 'colocada') err *= ATQ.colErr; else if (M.modo === 'lobby') err *= ATQ.lobErr;
-    const t = jitter({ x: tg.x, y: R, z: tg.z }, err);
+    const t = jitterCone(b, { x: tg.x, y: R, z: tg.z }, err); // J2.5: erro em cone em volta da direção escolhida (erra ângulo e profundidade; não troca paralela por diagonal à toa)
+    if (type === 'cab' || type === 'pingo') { const exc = aplicaCone(g, p, 'cabeça', b, t); if (exc > 0) q *= 1 - clamp(exc / 90, 0, 0.5); } // J2.4/J2.5: a testa só manda para onde a cabeça e o tronco permitem
     let fe = null;
     if (FIS.on) { // J2.2: tamanho do erro de execução deste golpe (usado no lançamento); a IA mira com margem das linhas do tamanho do próprio erro
       const ex = (p.human ? 1 : Math.pow(prof(g, p).exec * (prof(g, p).atkExec || 1), 1.6)) * (g.training ? 0.6 : 1), sk = 1.35 - skill / 100, piso = g.training ? 0 : 1;
@@ -1818,7 +1832,9 @@ const SIM = (() => {
       v = solveLaunch(b, t, timeForApex(b.y, Math.max(b.y, CFG.net) + (M.modo === 'lobby' ? (E5.on ? E5.lobH : ATQ.lobH) : ATQ.colH) + rnd(0, 0.3), R));
     } else {
       const hs = (M.modo === 'forte' ? 1 + ATQ.forteV * M.pw : M.modo === 'colocada' ? ATQ.colV : 1) * A.vel * (0.72 + 0.28 * s.forca / 100) * (0.75 + 0.25 * skill / 100) * (0.85 + 0.15 * q) * (type === 'shark' && g.cat ? g.cat.sharkPow : 1) * (p.human ? HUM_POW(s, skill) : type === 'shark' ? Math.min(1, prof(g, p).atkPow || 1) : prof(g, p).atkPow || 1) * (type === 'shark' && !p.human && !g.noHuman && g.cat ? g.cat.sharkVel || 1 : 1); // v52: shark da IA contra você um pouco mais lento (dá para reagir)
-      const hsV = FIS.on && type === 'shark' && !p.human && g.players.some(q2 => q2.human && q2.team !== p.team) ? hs * FIS.sharkVsHum : hs; // J2.2: regra de jogabilidade já aprovada (shark da IA contra você ≥ 0,35 s no Profissional); antes era cumprida só por causa das bolas sorteadas na rede
+      const estK = p._estic || 1; p._estic = 1;
+      const altK = estK * (type === 'cab' ? clamp(1 + 0.6 * (b.y - 2.48), 0.75, 1.08) : 1); // J2.5: contato bem acima da fita = cabeçada mais forte e descendente; perto/abaixo da fita = menos força (a bola precisa subir para passar)
+      const hsV = altK * (FIS.on && type === 'shark' && !p.human && g.players.some(q2 => q2.human && q2.team !== p.team) ? hs * FIS.sharkVsHum : hs); // J2.2: regra de jogabilidade já aprovada (shark da IA contra você ≥ 0,35 s no Profissional); antes era cumprida só por causa das bolas sorteadas na rede
       let T = Math.max(0.2, Math.hypot(t.x - b.x, t.z - b.z) / hsV), ok = false;
       if (FIS.on) v = arcoQuePassa(b, t, T, FIS.folga[type] || 0.12, 14); // J2.2: intenção de passar a rede; sem garantia (a execução pode errar)
       else {
@@ -1878,9 +1894,9 @@ const SIM = (() => {
     if (own && g.touch.last === p) return; // nunca tenta dois toques de propósito
     if (next > 3) return;
     const d = Math.hypot(b.x - p.x, b.z - p.z);
-    if (d > 1.6) return;
-    const isRecv = g.recv[p.team] === p;
     const manual = p.human && !g.opt.assist;
+    if (d > 1.6 && !(manual && p.jumpQ && next === 3)) return; // J2.5: com o comando de ataque dado, o salto é agendado pela trajetória prevista mesmo com a bola ainda longe (antes o comando no início do "AGORA" podia expirar)
+    const isRecv = g.recv[p.team] === p;
     if (!manual && !isRecv) return;
 
     const wantsAttack = next === 3 || (p.human && next === 2 && p.jumping && p.jumpType && Math.abs(b.x) < 1.6);
@@ -1890,11 +1906,13 @@ const SIM = (() => {
       const top = baseH(type) + p.jy + 0.05;
       // ataque no salto
       if (p.jumping && d <= 1.0 && b.y < top - 0.6 && b.y >= p.jy + 0.6 && b.vy < 0) { // passou do ponto: salva com o peito no ar
+        if (p.human) emit(g, { type: 'msg', text: 'Passou do ponto: devolução de peito', small: true }); // J2.5: avisa a troca
         doTouch(g, p, 'attack', touchQuality(g, p, d, 'peito', 0.6), 'dev', 'peito'); return;
       }
       if (p.jumping && d <= 0.85 && b.y <= top && b.y >= top - 0.6) {
-        const tq = manual ? clamp(1 - Math.abs(p.jy - p.jmax) / Math.max(0.1, p.jmax) * 0.6, 0.4, 1) : 0.8 + 0.2 * p.s.leit / 100;
-        if (type === 'shark' && (Math.abs(b.x) > 1.5 || b.y < CFG.net + 0.1)) type = 'cab';
+        const est = clamp((d - 0.45) / 0.4, 0, 1); p._estic = 1 - 0.3 * est; // J2.5: bola longe da testa (atleta mal posicionado) — cabeça esticada: menos força e menos controle
+        const tq = (manual ? clamp(1 - Math.abs(p.jy - p.jmax) / Math.max(0.1, p.jmax) * 0.6, 0.4, 1) : 0.8 + 0.2 * p.s.leit / 100) * (1 - 0.5 * est);
+        if (type === 'shark' && (Math.abs(b.x) > 1.5 || b.y < CFG.net + 0.1)) { type = 'cab'; if (p.human) emit(g, { type: 'msg', text: Math.abs(b.x) > 1.5 ? 'Shark impossível: bola longe da rede → cabeçada' : 'Shark impossível: bola baixa → cabeçada', small: true }); } // J2.5: troca só quando é fisicamente impossível, e avisa
         doTouch(g, p, 'attack', touchQuality(g, p, d, 'cabeça', tq), type, type === 'shark' ? 'shark' : type === 'pingo' ? 'pingo' : 'cabeça');
         return;
       }
@@ -1918,7 +1936,7 @@ const SIM = (() => {
       // sem salto: devolução baixa (chapa/peito)
       const pressed = manual ? (p.intent > 0 || g.t - (p.lastAtkPress || -9) < WIN.atk) : true;
       if (d <= 0.85 && ((b.vy < 0 && b.y <= 1.5) || b.y <= 0.6) && pressed) {
-        const part = partOf(b.y);
+        const part = partOf(b.y); if (p.human && p.intencao && p.intencao.rally === (g.rallyN || 0) && p.intencao.type !== 'cab') emit(g, { type: 'msg', text: 'Sem salto: devolução baixa', small: true });
         doTouch(g, p, 'attack', touchQuality(g, p, d, part, 0.85), b.y < 1.1 ? 'chapa' : 'dev', part);
         return;
       }
@@ -2020,7 +2038,7 @@ const SIM = (() => {
       g.tat.team[p.team][{ controlada: 'defCtrl', dificil: 'defDif', emergencial: 'defEmerg', salva: 'defSalva' }[defCls]]++;
       if (defCls === 'emergencial' || defCls === 'salva') q = Math.min(q, 0.45); // defesa emergencial nunca vira recepção perfeita
     }
-    if (kind === 'attack') { p.anim = atkType === 'shark' ? 'shark' : atkType === 'pingo' ? 'pingo' : part; attackBall(g, p, atkType, q); }
+    if (kind === 'attack') { p.anim = atkType === 'shark' ? 'shark' : atkType === 'pingo' ? 'pingo' : part; attackBall(g, p, atkType, q); p.intencao = null; p.mira = null; p.miraAtiva = null; } // J2.5: intenção consumida no ataque
     else passBall(g, p, q, kind, part);
     emit(g, { type: 'touch', perna: p._pf ? p._pf.perna : null, peFraco: !!(p._pf && p._pf.fraco), who: p.nome, part, kind, q, count: g.touch.count, human: p.human, team: p.team, d: Math.hypot(g.ball.x - p.x, g.ball.z - p.z), tech: !!p._tech, def: defCls, why: p._why || null, reflexo: (part === 'chapa' || part === 'peito') && kind !== 'attack' && vIn > 12, ctx: kind === 'recepcao' ? p._ctx || null : null }); p._ctx = null; p._why = null;
     refreshPred(g);
@@ -2563,9 +2581,11 @@ const SIM = (() => {
         const dx = ap.x - p.x, dz = ap.z - p.z, d = Math.hypot(dx, dz), sp = Math.min(vmax, d * 6);
         dvx = d > 0.03 ? dx / d * sp : 0; dvz = d > 0.03 ? dz / d * sp : 0;
       } else if (p.human && g.state !== 'point') { // Etapa 1: zona morta + curva de resposta (toques pequenos = ajuste fino; direcional todo = velocidade máxima)
-        const wx = -sd * g.input.my, wz = -sd * g.input.mx, m = Math.hypot(wx, wz), H = MOVE_H;
+        const noAr = p.jy > 0 && !g.opt.assist; // J2.5: no ar (Manual) o direcional só MIRA o ataque — o atleta não "anda" no salto
+        const wx = noAr ? 0 : -sd * g.input.my, wz = noAr ? 0 : -sd * g.input.mx, m = Math.hypot(wx, wz), H = MOVE_H;
         const mm = m <= H.dz ? 0 : Math.min(1, (m - H.dz) / (1 - H.dz)), spd = vmax * Math.pow(mm, H.curve);
         dvx = m > 1e-6 ? wx / m * spd : 0; dvz = m > 1e-6 ? wz / m * spd : 0;
+        if (noAr) { dvx = p.vx; dvz = p.vz; } // no ar o corpo segue o impulso do salto
       } else {
         const dx = p.tx - p.x, dz = p.tz - p.z, d = Math.hypot(dx, dz);
         const sp = Math.min(vmax, d * 4.5);
@@ -2603,7 +2623,8 @@ const SIM = (() => {
         if (p.jy <= 0) { p.jy = 0; p.jvy = 0; p.jumping = false; p.jumpType = null; }
       }
       const spd = Math.hypot(p.vx, p.vz);
-      const b = g.ball; p.face = Math.atan2(b.z - p.z, b.x - p.x); orienta(g, p, dt); // J2.4: orientação do corpo na física (a animação segue)
+      const b = g.ball; p.face = Math.atan2(b.z - p.z, b.x - p.x); orienta(g, p, dt);
+      if (p.human && p.miraAtiva === (g.rallyN || 0) && (p.jumpQ || p.jumping || p.jy > 0) && (Math.abs(g.input.mx) > 0.25 || Math.abs(g.input.my) > 0.25)) p.mira = { mx: g.input.mx, my: g.input.my, rally: g.rallyN || 0 }; // J2.5: ajusta a mira enquanto ainda dá tempo (até o contato) // J2.4: orientação do corpo na física (a animação segue)
       p.speed = spd;
       if (p.cool > 0) p.cool -= dt;
       if (p.intent > 0) { p.intent -= dt; if (p.intent <= 0 && p.human && !g.opt.assist && g.state === 'rally' && g.recv[p.team] === p && !(g.touch.team === p.team && g.touch.count === 2)) { const fora = outOfPos(g, p); if (fora) emit(g, { type: 'timing', v: 'fora' }); else if (g.ball.y > 1.2) emit(g, { type: 'timing', v: 'cedo' }); } }
@@ -2639,7 +2660,7 @@ const SIM = (() => {
     g.t += dt;
     if (g.state !== 'end' && !(g.state === 'point' && g.waitT > 0)) for (const p of g.players) { const k = p.shk; /* P2: a espera de quem volta para o saque não recarrega o fôlego */ if (k && k.n < k.cap) { k.t += dt; if (k.t >= SHK.rec) { k.t -= SHK.rec; k.n++; } } else if (k) k.t = 0; } // recarga do fôlego do shark
     { const I = g.input; if (I.hold) I.holdDur = (I.holdDur || 0) + dt; else { if (I.holdDur > 0) { I.relDur = I.holdDur; I.relT = g.t; } I.holdDur = 0; } } // Etapa 3: duração do TOQUE segurado
-    for (const p of g.players) { p.jmax0 = 0.32 + 0.42 * p.s.imp / 100; p.jmax = p.jmax0 * (p.human ? 0.8 + 0.2 * HF(p.s.imp) : 1); } // jmax0: salto do bloqueio (calibrado na Missão 05) não muda
+    for (const p of g.players) { p.jmax0 = 0.32 + 0.42 * p.s.imp / 100; p.jmax = p.human ? p.jmax0 * (0.8 + 0.2 * HF(p.s.imp)) : 0.32 + 0.42 * p.s.imp * fisCat(g, p) / 100; } // J2.5: a IA salta conforme a impulsão × nível físico da categoria // jmax0: salto do bloqueio (calibrado na Missão 05) não muda
     if (g.state === 'serving') {
       const sv = g.serve; sv.t += dt;
       if (sv.kick) { sv.kick.t += dt; if (sv.kick.t >= SERVE_KICK) { const k = sv.kick; sv.kick = null; doServe(g, k.z, k.depth, k.power); } } // MISSÃO 07B: perna vai à bola e o contato acontece no fim do balanço
@@ -2797,9 +2818,16 @@ const SIM = (() => {
     if (g.state !== 'rally') return;
     const own = g.touch.team === p.team, next = (own ? g.touch.count : 0) + 1;
     if (btn === 'toque' || g.opt.assist) { p.intent = WIN.intent; p.pressT = g.t; } // v165: no manual, só TOQUE prepara recepção/levantamento; PINGO e SHARK só escolhem o ataque
+    // J2.5: intenção do ataque (tipo + direção) guardada para a JOGADA: consumida no ataque ou apagada quando a jogada termina
+    const rn = g.rallyN || 0, atacante = g.touch.team === p.team ? (g.touch.count >= 1 && g.touch.last !== p && g.recv[p.team] !== p) || next === 3 : false;
+    const dirOk = Math.abs(g.input.mx) > 0.25 || Math.abs(g.input.my) > 0.25;
+    if (btn === 'pingo' || btn === 'shark') { const t0 = btn === 'shark' && !sharkOk(g, p) ? null : btn; if (t0) { const mud = !p.intencao || p.intencao.rally !== rn || p.intencao.type !== t0; p.intencao = { type: t0, rally: rn }; if (mud && g.state === 'rally') emit(g, { type: 'msg', text: t0 === 'shark' ? 'Intenção: SHARK' : 'Intenção: PINGO', small: true }); } }
+    else if (btn === 'toque' && atacante && next === 2 && p.intencao && p.intencao.rally === rn && p.intencao.type !== 'cab') { p.intencao = { type: 'cab', rally: rn }; emit(g, { type: 'msg', text: 'Intenção: cabeçada', small: true }); }
+    if ((atacante || next === 3) && dirOk) { p.mira = { mx: g.input.mx, my: g.input.my, rally: rn }; p.miraAtiva = rn; }
+    else if (atacante || next === 3) p.miraAtiva = rn;
     if (!g.opt.assist) {
       if (next === 3 || (next === 2 && btn !== 'toque' && Math.abs(p.x) < 2)) {
-        let type = btn === 'shark' ? 'shark' : btn === 'pingo' ? 'pingo' : 'cab';
+        let type = btn === 'shark' ? 'shark' : btn === 'pingo' ? 'pingo' : (p.intencao && p.intencao.rally === rn ? p.intencao.type : 'cab'); // TOQUE executa a intenção da jogada (PINGO/SHARK pedidos antes); sem intenção = cabeçada
         if (type === 'shark' && !sharkOk(g, p)) { type = 'cab'; emit(g, { type: 'msg', text: sharkNoMsg(g, p), small: true }); }
         p.lastAtkPress = g.t;
         if (g.ball.y > 1.5 || g.ball.vy > 0) { p.jumpQ = { type, until: g.t + WIN.jumpQ }; }
@@ -2840,7 +2868,7 @@ const SIM = (() => {
     const next = count + 1, atk = next === 3;
     info.kind = atk ? 'ataque' : next === 1 ? 'recepcao' : 'levantamento';
     let type = null;
-    if (atk) { type = (p.jumpQ && p.jumpQ.type) || p.jumpType || p.plan || 'cab'; if (type === 'shark' && !sharkOk(g, p)) type = 'cab'; }
+    if (atk) { type = (p.jumpQ && p.jumpQ.type) || p.jumpType || (p.intencao && p.intencao.rally === (g.rallyN || 0) ? p.intencao.type : null) || p.plan || 'cab'; if (type === 'shark' && !sharkOk(g, p)) type = 'cab'; } // J2.5: o indicador mostra a intenção da jogada
     const manual = !g.opt.assist;
     const h = atk ? hitH(p, type) : manual ? WIN.readyManual : WIN.readyAssist;
     const c = contactSample(g, p, h);

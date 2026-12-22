@@ -809,7 +809,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v171 (prévia J2.6)</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v171 (prévia J2.6b)</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -959,32 +959,33 @@ const SIM = (() => {
   const rnd = (a = 0, b = 1) => a + RAND() * (b - a);
   const sgn = v => (v < 0 ? -1 : 1);
 
+  // J2.6b (22/12): impulsão do elenco +4 (menos o Leo, que segue com a maior: 95) — média do Profissional 68 → 70 cm, mesma ordem entre os atletas
   const ROSTER = [
     { id: 'caio', pe: 'D', lado: 'D', nome: 'Caio Ventura', perfil: 'Atacante de shark', cor: 0xe8452c,
-      s: { rec: 62, lev: 60, cab: 72, shark: 90, toque: 60, saque: 70, def: 60, imp: 88, vel: 74, forca: 90, leit: 70, blk: 58 } },
+      s: { rec: 62, lev: 60, cab: 72, shark: 90, toque: 60, saque: 70, def: 60, imp: 92, vel: 74, forca: 90, leit: 70, blk: 58 } },
     { id: 'nando', pe: 'D', lado: 'E', nome: 'Nando Siqueira', perfil: 'Cabeceador técnico', cor: 0x2c7be8,
-      s: { rec: 74, lev: 72, cab: 92, shark: 55, toque: 88, saque: 76, def: 70, imp: 66, vel: 70, forca: 68, leit: 84, blk: 62 } },
+      s: { rec: 74, lev: 72, cab: 92, shark: 55, toque: 88, saque: 76, def: 70, imp: 70, vel: 70, forca: 68, leit: 84, blk: 62 } },
     { id: 'juca', pe: 'D', lado: 'E', nome: 'Juca Pereira', perfil: 'Armador / defensor', cor: 0x1fa86a,
-      s: { rec: 90, lev: 90, cab: 66, shark: 40, toque: 78, saque: 72, def: 90, imp: 58, vel: 80, forca: 60, leit: 88, blk: 45 } },
+      s: { rec: 90, lev: 90, cab: 66, shark: 40, toque: 78, saque: 72, def: 90, imp: 62, vel: 80, forca: 60, leit: 88, blk: 45 } },
     { id: 'davi', pe: 'D', lado: 'D', nome: 'Davi Rocha', perfil: 'Completo', cor: 0xf2b322,
-      s: { rec: 78, lev: 76, cab: 80, shark: 76, toque: 74, saque: 78, def: 76, imp: 76, vel: 76, forca: 78, leit: 78, blk: 70 } },
+      s: { rec: 78, lev: 76, cab: 80, shark: 76, toque: 74, saque: 78, def: 76, imp: 80, vel: 76, forca: 78, leit: 78, blk: 70 } },
     { id: 'rafa', pe: 'E', lado: 'E', nome: 'Rafa Moura', perfil: 'Velocista / defesa', cor: 0x9b4de0,
-      s: { rec: 70, lev: 66, cab: 70, shark: 64, toque: 66, saque: 64, def: 82, imp: 70, vel: 94, forca: 62, leit: 74, blk: 80 } },
+      s: { rec: 70, lev: 66, cab: 70, shark: 64, toque: 66, saque: 64, def: 82, imp: 74, vel: 94, forca: 62, leit: 74, blk: 80 } },
     { id: 'beto', pe: 'D', lado: 'D', nome: 'Beto Lima', perfil: 'Iniciante', cor: 0x8a8f99,
-      s: { rec: 45, lev: 42, cab: 48, shark: 20, toque: 40, saque: 50, def: 40, imp: 45, vel: 55, forca: 50, leit: 40, blk: 15 } },
+      s: { rec: 45, lev: 42, cab: 48, shark: 20, toque: 40, saque: 50, def: 40, imp: 49, vel: 55, forca: 50, leit: 40, blk: 15 } },
     // MISSÃO 08A/08B — seis atletas novos (loja). Atributos PROPOSTOS por Claude a partir do perfil, aguardando aprovação do Luiz.
     { id: 'leo', pe: 'E', lado: 'E', nome: 'Leo Martins', perfil: 'Atacante de shark de elite', cor: 0xff7a1a, novo: true,
       s: { rec: 66, lev: 64, cab: 78, shark: 97, toque: 66, saque: 82, def: 64, imp: 95, vel: 80, forca: 94, leit: 76, blk: 72 } },
     { id: 'bruno', pe: 'D', lado: 'D', nome: 'Bruno Costa', perfil: 'Especialista em bloqueio de shark', cor: 0x2fb8c4, novo: true,
-      s: { rec: 68, lev: 64, cab: 76, shark: 78, toque: 64, saque: 72, def: 76, imp: 86, vel: 70, forca: 84, leit: 80, blk: 94 } },
+      s: { rec: 68, lev: 64, cab: 76, shark: 78, toque: 64, saque: 72, def: 76, imp: 90, vel: 70, forca: 84, leit: 80, blk: 94 } },
     { id: 'vitor', pe: 'D', lado: 'D', nome: 'Vitor Luz', perfil: 'Levantador técnico', cor: 0xd8d8d8, novo: true,
-      s: { rec: 84, lev: 94, cab: 70, shark: 52, toque: 90, saque: 74, def: 78, imp: 62, vel: 76, forca: 62, leit: 86, blk: 40 } },
+      s: { rec: 84, lev: 94, cab: 70, shark: 52, toque: 90, saque: 74, def: 78, imp: 66, vel: 76, forca: 62, leit: 86, blk: 40 } },
     { id: 'theo', pe: 'D', lado: 'E', nome: 'Theo Reis', perfil: 'Cabeceador de força', cor: 0xb0302a, novo: true,
-      s: { rec: 72, lev: 68, cab: 94, shark: 70, toque: 76, saque: 80, def: 68, imp: 80, vel: 72, forca: 92, leit: 78, blk: 60 } },
+      s: { rec: 72, lev: 68, cab: 94, shark: 70, toque: 76, saque: 80, def: 68, imp: 84, vel: 72, forca: 92, leit: 78, blk: 60 } },
     { id: 'gui', pe: 'E', lado: 'E', nome: 'Gui Prado', perfil: 'Defensor em formação', cor: 0x8fd14f, novo: true,
-      s: { rec: 70, lev: 66, cab: 58, shark: 45, toque: 62, saque: 60, def: 72, imp: 56, vel: 72, forca: 54, leit: 66, blk: 30 } },
+      s: { rec: 70, lev: 66, cab: 58, shark: 45, toque: 62, saque: 60, def: 72, imp: 60, vel: 72, forca: 54, leit: 66, blk: 30 } },
     { id: 'alex', pe: 'D', lado: 'D', nome: 'Alex Nunes', perfil: 'Completo de elite', cor: 0x1b1b1b, novo: true,
-      s: { rec: 86, lev: 84, cab: 88, shark: 86, toque: 84, saque: 84, def: 84, imp: 84, vel: 84, forca: 84, leit: 88, blk: 78 } },
+      s: { rec: 86, lev: 84, cab: 88, shark: 86, toque: 84, saque: 84, def: 84, imp: 88, vel: 84, forca: 84, leit: 88, blk: 78 } },
   ];
   /* Modo Circuito (C1, 30/11): atletas do circuito — nomes inventados; só aparecem como adversários no Circuito (não estão na loja nem no elenco) */
   const CIRC_ATH = [
@@ -1021,9 +1022,10 @@ const SIM = (() => {
      Cada atributo do atleta (40..100) é mapeado na faixa da categoria, preservando a ordem e as especialidades (quem pula mais continua pulando mais).
      Toda a mecânica depende só dos atributos (sem multiplicador extra por categoria). O seu atleta usa os próprios atributos (carreira). */
   const FAIXA_FIS = { aprendiz: [15, 45], iniciante: [24, 57], intermediario: [33, 69], amador: [44, 80], qualify: [54, 90], profissional: null };
+  const FAIXA_IMP = { aprendiz: [13, 43], iniciante: [22, 55], intermediario: [31, 67], amador: [42, 78], qualify: [49, 85], profissional: null }; // J2.6b: impulsão — faixas reajustadas para manter as médias (44/50/56/63/67 cm) depois do ajuste de impulsão do elenco
   const FIS_KEYS = ['imp', 'vel', 'forca'];
   function atributosDaCategoria(cat, s) { const F = cat && FAIXA_FIS[cat.id]; if (!F) return s; const o = { ...s };
-    for (const k of FIS_KEYS) o[k] = Math.min(s[k], Math.round(F[0] + clamp((s[k] - 40) / 60, 0, 1) * (F[1] - F[0]))); return o; } // nunca acima do próprio atleta
+    for (const k of FIS_KEYS) { const Fk = k === 'imp' ? FAIXA_IMP[cat.id] : F; o[k] = Math.min(s[k], Math.round(Fk[0] + clamp((s[k] - 40) / 60, 0, 1) * (Fk[1] - Fk[0]))); } return o; } // nunca acima do próprio atleta
   // impulsão vertical real (m) pelo atributo: 20 → 0,37 · 50 → 0,55 · 88 → 0,78 · 100 → 0,85 (testa em pé: 1,81 m; fita: 2,20 m)
   const IMPULSAO = imp => 0.25 + 0.6 * clamp(imp, 0, 100) / 100;
   const CATEGORIES = [

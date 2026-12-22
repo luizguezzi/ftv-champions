@@ -809,7 +809,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v171</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v172</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -1028,6 +1028,12 @@ const SIM = (() => {
   function atributosDaCategoria(cat, s) { const F = cat && FAIXA_FIS[cat.id]; if (!F) return s; const o = { ...s };
     for (const k of FIS_KEYS) { const Fk = k === 'imp' ? FAIXA_IMP[cat.id] : F; o[k] = Math.min(s[k], Math.round(Fk[0] + clamp((s[k] - 40) / 60, 0, 1) * (Fk[1] - Fk[0]))); } return o; } // nunca acima do próprio atleta
   // impulsão vertical real (m) pelo atributo: 20 → 0,37 · 50 → 0,55 · 88 → 0,78 · 100 → 0,85 (testa em pé: 1,81 m; fita: 2,20 m)
+  /* J2.7 — ARQUITETURA DE ATRIBUTOS (um único motor de jogo; três origens):
+     · 'bot'          — atletas da IA: atributos físicos na faixa da categoria (atributosDaCategoria) + perfil tático da categoria (prof/TAT.cat);
+     · 'carreira'     — o atleta criado pelo jogador: atributos próprios (evoluem por treino/progressão); subir de categoria NÃO dá atributos;
+     · 'colecionavel' — futuro multiplayer (Comum/Raro/Épico/Lendário): atributos próprios, altura fixa, especialidades e níveis (não implementado).
+     A inteligência da categoria (leitura, posicionamento, reação, escolha de golpes) fica só no perfil da categoria; nunca altera atributos. */
+  const origemAtributos = (opt, i) => (opt.origens && opt.origens[i]) || (i === opt.human ? 'carreira' : 'bot');
   const IMPULSAO = imp => 0.25 + 0.6 * clamp(imp, 0, 100) / 100;
   const CATEGORIES = [
     { id: 'aprendiz', nome: 'Aprendiz', cor: '#8a8f99', desc: 'Conhecendo os fundamentos. Adversários previsíveis e com muitos erros.', defK: 1.0, pingoDef: 0.3 /* v52: defesa por categoria (gradual) */, react: 1.6, read: 1.6, pos: 0.7, exec: 1.6, tech: 0.1, serveSmart: 0.1, servePow: [0.15, 0.4], aim: 2.2, smart: 0.25, variety: 0.2, sharkProb: 0, shark: false, sharkPow: 0, coord: 0, adapt: 0, leave: 0.5, blkMark: 0, blkRead: 0 },
@@ -1198,6 +1204,23 @@ const SIM = (() => {
     let p = null, nd = 1e9; for (const [q, s_] of assignRoles(g, t, sp)) { const dd = Math.hypot(s_.x - x, s_.z - z); if (dd < nd) { nd = dd; p = q; } }
     return { p, x, z, k: clamp(k0 * TAT.form.tendK * (share - 0.25) / 0.75, 0, 0.7) };
   }
+  function leituraCorpo(g, atk, t) { // J2.7: palpite da defesa só com o que se vê e o que já aconteceu
+    // · corpo: a cabeça/tronco do atacante limitam para onde a bola pode ir (cone da cabeçada) — zonas fora do cone ficam improváveis;
+    // · tendência: zonas que essa dupla já usou muitas vezes nesta partida (memória de ataques vista pela defesa);
+    // · nunca o direcional do jogador nem a intenção da IA.
+    const opp = 1 - t, o = oppOrigin(g, t), zs = zonesFor(g, opp, o); if (!zs.length) return null;
+    const yaw = atk.yaw != null ? atk.yaw : Math.atan2(side(g, t), 0), mem = (g.atkMem && g.atkMem[opp]) || {};
+    let tot = 0; for (const Z of zs) tot += (mem[o.tipo + ':' + Z.id] || { n: 0 }).n;
+    let best = null, bs = -1e9;
+    for (const Z of zs) {
+      const ang = Math.abs(wrapA(Math.atan2(Z.x - atk.x, Z.zz - atk.z) - yaw)) * 57.3, cone = ang <= 60 ? 1 : ang <= 85 ? 0.5 : 0.1;
+      const freq = tot >= 3 ? ((mem[o.tipo + ':' + Z.id] || { n: 0 }).n + 0.5) / (tot + 0.5 * zs.length) : 1 / zs.length;
+      const prior = Z.plano === 'A' ? 1 : 0.45, golpeOk = !(atk.sharkCue && Z.golpe === 'pingo'); // repertório comum da origem (plano A) e postura visível do shark
+      const sc = Math.log(cone) + Math.log(freq) * 1.0 + Math.log(prior) + (golpeOk ? 0 : -3);
+      if (sc > bs) { bs = sc; best = Z; }
+    }
+    return best ? { x: best.x, z: best.zz } : null;
+  }
   function defRead(g, t, P) { // uma leitura por ataque (posse adversária), feita no momento da armação
     const opp = 1 - t, key = g.possN, R_ = g.defRd || (g.defRd = [null, null]);
     if (R_[t] && R_[t].k === key) return R_[t].tg;
@@ -1206,9 +1229,9 @@ const SIM = (() => {
     const atk = g.players.find(q => q.team === opp && q !== g.touch.last && !q.parked);
     if (atk && RAND() < (P.readDef || 0)) {
       const so = side(g, t), L = CFG.L, W = CFG.W;
-      let truth = null;
-      if (!atk.human && atk.atkIntent && !atk.atkIntent.simples) { const I = atk.atkIntent, Z = zonesFor(g, opp, { tipo: I.origem, s: I.s || 1 }).find(z => z.id === I.zona); if (Z) truth = { x: Z.x, z: Z.zz }; }
-      else if (atk.human) { const my_ = g.input.my, dpt = my_ > 0.35 ? L - 0.9 : my_ < -0.35 ? 2.3 : L * 0.6; truth = { x: so * dpt, z: clamp(g.input.mx * side(g, opp) * -1 * (W - 0.7), -W + 0.7, W - 0.7) }; }
+      // J2.7: a defesa só lê o que se vê — o corpo do atacante (para onde o tronco e a cabeça apontam no salto) e as tendências já vistas.
+      // Nunca o direcional do jogador nem a intenção escolhida pela IA (antes: g.input do jogador e atkIntent da IA).
+      const truth = leituraCorpo(g, atk, t);
       if (truth) tg = RAND() < TAT.form.readHit ? truth : (() => { const zs = zonesFor(g, opp, oppOrigin(g, t)); const Z = zs[Math.floor(RAND() * zs.length)]; return { x: Z.x, z: Z.zz }; })(); // às vezes lê errado
     }
     R_[t] = { k: key, tg }; return tg;
@@ -1401,7 +1424,7 @@ const SIM = (() => {
       const r = athById(id);
       const team = i < 2 ? 0 : 1, bonus = !opt.cat && opt.aiBonus ? opt.aiBonus[team] || 0 : 0; // legado: ignorado quando há categoria (atributos nunca mudam)
       let s = { ...r.s }; if (bonus) for (const k of ['leit', 'def', 'rec']) s[k] = clamp(s[k] + bonus, 5, 99);
-      if (g.cat && i !== opt.human) s = atributosDaCategoria(g.cat, s); // J2.6: nível físico da categoria nos atletas da IA
+      const origem = origemAtributos(opt, i); if (origem === 'bot' && g.cat) s = atributosDaCategoria(g.cat, s); // J2.6: nível físico da categoria nos atletas da IA · J2.7: só para a origem 'bot'
       g.players.push({ i, team, slot: i % 2, r, s, nome: r.nome, esc: escDe(r), altM: alturaM(r), x: 0, z: 0, vx: 0, vz: 0, jy: 0, jvy: 0, jumping: false,
         jumpType: null, face: 0, anim: null, animT: 0, cool: 0, intent: 0, react: 0, tx: 0, tz: 0, human: i === opt.human, dive: 0 });
     });
@@ -1742,6 +1765,16 @@ const SIM = (() => {
       if (!I.simples && I.origem === o.tipo) { if (o.tipo === 'meio' && I.s) o.s = I.s; Z = zonesFor(g, p.team, o).find(z => z.id === I.zona && z.golpe === cat); }
       if (!Z && !I.simples) { const I2 = chooseIntent(g, p, o, g.setInfo && g.setInfo.team === p.team ? g.setInfo.cls : 'regular', cat); if (!I2.simples) Z = zonesFor(g, p.team, o).find(z => z.id === I2.zona); }
       p.atkIntent = null;
+      if (Z && IA.reaval && !I.simples && (TAT.cat[g.cat ? g.cat.id : ''] || {}).tactic > 0 && !g.players.some(q => q.team !== p.team && q.blk)) { // J2.7: no contato, o atacante olha de novo a defesa (posição e para onde ela está indo) e troca para o espaço mais livre do mesmo golpe, dentro do que a cabeça alcança
+        const P_ = prof(g, p), opp = g.players.filter(q => q.team !== p.team && !q.parked), yaw = p.yaw != null ? p.yaw : 0;
+        const livre = z_ => { const tf = Math.hypot(z_.x - b.x, z_.zz - b.z) / 13; return Math.min(4, ...opp.map(q => Math.max(0, Math.hypot(q.x + (q.vx || 0) * 0.3 - z_.x, q.z + (q.vz || 0) * 0.3 - z_.zz) - (3.7 + 2.3 * q.s.vel / 100) * Math.max(0, tf - 0.25)))); };
+        const cabe = z_ => Math.abs(wrapA(Math.atan2(z_.x - p.x, z_.zz - p.z) - yaw)) * 57.3 <= 75;
+        const thr = IA.reThr - 0.6 * (P_.smart || 0.5) + rnd(0, 0.8) * (1.2 - (P_.smart || 0.5)), olha = RAND() < IA.reProb * (P_.smart || 0.5); // no ar o atacante nem sempre consegue olhar a defesa
+        let best = Z, bl = livre(Z) - (cabe(Z) ? 0 : 2);
+        if (olha) for (const z2 of zonesFor(g, p.team, o)) if (z2.golpe === Z.golpe && z2.id !== p.lastZone2) { const l2 = livre(z2) - (cabe(z2) ? 0 : 2); if (l2 > bl + thr) { bl = l2; best = z2; } }
+        if (best !== Z) { Z = best; g.tat.team[p.team].adaptAtk++; }
+        p.lastZone2 = Z.id;
+      }
       if (Z && (prof(g, p).readTend || 0) >= 0.5 && !I.simples && g.players.some(q => q.team !== p.team && q.blk)) { // no salto: se a defesa deixou outro espaço bem mais livre (ex.: defensor subiu para o bloqueio), muda o destino (mesmo golpe)
         const opp = g.players.filter(q => q.team !== p.team && !q.parked && !q.blk), open = z_ => Math.min(4, ...opp.map(q => Math.hypot(q.x - z_.x, q.z - z_.zz)), 4);
         let best = Z; for (const z2 of zonesFor(g, p.team, o)) if (z2.golpe === Z.golpe && open(z2) > open(best) + 1.2) best = z2;
@@ -1793,6 +1826,8 @@ const SIM = (() => {
   const E3 = { col: true, lobby: true };
   const P2 = { walk: true, after: 0.35, wait: 1.2 }; // P2: na pausa do ponto os atletas caminham até os lugares do próximo saque (antes: pulavam de uma vez)
   const E5 = { on: true, deepX: 0.45, fwdX: 0.45, pingoDeep: 0.3, lobFwd: 0.8, pingoH: 0.3, claim: 0.6, saveD: 2.8, lobH: 1.25 }; // Etapa 5: defesa e IA // chaves (testes de identidade desligam para comparar com a versão anterior)
+  /* J2.7 — inteligência artificial (categoria separada dos atributos do atleta) */
+  const IA = { leErr: 1, reThr: 2.0, reProb: 0.35, percMin: 0.16, tqVar: 0.8, tqMinVar: 0.04, reaval: true, modos: true };
   const ATQ = { tap: 0.22, full: 0.6, mem: 1.2, forteV: 0.22, forteErr: 0.5, forteD: 0.8, colV: 0.68, colErr: 0.6, colH: 0.9, lobH: 2.7, lobErr: 0.75, aiLob: 0.3 };
   function atkMode(g, p, type) {
     if (type !== 'cab') return { modo: null, pw: 0 };
@@ -1818,7 +1853,7 @@ const SIM = (() => {
     vmax: { cab: 27, shark: 29, pingo: 12, chapa: 20, dev: 16, passe: 15, saque: 24 }, // m/s (97, 104, 43, 72, 58, 54, 86 km/h)
     el: { min: 0.014, base: 0.026, q: 0.11, forte: 0.035 }, az: 0.55, vel: { min: 0.018, base: 0.05, q: 0.1 }, tipoEl: { dev: 0.7, shark: 0.55, cab: 0.8 }, tipoVel: { pingo: 1.5, dev: 0.7, shark: 0.7 }, // desvios (rad e fração) — escalados por (1,35 − atributo)
     folga: { cab: 0.1, shark: 0.1, pingo: 0.14, dev: 0.18, chapa: 0.18, saque: 0.16 }, // folga sobre a fita que o atleta pretende (m)
-    saqueEl: { base: 0.012, pot: 0.018 }, sharkVsHum: 1, margemIA: 1.0, // 0,88 cumpriria a regra D6 (≥ 0,35 s), mas muda o arco do shark e descalibra o bloqueio (test_m5 F3): decisão para a J2.6/J2.7
+    saqueEl: { base: 0.012, pot: 0.018 }, sharkVsHum: 0.9 /* J2.7: regra aprovada da J2.2 (shark da IA contra você ≥ 0,35 s no Profissional) — 0,9 cumpre e o test_m5 continua 28/28 */, margemIA: 1.0, // 0,88 cumpriria a regra D6 (≥ 0,35 s), mas muda o arco do shark e descalibra o bloqueio (test_m5 F3): decisão para a J2.6/J2.7
     sup: { peito: { e: 0.42, inc: 0.62, ctl: 0.62 }, 'cabeça': { e: 0.55, inc: 0.45, ctl: 0.5 }, coxa: { e: 0.5, inc: 0.95, ctl: 0.55 }, chapa: { e: 0.6, inc: 0.7, ctl: 0.45 }, carrinho: { e: 0.5, inc: 0.95, ctl: 0.35 } },
     vCtl: [13, 25], // até 13 m/s (≈47 km/h: saques e passes) o amortecimento é pleno; a 25 m/s (≈90 km/h) cai até o controle mínimo da superfície
   };
@@ -1843,6 +1878,13 @@ const SIM = (() => {
     const b = g.ball, s = p.s, A = ATK[type];
     const M = atkMode(g, p, type);
     const tg = aimTarget(g, p, type);
+    if (IA.modos && !p.human && type === 'cab' && !M.modo && !g.training && !g.forceAtk) { // J2.7: a IA usa os mesmos modos do jogador conforme a jogada (nenhum ataque novo)
+      const P_ = prof(g, p), tac = (TAT.cat[g.cat ? g.cat.id : ''] || {}).tactic, clr = b.y - (CFG.net + R), dAlvo = Math.abs(tg.x);
+      if (tac > 0) {
+        if (clr > 0.12 && dAlvo > 4 && RAND() < (P_.smart || 0) * clamp((clr - 0.08) / 0.2, 0, 1)) { M.modo = 'forte'; M.pw = clamp(0.35 + 0.5 * (P_.smart || 0) * RAND(), 0, 1); } // bola alta: pancada para baixo
+        else if (clr < 0.08 && dAlvo < 3.2 && RAND() < 0.6 * (P_.smart || 0)) M.modo = 'colocada'; // bola baixa e alvo curto: colocada
+      }
+    }
     if (M.modo === 'lobby') { // lobby: sempre para o fundo; a IA escolhe o lado do defensor mais adiantado
       const so = -side(g, p.team), L = CFG.L, W = CFG.W; tg.x = so * (L - 0.9);
       if (!p.human) { const opp = g.players.filter(q2 => q2.team !== p.team), deep = Math.abs(opp[0].x) > Math.abs(opp[1].x) ? opp[0] : opp[1]; tg.z = (deep.z > 0 ? -1 : 1) * (W - 1.2); tg.intencao = null; }
@@ -2061,7 +2103,7 @@ const SIM = (() => {
     if ((part === 'chapa' || part === 'carrinho') && !g.training) { const pf = pernaDoToque(g, p); p._pf = pf;
       if (pf.fraco) { const st = pfEstrelas(p.s), i = st - 1; q *= 1 - PF.perdaQ[i] * (0.6 + 0.4 * Math.min(1, Math.abs(pf.lat) / 0.7)); pf.st = st; if (kind !== 'attack' && RAND() < PF.espirra[i]) pf.espirra = true; } }
     if (p.human && !g.training) { const sk = kind === 'recepcao' ? p.s.rec : kind === 'levantamento' ? p.s.lev : kind === 'attack' ? (atkType === 'pingo' ? p.s.toque : atkType === 'shark' ? p.s.shark : p.s.cab) : p.s.def; q *= 0.68 + 0.32 * HF(sk); } // v64: o toque do jogador depende do atributo do fundamento
-    if (!p.human) q *= prof(g, p).tq || 1; // técnica da categoria (domínio, controle do contato) — só a IA; o jogador nunca é piorado
+    if (!p.human) { const tq_ = prof(g, p).tq || 1, sp_ = Math.max(IA.tqMinVar, (1 - tq_) * IA.tqVar); const u_ = RAND() - 0.5; q *= clamp(tq_ - 0.125 * sp_ + (u_ < 0 ? u_ : 2 * u_) * sp_, 0.55, 1); } /* lado ruim com metade da amplitude: o toque mal feito não vira rebote para trás com frequência */ // J2.7: técnica da categoria com consistência (mesma média; quem tem menos técnica varia mais: às vezes acerta, às vezes erra feio). Antes: multiplicador fixo // técnica da categoria (domínio, controle do contato) — só a IA; o jogador nunca é piorado
     if (!p.human && RAND() < prof(g, p).tech) { q *= rnd(0.3, 0.6); p._tech = true; } // erro técnico plausível
     p._shank = !!(p._pf && p._pf.espirra); // pé fraco: a bola pode espirrar (vale para todos, inclusive você)
     if (kind === 'recepcao' && g.serveInfo) { /* recepção do saque: saque forte e perto das linhas pode espirrar (só a IA; o jogador nunca é piorado) */
@@ -2112,10 +2154,11 @@ const SIM = (() => {
     for (const q2 of g.players) {
       q2.ex = q2.ez = 0; q2.exLong = false;
       const P2 = prof(g, q2); // pingoDef (categorias de base): o defensor lê o pingo, bola lenta e visível, em vez de correr para o lugar errado
-      if (kind === 'attack' && q2.team !== p.team) { const r = (atkType === 'shark' ? 1.3 * (P2.sharkDef || 1) : atkType === 'pingo' ? 2.2 * (P2.pingoDef || 1) : 1.8) * (1.25 - q2.s.leit / 100) * P2.read * (P2.defK || 1); const a = rnd(0, 6.283); q2.ex = Math.cos(a) * r; q2.ez = Math.sin(a) * r; const cT = contactPoint(g, side(g, q2.team), 1.3); q2.exLong = !!(cT && cT.t - (g.t - g.predT0) > 1.4); q2.exT0 = g.t; } /* v97: bola lenta/alta (bola de graça) — o erro de leitura some enquanto a bola voa */
+      if (kind === 'attack' && q2.team !== p.team) { const r = (atkType === 'shark' ? 1.3 * (P2.sharkDef || 1) : atkType === 'pingo' ? 2.2 * (P2.pingoDef || 1) : 1.8) * (1.25 - q2.s.leit / 100) * P2.read * (P2.defK || 1) * IA.leErr; const a = rnd(0, 6.283); q2.ex = Math.cos(a) * r; q2.ez = Math.sin(a) * r; const cT = contactPoint(g, side(g, q2.team), 1.3); q2.exLong = !!(cT && cT.t - (g.t - g.predT0) > 1.4); q2.exT0 = g.t; } /* v97: bola lenta/alta (bola de graça) — o erro de leitura some enquanto a bola voa */
       else if (q2.team !== p.team || kind !== 'attack') { const a = rnd(0, 6.283), r = rnd(0, P2.pos); q2.ex = Math.cos(a) * r; q2.ez = Math.sin(a) * r; }
     }
     for (const q2 of g.players) q2.react = (q2.team === p.team ? 0.05 : (kind === "attack" ? (atkType === "shark" ? 0.06 + 0.2 * (1 - q2.s.leit / 100) : 0.16 + 0.3 * (1 - q2.s.leit / 100) + (atkType === "pingo" ? 0.1 * (prof(g, q2).pingoDef || 1) : 0)) * (kind === 'attack' && q2.team !== p.team ? (prof(g, q2).defK || 1) : 1) : 0.08 + 0.2 * (1 - q2.s.leit / 100))) * prof(g, q2).react + (kind === 'attack' && q2.team !== p.team ? TAT.move.percep : 0);
+    if (kind === 'attack') for (const q2 of g.players) if (q2.team !== p.team) q2.react = Math.max(q2.react, IA.percMin); // J2.7: ninguém reage antes de ~0,16 s depois do contato (antes: shark do Profissional a partir de ~0,11 s)
     if (kind === 'attack' && E5.on) for (const q2 of g.players) if (q2.team !== p.team) { // Etapa 5: leitura da defesa conforme a posição (bola curta pega o defensor fundo; bola por cima pega o defensor adiantado)
       const deep = Math.abs(q2.x) > E5.deepX * CFG.L, fwd = Math.abs(q2.x) < E5.fwdX * CFG.L, lob = g.lastAttack && g.lastAttack.modo === 'lobby';
       if (atkType === 'pingo' && deep) q2.react += E5.pingoDeep * (1.2 - q2.s.leit / 100) * (prof(g, q2).pingoDef || 1);
@@ -2989,7 +3032,7 @@ const SIM = (() => {
     g.rules.serveTeam = p.team; g.rules.serverSlot = p.slot; setupServe(g);
   }
 
-  return { HF, PF, pfEstrelas, pernaDoToque, P2, CIRC_ATH, CIRC_DUPLAS, athById, setExtra, EXTRA, E5, SHK, shkCap, MOVE_H, TOQ, TOQ_H, LEVE, E3, ATQ, COL, aimPreview, atkMode, createGame, step, press, ROSTER, CFG, canShark, overall, Rules, FIS, REDE, PONTUACAO, formatoDe, placarWO, mulberry, partOf, PARTE, cabecaAgora, alcanceParte, regiaoDinamica, touchQuality, contextoBola, planoFundamento, limPeito, orienta, aplicaCone, CONE, ORI, IMPULSAO, atributosDaCategoria, attackBall, SETX, CABK, FOLGA_TEC, CMD_SALTO, SALTOS, CORPO, ALT_REF, ALT_PARAM_MAX, fatorAltura, alturaParam, escDe, alturaM, predict, R, DT,
+  return { HF, PF, pfEstrelas, pernaDoToque, P2, CIRC_ATH, CIRC_DUPLAS, athById, setExtra, EXTRA, E5, SHK, shkCap, MOVE_H, TOQ, TOQ_H, LEVE, E3, ATQ, COL, aimPreview, atkMode, createGame, step, press, ROSTER, CFG, canShark, overall, Rules, FIS, REDE, PONTUACAO, formatoDe, placarWO, mulberry, partOf, PARTE, cabecaAgora, alcanceParte, regiaoDinamica, touchQuality, contextoBola, planoFundamento, limPeito, orienta, aplicaCone, CONE, ORI, IMPULSAO, atributosDaCategoria, attackBall, SETX, CABK, FOLGA_TEC, CMD_SALTO, SALTOS, IA, origemAtributos, CORPO, ALT_REF, ALT_PARAM_MAX, fatorAltura, alturaParam, escDe, alturaM, predict, R, DT,
     SERVE_KICK, trainingInit, park, placeAt, launch, trainingServe, BLK, blockOk, blockAvail, blockInfo, blkLeg, blkLegAt, blkFootTop, blkParams, _t: { startBlock, sharkThreat, chooseIntent }, assignSides, ladoZ, TAT, TAT_KEYS, tatZero, formSpots, assignRoles, oppOrigin, ROLE_NAME, blkCoverSpot, mkForm, setOptions, setSpot, zonesFor, originOf, classifyLanding, consClass, blkPeakT, blkZero, BLK_KEYS, sharkContactEst, CATEGORIES, PARTNER_AI, catById, sharkOk, side: (g, t) => side(g, t), hitH: (p, t) => hitH(p, t), assistInfo, WIN, stepBall };
 })();
 

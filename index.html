@@ -805,7 +805,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v166</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v167</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -1507,10 +1507,51 @@ const SIM = (() => {
     g.touch.last = p; g.lastTeam = p.team;
     return true;
   }
-  function partOf(h) { return h < 0.38 ? 'carrinho' : h < 0.72 ? 'chapa' : h < 1.08 ? 'coxa' : h < 1.62 ? 'peito' : 'cabeça'; }
+  /* J2.3: faixas pela superfície VISÍVEL dos atletas Meshy (centro da bola encostada): esterno em pé 1,61 m, testa em pé 1,81 m, coxa erguida até ~1,1 m.
+     No levantamento a chapa vai até 0,72 m (coxa só em situação excepcional, 0,72–1,15 m). */
+  const PARTE = { carrinho: 0.38, chapa: 0.58, chapaLev: 0.72, coxa: 1.15, peito: 1.70, alcCoxa: 0.55 }; // chapa acima de ~0,6 m deixava a face interna do pé longe da bola (medido)
+  function partOf(h, kind) { return h < PARTE.carrinho ? 'carrinho' : h < (kind === 'levantamento' ? PARTE.chapaLev : PARTE.chapa) ? 'chapa' : h < PARTE.coxa ? 'coxa' : h < PARTE.peito ? 'peito' : 'cabeça'; }
+  function alcanceParte(part, h) { // J2.3: alcance horizontal pela superfície visível (coxa curta; chapa encurta quando a bola está mais alta)
+    return part === 'coxa' ? PARTE.alcCoxa : part === 'chapa' ? 0.76 - 0.5 * Math.max(0, h - 0.45) : WIN.reach; // chapa: medido na malha — além disso a face interna do pé não chega
+  }
+  function parteDoToque(g, p, h, d, kind) { return partOf(h, kind); }
+  /* J2.3b — fundamento pelo contexto real da jogada (sem cotas nem sorteio):
+     · peito só com a bola chegando NO corpo (tronco atrás da trajetória); quanto mais rápida a bola, mais centrada ela precisa vir;
+     · bola rápida, longe ou de lado na altura do peito/coxa → chapa (espera a bola descer, se ela ainda passar ao alcance do pé);
+     · no posicionamento da IA: dá tempo de colocar o tronco atrás da bola? (distância, velocidade do atleta, tempo de preparação
+       maior para bola rápida) → vai para o ponto do peito; senão → ponto da chapa, mais adiante na trajetória. */
+  function contextoBola(g, p) {
+    if (g.serveInfo) return 'saque';
+    const la = g.lastAttack; if (la && la.by !== p.team && g.t - g.atkT < 2.5) return la.type === 'dev' || la.type === 'pingo' ? 'graca' : 'defesa';
+    return 'graca';
+  }
+  const limPeito = spd => 0.7 - 0.35 * clamp((spd - 8) / 8, 0, 1); // distância máxima da bola ao centro do corpo para receber de peito
+  function chapaDepois(g, p) { // a bola ainda passa ao alcance da chapa quando descer?
+    const c = contactPoint(g, side(g, p.team), 0.5), tl = Math.max(0, (c.t || 0) + g.predT0 - g.t), vm = 3.7 + 2.3 * p.s.vel / 100;
+    if (p.human && !g.opt.assist && tl > p.intent) return false; // você: só espera se a bola descer DENTRO da janela do seu comando (senão o toque sai agora)
+    return Math.hypot(c.x - p.x, c.z - p.z) <= alcanceParte('chapa', 0.5) + (p.human ? 0.05 : Math.min(0.25, vm * tl * 0.4));
+  }
+  function planoFundamento(g, p) { // IA: onde se posicionar para a recepção/defesa (count 0)
+    const sd = side(g, p.team), c = contactPoint(g, sd, 1.3), t13 = (c.t || 0) + g.predT0 - g.t, b = g.ball, i = g.pred.indexOf(c), c0 = i > 0 ? g.pred[i - 1] : null;
+    const spd = c0 ? Math.hypot(Math.hypot(c.x - c0.x, c.z - c0.z) / DT, c.vy) : Math.hypot(b.vx, b.vy, b.vz) /* velocidade com que a bola CHEGA (o arrasto freia o saque) */, vm = 3.7 + 2.3 * p.s.vel / 100, ctx = contextoBola(g, p), lido = ctx !== 'defesa' /* saque e bola de graça: trajetória lida com antecedência, atleta já em base */, prep = lido ? 0.05 : 0.12 + 0.3 * clamp((spd - 9) / 9, 0, 1), kf = lido ? 1.0 : 1.1;
+    const dist = Math.hypot(c.x - p.x, c.z - p.z);
+    if (p.plano === 'peito' && dist <= limPeito(spd)) return 'peito'; // já está com o tronco atrás da trajetória: mantém
+    if ((p.plano === 'chapa' || p.plano === 'tarde') && t13 < 0.25) return p.plano; // decisão tomada perto do contato: não volta atrás
+    if (dist / vm * kf + prep <= t13) return 'peito';
+    const c2 = contactPoint(g, sd, 0.45), t2 = (c2.t || 0) + g.predT0 - g.t; // chapa: só se ele chega ao ponto do pé a tempo (sem ganhar tempo extra para mergulhos)
+    return Math.hypot(c2.x - p.x, c2.z - p.z) / vm * 1.1 + 0.08 <= t2 ? 'chapa' : 'tarde';
+  }
+  /* J2.3: a bola alta só desce até o peito depois de sair do alcance (bola rasante/atleta atrasado) → toque de cabeça agora. */
+  function cabecaAgora(g, p, d) {
+    const b = g.ball; if (b.y < PARTE.peito || b.y > 2.05 + p.jy) return false;
+    const yh = WIN.readyAssist, disc = b.vy * b.vy + 2 * G * (b.y - yh); if (disc < 0) return false;
+    const t = (b.vy + Math.sqrt(disc)) / G, x = b.x + b.vx * t, z = b.z + b.vz * t;
+    const vm = 3.7 + 2.3 * p.s.vel / 100, falta = Math.hypot(x - p.x, z - p.z) - WIN.reach;
+    return falta > vm * t * 0.6;
+  }
   const PART_Q = { carrinho: 0.55, chapa: 0.86, coxa: 0.86, peito: 1, 'cabeça': 0.9 };
   // janelas reais de contato (usadas pelo jogo E pelos indicadores)
-  const WIN = { intent: 0.25, atk: 0.25, /* v165: janelas curtas (antes 0,42 s e 0,9 s) — o comando vale para o instante, não espera a bola */  jumpQ: 0.35, reach: 0.85, readyAssist: 1.45, readyManual: 1.58 };
+  const WIN = { intent: 0.25, atk: 0.25, /* v165: janelas curtas (antes 0,42 s e 0,9 s) — o comando vale para o instante, não espera a bola */  jumpQ: 0.35, reach: 0.85, readyAssist: 1.56 /* J2.3: antes 1,45 (15 cm abaixo do esterno visível) */, readyManual: 1.58 };
 
   /* Etapa 2: toque com habilidade (manual) — tempo do botão e altura do contato contam; posição já pesa em touchQuality */
   const TOQ = { cedo: 0.3, cedoQ: 0.86, idealLo: 0.95, baixoQ: 0.62, longe: 0.6 };
@@ -1526,6 +1567,7 @@ const SIM = (() => {
     let q = (1 - Math.pow(d / 0.85, 2) * 0.45) * PART_Q[part] * timingQ;
     if (sp > 11) q *= 1 - clamp((sp - 11) / 14, 0, 0.65) * (1 - p.s.def / 140);
     if (p.dive) q *= 0.6;
+    if (part !== 'carrinho') { const vb = Math.hypot(p.vx || 0, p.vz || 0); q *= 1 - clamp((vb - 1.8) / 3.5, 0, 1) * 0.22 * (1.2 - p.s.def / 200); } // J2.3: equilíbrio — tocar correndo/desequilibrado piora o controle (situação, não sorteio)
     return clamp(q, 0.08, 1);
   }
 
@@ -1542,6 +1584,22 @@ const SIM = (() => {
     const k = (1 + F.e) * dn, r = { x: (vin.x - k * n.x) * 0.9, y: vin.y - k * n.y, z: (vin.z - k * n.z) * 0.9 };
     g.stats.rebote = (g.stats.rebote || 0) + 1; g.lastReb = w;
     return { x: v.x * (1 - w) + r.x * w, y: v.y * (1 - w) + r.y * w, z: v.z * (1 - w) + r.z * w };
+  }
+  /* J2.3 — levantamento dinâmico: cada região viável (E, M, D) é avaliada pela posição FUTURA do atacante (posição + deslocamento),
+     pelo tempo de voo do levantamento, pela distância que ele consegue correr nesse tempo e pela preferência de ponta da categoria.
+     A viabilidade (recepção, distância da rede, posição do levantador) já vem de setOptions. Ruído pequeno só desempata. */
+  function regiaoDinamica(g, p, pt, opt, pref) {
+    const sd = side(g, p.team), W = CFG.W, b = g.ball, T = 1.15, fut = { x: pt.x + (pt.vx || 0) * 0.5, z: pt.z + (pt.vz || 0) * 0.5 };
+    const corre = (3.7 + 2.3 * pt.s.vel / 100) * T * 0.75; let best = 'M', bs = -1e9;
+    for (const r of ['E', 'M', 'D']) {
+      if (r !== 'M' && !opt[r]) continue;
+      const sp = r === 'M' ? { x: sd * TAT.set.xCab, z: clamp(pt.z * 0.25 + b.z * 0.15, -TAT.set.meioZ * W * 2, TAT.set.meioZ * W * 2) } : setSpot(g, p.team, r, 'cab');
+      const dist = Math.hypot(sp.x - fut.x, sp.z - fut.z), falta = dist - corre;
+      let sc = -dist + (r !== 'M' ? (pref - 0.3) * 1.6 : 0) + rnd(-0.15, 0.15); // preferência de ponta da categoria (calibrada para manter a proporção ponta × meio de antes)
+      if (falta > 0) sc -= 3 + falta * 3; // atacante não chega: região inadequada
+      if (sc > bs) { bs = sc; best = r; }
+    }
+    return best;
   }
   function passBall(g, p, q, kind, part) { // kind: 'recepcao' | 'levantamento'
     const vin = { x: g.ball.vx, y: g.ball.vy, z: g.ball.vz };
@@ -1561,7 +1619,8 @@ const SIM = (() => {
         if (Math.abs(mx) > 0.5 && Math.abs(mx) >= Math.abs(my)) { req = mx > 0 ? 'D' : 'E'; src = 'levantador'; }
         else if (my > 0.5) { req = 'M'; src = 'levantador'; }
       } else if (pt.human) { // atacante humano: o pedido é a posição dele (correr para perto da antena = pedir ponta)
-        req = Math.abs(pt.z) >= 0.45 * W ? (sgn(pt.z) === sd ? 'E' : 'D') : 'M'; src = 'atacante';
+        const fz = pt.z + (pt.vz || 0) * 0.4; // J2.3: posição para onde ele está indo, não só onde está
+        req = Math.abs(fz) >= 0.45 * W ? (sgn(fz) === sd ? 'E' : 'D') : 'M'; src = 'atacante';
       }
       let reg, msg = null;
       if (opt.cls === 'extrema') reg = 'emerg';
@@ -1569,10 +1628,7 @@ const SIM = (() => {
         if (req === 'M' || opt[req]) reg = req;
         else { reg = 'M'; msg = opt.why === 'atacante' ? 'PONTA INDISPONÍVEL' : 'RECEPÇÃO LIMITOU O LEVANTAMENTO'; }
       } else { // automático inteligente: ponta do lado em que o atacante está, quando viável; categorias menores preferem o meio
-        const side0 = pt.lado ? pt.lado : Math.abs(pt.z) > 0.3 * W ? (sgn(pt.z) === sd ? 'E' : 'D') : (RAND() < 0.5 ? 'E' : 'D'); // bola de ponta vai para a ponta da RETA do atacante (lado dele), não para onde ele estiver no momento
-        const alt = side0 === 'E' ? 'D' : 'E';
-        const pref = p.human ? 0.45 : P.ponta;
-        reg = RAND() < pref ? (opt[side0] ? side0 : opt[alt] && RAND() < 0.3 ? alt : 'M') : 'M';
+        reg = regiaoDinamica(g, p, pt, opt, p.human ? 0.45 : P.ponta); // J2.3: levantamento dinâmico (posição/deslocamento real do atacante), não o lado original
       }
       if (g.forceSetZ != null) reg = Math.abs(g.forceSetZ) >= TAT.pontaOrigin * W ? (sgn(g.forceSetZ) === sd ? 'E' : 'D') : 'M'; // treino: região definida pelo exercício
       // plano do atacante: humano decide pelo botão; IA escolhe destino e golpe (duas etapas)
@@ -1867,10 +1923,18 @@ const SIM = (() => {
     const kind = next === 1 ? 'recepcao' : 'levantamento';
     const spd = Math.hypot(b.vx, b.vy, b.vz), reach = spd > 13 ? 0.85 * (0.68 + 0.32 * p.s.def / 100) : 0.85;
     if (d <= reach && b.y >= 0.12 && b.y <= 2.05 + p.jy) {
-      const ready = manual ? (b.y <= 1.58 || b.y <= 0.7) /* v165: sem 'terminar a janela' sozinho */
-                           : ((b.vy < 0 && b.y <= 1.45) || b.y <= 0.6);
+      const cab = cabecaAgora(g, p, d);
+      const reflexoPeito = kind === 'recepcao' && spd > 12 && b.y >= PARTE.coxa && b.y < PARTE.peito && d <= limPeito(spd); // J2.3b: pancada no peito → recepção curta de reflexo, sem esperar a bola descer
+      const ready = cab || (reflexoPeito && (!manual || p.intent > 0)) || (manual ? (b.y <= WIN.readyManual || b.y <= 0.7) /* v165: sem 'terminar a janela' sozinho */
+                           : ((b.vy < 0 && b.y <= WIN.readyAssist) || b.y <= 0.6));
+      const part = parteDoToque(g, p, b.y, d, kind);
+      if (ready && part === 'coxa') { const vh = Math.hypot(b.vx, b.vz) || 1, pas = ((b.x - p.x) * b.vx + (b.z - p.z) * b.vz) / vh, vp = Math.hypot(p.vx || 0, p.vz || 0), tras = vp > 1.2 ? ((b.x - p.x) * p.vx + (b.z - p.z) * p.vz) / vp : 0; if (pas > 0.15 || tras < -0.12) return; } // (correndo, o corpo está virado para a corrida: bola atrás do sentido da corrida também não) // J2.3: bola que já passou do atleta (atrás dele) não é alcançável com a coxa
+      if (ready && d > alcanceParte(part, b.y) && b.vy < 0 && b.y > PARTE.carrinho + 0.05) return;
+      if (kind === 'recepcao' && part === 'peito' && d > limPeito(spd)) { // J2.3b: a bola vem NO corpo (passa a menos que o limite do peito)? espera ela chegar ao esterno
+        const vh = Math.hypot(b.vx, b.vz) || 1e-3, pas = ((b.x - p.x) * b.vx + (b.z - p.z) * b.vz) / vh, tc = -pas / vh, miss = Math.sqrt(Math.max(0, d * d - pas * pas));
+        if (pas < 0 && miss <= limPeito(spd) && tc <= (p.human && !g.opt.assist ? p.intent : 0.3) && b.y - 0.5 * G * tc * tc + b.vy * tc > PARTE.coxa) return; }
+      if (kind === 'recepcao' && b.vy < 0 && (part === 'coxa' || (part === 'peito' && d > limPeito(spd))) && chapaDepois(g, p) && !(ready && d > reach * 0.92)) { if (!p.human) p.plano = 'chapa'; return; } // J2.3b: bola longe/de lado/rápida na altura do peito ou da coxa → chapa quando ela descer (coxa só se não houver outra saída) // J2.3: fora do alcance visível dessa parte do corpo → espera a bola descer/chegar (sem membro esticado)
       if (ready) {
-        const part = partOf(b.y);
         let tq = manual ? 1 : 0.82 + 0.18 * p.s.leit / 100, why = null;
         if (manual) { const r = TOQ_H(g.t - (p.pressT || g.t), b.y, d); tq = r.tq; why = r.why; }
         p._why = why; doTouch(g, p, kind, touchQuality(g, p, d, part, tq), null, part); shankBall(g, p);
@@ -1906,7 +1970,7 @@ const SIM = (() => {
     const perna = lat <= 0 ? 'r' : 'l'; return { perna, fraco: perna !== boa, lat };
   }
   function doTouch(g, p, kind, q, atkType, part) {
-    p._tech = false; p._pf = null;
+    p._ctx = kind === 'recepcao' ? contextoBola(g, p) : null; p._tech = false; p._pf = null; const vIn = Math.hypot(g.ball.vx, g.ball.vy, g.ball.vz); // J2.3: velocidade de chegada (chapa de reflexo × preparada)
     if ((part === 'chapa' || part === 'carrinho') && !g.training) { const pf = pernaDoToque(g, p); p._pf = pf;
       if (pf.fraco) { const st = pfEstrelas(p.s), i = st - 1; q *= 1 - PF.perdaQ[i] * (0.6 + 0.4 * Math.min(1, Math.abs(pf.lat) / 0.7)); pf.st = st; if (kind !== 'attack' && RAND() < PF.espirra[i]) pf.espirra = true; } }
     if (p.human && !g.training) { const sk = kind === 'recepcao' ? p.s.rec : kind === 'levantamento' ? p.s.lev : kind === 'attack' ? (atkType === 'pingo' ? p.s.toque : atkType === 'shark' ? p.s.shark : p.s.cab) : p.s.def; q *= 0.68 + 0.32 * HF(sk); } // v64: o toque do jogador depende do atributo do fundamento
@@ -1950,7 +2014,7 @@ const SIM = (() => {
     }
     if (kind === 'attack') { p.anim = atkType === 'shark' ? 'shark' : atkType === 'pingo' ? 'pingo' : part; attackBall(g, p, atkType, q); }
     else passBall(g, p, q, kind, part);
-    emit(g, { type: 'touch', perna: p._pf ? p._pf.perna : null, peFraco: !!(p._pf && p._pf.fraco), who: p.nome, part, kind, q, count: g.touch.count, human: p.human, team: p.team, d: Math.hypot(g.ball.x - p.x, g.ball.z - p.z), tech: !!p._tech, def: defCls, why: p._why || null }); p._why = null;
+    emit(g, { type: 'touch', perna: p._pf ? p._pf.perna : null, peFraco: !!(p._pf && p._pf.fraco), who: p.nome, part, kind, q, count: g.touch.count, human: p.human, team: p.team, d: Math.hypot(g.ball.x - p.x, g.ball.z - p.z), tech: !!p._tech, def: defCls, why: p._why || null, reflexo: (part === 'chapa' || part === 'peito') && kind !== 'attack' && vIn > 12, ctx: kind === 'recepcao' ? p._ctx || null : null }); p._ctx = null; p._why = null;
     refreshPred(g);
     g.recv[p.team] = g.touch.count < 3 ? partner(g, p) : null;
     g.recv[1 - p.team] = null;
@@ -2367,7 +2431,8 @@ const SIM = (() => {
         else if (incoming && g.state === 'rally' && !(g.touch.team === 1 - t && b.x * sd < 0 && g.recv[t] !== p && g.touch.count < 3 && !(g.lastAttack && g.lastAttack.by === 1 - t && g.t - g.atkT < 1.5))) { // com a bola ainda do lado adversário (levantamento deles), vale a posição de defesa/marcação
           if (g.recv[t] === p) {
             const nextIsAtk = count === 2;
-            const P = nextIsAtk ? contactPoint(g, sd, hitH(p, p.plan || 'cab')) : contactPoint(g, sd, 1.3);
+            if (count === 0 && !nextIsAtk) p.plano = planoFundamento(g, p); else p.plano = null;
+            const P = nextIsAtk ? contactPoint(g, sd, hitH(p, p.plan || 'cab')) : p.plano === 'chapa' ? contactPoint(g, sd, 0.45) : contactPoint(g, sd, 1.3); // J2.3b: sem tempo de pôr o tronco atrás da bola → ponto da chapa
             const fe = count === 0 ? (p.exLong ? clamp(1 - (g.t - p.exT0 - 0.8) / 0.6, 0, 1) : 1) : 0; // v97: com tempo de bola o defensor corrige a leitura
             tx = P.x + sd * (nextIsAtk ? 0.25 : 0.12) + (p.ex || 0) * fe; tz = P.z + (p.ez || 0) * fe;
           } else if (g.recv[t] === pt) {
@@ -2773,7 +2838,7 @@ const SIM = (() => {
     g.rules.serveTeam = p.team; g.rules.serverSlot = p.slot; setupServe(g);
   }
 
-  return { HF, PF, pfEstrelas, pernaDoToque, P2, CIRC_ATH, CIRC_DUPLAS, athById, setExtra, EXTRA, E5, SHK, shkCap, MOVE_H, TOQ, TOQ_H, LEVE, E3, ATQ, COL, aimPreview, atkMode, createGame, step, press, ROSTER, CFG, canShark, overall, Rules, FIS, REDE, PONTUACAO, formatoDe, placarWO, mulberry, predict, R, DT,
+  return { HF, PF, pfEstrelas, pernaDoToque, P2, CIRC_ATH, CIRC_DUPLAS, athById, setExtra, EXTRA, E5, SHK, shkCap, MOVE_H, TOQ, TOQ_H, LEVE, E3, ATQ, COL, aimPreview, atkMode, createGame, step, press, ROSTER, CFG, canShark, overall, Rules, FIS, REDE, PONTUACAO, formatoDe, placarWO, mulberry, partOf, PARTE, cabecaAgora, alcanceParte, regiaoDinamica, touchQuality, contextoBola, planoFundamento, limPeito, predict, R, DT,
     SERVE_KICK, trainingInit, park, placeAt, launch, trainingServe, BLK, blockOk, blockAvail, blockInfo, blkLeg, blkLegAt, blkFootTop, blkParams, _t: { startBlock, sharkThreat, chooseIntent }, assignSides, ladoZ, TAT, TAT_KEYS, tatZero, formSpots, assignRoles, oppOrigin, ROLE_NAME, blkCoverSpot, mkForm, setOptions, setSpot, zonesFor, originOf, classifyLanding, consClass, blkPeakT, blkZero, BLK_KEYS, sharkContactEst, CATEGORIES, PARTNER_AI, catById, sharkOk, side: (g, t) => side(g, t), hitH: (p, t) => hitH(p, t), assistInfo, WIN, stepBall };
 })();
 
@@ -3177,6 +3242,9 @@ const ANIM = (() => {
   function chapa(h, v, a) {
     const hn = clamp((h - 0.3) / 0.45, 0, 1), em = v === 'emergencial', lev = v === 'levantamento', def = v === 'defesa';
     const P = zero();
+    if (v === 'reflexo') { // J2.3: chapa de reflexo — a mesma abertura da chapa, mas sem carga: perna mais estendida, sem agachar nem girar o tronco (o IK vira a face interna do pé)
+      const B = chapa(h, 'recepcao', a); B.rk *= 0.7; B.crouch = 0.06; B.tz *= 0.5; B.ty *= 0.4; B.lk = 0.32; B.laz *= 0.75; B.raz *= 0.75; B.tx = 0.08; return B;
+    }
     P.rhx = -(0.4 + 0.72 * hn) * a - (lev ? 0.1 : 0); P.rhy = -(1.22 + (lev ? 0.08 : 0)) * a; P.rhz = -(0.58 + (em ? 0.2 : 0)) * a; P.rk = (0.95 - 0.3 * hn) * a; P.rfx = -0.12 * a; P.rfz = 0;
     P.lhx = 0.04; P.lk = 0.42 + (def ? 0.2 : 0) + (em ? 0.15 : 0); P.lhy = 0.12; P.pz = -0.12 * a; P.tz = 0.16 * a + (em ? 0.16 : 0); P.tx = 0.12 + (def ? 0.1 : 0); P.ty = -0.12 * a; P.hx = 0.4;
     P.laz = 0.9 + (em ? 0.3 : 0); P.lax = -0.15; P.raz = -0.75 - (em ? 0.3 : 0); P.rax = 0.25; P.le = -0.45; P.re = -0.35;
@@ -3422,13 +3490,13 @@ const ANIM = (() => {
       return null;
     }
     for (const s of g.pred) {
-      if (s.t < now || s.x * sd <= 0.05 || s.vy >= 0 || s.y > 1.45) continue;
+      if (s.t < now || s.x * sd <= 0.05 || s.vy >= 0 || s.y > 1.56) continue; // J2.3: mesma altura de contato da física
       const tt = s.t - now, d = Math.hypot(s.x - p.x, s.z - p.z);
       if (d <= 0.85 + vmax * tt * 0.8 || s.y < 0.15) return { tt, h: s.y, x: s.x, z: s.z, kind: count === 0 ? 'recepcao' : 'levantamento' };
     }
     return null;
   }
-  const partOf = h => h < 0.38 ? 'carrinho' : h < 0.72 ? 'chapa' : h < 1.08 ? 'coxa' : h < 1.62 ? 'peito' : 'cabeça'; // mesma divisão da física
+  const partOf = (h, kind) => h < 0.38 ? 'carrinho' : h < (kind === 'levantamento' ? 0.72 : 0.58) ? 'chapa' : h < 1.15 ? 'coxa' : h < 1.70 ? 'peito' : 'cabeça'; // mesma divisão da física (J2.3: superfície visível)
 
   // pose-chave do contato (fase 'hit') e da continuidade (fase 'follow'), já no lado certo
   function keyFor(c, ph) {
@@ -3449,6 +3517,8 @@ const ANIM = (() => {
     if (c.em) return part === 'cabeça' ? 'defesa' : 'emergencial';
     if (part === 'pingo') return 'pingo';
     if (part === 'cabeça') return kind === 'ataque' ? (c.type === 'pingo' ? 'pingo' : c.soft ? 'colocada' : 'forte') : kind === 'levantamento' ? 'levantamento' : kind === 'defesa' ? 'defesa' : 'recepcao';
+    if (part === 'chapa' && c.reflexo) return 'reflexo';
+    if (part === 'peito' && c.reflexo && kind !== 'levantamento') return 'reflexo'; // J2.3b: pancada no peito — recepção curta, sem carga das pernas // J2.3: pancada rápida — só estende a perna e vira a face interna do pé
     if (part === 'peito' && c.moving) return 'deslocamento';
     return kind === 'defesa' ? 'defesa' : kind;
   }
@@ -3496,7 +3566,7 @@ const ANIM = (() => {
       const kind = e.def ? 'defesa' : e.kind === 'attack' ? 'ataque' : e.kind;
       const prev = A.prep && A.prep.part === part ? A.prep : null;
       const c = { part, kind, h: b.y, side: e.perna || (prev ? prev.side : (lat <= 0 ? 'r' : 'l')), // pé fraco: a física decide a perna do toque de pé em: (e.def === 'emergencial' || e.def === 'salva') || (e.q != null && e.q < 0.35) || (e.d || 0) > 0.95,
-        moving: Math.hypot(p.vx || 0, p.vz || 0) > 2.2, type: A.atkType, soft: A.atkSoft };
+        moving: Math.hypot(p.vx || 0, p.vz || 0) > 2.2, type: A.atkType, soft: A.atkSoft, reflexo: !!e.reflexo };
       c.v = variantOf(part, kind, c); c.amp = (c.em ? 1.05 : 1) * (0.9 + 0.1 * C.org);
       A.contact = c; A.ct = 0; A.prep = null; A.nContacts = (A.nContacts || 0) + 1; A.lastContact = { part, t: g.t };
       c.tgt = e._b ? e._b.slice() : [b.x, b.y, b.z]; c.q0 = e._p ? null : null;
@@ -3552,7 +3622,7 @@ const ANIM = (() => {
         // ---- preparação antecipada pelo contato previsto
         const nc = nextContact(g, p, S);
         if (nc && nc.kind !== 'ataque' && nc.tt <= C.lead + 0.25) {
-          const part = partOf(nc.h), yaw = A.yaw || 0, lat = (nc.x - p.x) * Math.cos(yaw) - (nc.z - p.z) * Math.sin(yaw);
+          const part = partOf(nc.h, nc.kind), yaw = A.yaw || 0, lat = (nc.x - p.x) * Math.cos(yaw) - (nc.z - p.z) * Math.sin(yaw);
           if (!A.prep || A.prep.part !== part) A.prep = { part, side: lat <= 0 ? 'r' : 'l' };
           const c = { part, kind: nc.kind, h: nc.h, side: A.prep.side, em: false, amp: 0.9 + 0.1 * C.org };
           c.v = variantOf(part, nc.kind, c);
@@ -13684,11 +13754,11 @@ function labMov(F) { // movimentação sem bola: o atleta segue a mesma integra�
   const vmax = 3.7 + 2.3 * p.s.vel / 100, acc = 11.5;
   const plan = { corrida: { from: [sd * 6.5, 0], to: [sd * 1.6, 0], face: null }, lateral: { from: [sd * 3, -2.6], to: [sd * 3, 2.6], face: 'net' }, recuo: { from: [sd * 1.4, 0], to: [sd * 5.6, 0], face: 'net' } }[F.mov];
   if (F.mov === 'saque') {
-    S.placeAt(p, sd * (S.CFG.L + 0.6), 0); Object.assign(g.ball, { x: sd * (S.CFG.L + 0.15), y: S.R + 0.08, z: 0 });
-    g.state = 'serving'; g.serve = { server: p, t: 0, aiDelay: 1.3, charging: false, chargeT: 0, lab: true }; p.anim = null;
+    S.placeAt(p, sd * (S.CFG.L + 0.6), 0); Object.assign(g.ball, { x: sd * (S.CFG.L + 0.15), y: S.R + 0.145, z: 0 }); // J2.3: bola no montinho, mesma altura do jogo
+    g.state = 'serving'; g.serve = { server: p, t: 0, aiDelay: 1.3, charging: false, chargeT: 0, lab: true }; p.anim = null; LAB.hitPose = null;
     LAB.st = { t: 0, F, phase: 'voo', hitT: null, sdir: sd, C: { x: g.ball.x, y: g.ball.y, z: g.ball.z }, movStep: dt => {
-      const st = LAB.st, sv = g.serve; if (sv) { sv.t += dt; if (!sv.kick && sv.t >= sv.aiDelay) sv.kick = { t: 0 }; else if (sv.kick) { sv.kick.t += dt; if (sv.kick.t >= S.SERVE_KICK) { // contato no fim do balanço
-        g.serve = null; st.phase = 'depois'; st.hitT = st.t; p.anim = 'saque'; p.animT = 0; LAB.hitPose = null;
+      const st = LAB.st, sv = g.serve; if (sv) { sv.t += dt; if (!sv.kick && sv.t >= sv.aiDelay) sv.kick = { t: 0 }; else if (sv.kick) { sv.kick.t = Math.min(S.SERVE_KICK, sv.kick.t + dt); if (sv.kick.t >= S.SERVE_KICK && !st.kickPose) { st.kickPose = 1; /* J2.3: desenha o quadro do contato (pé na bola) antes de lançar */ } else if (sv.kick.t >= S.SERVE_KICK) { // contato no fim do balanço
+        g.serve = null; st.phase = 'depois'; st.hitT = st.t; p.anim = 'saque'; p.animT = 0; /* J2.3: mantém a pose do contato capturada */
         S.launch(g, { from: { x: g.ball.x, y: g.ball.y, z: g.ball.z }, to: { x: -sd * 6, y: S.R, z: 1.5 }, speed: 15, touch: { team: 0, count: 3 }, recv: null }); g.state = 'rally'; } } }
       if (st.phase === 'depois') { S.stepBall(g.ball, dt); if (p.anim) { p.animT += dt; if (p.animT > 0.6) p.anim = null; } if (st.t - st.hitT > 0.35) { const v = Math.min(vmax, (p.vx ? Math.hypot(p.vx, p.vz) : 0) + acc * dt); p.vx = -sd * v; p.x += p.vx * dt; } if (st.t - st.hitT > 1.6) { if (LAB.auto) labRun(); else st.phase = 'fim'; } }
       labPose(dt, null); } };
@@ -13769,7 +13839,7 @@ function labPose(dt, ev, forceYaw) {
   m.torso.rotation.set(P.tx, P.ty, P.tz); m.head.rotation.set(P.hx, P.hy, 0); m.pelvis.rotation.z = P.pz; m.pelvis.rotation.x = 0;
   bodyTf(m, P, p.jy); m.root.position.set(p.x, 0, p.z);
   m.root.rotation.y = yaw_;
-  LAB.P = P; LAB.yaw = m.root.rotation.y; if (!ev && p.anim === 'saque' && !LAB.hitPose && m.A.serveTgt) LAB.hitPose = { P: { ...P }, yaw: LAB.yaw, q: { x: p.x, jy: p.jy, z: p.z }, b: m.A.serveTgt, side: LAB.side }; if (ev) LAB.hitPose = { P: { ...P }, yaw: LAB.yaw, q: { x: p.x, jy: p.jy, z: p.z }, b: ev._b, side: m.A.contact ? m.A.contact.side : m.A.sharkSide }; return P;
+  LAB.P = P; LAB.yaw = m.root.rotation.y; if (!ev && g.serve && g.serve.kick && g.serve.kick.t >= S.SERVE_KICK && m.A.serveTgt) LAB.hitPose = { P: { ...P }, yaw: LAB.yaw, q: { x: p.x, jy: p.jy, z: p.z }, b: m.A.serveTgt, side: LAB.side }; if (ev) LAB.hitPose = { P: { ...P }, yaw: LAB.yaw, q: { x: p.x, jy: p.jy, z: p.z }, b: ev._b, side: m.A.contact ? m.A.contact.side : m.A.sharkSide }; return P;
 }
 function labFrame(dt) {
   if (!LAB.on || !labG) return;

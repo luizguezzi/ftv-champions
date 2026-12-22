@@ -809,7 +809,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v172</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v173</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -11679,7 +11679,7 @@ function naVeste(m, id) { // troca o visual de um atleta (os 4 da quadra, o do L
     m.root.add(at.sc); m.naAt = at; m.na = true; NA.usos.add(m); naSync(m); return at; });
 }
 function naDespe(m) { if (!m) return; m.naQuer = null; /* v129: cancela uma troca ainda carregando (a prévia antiga não volta depois) */ (m.naHid || []).forEach(o => { o.visible = true; }); m.naHid = null; m.na = false;
-  if (m.naAt) { m.root.remove(m.naAt.sc); m.naAt.mesh.material.dispose(); (m.naAt.numM || []).forEach(q => { q.geometry.dispose(); q.material.map.dispose(); q.material.dispose(); }); m.naAt = null; }
+  if (m.naAt) { m.root.remove(m.naAt.sc); m.naAt.sc.traverse(o => { if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose(); }); /* v173 (J2.8): textura dos ossos do atleta retirado (ficavam 4 presas por partida) */ m.naAt.mesh.material.dispose(); (m.naAt.numM || []).forEach(q => { q.geometry.dispose(); q.material.map.dispose(); q.material.dispose(); }); m.naAt = null; }
   NA.usos.delete(m); }
 function naAjusta(m, params) { const at = m && m.naAt; if (!at) return; const R = at.base.rig; NAKIT.aplica(at, params); const al = m.escFis ? 1 : at.altura; at.sc.scale.setScalar(R.s * al); at.sc.position.set(0, R.y0 * al, 0); naSync(m); }
 const _naQ = new THREE.Quaternion(), _naR = new THREE.Quaternion(), _naP = new THREE.Quaternion(), _naV = new THREE.Vector3(), _naT = new THREE.Quaternion(), _naI = new THREE.Quaternion();
@@ -13345,7 +13345,7 @@ const ARENA = (() => {
     tipo = CIRC.ARENAS[tipo] ? tipo : 'praia';
     if (tipo !== 'praia' && !grupos[tipo]) { const g = new THREE.Group(); g.name = 'arena_' + tipo; try { T[tipo](g); } catch (e) { console.warn('A8: arena', tipo, e); } scene.add(g); grupos[tipo] = g; }
     for (const k in grupos) { if (k === tipo) { grupos[k].visible = true; continue; } /* v148 (M2): libera a arena anterior da memória da placa */
-      const gk = grupos[k]; scene.remove(gk); gk.traverse(o => { if (o.isMesh) { if (o.isInstancedMesh) o.dispose && o.dispose(); if (!GLBGEO.has(o.geometry)) o.geometry.dispose(); (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m.map && !GLBTEX.has(m.map)) m.map.dispose(); m.dispose(); }); } }); delete grupos[k]; }
+      const gk = grupos[k]; scene.remove(gk); gk.traverse(o => { if (o.isMesh) { if (o.isInstancedMesh) o.dispose && o.dispose(); if (!GLBGEO.has(o.geometry)) o.geometry.dispose(); (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { for (const tk of ['map', 'emissiveMap', 'normalMap', 'roughnessMap', 'alphaMap', 'bumpMap']) if (m[tk] && !GLBTEX.has(m[tk])) m[tk].dispose(); const ip = PRO_NOITE.indexOf(m); if (ip >= 0) PRO_NOITE.splice(ip, 1); /* v173 (J2.8): janelas acesas da pro também são liberadas */ m.dispose(); }); } }); delete grupos[k]; }
     const semMar = tipo === 'clube' || tipo === 'ginasio', fechado = tipo === 'ginasio';
     const pr = PRAIA(); pr.forEach(o => { o.visible = !semMar && !(IS_PHONE && (o === SKYR.cirros || o === SKYR.horiz)); });
     if (tipo === 'pro') { if (COQ.meshes) Object.values(COQ.meshes).forEach(o => { o.visible = false; }); scene.traverse(o => { if (o.userData && o.userData.praia) o.visible = false; }); }
@@ -15275,7 +15275,7 @@ function circAction() {
       P = JSON.parse(JSON.stringify(res.P)); h.fc = res.ganhos.filter(g => /^circE:/.test(g.key)).reduce((x, g) => x + g.valor, 0); T2.hist[T2.hist.length - 1].fc = h.fc;
     }
     P.circ = T2; if (!commitProfile(P)) return; renderCircCard();
-    const tit = C2.via && C2.via.tipo === 'fora' && C2.via.e === h.e ? 'Fora da etapa 🩺' : h.minha === 'campeao' ? 'Campeões! 🏆' : COL_NOME[h.minha];
+    const tit = h.minha === 'campeao' ? 'Campeões! 🏆' : COL_NOME[h.minha]; /* v173 (J2.8): usava C2 (perfil da carreira), que não existe no Circuito — o cartão de resultado da etapa não abria */
     const fimHtml = me ? `<div class="cFim"><b>Temporada ${T2.num} encerrada!</b><br>Você terminou em <b>${me.pos}º</b> no ranking do ${esc(c.nome)} com ${me.pts} pontos.${me.pos === 1 ? '<br>🏆 <b>Campeão do Circuito!</b>' : me.pos <= 3 ? '<br>Pódio da temporada!' : ''}</div>` : `<p>Próxima: <b>${esc(CIRC.etapasDe(T2)[T2.etapa].nome)}</b> · ${esc(CIRC.etapasDe(T2)[T2.etapa].praia)}</p>`;
     showCard(`<p class="lead" style="margin:0">${esc(E.nome)}</p><h1>${tit}</h1><p>Campeã da etapa: <b>${esc(dNome(T2, h.campeao))}</b></p><p>Sua dupla: <b>+${h.pts} pontos</b> no ranking${E.dobro ? ' (em dobro)' : ''}.</p>${fimHtml}${rewardsHtml(res)}`,
       [{ t: T2.fim ? 'Ver ranking final' : 'Continuar', fn: () => { circTab = T2.fim ? 'rank' : 'chave'; openMenu('secCirc'); } }]);

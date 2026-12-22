@@ -12024,145 +12024,6 @@ const mound = (() => {
 const _svL = new THREE.Vector3(), _svR = new THREE.Vector3(), _svD = new THREE.Vector3(), _svQ = new THREE.Quaternion();
 let _svPuff = 0, _wasServing = false;
 
-/* ---------- Pássaro / Gaivota 3D animada dando rasante em um jogador a cada 8 pontos ---------- */
-const DIVE_BIRD = (() => {
-  const root = new THREE.Group();
-  root.visible = false;
-  root.scale.setScalar(1.24);
-  const whiteM = new THREE.MeshStandardMaterial({ color: linCol(0xfafaf8), roughness: 0.68, metalness: 0.02 });
-  const mantleM = new THREE.MeshStandardMaterial({ color: linCol(0x8899aa), roughness: 0.72, metalness: 0.03 });
-  const tipM = new THREE.MeshStandardMaterial({ color: linCol(0x1f242b), roughness: 0.66, metalness: 0.04 });
-  const beakM = new THREE.MeshStandardMaterial({ color: linCol(0xf6be22), roughness: 0.36, metalness: 0.05 });
-  const spotM = new THREE.MeshStandardMaterial({ color: linCol(0xd93424), roughness: 0.42 });
-  const eyeM = new THREE.MeshStandardMaterial({ color: linCol(0x101318), roughness: 0.14, metalness: 0.15 });
-  const footM = new THREE.MeshStandardMaterial({ color: linCol(0xef9c24), roughness: 0.55 });
-
-  // tronco aerodinâmico (+Z frente)
-  const body = new THREE.Mesh(new THREE.SphereGeometry(0.115, 14, 10), whiteM);
-  body.scale.set(0.76, 0.72, 1.95); body.castShadow = true; root.add(body);
-  // dorso cinza-prata da gaivota
-  const back = new THREE.Mesh(new THREE.SphereGeometry(0.105, 12, 8), mantleM);
-  back.scale.set(0.76, 0.42, 1.48); back.position.set(0, 0.038, -0.02); back.castShadow = true; root.add(back);
-  // cabeça, olhos e bico amarelo com pontinha vermelha
-  const head = new THREE.Group(); head.position.set(0, 0.055, 0.21); root.add(head);
-  const hMesh = new THREE.Mesh(new THREE.SphereGeometry(0.068, 12, 10), whiteM);
-  hMesh.scale.set(0.88, 0.92, 1.15); hMesh.castShadow = true; head.add(hMesh);
-  const beak = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.11, 8), beakM);
-  beak.rotation.x = Math.PI / 2 + 0.08; beak.position.set(0, -0.008, 0.115); head.add(beak);
-  const bSpot = new THREE.Mesh(new THREE.SphereGeometry(0.009, 6, 5), spotM);
-  bSpot.position.set(0, -0.017, 0.132); head.add(bSpot);
-  for (const s of [-1, 1]) {
-    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.012, 8, 6), eyeM);
-    eye.position.set(s * 0.048, 0.018, 0.036); head.add(eye);
-  }
-  // cauda aberta em leque
-  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.014, 0.16), whiteM);
-  tail.position.set(0, 0.012, -0.25); tail.rotation.x = 0.08; tail.castShadow = true; root.add(tail);
-  // patinhas recolhidas em voo
-  for (const s of [-1, 1]) {
-    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.007, 0.11, 6), footM);
-    leg.rotation.x = Math.PI / 2 - 0.16; leg.position.set(s * 0.032, -0.068, -0.14); root.add(leg);
-  }
-
-  // asas articuladas em 2 segmentos (ombro + ponta negra primária)
-  const mkWing = s => {
-    const inner = new THREE.Group(); inner.position.set(s * 0.068, 0.042, 0.035); root.add(inner);
-    const inMesh = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.018, 0.17), mantleM);
-    inMesh.position.set(s * 0.19, 0, -0.02); inMesh.rotation.y = -s * 0.14; inMesh.castShadow = true; inner.add(inMesh);
-    const edge = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.014, 0.04), whiteM);
-    edge.position.set(s * 0.18, -0.003, -0.095); edge.rotation.y = -s * 0.14; inner.add(edge);
-    const outer = new THREE.Group(); outer.position.set(s * 0.36, 0, -0.045); inner.add(outer);
-    const outMesh = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.014, 0.125), tipM);
-    outMesh.position.set(s * 0.17, 0, -0.03); outMesh.rotation.y = -s * 0.28; outMesh.castShadow = true; outer.add(outMesh);
-    return { inner, outer };
-  };
-  const wL = mkWing(-1), wR = mkWing(1);
-  scene.add(root);
-
-  let active = false, t = 0, dur = 3.55, targetP = null, tx = 0, tz = 0;
-  let sx = 0, sy = 7, sz = -14, ex = 0, ey = 7.6, ez = 12, cried = false, idxCycle = 0;
-  let pxPrev = 0, pyPrev = 0, pzPrev = 0, hasPrev = false;
-
-  return {
-    spawn(p) {
-      if (!p && typeof G !== 'undefined' && G && G.players && G.players.length) {
-        p = G.players[idxCycle % G.players.length];
-        idxCycle++;
-      }
-      targetP = p || null;
-      tx = targetP ? targetP.x : 0;
-      tz = targetP ? targetP.z : 0;
-      const sideDir = Math.random() < 0.5 ? 1 : -1;
-      const crossX = (Math.random() - 0.5) * 4.5;
-      sx = tx - sideDir * 14.5 + crossX;
-      sy = 6.6 + Math.random() * 1.1;
-      sz = tz - 9.5;
-      ex = tx + sideDir * 15.0 - crossX * 0.6;
-      ey = 7.4 + Math.random() * 1.2;
-      ez = tz + 10.5;
-      t = 0; cried = false; hasPrev = false; active = true;
-      root.visible = true;
-    },
-    reset() { active = false; t = 0; targetP = null; root.visible = false; },
-    update(dt) {
-      if (!active) return;
-      t += dt;
-      const u = t / dur;
-      if (u >= 1) { active = false; root.visible = false; return; }
-      // acompanha suavemente a posição atual do jogador até o momento do rasante
-      if (targetP && u < 0.55) {
-        const k = Math.min(1, dt * 3.8);
-        tx += (targetP.x - tx) * k;
-        tz += (targetP.z - tz) * k;
-      }
-      // curva quadrática suave (entrada alta -> rasante bem perto da cabeça do jogador -> subida forte)
-      const apexY = 2.08 + (targetP ? (targetP.jy || 0) * 0.75 : 0);
-      const cx = tx * 2 - 0.5 * (sx + ex);
-      const cz = tz * 2 - 0.5 * (sz + ez);
-      const cy = apexY * 2 - 0.5 * (sy + ey);
-      const om = 1 - u;
-      const x = om * om * sx + 2 * om * u * cx + u * u * ex;
-      const z = om * om * sz + 2 * om * u * cz + u * u * ez;
-      // leve mergulho extra no ápice do rasante
-      const yBase = om * om * sy + 2 * om * u * cy + u * u * ey;
-      const diveDip = Math.exp(-Math.pow((u - 0.49) / 0.14, 2)) * 0.34;
-      const y = Math.max(1.96, yBase - diveDip);
-      root.position.set(x, y, z);
-
-      // grito da gaivota quando entra no rasante
-      if (!cried && u >= 0.32) {
-        cried = true;
-        if (typeof AUD !== 'undefined' && AUD.bird) AUD.bird(scrX(x, y, z));
-      }
-
-      if (hasPrev) {
-        const vx = (x - pxPrev) / Math.max(dt, 1e-4);
-        const vy = (y - pyPrev) / Math.max(dt, 1e-4);
-        const vz = (z - pzPrev) / Math.max(dt, 1e-4);
-        const hSpd = Math.hypot(vx, vz);
-        root.rotation.order = 'YXZ';
-        root.rotation.y = Math.atan2(vx, vz);
-        root.rotation.x = -Math.atan2(vy, Math.max(0.5, hSpd));
-        // inclinação lateral dramática (banking) durante o rasante
-        const swoopMask = Math.exp(-Math.pow((u - 0.49) / 0.18, 2));
-        root.rotation.z = (ex >= sx ? -1 : 1) * (0.18 + 0.42 * swoopMask);
-      }
-      pxPrev = x; pyPrev = y; pzPrev = z; hasPrev = true;
-
-      // batimento das asas: bate forte na aproximação e na subida, plana fechadinha no mergulho do rasante!
-      const glide = Math.exp(-Math.pow((u - 0.47) / 0.13, 2));
-      const flapFreq = u > 0.56 ? 19.5 : 13.5;
-      const flap = Math.sin(t * flapFreq) * (1 - glide * 0.88);
-      const lift = 0.08 + flap * 0.64 - glide * 0.16;
-      const tipFold = -0.14 + Math.cos(t * flapFreq) * 0.46 * (1 - glide * 0.85) - glide * 0.24;
-      wL.inner.rotation.z = -lift; wR.inner.rotation.z = lift;
-      wL.outer.rotation.z = -tipFold; wR.outer.rotation.z = tipFold;
-      wL.inner.rotation.y = glide * 0.26; wR.inner.rotation.y = -glide * 0.26;
-      head.rotation.x = glide * 0.22;
-    },
-  };
-})();
-let matchTotalPts = 0;
 
 /* ---------- Áudio Pro (Web Audio físico): apito de bolinha realista, impactos de bola FT-5, areia granular, ondas vivas, torcida e bossa acústica ---------- */
 let AC = null;
@@ -12342,19 +12203,6 @@ const AUD = {
       // marcação de ponto: silvo firme e encorpado
       blast(0, 0.36, 0.25, 1.0);
     }
-  },
-  bird(x) { if (!this.ok()) return;
-    const cry = (delay, f0, f1, dur, vol) => {
-      const t = AC.currentTime + delay, o = AC.createOscillator(), vib = AC.createOscillator(), vg = AC.createGain();
-      const fl = AC.createBiquadFilter(), g = AC.createGain();
-      o.type = 'sawtooth'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
-      vib.frequency.value = 18; vg.gain.value = 55; vib.connect(vg).connect(o.frequency);
-      fl.type = 'bandpass'; fl.frequency.setValueAtTime(2200, t); fl.frequency.exponentialRampToValueAtTime(1450, t + dur); fl.Q.value = 3.2;
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.025); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
-      o.connect(fl).connect(g); this.out(g, x, 0.32); o.start(t); vib.start(t); o.stop(t + dur + 0.03); vib.stop(t + dur + 0.03);
-    };
-    cry(0, 2450, 1520, 0.24, 0.22);
-    cry(0.26, 2240, 1260, 0.30, 0.19);
   },
   ui(up) { if (!this.ok()) return; this.tone(up ? 680 : 440, 0.11, 0.18, 'triangle', up ? 1020 : 330, 0, 0.1); },
   // ambiente vivo: mar quebrando com filtro dinâmico nas ondas + murmúrio natural de arena de praia
@@ -12613,12 +12461,6 @@ function handleEvents() {
       triggerRefWhistle((e.ev && (e.ev.setEnd || e.ev.matchEnd)) ? 1.85 : 1.45, wSide > 0 ? 1 : -1);
       if (e.ev && e.ev.setEnd && G.setHist) G.setHist.push(e.ev.setScore.slice());
       if (G.matchPts) G.matchPts[e.winner]++; else { G.matchPts = [0, 0]; G.matchPts[e.winner]++; }
-      matchTotalPts++;
-      if (matchTotalPts > 0 && matchTotalPts % 8 === 0) {
-        const tgt = G.players[((matchTotalPts / 8 - 1) | 0) % G.players.length] || human;
-        DIVE_BIRD.spawn(tgt);
-        feed(`Uma gaivota deu um rasante em ${tgt.nome.split(' ')[0]}!`);
-      }
       { const la = G.lastAttack, big = (e.ev && (e.ev.setEnd || e.ev.matchEnd)) ? 1 : la && la.type === 'shark' ? 0.95 : la && (la.modo === 'lobby' || la.type === 'pingo') ? 0.75 : 0.5, mine = e.winner === human.team;
         AUD.whistle(e.ev && (e.ev.setEnd || e.ev.matchEnd)); AUD.cheer(big, mine); VIB.go(mine ? [18, 40, 18] : 45); } // Etapa 7: apito, torcida e vibração no ponto
       const ev = e.ev;
@@ -12654,7 +12496,7 @@ function startGame(ov) { // ov (Circuito): { ids, cat, sets, circ }
   { const E0 = G.circ && CIRC.ETAPAS[G.circ.e], tipo = ARENA.set(E0 && E0.tipo ? E0.tipo : G.local ? G.local.arena : (window.__FTV_ARENA || 'praia')); /* v141 (A8): arena da etapa; capacidade dela limita a lotação */
     CROWD.fama((G.circ && G.circ.car && PROFILE.car ? CAR.famaFator(PROFILE.car) : 1) * ARENA.cap(tipo)); setTimeout(m2Nitidez, 4000); }
   { const E = G.circ && CIRC.ETAPAS[G.circ.e]; AMB.set(E ? E.hora : G.local ? G.local.amb : 'tarde'); BAN.draw(E ? (E.dobro ? `${E.nome} · ${E.praia}` : E.nome) : null); } // C5: horário e faixas da etapa
-  matchCounted = false; lastMatchResult = null; matchTotalPts = 0; mpKey = ''; DIVE_BIRD.reset(); refAnim.whistleT = 0; refAnim.prevState = '';
+  matchCounted = false; lastMatchResult = null; mpKey = ''; refAnim.whistleT = 0; refAnim.prevState = '';
   human = G.players[0]; sharkBtnSync(); IV.on = false; IV.done = -1; IV.fim = 0; ivReset(); JOGO = [ivJZ(), ivJZ()]; jogoLast = null; $('ivBox').className = ''; document.body.classList.remove('ivOn');
   MT = newTracker();
   const nm = (a, b) => innerWidth < 600 ? `${a.nome[0]}. / ${b.nome[0]}.` : `${a.nome.split(' ')[0]} / ${b.nome.split(' ')[0]}`;
@@ -13547,7 +13389,6 @@ window.FTV._shkSync = () => sharkBtnSync();
 window.FTV.loginCam = on => { LOGINCAM.on = !!on; if (on) LOGINCAM.t = 0; else { camera.fov = camState.fov; camera.updateProjectionMatrix(); } };
 window.FTV._sand = { sand, sandMat, sandMatLeve, U: SAND_LEVE_U, sync: () => sandLeveSync(), phys: () => athPhysSync() }; // v79: inventário da cena (testes)
 window.FTV._car = () => ({ S, CAR }); // testes automatizados (K7)
-window.FTV.spawnBird = p => DIVE_BIRD.spawn(p);
 window.FTV.refWhistle = (side = 0) => triggerRefWhistle(1.5, side);
 
 /* ---------- Assistência visual (MISSÃO 03): lê S.assistInfo — fonte única ---------- */
@@ -14007,7 +13848,7 @@ function exitToMenu(sec) {
   if (appMode === 'match' && G && G.state !== 'end') recordMatch(true); // abandono: contador separado
   endSession(); appMode = 'menu'; drillInfo = null;
   document.body.classList.remove('drill'); aulaSai();
-  models.forEach(m => scene.remove(m.root)); models = []; G = null; human = null; matchTotalPts = 0; DIVE_BIRD.reset(); refAnim.whistleT = 0; refAnim.prevState = ''; AMB.set('tarde'); BAN.draw(null);
+  models.forEach(m => scene.remove(m.root)); models = []; G = null; human = null; refAnim.whistleT = 0; refAnim.prevState = ''; AMB.set('tarde'); BAN.draw(null);
   $('pauseOv').classList.remove('show'); $('cardOv').classList.remove('show');
   openMenu(sec || 'home');
 }
@@ -14778,7 +14619,7 @@ function frame(now) {
   if (LAB.on) labFrame(dt);
   if (G && cdBlock) { G.players.forEach((p, i) => poseAthlete(models[i], p, dt, G, null)); ballMesh.position.set(G.ball.x, G.ball.y, G.ball.z); }
   if (G && ivBlock) { ivPose(dt); ballMesh.visible = IV.ph < 2; for (const bl of blobs) if (bl) bl.visible = IV.ph < 2; }
-  ENV.t += dt; for (const f of ENV.mats) f(ENV.t); SANDP.update(dt * (SLOW.t > 0 ? SLOW.k : 1)); DIVE_BIRD.update(dt); // mar, vento nas palmeiras, areia levantando e gaivota dando rasante!
+  ENV.t += dt; for (const f of ENV.mats) f(ENV.t); SANDP.update(dt * (SLOW.t > 0 ? SLOW.k : 1)); // mar, vento nas palmeiras, areia levantando
   pfS('cam'); updateCamera(dt); if (SLOW.shake > 0) { SLOW.shake -= dt; const a_ = SLOW.shake * 0.12; camera.position.x += (Math.random() - 0.5) * a_; camera.position.y += (Math.random() - 0.5) * a_; } /* tremidinha no impacto do shark */ if (cdBlock) introCamera(); if (ivBlock) ivCamera(); labCamera();
   if (!LAB.on) updBallArrow(); pfE('cam');
   if (sand.material === sandMatLeve) sandLeveSync();

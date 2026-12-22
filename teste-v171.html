@@ -809,7 +809,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v171 (prévia J2.6b)</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v171 (prévia J2.6c)</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -2947,7 +2947,7 @@ const SIM = (() => {
     g.rules.serveTeam = p.team; g.rules.serverSlot = p.slot; setupServe(g);
   }
 
-  return { HF, PF, pfEstrelas, pernaDoToque, P2, CIRC_ATH, CIRC_DUPLAS, athById, setExtra, EXTRA, E5, SHK, shkCap, MOVE_H, TOQ, TOQ_H, LEVE, E3, ATQ, COL, aimPreview, atkMode, createGame, step, press, ROSTER, CFG, canShark, overall, Rules, FIS, REDE, PONTUACAO, formatoDe, placarWO, mulberry, partOf, PARTE, cabecaAgora, alcanceParte, regiaoDinamica, touchQuality, contextoBola, planoFundamento, limPeito, orienta, aplicaCone, CONE, ORI, predict, R, DT,
+  return { HF, PF, pfEstrelas, pernaDoToque, P2, CIRC_ATH, CIRC_DUPLAS, athById, setExtra, EXTRA, E5, SHK, shkCap, MOVE_H, TOQ, TOQ_H, LEVE, E3, ATQ, COL, aimPreview, atkMode, createGame, step, press, ROSTER, CFG, canShark, overall, Rules, FIS, REDE, PONTUACAO, formatoDe, placarWO, mulberry, partOf, PARTE, cabecaAgora, alcanceParte, regiaoDinamica, touchQuality, contextoBola, planoFundamento, limPeito, orienta, aplicaCone, CONE, ORI, IMPULSAO, atributosDaCategoria, attackBall, predict, R, DT,
     SERVE_KICK, trainingInit, park, placeAt, launch, trainingServe, BLK, blockOk, blockAvail, blockInfo, blkLeg, blkLegAt, blkFootTop, blkParams, _t: { startBlock, sharkThreat, chooseIntent }, assignSides, ladoZ, TAT, TAT_KEYS, tatZero, formSpots, assignRoles, oppOrigin, ROLE_NAME, blkCoverSpot, mkForm, setOptions, setSpot, zonesFor, originOf, classifyLanding, consClass, blkPeakT, blkZero, BLK_KEYS, sharkContactEst, CATEGORIES, PARTNER_AI, catById, sharkOk, side: (g, t) => side(g, t), hitH: (p, t) => hitH(p, t), assistInfo, WIN, stepBall };
 })();
 
@@ -13852,6 +13852,9 @@ const LAB_F = {
   bloqueio: { nome: 'Bloqueio de shark (abre o treino)', mov: 'bloqueio' },
 };
 let labG = null, labBalls = null, labJoints = null, labCMesh = null, labTraj = null;
+/* J2.6c: o laboratório usa a mesma impulsão das partidas (fórmula J2.6 + faixa da categoria escolhida); antes usava a fórmula antiga 0,32 + 0,42 × atributo, sem categoria.
+   LAB.jmaxRep (só diagnóstico/gravação): impulsão representativa fixa, em metros. */
+function labJmax(p) { if (LAB.jmaxRep != null) return LAB.jmaxRep; return S.IMPULSAO(S.atributosDaCategoria(S.catById(LAB.cat), p.r.s).imp); } // p.r.s: atributo de origem (p.s já pode estar na faixa de outra categoria no "Comparar categorias")
 function labMsg(t) { $('labMsg').textContent = t || ''; }
 function startLab() {
   endSession(); appMode = 'lab'; LAB.on = true; paused = true;
@@ -13882,9 +13885,10 @@ function labRun() {
   if (F.mov) return labMov(F);
   if (F.part === 'shark' && !(S.canShark(p.s) && S.catById(LAB.cat).shark)) { labMsg(!S.catById(LAB.cat).shark ? `Shark indisponível em ${S.catById(LAB.cat).nome} (só a partir do Amador).` : `${p.nome} não tem nível de shark.`); LAB.st = null; return; }
   const runT = F.run ? 0.9 : 0, runV = 3.2, runDir = F.run === 'frente' ? { x: -sd, z: 0 } : F.run === 'lado' ? { x: 0, z: (LAB.side === 'r' ? 1 : -1) * sd } : null;
-  S.placeAt(p, sd * 2.2 - (runDir ? runDir.x * runV * runT : 0), runDir ? -runDir.z * runV * runT : 0); p.jmax = 0.32 + 0.42 * p.s.imp / 100; p.lado = p.pe = LAB.side === 'r' ? 'D' : 'E'; models[0].A = { yaw: Math.atan2(-sd, 0), sharkSide: LAB.side };
-  const endX = sd * 2.2, endZ = 0;
-  const H = F.jump ? S.hitH(p, F.jump) - 0.08 : (LAB.h != null ? LAB.h : F.h[2]);
+  const xA = F.jump && LAB.xAtl != null ? LAB.xAtl : 2.2; /* J2.6c (diagnóstico): distância do atleta à rede nos ataques em salto */
+  S.placeAt(p, sd * xA - (runDir ? runDir.x * runV * runT : 0), runDir ? -runDir.z * runV * runT : 0); p.jmax = labJmax(p); p.lado = p.pe = LAB.side === 'r' ? 'D' : 'E'; models[0].A = { yaw: Math.atan2(-sd, 0), sharkSide: LAB.side };
+  const endX = sd * xA, endZ = 0;
+  const H = F.jump === 'cab' ? S.hitH(p, F.jump) + 0.05 + 0.02 * p.jmax : F.jump ? S.hitH(p, F.jump) - 0.08 : (LAB.h != null ? LAB.h : F.h[2]); // J2.6c: cabeçada/pingo na mesma altura de contato das partidas (topo da janela do salto: base + salto × 0,97 + 5 cm; antes ~12 cm abaixo). Shark: sem mudança
   // ponto de contato: à frente do atleta (lado escolhido para chapa/coxa)
   const lat = (F.part === 'chapa' || F.part === 'coxa' ? 0.28 : 0) * (LAB.side === 'r' ? 1 : -1) + LAB.lat;
   const C = { x: endX - sd * (F.jump ? 0.3 : F.part === 'chapa' ? 0.35 : 0.25), y: H, z: endZ - sd * lat }; // lado direito do atleta (de frente para a rede) = −sd em z
@@ -13899,7 +13903,7 @@ function labRun() {
 }
 function labMov(F) { // movimentação sem bola: o atleta segue a mesma integração de velocidade do jogo (aceleração 11,5 m/s²)
   const g = labG, p = g.players[0], sd = S.side(g, 0), A = models[0].A = { yaw: Math.atan2(-sd, 0), sharkSide: LAB.side };
-  p.jmax = 0.32 + 0.42 * p.s.imp / 100; p.lado = p.pe = LAB.side === 'r' ? 'D' : 'E'; g.recv = [null, null];
+  p.jmax = labJmax(p); p.lado = p.pe = LAB.side === 'r' ? 'D' : 'E'; g.recv = [null, null];
   Object.assign(g.ball, { x: -sd * 6, y: 0.11, z: 3.5, vx: 0, vy: 0, vz: 0 }); g.pred = [];
   const vmax = 3.7 + 2.3 * p.s.vel / 100, acc = 11.5;
   const plan = { corrida: { from: [sd * 6.5, 0], to: [sd * 1.6, 0], face: null }, lateral: { from: [sd * 3, -2.6], to: [sd * 3, 2.6], face: 'net' }, recuo: { from: [sd * 1.4, 0], to: [sd * 5.6, 0], face: 'net' } }[F.mov];
@@ -13926,7 +13930,7 @@ function labMov(F) { // movimentação sem bola: o atleta segue a mesma integra�
       if (p.jumping || p.jy > 0) { p.jvy -= 9.81 * dt; p.jy += p.jvy * dt; if (p.jy <= 0) { p.jy = 0; p.jvy = 0; p.jumping = false; p.jumpType = null; st.hitT = st.t; st.phase = 'depois'; } }
       if (st.phase === 'depois' && st.t - st.hitT > 1.0) { if (LAB.auto) labRun(); else st.phase = 'fim'; }
       labPose(dt, null); } };
-    labMsg(`Salto e aterrissagem · impulsão ${(p.jmax * 100).toFixed(0)} cm (atributo do atleta)`); return;
+    labMsg(`Salto e aterrissagem · ${S.catById(LAB.cat).nome} · impulsão ${(p.jmax * 100).toFixed(0)} cm`); return;
   }
   S.placeAt(p, plan.from[0], plan.from[1]); const dir = [plan.to[0] - plan.from[0], plan.to[1] - plan.from[1]], D = Math.hypot(dir[0], dir[1]); dir[0] /= D; dir[1] /= D;
   LAB.st = { t: 0, F, phase: 'voo', hitT: null, sdir: sd, C: { x: plan.to[0], y: 0, z: plan.to[1] }, movStep: dt => { const st = LAB.st;
@@ -13965,7 +13969,8 @@ function labStep(dt) {
       if (F.kind === 'ataque') ANIM.noteAttack(models[0].A, { atk: F.atk, spd: F.spd });
       p.anim = part === 'shark' ? 'shark' : part; p.animT = 0;
       const sd = st.sdir; // bola segue: passe para cima (controle) ou ataque para o outro lado
-      if (F.kind === 'ataque') S.launch(g, { from: { x: b.x, y: b.y, z: b.z }, to: { x: -sd * 5, y: S.R, z: (Math.random() - 0.5) * 4 }, speed: F.spd / 3.6, touch: { team: 0, count: 3 }, recv: null });
+      if (F.kind === 'ataque' && LAB.atkReal && F.atk === 'cab') { g.forceAtk = LAB.atkReal; S.attackBall(g, p, 'cab', 0.8); g.forceAtk = null; LAB.saida = { v: [b.vx, b.vy, b.vz] }; } // J2.6c (diagnóstico): saída da bola pela mesma função de ataque das partidas
+      else if (F.kind === 'ataque') S.launch(g, { from: { x: b.x, y: b.y, z: b.z }, to: { x: -sd * 5, y: S.R, z: (Math.random() - 0.5) * 4 }, speed: F.spd / 3.6, touch: { team: 0, count: 3 }, recv: null });
       else S.launch(g, { from: { x: b.x, y: b.y, z: b.z }, to: { x: sd * 1.2, y: 1.2, z: 1.5 * (LAB.side === 'r' ? 1 : -1) }, apex: b.y + 2.6, touch: { team: 0, count: 1 }, recv: null });
       g.recv[0] = null;
     }
@@ -14387,7 +14392,7 @@ function m1Fim() { wakeSolta();
     <p class="lead" style="margin:8px 0 0;font-size:15px">Toque em <b>Copiar relatório</b> e cole na conversa com o Claude.</p>`,
     [{ t: 'Copiar relatório', fn: () => { try { navigator.clipboard.writeText(txt); toast('Teste completo', 'Relatório copiado'); } catch (_) {} exitToMenu(); } }, { t: 'Voltar ao menu', ghost: true, fn: () => exitToMenu() }]);
 }
-window.FTV.dbg = () => ({ models, G, S, ANIM, LAB }); /* J1.3: acesso de diagnóstico (validação dos contatos na malha visível) */ window.FTV.m1Start = () => m1Start(); window.FTV.m10Start = () => m10Start();
+window.FTV.dbg = () => ({ models, G, S, ANIM, LAB, labG }); /* J1.3: acesso de diagnóstico (validação dos contatos na malha visível) */ window.FTV.m1Start = () => m1Start(); window.FTV.m10Start = () => m10Start();
 window.FTV.m1 = () => ({ on: DIAG.on && DIAG.flu === 3, fase: DIAG.fase, de: M1_FASES.length, ultimo: localStorage.getItem('ftv-m1') });
 window.FTV.flu2 = () => ({ on: DIAG.on && DIAG.flu === 2, fase: DIAG.fase, ultimo: localStorage.getItem('ftv-flu2') });
 

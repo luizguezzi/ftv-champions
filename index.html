@@ -217,6 +217,25 @@ body:has(.ov.show) :is(#shkHud,.hud,.pill,#feed,#toast,#btns,#joyHint,#ctl,#menu
 
 /* laboratório de animações */
 .mode.lab{opacity:.9}.mode.lab b{font-size:20px}
+/* J2.9 — tutorial: fala do treinador no canto, demonstração com os comandos acesos, botões fora da área do polegar */
+#aula,#auBadge,#auBtns,#auTec{display:none}
+body.aula #aula{display:block;position:fixed;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));width:min(44vw,430px);z-index:6;pointer-events:none}
+.au-c{display:flex;gap:10px;align-items:flex-start;background:rgba(12,26,36,.86);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:8px 12px 9px 8px;color:#fff}
+.au-c img{width:54px;height:54px;border-radius:10px;background:#1c4a5e;object-fit:cover;flex:none}.au-t{min-width:0;flex:1}
+.au-h{display:flex;justify-content:space-between;gap:10px;align-items:center;font:700 14px 'Barlow Condensed',sans-serif;color:#9fc3d3}.au-h b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#auPips{display:flex;gap:4px;flex:none}#auPips i{width:10px;height:10px;border-radius:50%;border:2px solid #ffd23f}#auPips i.on{background:#ffd23f}
+#auFala{margin:2px 0 0;font:600 16px/1.28 'Barlow',sans-serif}#auFala b{color:#ffd23f}#auFala b.v{color:#4be08a}#auFala b.r{color:#ff6cbb}
+#aula.erro .au-c{border-color:#ff8a4c;box-shadow:inset 3px 0 0 #ff8a4c}#aula.ok .au-c{border-color:#4be08a;box-shadow:inset 3px 0 0 #4be08a}
+body.aula #drillHud,body.aula #feed,body.aula #nextBall,body.aula .pill,body.aula #ctl,body.aula #joyHint{display:none!important}
+body.aulaDemo #auBadge{display:inline-block;font-style:normal;background:#ffd23f;color:#14233a;border-radius:6px;padding:1px 8px;letter-spacing:.04em;flex:none}
+body.aula #auBtns{display:flex;gap:10px;position:fixed;right:calc(max(14px,env(safe-area-inset-right)) + 50px);top:max(8px,env(safe-area-inset-top));z-index:7}
+#auBtns button{border:0;border-radius:12px;min-height:44px;padding:0 16px;font:800 17px 'Barlow Condensed',sans-serif;cursor:pointer;background:rgba(12,26,36,.8);color:#fff;border:1px solid rgba(255,255,255,.28);white-space:nowrap}
+#auBtns #auVez{background:#ff6a2a;border-color:#ff6a2a;font-size:20px;padding:0 22px}#auVez{display:none}body.aulaDemo #auVez{display:block}body.aulaDemo #auRever{display:none}#auRever.chama{background:#ffd23f;color:#14233a;border-color:#ffd23f}
+body.aulaDemo #btns button{opacity:.38}body.aulaDemo #btns button.on{opacity:1;outline:4px solid #ffd23f;outline-offset:3px;transform:scale(1.06)}
+body.aulaJogo #auRever{display:none}body.aulaJogo #aula{top:calc(max(10px,env(safe-area-inset-top)) + 58px)}
+body.aulaDemo.kb #auTec{display:flex;gap:6px;position:fixed;right:24px;bottom:24px;z-index:6}#auTec kbd{min-width:40px;text-align:center;padding:8px 6px;border-radius:8px;background:rgba(12,26,36,.7);color:#fff;border:1px solid rgba(255,255,255,.3);font:800 18px 'Barlow Condensed',sans-serif}#auTec kbd.on{background:#ffd23f;color:#14233a}
+body:has(.ov.show) :is(#aula,#auBadge,#auBtns,#auTec){visibility:hidden}
+@media(max-height:480px){.au-c img{width:42px;height:42px}#auFala{font-size:14px}.au-h{font-size:12.5px}#auBtns button{min-height:40px;font-size:15px;padding:0 12px}#auBtns #auVez{font-size:17px}}
 body.lab :is(#shkHud,.hud,.pill,#btns,#joy,#joyHint,#ctl,#menuBtn,#bB,#feed,#toast,#serveUI,#ballArrow,.ind,#fpsEl){display:none!important}
 #labPanel{position:fixed;right:max(8px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));bottom:max(8px,env(safe-area-inset-bottom));width:min(330px,46vw);z-index:12;display:none;flex-direction:column;background:rgba(16,32,43,.9);color:#fff;border-radius:12px;font:500 13px Barlow,sans-serif;overflow:hidden}
 #labPanel.show{display:flex}#labPanel.min{bottom:auto}#labPanel.min .lb{display:none}
@@ -731,7 +750,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
       </div>
       <div class="hright">
         <div class="hmid">
-          <button class="mc tut" id="mTut"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5L2 9zM6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6"/></svg><span><b>Tutorial</b><small>Do movimento ao shark</small><i class="pbar2"><i id="tutBar"></i></i></span><em id="tutProg"></em></button>
+          <button class="mc tut" id="mTut"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5L2 9zM6 11v5c3 2.5 9 2.5 12 0v-5M22 9v6"/></svg><span><b>Tutorial</b><small>Aprenda jogando</small><i class="pbar2"><i id="tutBar"></i></i></span><em id="tutProg"></em></button>
           <button class="mc tr" id="mTrain"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><span><b>Treino</b><small>Fundamentos e táticas</small></span></button>
         </div>
         <div class="dock">
@@ -809,14 +828,14 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v173</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v174</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
     <h2>Tutorial</h2>
-    <p class="lead" style="font-size:14px;opacity:.85">Com Davi Rocha e Juca Pereira · <span id="tutReqTxt">3</span> acertos por etapa · dá para repetir ou pular.</p>
+    <p class="lead" style="font-size:14px;opacity:.85">9 lições curtas com o Prof. Silvano. Veja, tente e siga. Dá para repetir ou pular.</p>
     <div class="steps" id="tutList"></div>
-    <button class="go" id="tutGo">Começar</button> <button class="go ghost" id="tutReset">Recomeçar do zero</button>
+    <button class="go" id="tutGo">Começar</button> <button class="go ghost" id="tutReset">Recomeçar</button>
   </div>
   <div id="secTrain" style="display:none">
     <div class="pbar"><button class="back" data-back>← Menu</button><b>Treino</b></div>
@@ -896,12 +915,12 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
   <div class="help hgrid2">
     <div><b>Movimento</b><br>PC: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ou setas · Celular/iPad: arraste o dedo no lado esquerdo da tela. Vá até o <b>anel amarelo</b> na areia: é onde a bola vai chegar na altura do peito.</div>
     <div><b>Toques</b><br><kbd>J</kbd>/<kbd>Espaço</kbd> = TOQUE (recepção, levantamento e cabeçada no 3º toque) · <kbd>K</kbd> = SHARK · <kbd>L</kbd> = PINGO. A parte do corpo (pé, coxa, peito, cabeça) é escolhida pela altura da bola.</div>
-    <div><b>Mirar o ataque</b><br>Segure a direção no momento do ataque: lados = diagonal/paralela, frente = fundo, trás = curto. Sem direção, o atleta escolhe o espaço vazio.</div>
-    <div><b>Saque</b><br>Segure TOQUE para carregar a força, solte para sacar (5 s). Mire com a direção. No modo manual, aperte TOQUE no tempo certo para cada toque.</div>
-    <div><b>Ataque (3º toque)</b><br>Mire com o direcional: a marca laranja mostra o alvo (para cima = fundo, para baixo = curta, lados = paralela/diagonal). <b>Segure TOQUE</b> para a cabeçada forte (o botão enche: força demais pode sair). <b>Toque rápido</b> = cabeçada colocada. <b>Toque rápido + direcional para cima</b> = lobby, bola alta por cima do defensor. PINGO = bola curta.</div>
+    <div><b>Mirar o ataque</b><br>Chegue no anel, aperte TOQUE e só então aponte: os pés firmam e o direcional passa a mirar. Lados = diagonal/paralela, frente = fundo, trás = curta.</div>
+    <div><b>Saque</b><br>Segure TOQUE: a força sobe e desce; solte para sacar. Mire com a direção. O tempo que resta aparece na tela.</div>
+    <div><b>Ataque (3º toque)</b><br>Mire com o direcional: o círculo ciano mostra o alvo (para cima = fundo, para baixo = curta, lados = paralela/diagonal). <b>Segure TOQUE</b> para a cabeçada forte (o botão enche: força demais pode sair). <b>Toque rápido</b> = cabeçada colocada. <b>Toque rápido + direcional para cima</b> = lobby, bola alta por cima do defensor. PINGO = bola curta.</div>
     <div><b>Parceiro</b><br>Na recepção e na defesa, se você for na bola o parceiro avisa <b>SUA!</b> e cobre. Se você ficar parado longe, ele grita <b>MINHA!</b> e salva.</div>
     <div><b>Fôlego do shark</b><br>O shark cansa: cada shark gasta 1 risquinho do botão SHARK. Quanto mais Impulsão e Força, mais sharks seguidos o atleta aguenta (de 3 a 6). Sem fôlego o botão fica cinza; cada risquinho volta em 40 s de jogo. Cabeçada e pingo não gastam.</div>
-    <div><b>Modos de toque</b><br><b>Assistido:</b> o toque sai sozinho e o atleta se ajusta na chegada da bola. <b>Leve:</b> o toque sai sozinho, mas você mesmo se posiciona (o jogo só corrige os últimos centímetros). <b>Manual:</b> você se posiciona e aperta TOQUE; apertar cedo demais, deixar a bola baixar ou tocar longe dela piora o toque.</div>
+    <div><b>Tempo do toque</b><br>Você se posiciona e aperta TOQUE; o jogo não toca sozinho. No <b>anel verde</b> você alcança a bola: aperte quando ela entrar no <b>rastro verde</b>. Cedo demais, tarde ou longe piora o toque ou perde a bola.</div>
     <div><b>Bloqueio de shark</b> (Amador para cima)<br><kbd>B</kbd> · Celular/iPad: botão roxo BLOQUEIO, que só aparece quando dá para bloquear. Fique a até ~1 m da rede, na frente do atacante, e aperte quando ele saltar. Segure o direcional para um lado junto para esticar a perna para esse lado. É raro e arriscado: se errar, seu atleta cai na areia.</div>
   </div>
   <p class="note">Protótipo: atletas fictícios; números de jogo calibrados com estudos de partidas profissionais e ainda em ajuste.</p>
@@ -934,6 +953,9 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
   <div class="opt" style="margin-top:10px"><label>Câmera <span style="opacity:.7;font-weight:500">(tecla C)</span></label><div class="seg" id="camSeg2"><button data-v="padrao">Padrão</button><button data-v="proxima">Próxima</button><button data-v="ampla">Ampla</button><button data-v="classica">Clássica</button></div></div>
 </div></div>
 <div class="ov" id="cardOv"><div class="wrap card" id="card"></div></div>
+<div id="aula"><div class="au-c"><img id="auImg" alt="" src=""><div class="au-t"><div class="au-h"><b id="auTit"></b><em id="auBadge">DEMONSTRAÇÃO</em><span id="auPips"></span></div><p id="auFala"></p></div></div></div>
+<div id="auTec"></div>
+<div id="auBtns"><button id="auVez">Minha vez ▶</button><button id="auRever">↺ Ver de novo</button><button id="auPula">Pular lição</button></div>
 <div id="drillHud"><div class="dh-top"><b id="dhTitle"></b><span id="dhStats"></span></div><div id="dhInstr"></div><div id="dhHint"></div></div>
 <button id="nextBall">Próxima bola</button>
 <div id="ind" class="ind" style="display:none"><div id="indTag">SUA BOLA</div><div id="indSub"></div><div id="indPart"></div><i class="arr">▼</i></div>
@@ -4202,7 +4224,8 @@ const ANIM = (() => {
 /* ===== FTV DRILLS — tutorial e centro de treinamento (lógica pura, sem DOM) ===== */
 const DRILLS = (() => {
   const S = typeof SIM !== 'undefined' ? SIM : require('./sim.js');
-  const rnd = (a, b) => a + Math.random() * (b - a);
+  let RR = null; const R01 = () => (RR ? RR() : Math.random()); // J2.9: semente fixa só na demonstração do tutorial
+  const rnd = (a, b) => a + R01() * (b - a);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
   const CONFIG = { tutorialReq: 3, sessionTotal: 10, interval: 1.2, resultTime: 1.3, attemptTimeout: 9 };
@@ -4246,13 +4269,14 @@ const DRILLS = (() => {
       'Diagonal direita': { ...opp(G, fundo, -l * s), setZ: l * (G.W - 1.4) },
       'Fundo': { ...opp(G, fundo, 0), setZ: 0 },
       'Curta': { ...opp(G, curta, 0), setZ: 0 },
-      'Linha lateral': { ...opp(G, meio, (Math.random() < 0.5 ? 1 : -1) * (G.W - 0.6)), setZ: 0 },
+      'Canto esquerdo': { ...opp(G, fundo, l * s), setZ: 0 }, 'Canto direito': { ...opp(G, fundo, -l * s), setZ: 0 }, // J2.9 (tutorial)
+      'Linha lateral': { ...opp(G, meio, (R01() < 0.5 ? 1 : -1) * (G.W - 0.6)), setZ: 0 },
     };
   }
-  function pickTarget(ctx, names) {
+  function pickTarget(ctx, names, seq) {
     const G = geo(ctx), all = attackTargets(G);
-    let n = names[ctx.attempts % names.length];
-    if (n === 'Aleatório') n = Object.keys(all)[Math.floor(Math.random() * 7)];
+    let n = names[(seq ? ctx.hits : ctx.attempts) % names.length]; // seq (tutorial): o alvo só muda depois do acerto
+    if (n === 'Aleatório') n = Object.keys(all)[Math.floor(R01() * 7)];
     return { nome: n, ...all[n] };
   }
 
@@ -4336,7 +4360,7 @@ const DRILLS = (() => {
       setup(ctx) { const G = geo(ctx); ctx.base = own(G, 3.2, 0); ctx.resetHuman = true; ctx.partnerSpot = own(G, 2.0, -G.left * 0.6); ctx.useOpp = ctx.I.oppActive && !o.targets; },
       start(ctx) {
         const g = ctx.g;
-        g.forcePlan = o.plan; ctx.tgt = o.targets ? pickTarget(ctx, o.targets) : null;
+        g.forcePlan = o.plan; ctx.tgt = o.targets ? pickTarget(ctx, o.targets, o.seq) : null;
         g.forceSetZ = ctx.tgt ? ctx.tgt.setZ : null;
         ctx.targets = ctx.tgt ? [{ kind: 'opp', x: ctx.tgt.x, z: ctx.tgt.z, r: ctx.I.radius * (o.rMul || 1), nome: ctx.tgt.nome }] : [];
         ctx.instr = ctx.tgt ? `${o.instr}: ${ctx.tgt.nome.toUpperCase()}` : o.instr;
@@ -4347,6 +4371,8 @@ const DRILLS = (() => {
         if (e.type === 'attack' && e.who === ctx.human.nome) ctx.attacked = e;
         if (e.type === 'drillEnd') {
           if (!ctx.attacked) return { ok: false, msg: 'NÃO ATACOU — vá até o anel e ' + (o.press === 'shark' ? 'aperte SHARK' : o.press === 'pingo' ? 'aperte PINGO' : 'toque no 3º toque') };
+          if (o.modo && ctx.attacked.atk === 'dev') return { ok: false, msg: 'NÃO SALTOU', tipo: 'salto' };
+          if (o.modo && (ctx.attacked.modo === 'lobby' ? 'colocada' : ctx.attacked.modo || 'solta') !== o.modo) return { ok: false, msg: o.modo === 'forte' ? 'SOLTOU ANTES' : 'SEGUROU DEMAIS', tipo: 'modo' };
           if (o.needType && ctx.attacked.atk !== o.needType) return { ok: false, msg: `SAIU ${ctx.attacked.nome.toUpperCase()} — use o botão ${o.needType === 'shark' ? 'SHARK' : 'PINGO'}` };
           const G = geo(ctx), l = e.land, inOpp = l.x * G.so > 0 && Math.abs(l.x) <= G.L + 0.05 && Math.abs(l.z) <= G.W + 0.05;
           if (e.reason === 'Defendido') return e.defQ < 0.55 ? { ok: true, msg: 'BOM ATAQUE! A defesa mal conseguiu tocar' } : { ok: false, msg: 'DEFENDIDO — procure o espaço vazio' };
@@ -4359,8 +4385,8 @@ const DRILLS = (() => {
       cleanup(ctx) { ctx.g.forcePlan = null; ctx.g.forceSetZ = null; },
     };
   }
-  D.cab = attackDrill({ nome: 'Cabeceio', plan: 'cab', instr: 'CABECEIE PARA O OUTRO LADO', cmd: ['mover', 'toque'], desc: 'Seu parceiro levanta para você. Vá até o anel perto da rede: no 3º toque o atleta salta e cabeceia.', objetivo: 'A cabeçada tem que cair dentro da quadra adversária.' });
-  D.atq = attackDrill({ nome: 'Ataque direcionado', plan: 'cab', instr: 'MIRE', cmd: ['mover', 'toque', 'mirar'], targets: ['Paralela esquerda', 'Diagonal direita', 'Fundo', 'Curta', 'Diagonal esquerda', 'Paralela direita', 'Linha lateral', 'Aleatório'], desc: 'Segure a direção no momento do ataque: esquerda/direita escolhe o lado, frente manda no fundo, trás manda curto.', objetivo: 'Acerte o alvo laranja na quadra adversária.' });
+  D.cab = attackDrill({ nome: 'Cabeceio', plan: 'cab', instr: 'CABECEIE PARA O OUTRO LADO', cmd: ['mover', 'toque'], desc: 'Seu parceiro levanta para você. Vá até o anel perto da rede e aperte TOQUE no 3º toque: o atleta salta e cabeceia. Toque rápido = colocada; segurar até bater = forte.', objetivo: 'A cabeçada tem que cair dentro da quadra adversária.' });
+  D.atq = attackDrill({ nome: 'Ataque direcionado', plan: 'cab', instr: 'MIRE', cmd: ['mover', 'toque', 'mirar'], targets: ['Paralela esquerda', 'Diagonal direita', 'Fundo', 'Curta', 'Diagonal esquerda', 'Paralela direita', 'Linha lateral', 'Aleatório'], desc: 'Chegue no anel, aperte TOQUE e só então aponte: os pés firmam e o direcional passa a mirar. Lados = lado da quadra, frente = fundo, trás = curta. O círculo ciano mostra o alvo.', objetivo: 'Acerte o alvo laranja na quadra adversária.' });
   D.pingo = attackDrill({ nome: 'Pingo', plan: 'pingo', press: 'pingo', needType: 'pingo', rMul: 0.9, instr: 'PINGO', cmd: ['mover', 'pingo', 'mirar'], targets: ['Curta esquerda', 'Curta meio', 'Curta direita'], desc: 'O pingo é um toque suave que cai logo depois da rede — ótimo quando os defensores estão no fundo.', objetivo: 'Deixe a bola cair no alvo perto da rede.' });
   D.shark = attackDrill({ nome: 'Shark', plan: 'shark', press: 'shark', needType: 'shark', needShark: true, instr: 'SHARK', cmd: ['mover', 'shark', 'mirar'], targets: ['Diagonal esquerda', 'Paralela direita', 'Fundo', 'Diagonal direita', 'Paralela esquerda'], desc: 'O shark é o ataque com a sola do pé por cima da rede. Nem todo atleta sabe: precisa de Shark ≥ 60 e Impulsão ≥ 55.', objetivo: 'Shark dentro do alvo.' });
   // alvos curtos do pingo
@@ -4370,13 +4396,18 @@ const DRILLS = (() => {
     t['Curta esquerda'] = { ...opp(G, 1.1, l * s), setZ: 0 }; t['Curta meio'] = { ...opp(G, 1.1, 0), setZ: 0 }; t['Curta direita'] = { ...opp(G, 1.1, -l * s), setZ: 0 };
     return t;
   };
+  /* J2.9 — exercícios só do tutorial (não entram na lista de Treinos) */
+  D.tCol = attackDrill({ nome: 'Ataque colocado', plan: 'cab', modo: 'colocada', instr: 'TOQUE RÁPIDO', cmd: ['mover', 'toque'], desc: 'Aperte e solte TOQUE.', objetivo: 'Cabeçada colocada dentro da quadra.' });
+  D.tForte = attackDrill({ nome: 'Ataque forte', plan: 'cab', modo: 'forte', instr: 'SEGURE ATÉ BATER', cmd: ['mover', 'toque'], desc: 'Segure TOQUE até a cabeça bater na bola.', objetivo: 'Cabeçada forte dentro da quadra.' });
+  D.tMira = attackDrill({ nome: 'Mira', plan: 'cab', instr: 'MIRE', seq: true, cmd: ['mover', 'toque', 'mirar'], targets: ['Canto direito', 'Curta'], desc: 'Aperte TOQUE e aponte.', objetivo: 'Acerte o alvo laranja.' });
+  D.tPingo = attackDrill({ nome: 'Pingo', plan: 'pingo', needType: 'pingo', rMul: 1.35, instr: 'PINGO', cmd: ['mover', 'pingo'], targets: ['Curta meio'], desc: 'Aperte PINGO no 3º toque.', objetivo: 'Bola curta, logo atrás da rede.' });
   D.saque = {
     nome: 'Saque', desc: 'Segure para carregar a força e solte no ponto certo. Mire com a direção: lados, frente = fundo, trás = curto. Mais força = mais rápido, porém menos preciso. No Avançado o saque precisa ter mais de meia barra.',
     objetivo: 'Acerte o alvo na quadra adversária em até 5 s.', cmd: ['saque', 'mirar'], partner: 'park', instr: 'SAQUE', noReact: true,
     setup(ctx) { ctx.base = null; },
     start(ctx) {
       const G = geo(ctx), l = G.left, list = [['Fundo esquerdo', G.L - 0.8, l * (G.W - 0.7)], ['Fundo direito', G.L - 0.8, -l * (G.W - 0.7)], ['Curto esquerdo', 3.0, l * (G.W - 0.7)], ['Curto direito', 3.0, -l * (G.W - 0.7)], ['Meio', 1.8 + 0.6 * (G.L - 2.4), 0], ['Aleatório']];
-      let t = list[ctx.attempts % list.length]; if (t[0] === 'Aleatório') t = list[Math.floor(Math.random() * 5)];
+      let t = list[ctx.attempts % list.length]; if (t[0] === 'Aleatório') t = list[Math.floor(R01() * 5)];
       ctx.targets = [{ kind: 'opp', x: G.so * t[1], z: t[2], r: ctx.I.radius * 1.2, nome: t[0] }];
       ctx.instr = `SAQUE: ${t[0].toUpperCase()}`;
       S.trainingServe(ctx.g, ctx.human);
@@ -4394,6 +4425,11 @@ const DRILLS = (() => {
         return d <= t.r ? { ok: true, msg: d <= t.r / 2 ? 'SAQUE PERFEITO!' : 'NO ALVO!' } : { ok: false, msg: `DENTRO, mas a ${(d - t.r).toFixed(1)} m do alvo` };
       }
     },
+  };
+  D.tSaque = { ...D.saque, nome: 'Saque',
+    start(ctx) { D.saque.start(ctx); const G = geo(ctx), l = G.left; // 1º: basta entrar na quadra; 2º: no lado pedido
+      ctx.targets = [ctx.hits === 0 ? { kind: 'opp', x: G.so * G.L * 0.55, z: 0, r: 3.4, nome: 'quadra' } : { kind: 'opp', x: G.so * G.L * 0.7, z: -l * (G.W - 1.6), r: 2.0, nome: 'lado direito' }];
+      ctx.instr = ctx.hits === 0 ? 'SAQUE DENTRO DA QUADRA' : 'SAQUE NO LADO DIREITO'; },
   };
   D.def = {
     nome: 'Defesa', desc: 'Ataques vêm do outro lado da rede, cada vez mais rápidos. Fique em posição de base, leia a bola e vá até o anel.',
@@ -4429,7 +4465,7 @@ const DRILLS = (() => {
     nome: 'Treinamento livre', desc: 'Bolas variadas sem objetivo fixo. Jogue com o parceiro e mande a bola para o outro lado.',
     objetivo: 'Livre — conta como acerto toda bola que sua dupla manda para dentro da quadra adversária.', cmd: ['mover', 'toque', 'shark', 'pingo'], partner: 'active', instr: 'TREINO LIVRE', free: true,
     setup(ctx) { const G = geo(ctx); ctx.base = own(G, G.L * 0.6, 0); },
-    start(ctx) { const r = Math.random() < 0.5 ? ctx.human : ctx.partner; serveLike(ctx, nearHuman(ctx), r); },
+    start(ctx) { const r = R01() < 0.5 ? ctx.human : ctx.partner; serveLike(ctx, nearHuman(ctx), r); },
     onEvent(ctx, e) {
       if (e.type === 'drillEnd') { const G = geo(ctx), l = e.land, inOpp = l.x * G.so > 0 && inCourt(G, l); return inOpp && e.lastTeam === ctx.human.team ? { ok: true, msg: 'BOA!' } : { ok: false, msg: 'TENTE NOVAMENTE!' }; }
     },
@@ -4455,7 +4491,7 @@ const DRILLS = (() => {
       const apex = I === 'basico' ? 4.3 : I === 'inter' ? rnd(4.0, 4.6) : rnd(3.9, 4.7);
       // básico: shark sempre no mesmo corredor; intermediário: 3 corredores; avançado: o atacante escolhe (IA normal)
       if (I === 'basico') g.forceAtk = { x: G.sd * 4.8, z: 0 }; // reto, no meio: o mais previsível
-      else if (I === 'inter') { const lanes = [G.left * 2.8, 0, -G.left * 2.8]; g.forceAtk = { x: G.sd * rnd(4, 6.5), z: lanes[Math.floor(Math.random() * 3)] }; }
+      else if (I === 'inter') { const lanes = [G.left * 2.8, 0, -G.left * 2.8]; g.forceAtk = { x: G.sd * rnd(4, 6.5), z: lanes[Math.floor(R01() * 3)] }; }
       else g.forceAtk = null;
       S.placeAt(a, G.so * 1.3, z); a.plan = 'shark';
       ctx.sawShark = false; ctx.tried = false;
@@ -4475,7 +4511,7 @@ const DRILLS = (() => {
   /* ---------- MISSÃO 06B: nove exercícios táticos (física real, lançador existente, eventos reais) ---------- */
   const REG = { E: 'PONTA ESQUERDA', D: 'PONTA DIREITA', M: 'MEIO' }, KEY = { E: '◄ (esquerda)', D: '► (direita)', M: '▲ (frente)' };
   // recepções de qualidade diferente: o saque chega mais longe do parceiro (ele recebe pior) — física real, não sorteio de qualidade
-  function feedVaried(ctx, k) { const G = geo(ctx), p = ctx.partner, off = [0, 1.1, 2.0][k % 3], a = Math.random() < 0.5 ? 1 : -1; serveLike(ctx, { x: p.x + G.sd * 0.1, z: clamp(p.z + a * off, -G.W + 0.6, G.W - 0.6) }, p); }
+  function feedVaried(ctx, k) { const G = geo(ctx), p = ctx.partner, off = [0, 1.1, 2.0][k % 3], a = R01() < 0.5 ? 1 : -1; serveLike(ctx, { x: p.x + G.sd * 0.1, z: clamp(p.z + a * off, -G.W + 0.6, G.W - 0.6) }, p); }
   function setDrill(o) {
     return {
       nome: o.nome, tatico: true, desc: o.desc, objetivo: o.objetivo, cmd: ['mover', 'toque', 'mirar'], partner: 'active', instr: 'LEVANTE',
@@ -4546,7 +4582,7 @@ const DRILLS = (() => {
       cleanup(ctx) { ctx.g.forcePlan = null; ctx.g.forceSetZ = null; },
     };
   }
-  const AIM = 'Mire no salto: ◄/► escolhe o lado, ▲ manda no fundo, ▼ manda curto.';
+  const AIM = 'Aperte o ataque e aponte: ◄/► escolhe o lado, ▲ manda no fundo, ▼ manda curto.';
   D.pontaA = planDrill({ nome: 'Plano A de ponta', origem: 'ponta', plano: 'A', desc: `Levantamento na ponta (alterna esquerda e direita). Ataque nas três zonas principais: paralela, meio fundo e diagonal curta. ${AIM}` });
   D.pontaB = planDrill({ nome: 'Plano B de ponta', origem: 'ponta', plano: 'B', desc: `Levantamento na ponta. Alternativas: pingo para trás (para o lado da sua ponta, use PINGO) e diagonal longa. ${AIM}` });
   D.meioA = planDrill({ nome: 'Plano A de meio', origem: 'meio', plano: 'A', desc: `Levantamento no meio. Pingo de meio (use PINGO), meio fundo e diagonal longa. ${AIM}` });
@@ -4576,7 +4612,7 @@ const DRILLS = (() => {
         S.launch(g, { from: { x: G.so * 3.0, y: 1.3, z: zA * 0.4 }, to: { x: G.so * (ctx.cover ? 0.6 : 0.8), y: S.hitH(atk, atk.plan), z: zA }, apex: ctx.cover ? 4.4 : 4.0, touch: { team: atk.team, count: 2 }, recv: atk, plan: atk.plan });
         // 60% das bolas vão para a SUA região (lançador); as outras o atacante escolhe
         const my = S.assignRoles(g, ctx.human.team, base0).get(ctx.human) || base0[0]; ctx.mySpot = my;
-        g.forceAtk = !ctx.cover && Math.random() < 0.6 ? { x: my.x + G.sd * rnd(-0.8, 0.8), z: clamp(my.z + rnd(-1.0, 1.0), -G.W + 0.5, G.W - 0.5) } : null;
+        g.forceAtk = !ctx.cover && R01() < 0.6 ? { x: my.x + G.sd * rnd(-0.8, 0.8), z: clamp(my.z + rnd(-1.0, 1.0), -G.W + 0.5, G.W - 0.5) } : null;
         ctx.targets = [{ kind: 'own', x: my.x, z: my.z, r: 1.2, nome: S.ROLE_NAME[my.role] }];
         ctx.instr = ctx.cover ? 'SEU PARCEIRO VAI BLOQUEAR O SHARK — cubra o espaço atrás dele' : `MARCAÇÃO EM ${form}: você na ${S.ROLE_NAME[my.role].toUpperCase()} (lado ${ctx.human.lado === 'E' ? 'esquerdo' : 'direito'}) · ataque da ${o === 'M' ? 'MEIO' : REG[o]}`;
         ctx.atkSeen = null; ctx.blkDone = false;
@@ -4613,29 +4649,7 @@ const DRILLS = (() => {
   }
   const ORDER = ['mov', 'pos', 'rec', 'lev', 'cab', 'atq', 'pingo', 'shark', 'saque', 'def', 'jog', 'blk', 'levPonta', 'levMeio', 'levEsc', 'pontaA', 'pontaB', 'meioA', 'meioB', 'defL', 'defX', 'livre'];
 
-  /* ---------- tutorial ---------- */
-  const TUTORIAL = [
-    { id: 't1', drill: 'mov', titulo: 'Movimentação', assist: true, ind: [] },
-    { id: 't2', drill: 'pos', titulo: 'Posicionamento', assist: true, ind: ['anel', 'traj'], indTxt: 'ANEL AMARELO = onde a bola chega na altura do peito; ele fica VERDE quando você está no lugar certo. PONTO BRANCO = onde a bola cairia na areia. PONTINHOS = trajetória prevista da bola.' },
-    { id: 't3', drill: 'rec', titulo: 'Recepção — chegar no anel', assist: false, ind: ['sua', 'traj', 'anel', 'parte', 'tempo', 'feedback'], extra: 'Vá até o ANEL AMARELO e aperte TOQUE quando a bola chegar. Sem apertar, a bola cai.', indTxt: 'SUA BOLA aparece em cima do seu atleta quando o próximo toque é seu. Embaixo aparece a parte do corpo que vai tocar (PEITO, COXA, PÉ, CABEÇA).' },
-    { id: 't3b', drill: 'rec', titulo: 'Recepção — toque manual', assist: false, ind: ['sua','traj','anel','parte','tempo','feedback'], extra: 'No toque MANUAL, aperte TOQUE quando a bola estiver chegando no peito. Cedo ou tarde demais piora o toque.', indTxt: 'Fique no anel. PREPARE-SE (azul) avisa que está chegando; quando aparecer TOQUE AGORA (verde), aperte. Se errar, aparece MUITO CEDO, MUITO TARDE ou FORA DE POSIÇÃO.' },
-    { id: 't4', drill: 'lev', titulo: 'Levantamento', assist: true, ind: ['sua','traj','anel','parte','tempo','feedback'], indTxt: 'Quando a bola é do parceiro, aparece PARCEIRO em cima dele: espere e vá para o anel quando virar SUA BOLA.' },
-    { id: 't5', drill: 'atq', titulo: 'Cabeceio e ataque', assist: true, ind: ['sua','traj','anel','parte','tempo','feedback'], indTxt: 'No 3º toque o indicador mostra o golpe: CABEÇA · CABEÇADA. O alvo laranja é onde você deve mirar.' },
-    { id: 't6', drill: 'pingo', titulo: 'Pingo', assist: true, ind: ['sua','traj','anel','parte','tempo','feedback'], indTxt: 'Com PINGO apertado, o indicador mostra CABEÇA · PINGO.' },
-    { id: 't7', drill: 'shark', titulo: 'Shark', assist: true, ind: ['sua','traj','anel','parte','tempo','feedback'], extra: 'No tutorial você joga com o Davi Rocha, que sabe dar shark. No jogo, atletas sem nível não conseguem.', indTxt: 'Com SHARK apertado, o indicador mostra PÉ · SHARK. Atleta sem nível nunca mostra SHARK.' },
-    { id: 't8', drill: 'saque', titulo: 'Saque', assist: true, ind: ['feedback'] },
-    { id: 't9', drill: 'def', titulo: 'Defesa', assist: true, ind: ['sua', 'traj', 'anel', 'feedback'] },
-    { id: 't10', drill: 'jog', titulo: 'Jogada completa', assist: true, req: 2, ind: ['sua','traj','anel','parte','tempo','feedback'] },
-    { id: 't11', drill: 'blk', titulo: 'Bloqueio de shark (avançado · opcional)', opcional: true, assist: true, ind: ['sua', 'traj', 'tempo', 'feedback'], extra: 'Lição opcional: não é necessária para concluir o tutorial. Você joga com o Davi Rocha (Bloqueio de Shark 70).', indTxt: 'BLOQUEIO POSSÍVEL aparece em cima do seu atleta quando dá para bloquear. PREPARE-SE (azul) avisa que o atacante vai saltar; BLOQUEIE AGORA (verde) é o momento de apertar. Depois aparece o resultado: BLOQUEIO PERFEITO, SHARK BLOQUEADO, BOLA AMORTECIDA, MUITO CEDO, MUITO TARDE ou FORA DE ALCANCE.' },
-  ];
-  /* v83 — PRIMEIROS PASSOS (obrigatório na conta nova, pedido do Luiz: "básico mesmo"): 4 lições curtas, toque assistido, 2 acertos cada */
-  const INICIO = [
-    { id: 'i1', drill: 'mov', titulo: 'Andar pela quadra', assist: true, req: 2, ind: [], extra: 'Arraste o dedo no lado esquerdo da tela (no PC: WASD ou setas) para levar o atleta até o alvo azul.' },
-    { id: 'i2', drill: 'rec', titulo: 'Receber a bola', assist: true, req: 2, ind: ['sua', 'traj', 'anel', 'feedback'], extra: 'Vá até o ANEL AMARELO. Quando ele ficar verde e aparecer TOQUE AGORA, aperte TOQUE (no PC: J ou Espaço).', ind: ['sua', 'traj', 'anel', 'tempo', 'feedback'] },
-    { id: 'i3', drill: 'atq', titulo: 'Mandar para o outro lado', assist: true, req: 2, ind: ['sua', 'traj', 'anel', 'parte', 'feedback'], extra: 'No 3º toque é a hora de atacar: fique no anel e aperte TOQUE quando a bola chegar (segure para bater forte). Tente acertar o alvo laranja.', ind: ['sua', 'traj', 'anel', 'parte', 'tempo', 'feedback'] },
-    { id: 'i4', drill: 'saque', titulo: 'Sacar', assist: true, req: 2, ind: ['feedback'], extra: 'Segure TOQUE (no PC: J ou Espaço) para encher a força e solte. A direção escolhe para onde vai.' },
-  ];
-  const TUTORIAL_ATHLETES = ['davi', 'juca'];
+  // J2.9: as lições do tutorial ficam em aula.js
 
   /* ---------- sessão ---------- */
   function classify(pct) { return pct < 40 ? 'Em aprendizado' : pct < 60 ? 'Em evolução' : pct < 75 ? 'Bom desempenho' : pct < 90 ? 'Excelente desempenho' : 'Domínio do fundamento'; }
@@ -4646,8 +4660,9 @@ const DRILLS = (() => {
       g, drillId, def, human, partner, I: (o.car ? INT_CAR : INT)[o.intensity || 'basico'], intensity: o.intensity || 'basico', car: !!o.car,
       total: o.req ? Infinity : def.free ? Infinity : (def.maxAttempts || o.total || CONFIG.sessionTotal), req: o.req || def.reqHits || 0, auto: o.auto !== false,
       phase: 'wait', timer: 0.6, attempts: 0, hits: 0, streak: 0, best: 0, react: [], precision: [], targets: [], instr: def.instr,
-      out: [], log: [], t0: 0, reacted: false, timeout: CONFIG.attemptTimeout, blocked: null,
+      demo: !!o.demo, out: [], log: [], t0: 0, reacted: false, timeout: CONFIG.attemptTimeout, blocked: null,
     };
+    RR = o.demo ? S.mulberry(o.seed || 1) : null; if (o.demo) { g.rng = S.mulberry((o.seed || 1) + 77); for (const p of g.players) { p.yaw = null; p.cansaco = 0; } }
     S.trainingInit(g);
     // parceiro e adversários
     S.park(g, partner, def.partner === 'park');
@@ -4679,6 +4694,8 @@ const DRILLS = (() => {
     ctx.out.push({ type: 'instr', text: ctx.instr });
   }
   function finish(ctx, r) {
+    ctx.ult = r;
+    if (ctx.demo) { ctx.phase = 'done'; ctx.fimT = 0; ctx.out.push({ type: 'demoFim', ok: !!r.ok }); return; }
     if (r.valid === false) { ctx.out.push({ type: 'feedback', ok: null, text: r.msg }); ctx.phase = 'result'; ctx.timer = CONFIG.resultTime; ctx.log.push({ valid: false }); return; }
     ctx.attempts++;
     if (r.ok) { ctx.hits++; ctx.streak++; ctx.best = Math.max(ctx.best, ctx.streak); } else ctx.streak = 0;
@@ -4723,12 +4740,122 @@ const DRILLS = (() => {
     const g = ctx.g;
     if (ctx.def.cleanup) ctx.def.cleanup(ctx);
     g.forcePlan = null; g.forceSetZ = null; g.forceAtk = null; g.endOnOppTouch = false; g.noTouch = false;
-    ctx.targets = []; ctx.phase = 'done';
+    ctx.targets = []; ctx.phase = 'done'; RR = null;
     g.state = 'idle';
   }
 
-  const TUTORIAL_BASIC = () => TUTORIAL.filter(s => !s.opcional);
-  return { CONFIG, INT, INT_CAR, CMD, D, ORDER, TUTORIAL, TUTORIAL_BASIC, INICIO, TUTORIAL_ATHLETES, createSession, update, next, summary, stop, classify, attackTargets: G => attackTargets(G), geo };
+  return { CONFIG, INT, INT_CAR, CMD, D, ORDER, createSession, update, next, summary, stop, classify, attackTargets: G => attackTargets(G), geo };
+})();
+
+</script>
+<script>
+/* ===== FTV AULA — J2.9: tutorial prático (lógica pura, sem DOM) =====
+   9 lições curtas. Cada passo tem: uma fala do treinador, uma DEMONSTRAÇÃO (o próprio jogo, com o atleta comandado pelo piloto) e a tentativa do jogador (sempre Manual).
+   O piloto só existe na demonstração: usa os mesmos comandos do jogador (direcional, TOQUE, PINGO, SHARK), lendo os mesmos indicadores da tela. */
+const AULA = (() => {
+  const S = typeof SIM !== 'undefined' ? SIM : require('./sim.js');
+  const DR = typeof DRILLS !== 'undefined' ? DRILLS : require('./drills.js');
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const ATLETAS = ['davi', 'juca'], RIVAIS = ['beto', 'gui']; // Davi sabe dar shark; todos do elenco que já existe
+  const TX = ['traj', 'anel'], TXT = ['sua', 'traj', 'anel', 'tempo']; // TXT: com PREPARE-SE / TOQUE AGORA; TX: só o que aparece na partida
+  /* fala(kb): kb = teclado. d = exercício, req = acertos, dem = semente da demonstração (0 = sem demonstração), ind = indicadores ligados */
+  const L = [
+    { id: 'a1', ic: 'mov', t: 'Andar', passos: [
+      { d: 'mov', req: 2, dem: 3, ind: [], fala: kb => (kb ? 'Ande com <b>WASD</b> ou as setas.' : 'Arraste o dedo no <b>lado esquerdo</b> da tela para andar.') + ' Vá até o alvo azul.' },
+      { d: 'pos', req: 1, dem: 5, ind: TX, fala: () => 'O <b>anel</b> mostra onde a bola chega. Entre nele: fica <b class="v">verde</b>.' }] },
+    { id: 'a2', ic: 'rec', t: 'Receber', passos: [
+      { d: 'rec', req: 1, dem: 7, ind: TXT, fala: kb => `Entre no anel e aperte <b>${kb ? 'J' : 'TOQUE'}</b> quando a bola chegar no peito. Sem apertar, ela cai.` },
+      { d: 'rec', req: 1, dem: 0, ind: TX, fala: kb => `Agora sem aviso, como na partida: aperte <b>${kb ? 'J' : 'TOQUE'}</b> no <b class="v">rastro verde</b> da bola.` }] },
+    { id: 'a3', ic: 'lev', t: 'Levantar', passos: [
+      { d: 'lev', req: 1, dem: 9, ind: TXT, fala: kb => `O 2º toque é o levantamento. Aperte <b>${kb ? 'J' : 'TOQUE'}</b>: a bola vai para onde o parceiro está.` },
+      { d: 'levPonta', req: 1, dem: 11, ind: TXT, fala: kb => `Escolha o lado: aperte <b>${kb ? 'J' : 'TOQUE'}</b> segurando <b>◄</b> ou <b>►</b>. Se a recepção for ruim, só dá no meio.` }] },
+    { id: 'a4', ic: 'cab', t: 'Atacar', passos: [
+      { d: 'tCol', req: 1, dem: 1, ind: TXT, fala: kb => `O 3º toque é o ataque. <b>Aperte e solte ${kb ? 'J' : 'TOQUE'}</b>: bola colocada, com mais controle.` },
+      { d: 'tForte', req: 1, dem: 1, ind: TXT, fala: kb => `<b>Segure ${kb ? 'J' : 'TOQUE'} até bater</b>: bola forte. Quanto mais cheia a barra, mais força e mais risco de sair.` }] },
+    { id: 'a5', ic: 'pos', t: 'Mirar', passos: [
+      { d: 'tMira', req: 2, dem: 1, ind: TXT, fala: kb => `Primeiro aperte <b>${kb ? 'J' : 'TOQUE'}</b>, depois aponte: <b>◄ ►</b> lado, <b>▲</b> fundo, <b>▼</b> curta. O círculo ciano é a sua mira.` }] },
+    { id: 'a6', ic: 'shark', t: 'Pingo e shark', passos: [
+      { d: 'tPingo', req: 1, dem: 3, ind: TXT, fala: kb => `<b>${kb ? 'L' : 'PINGO'}</b> no lugar do ${kb ? 'J' : 'TOQUE'}: a bola cai logo atrás da rede. Bom quando a defesa está no fundo.` },
+      { d: 'shark', req: 1, dem: 1, ind: TXT, fala: kb => `<b>${kb ? 'K' : 'SHARK'}</b>: sola do pé por cima da rede. Só do Amador para cima, com atleta que sabe o golpe.` }] },
+    { id: 'a7', ic: 'saque', t: 'Sacar', passos: [
+      { d: 'tSaque', req: 2, dem: 1, ind: [], fala: kb => `O atleta arma o montinho. <b>Segure ${kb ? 'J' : 'TOQUE'}</b>: a força sobe e desce. <b>Solte</b> para sacar e mire com o direcional.` }] },
+    { id: 'a8', ic: 'def', t: 'Marcar', passos: [
+      { d: 'defL', req: 1, dem: 3, ind: TX, fala: () => 'Marcação em <b>L</b>: a dupla troca frente e fundo conforme o lado do ataque. Siga o <b class="r">anel rosa</b> e defenda.' },
+      { d: 'defX', req: 1, dem: 13, ind: TX, fala: () => 'Marcação em <b>X</b>: um fica na frente e o outro no fundo. Siga o <b class="r">anel rosa</b> e defenda.' }] },
+    { id: 'a9', ic: 'jog', t: 'Partida de treino', partida: { cat: 'aprendiz', alvo: 3 }, passos: [], fala: () => 'Agora é com você: partida curta, primeiro a <b>3 pontos</b>. Receber, levantar e atacar.' },
+  ];
+  /* ---------- piloto da demonstração ---------- */
+  function piloto(ctx) {
+    const g = ctx.g, h = ctx.human, I = g.input, sd = S.side(g, h.team), Lq = S.CFG.L, W = S.CFG.W, st = ctx.pil || (ctx.pil = { key: '', ap: false, solta: 0 });
+    const inf = S.assistInfo(g), tg = ctx.targets[0]; let alvo = null, mx = 0, my = 0; I.hold = false; ctx.btn = null;
+    if (g.state === 'serving' && g.serve.server === h) { // saque: segura até ~55% da força e solta
+      mx = clamp(tg.z / (-sd * (W - 0.5)), -1, 1); my = clamp(((Math.abs(tg.x) - 1.8) / (Lq - 2.4) - 0.6) / 0.4, -1, 1);
+      if (g.serve.t > 1.9 && g.serve.chargeT < 0.46 && !g.serve.kick) { I.hold = true; ctx.btn = 'toque'; }
+      I.mx = mx; I.my = my; return;
+    }
+    const meu = inf.role === 'sua' && inf.contact, atk = meu && inf.kind === 'ataque';
+    if (tg && tg.kind === 'own' && !meu && ctx.drillId !== 'levPonta') alvo = tg; // alvo azul (andar) ou posto da marcação
+    else if (meu) alvo = inf.contact;
+    else if (ctx.def.noTouch) { const now = g.t - g.predT0; for (const s of g.pred) if (s.t >= now && s.x * sd > 0.05 && s.vy < 0 && s.y <= S.WIN.readyAssist) { alvo = s; break; } }
+    if (alvo) { const dx = alvo.x - h.x, dz = alvo.z - h.z, d = Math.hypot(dx, dz), m = d > 0.1 ? Math.min(1, 0.25 + d * 1.1) : 0; if (m) { my = -sd * dx / d * m; mx = -sd * dz / d * m; } }
+    const key = g.touch.team + ':' + g.touch.count; if (st.key !== key) { st.key = key; st.ap = false; }
+    const golpe = ctx.drillId === 'tPingo' ? 'pingo' : ctx.drillId === 'shark' ? 'shark' : 'toque';
+    if (meu && inf.window === 'agora' && inf.inReach && !st.ap) { st.ap = true; st.t = g.t; if (atk) I.mx = I.my = 0; /* solta o direcional ao apertar: empurrando para a frente, o toque rápido viraria lobby */ S.press(g, atk ? golpe : 'toque'); }
+    if (st.ap && g.t - st.t < (atk ? 0.9 : 0.25)) { // comando dado
+      const dur = ctx.drillId === 'tForte' ? 0.9 : 0.12; if (g.t - st.t < dur && (golpe === 'toque' || !atk)) I.hold = true;
+      if (I.hold || (golpe !== 'toque' && atk && g.t - st.t < 0.25)) ctx.btn = atk ? golpe : 'toque';
+      if (atk && tg && tg.kind === 'opp') { mx = clamp(tg.z / (-sd * (W - (ctx.drillId === 'tPingo' ? 1.2 : 0.7))), -1, 1); const p = Math.abs(tg.x); my = p > Lq * 0.75 ? 1 : p < 2.8 ? -1 : 0; const n = Math.hypot(mx, my); if (n > 1) { mx /= n; my /= n; } }
+      else if (atk) { mx = my = 0; }
+      if (ctx.drillId === 'levPonta' && inf.kind !== 'ataque') { mx = ctx.want === 'E' ? -1 : ctx.want === 'D' ? 1 : 0; my = 0; }
+    }
+    if (atk && h.jy > 0 && (!tg || tg.kind !== 'opp')) mx = my = 0;
+    I.mx = mx; I.my = my;
+  }
+  /* ---------- por que errou: observa a tentativa e devolve UMA correção curta ---------- */
+  function vigia(ctx) { // chamado a cada passo da física, antes de limpar os eventos
+    if (ctx.demo || ctx.phase !== 'active') { ctx.dg = null; return; }
+    const g = ctx.g, h = ctx.human, D = ctx.dg || (ctx.dg = { n: 0, p0: h.pressT, a0: h.lastAtkPress, d: null, tt: null });
+    const inf = S.assistInfo(g);
+    if (inf.role === 'sua' && inf.contact) { D.sua = true; D.d = Math.hypot(inf.contact.x - h.x, inf.contact.z - h.z); D.tt = inf.tt; D.al = inf.inReach; }
+    if (h.pressT !== D.p0 || h.lastAtkPress !== D.a0) { D.p0 = h.pressT; D.a0 = h.lastAtkPress; if (D.sua) { D.n++; D.ap = { tt: D.tt, d: D.d }; } }
+    for (const e of g.events) { if (e.type === 'drillEnd') D.fim = e; if (e.type === 'timing') D.tim = e.v; if (e.type === 'touch' && e.human) D.q = e; if (e.type === 'kick') D.forca = e.strong; }
+    ctx.dgU = D;
+  }
+  function dica(ctx, kb) {
+    const r = ctx.ult || {}, D = ctx.dgU || {}, id = ctx.drillId, T = kb ? 'J' : 'TOQUE', B = id === 'tPingo' ? (kb ? 'L' : 'PINGO') : id === 'shark' ? (kb ? 'K' : 'SHARK') : T;
+    const G = DR.geo(ctx), l = D.fim && D.fim.land, m = v => v.toFixed(1).replace('.', ',');
+    if (r.valid === false) return 'Essa não valeu. Vem outra bola.';
+    if (id === 'mov') return 'Vá direto até o círculo azul.';
+    if (id === 'pos') return 'Comece a correr assim que o anel aparecer.';
+    if (id === 'tSaque') {
+      if (/Tempo/.test((D.fim || {}).reason || '')) return `Demorou. Segure ${T} e solte antes do tempo acabar.`;
+      if (/REDE/.test(r.msg)) return 'Bateu na rede. Aponte um pouco mais para o fundo (▲).';
+      if (/FORA/.test(r.msg)) return D.forca > 0.6 ? 'Saiu. Solte com a barra mais baixa.' : 'Saiu. Aponte menos para a linha.';
+      return 'Entrou, mas longe do alvo. Aponte <b>►</b> enquanto segura.';
+    }
+    if (id === 'defL' || id === 'defX') {
+      if (/RESPONSABILIDADE/.test(r.msg)) return 'Você estava fora do seu lugar. Vá ao anel rosa antes do ataque.';
+      if (D.n) return 'Chegou, mas o toque saiu ruim. Espere a bola descer até o peito.';
+      return `A bola era sua: corra até ela e aperte ${T}.`;
+    }
+    const atacou = ['tCol', 'tForte', 'tMira', 'tPingo', 'shark'].includes(id);
+    if (atacou && ctx.attacked && r.tipo !== 'salto') {
+      if (r.tipo === 'modo') return id === 'tForte' ? `Soltou antes. Segure ${T} até a cabeça bater na bola.` : `Segurou demais. Só um toque rápido em ${T}.`;
+      if (/SAIU/.test(r.msg)) return `Use ${B} no lugar do ${T}.`;
+      if (l && ctx.tgt) { const fx = Math.abs(ctx.tgt.x) - Math.abs(l.x), fz = (l.z - ctx.tgt.z) * -G.left; // >0: caiu à direita do alvo
+        if (Math.abs(fz) > Math.abs(fx)) return fz > 0 ? 'Caiu à direita do alvo. Aponte mais para <b>◄</b>.' : 'Caiu à esquerda do alvo. Aponte mais para <b>►</b>.';
+        return l.x * G.so < 0 || fx > 0 ? 'Caiu curta. Aponte mais para o fundo (<b>▲</b>).' : 'Passou do alvo. Aponte mais curto (<b>▼</b>).'; }
+      return /FORA/.test(r.msg) ? 'Saiu. Segure um pouco menos.' : 'Bateu na rede. Ataque bem em cima do anel.';
+    }
+    if (!D.n) return D.d != null && D.d > 1.1 ? `Você ficou a ${m(D.d)} m do anel. Corra antes.` : `Faltou apertar ${B}. O jogo não toca sozinho.`;
+    if (D.ap && D.ap.d > (atacou ? 1.2 : 0.8)) return `Longe da bola: ${m(D.ap.d)} m do anel. Chegue antes de apertar.`;
+    if (D.q && D.q.kind !== 'attack') return id === 'levPonta' && r.msg && /SAIU/.test(r.msg) ? 'Segure o lado junto com o toque, até a bola sair.' : 'Tocou, mas saiu ruim. Fique no meio do anel.';
+    if (D.tim === 'cedo' || (D.ap && D.ap.tt > (atacou ? 0.75 : 0.27))) return atacou ? `Apertou ${B} cedo. Espere a bola começar a cair.` : 'Apertou cedo. Espere a bola chegar no peito.';
+    return 'Apertou tarde. Toque um instante antes.';
+  }
+  const proxima = done => { const i = L.findIndex(x => !(done || {})[x.id]); return i < 0 ? 0 : i; };
+  const feitas = done => L.filter(x => (done || {})[x.id]).length;
+  return { L, ATLETAS, RIVAIS, piloto, vigia, dica, proxima, feitas };
 })();
 
 </script>
@@ -12374,7 +12501,7 @@ function sharkBtnSync() { // v89 (pedido do Luiz): o botão SHARK só aparece se
   const ok = !!(G && human && S.canShark(human.s) && (!G.cat || G.cat.shark));
   document.body.classList.toggle('noShark', !!G && !ok);
 }
-function doPress(btn) { if (!G) return; if (AC && AC.state === 'suspended') AC.resume(); S.press(G, btn); }
+function doPress(btn) { if (!G || (session && session.demo)) return; /* J2.9: na demonstração os botões são do treinador */ if (AC && AC.state === 'suspended') AC.resume(); S.press(G, btn); }
 addEventListener('keydown', e => {
   if (e.repeat) return; keys[e.code] = true;
   if (!G || G.state === 'end') return;
@@ -12409,6 +12536,7 @@ const bind = (id, btn) => {
 };
 bind('bT', 'toque'); bind('bS', 'shark'); bind('bP', 'pingo'); bind('bB', 'bloqueio');
 function readInput() {
+  if (session && session.demo) return; // J2.9: na demonstração quem comanda é o piloto
   let mx = joy.x, my = joy.y;
   if (keys.KeyA || keys.ArrowLeft) mx -= 1; if (keys.KeyD || keys.ArrowRight) mx += 1;
   if (keys.KeyW || keys.ArrowUp) my += 1; if (keys.KeyS || keys.ArrowDown) my -= 1;
@@ -12499,6 +12627,7 @@ function handleEvents() {
       if (ev.sideChange) sub += ' · Troca de lado';
       toast(`Ponto ${e.winner === 0 ? 'seu' : 'deles'}`, sub);
     }
+    if (e.type === 'end' && G.tut) { aulaPartidaFim(e.winner); continue; } // J2.9: partida do tutorial não conta em estatística, moedas nem recordes
     if (e.type === 'end') { if (e.winner === 0 && G.circ && G.circ.car && PROFILE.car && !CELEB) { CELEB = { id: CAR.comemoracao(PROFILE.car), t: 0 }; const w = e.winner, G0 = G; setTimeout(() => { if (G === G0 && CELEB) showEnd(w); }, CELEB_MS); } else showEnd(e.winner); }
   }
   evq.length = 0;
@@ -13649,7 +13778,7 @@ $('mPlay').onclick = () => playEntry();
 $('mTut').onclick = () => openMenu('secTut');
 $('mTrain').onclick = () => openMenu('secTrain');
 document.querySelectorAll('[data-back]').forEach(b => (b.onclick = () => openMenu('home')));
-function updTutProg() { const B = DRILLS.TUTORIAL_BASIC(), n = B.filter(s => tutState.done[s.id]).length; $('tutProg').textContent = n ? `${n}/${B.length}` : 'NOVO'; const bar = $('tutBar'); if (bar) bar.style.width = Math.round(n / B.length * 100) + '%'; }
+function updTutProg() { const n = AULA.feitas(tutState.done), t = AULA.L.length; $('tutProg').textContent = n ? `${n}/${t}` : 'NOVO'; const bar = $('tutBar'); if (bar) bar.style.width = Math.round(n / t * 100) + '%'; }
 /* v106 — Treinos e Tutorial mais bonitos: ícone e cor por fundamento */
 const DR_IC = {
   mov: '<path d="M4 12h13M13 6l6 6-6 6"/><path d="M4 7h5M4 17h5" opacity=".55"/>',
@@ -13668,16 +13797,14 @@ const DR_IC = {
 const drIcon = id => DR_IC[id] || DR_IC[{ atq: 'cab', levPonta: 'lev', levMeio: 'lev', levEsc: 'lev', livre: 'jog', pontaA: 'tat', pontaB: 'tat', meioA: 'tat', meioB: 'tat', defL: 'tat', defX: 'tat' }[id]] || DR_IC.jog;
 const svgIc = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 function renderTut() {
-  $('tutReqTxt').textContent = DRILLS.CONFIG.tutorialReq;
-  const nT = DRILLS.TUTORIAL.filter(s => !s.opcional).length, feitos = DRILLS.TUTORIAL.filter(s => !s.opcional && tutState.done[s.id]).length;
-  $('tutList').innerHTML = `<div class="tutProg"><b>${feitos} de ${nT}</b> etapas concluídas<span class="tr"><i style="width:${Math.round(100 * feitos / nT)}%"></i></span></div>` + DRILLS.TUTORIAL.map((s, i) => { const d = tutState.done[s.id], cur = i === tutState.cur;
-    return `<button class="step tstep ${d ? 'ok' : ''} ${cur ? 'cur' : ''} ${s.opcional ? 'opc' : ''}" data-i="${i}"><span class="ti">${d ? svgIc('<path d="M5 12l5 5 9-10"/>') : svgIc(drIcon(s.drill))}</span><span class="t"><b>${esc(s.titulo.replace(' (avançado · opcional)', ''))}</b><small>${d ? `Feito · ${d.acertos}/${d.tentativas} acertos` : cur ? 'Próxima etapa' : s.opcional ? 'Opcional · avançado' : `Etapa ${i + 1}`}</small></span>${cur ? '<span class="go1">▶</span>' : ''}</button>`; }).join('');
-  const prox = DRILLS.TUTORIAL[Math.min(tutState.cur, DRILLS.TUTORIAL.length - 1)];
-  $('tutGo').textContent = Object.keys(tutState.done).length ? `Continuar: ${prox.titulo.split(' (')[0]}` : 'Começar o tutorial';
+  const n = AULA.feitas(tutState.done), t = AULA.L.length, px = AULA.proxima(tutState.done);
+  $('tutList').innerHTML = `<div class="tutProg"><b>${n} de ${t}</b> lições feitas<span class="tr"><i style="width:${Math.round(100 * n / t)}%"></i></span></div>` + AULA.L.map((s, i) => { const d = tutState.done[s.id], cur = i === px && n < t;
+    return `<button class="step tstep ${d ? 'ok' : ''} ${cur ? 'cur' : ''}" data-i="${i}"><span class="ti">${d ? svgIc('<path d="M5 12l5 5 9-10"/>') : svgIc(drIcon(s.ic))}</span><span class="t"><b>${i + 1}. ${esc(s.t)}</b><small>${d ? 'Feita · toque para repetir' : cur ? 'Próxima lição' : 'Toque para fazer'}</small></span>${cur ? '<span class="go1">▶</span>' : ''}</button>`; }).join('');
+  $('tutGo').textContent = n >= t ? 'Fazer de novo' : n ? `Continuar: ${AULA.L[px].t}` : 'Começar';
 }
 $('tutList').addEventListener('click', e => { const b = e.target.closest('.step'); if (b) startTutorial(+b.dataset.i); });
-$('tutGo').onclick = () => startTutorial(Math.min(tutState.cur, DRILLS.TUTORIAL.length - 1));
-$('tutReset').onclick = () => { tutState = PROFILE.tut = { done: {}, cur: 0 }; saveProfile(PROFILE); renderTut(); }; // recomeçar não devolve a recompensa (já recebida uma vez)
+$('tutGo').onclick = () => startTutorial(AULA.proxima(tutState.done));
+$('tutReset').onclick = () => { for (const l of AULA.L) delete tutState.done[l.id]; tutState.cur = 0; saveProfile(PROFILE); renderTut(); }; // a recompensa da 1ª conclusão não se repete
 function renderTrain() {
   $('trRoster').innerHTML = S.ROSTER.map(a => `<button class="chip ${a.id === trPick[0] ? 'sel' : a.id === trPick[1] ? 'par' : ''}" data-id="${a.id}">${esc(a.nome)} <small>${S.overall(a.s)}${S.canShark(a.s) ? ' · shark' : ''}${S.blockOk(a.s) ? ' · bloq ' + a.s.blk : ''}${PROG.isOwned(PROFILE, a.id) ? '' : ' · 🔒 experimentar'}</small></button>`).join('');
   const lockedTr = trPick.filter(id => !PROG.isOwned(PROFILE, id)).map(id => S.ROSTER.find(a => a.id === id).nome);
@@ -13723,50 +13850,91 @@ function beginSession(drillId, o) {
   paused = false; updDrillHud();
 }
 function restOf(ids) { return S.ROSTER.map(a => a.id).filter(id => !ids.includes(id)); }
-// tutorial
+/* J2.9: retrato do Prof. Silvano (treinador da carreira), feito pelo próprio jogo */ const AU_FOTO = 'data:image/webp;base64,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';
+/* ===== J2.9 — TUTORIAL PRÁTICO (tela). Lições e piloto em aula.js. Fala → demonstração (ao vivo, no próprio jogo) → tentativa em Manual → correção curta se errar. ===== */
+const AU = { i: 0, k: 0, modo: '', pronta: false, falhas: 0, ac: 0, te: 0, fim: 0, tudo: false };
+const auMostra = (c, v) => document.body.classList.toggle(c, !!v);
 function startTutorialBadge() { $('catBadge').textContent = ''; }
-function startTutorial(i, inicio) {
-  startTutorialBadge();
-  const st = (inicio ? DRILLS.INICIO : DRILLS.TUTORIAL)[i]; if (!st) return;
-  appMode = 'tutorial'; if (!inicio) { tutState.cur = i; saveProfile(PROFILE); }
-  const ids = [...DRILLS.TUTORIAL_ATHLETES, ...restOf(DRILLS.TUTORIAL_ATHLETES).slice(0, 2)];
-  buildDrillGame(ids, SO_MANUAL ? false : st.assist, '16x8');
-  const d = DRILLS.D[st.drill], req = st.req || DRILLS.CONFIG.tutorialReq;
-  drillInfo = { mode: 'tutorial', i, st, d, req, inicio: !!inicio };
-  if (inicio) return showCard(`<p class="lead" style="margin:0">Primeiros passos · ${i + 1} de ${DRILLS.INICIO.length}</p><h1>${esc(st.titulo)}</h1><p>${esc(st.extra || d.desc)}</p><p class="note">Faça ${req} acertos para seguir.</p>`,
-    [{ t: 'Começar', fn: () => beginSession(st.drill, { intensity: 'basico', req }) }]);
-  showCard(`<p class="lead" style="margin:0">${st.opcional ? 'Lição avançada · opcional' : `Etapa ${i + 1} de ${DRILLS.TUTORIAL_BASIC().length}`}</p><h1>${esc(st.titulo)}</h1><p>${esc(d.desc)}</p>${st.extra ? `<p><b>${esc(st.extra)}</b></p>` : ''}${st.indTxt ? `<p class="indtip">${esc(st.indTxt)}</p>` : ''}<div class="cmd">${cmdText(d)}</div><p><b>Objetivo:</b> ${esc(d.objetivo)} — ${req} acertos.</p>`,
-    [{ t: 'Começar', fn: () => beginSession(st.drill, { intensity: 'basico', req }) }, { t: 'Pular etapa', ghost: true, fn: () => tutNext(false) }, { t: 'Sair do tutorial', ghost: true, fn: () => exitToMenu('secTut') }]);
+function aulaFala(html, cls) { if ($('auFala')._h !== html) { $('auFala')._h = html; $('auFala').innerHTML = html; } $('aula').className = cls || ''; }
+function aulaTopo(feitos, de) { setTxt('auTit', `${AU.i + 1}/${AULA.L.length} · ${AULA.L[AU.i].t}`); $('auPips').innerHTML = Array.from({ length: de }, (_, n) => `<i class="${n < feitos ? 'on' : ''}"></i>`).join(''); }
+const aulaDe = () => AULA.L[AU.i].passos.reduce((x, p) => x + p.req, 0), aulaAntes = () => AULA.L[AU.i].passos.slice(0, AU.k).reduce((x, p) => x + p.req, 0);
+function startTutorial(i) {
+  const li = AULA.L[i]; if (!li) return; paused = true; startTutorialBadge(); $('cardOv').classList.remove('show');
+  tutState.cur = i; saveProfile(PROFILE); AU.tudo = AULA.feitas(tutState.done) >= AULA.L.length;
+  AU.i = i; AU.k = AU.ac = AU.te = 0; AU.volta = null; AU.guarda = 0;
+  if (!$('auImg').getAttribute('src')) $('auImg').src = AU_FOTO;
+  if (li.partida) return aulaPartida(li);
+  if (AU.pronta && G && !G.tut) endSession(); // mesma quadra e mesmos atletas: troca de lição sem recarregar
+  else { appMode = 'tutorial'; buildDrillGame([...AULA.ATLETAS, ...AULA.RIVAIS], false, '16x8'); AU.pronta = true; }
+  appMode = 'tutorial'; document.body.classList.add('drill'); auMostra('aula', 1); auMostra('aulaJogo', 0); $('menu').classList.remove('show'); $('endOv').classList.remove('show');
+  aulaPasso(0);
 }
-function tutNext(completed) {
-  const i = drillInfo.i;
-  if (drillInfo.inicio) { if (i + 1 < DRILLS.INICIO.length) return startTutorial(i + 1, true); return inicioFim(); }
-  if (completed) { const s = DRILLS.summary(session); tutState.done[drillInfo.st.id] = { acertos: s.acertos, tentativas: s.tentativas }; }
-  const nx = DRILLS.TUTORIAL[i + 1], fim = !nx || nx.opcional || drillInfo.st.opcional; // a lição avançada é opcional: o básico termina antes dela
-  if (!drillInfo.st.opcional) tutState.cur = fim ? i : i + 1; saveProfile(PROFILE);
-  if (fim) return tutFinal();
-  startTutorial(i + 1);
+function aulaPasso(k, semDemo) {
+  const li = AULA.L[AU.i], p = li.passos[k], demo = p.dem && !semDemo; AU.k = k; AU.modo = demo ? 'demo' : 'pratica'; AU.fim = 0; AU.falhas = 0;
+  endSession(); G._blkSaved = true; // o tutorial não entra nas estatísticas de treino
+  drillInfo = { mode: 'tutorial', i: AU.i, st: { id: li.id, titulo: li.t, ind: p.ind }, d: DRILLS.D[p.d], req: p.req };
+  beginSession(p.d, { intensity: 'basico', req: p.req, demo: !!demo, seed: p.dem }); session.timer = demo ? 1.5 : 0.9;
+  auMostra('aulaDemo', demo); $('auRever').classList.remove('chama'); $('auRever').style.display = !demo && li.passos.some(x => x.dem) ? '' : demo ? '' : 'none';
+  aulaFala(p.fala(isKb())); aulaTopo(aulaAntes(), aulaDe()); if (!demo) toast('SUA VEZ!', '');
+  aulaGhost(null);
 }
-function inicioFim() { // v83: terminou os primeiros passos — libera o jogo
-  endSession(); paused = true;
-  const P = JSON.parse(JSON.stringify(PROFILE)); P.prefs.inicioOk = true; P.prefs.tutOferecido = true; commitProfile(P);
-  showCard(`<h1>Pronto, você já sabe o básico!</h1><p class="lead">Andar, receber, atacar e sacar. O resto você aprende jogando.</p><p>Quando quiser, o <b>tutorial completo</b> (no menu) ensina levantamento, pingo, shark e defesa, e vale ${PROG.ECON.tutorial} FuteCoins na primeira conclusão.</p>`,
-    [{ t: 'Ir para o jogo', fn: () => exitToMenu('home') }, { t: 'Fazer o tutorial completo', ghost: true, fn: () => startTutorial(Math.min(tutState.cur, DRILLS.TUTORIAL.length - 1)) }]);
+function aulaRever() { let k = AU.k; while (k > 0 && !AULA.L[AU.i].passos[k].dem) k--; const volta = AU.k, hits = session.hits; aulaPasso(k); AU.volta = volta; AU.guarda = hits; } // passo sem demonstração própria: mostra a anterior e volta para onde estava
+function aulaPratica() { const k = AU.volta != null ? AU.volta : AU.k; AU.volta = null; aulaPasso(k, true); if (AU.guarda) { session.hits = AU.guarda; AU.guarda = 0; aulaTopo(aulaAntes() + session.hits, aulaDe()); } }
+function aulaSaida(o) { // eventos do exercício
+  if (o.type === 'demoFim') { AU.fim = 1.1; return; }
+  if (o.type === 'feedback') {
+    aulaTopo(aulaAntes() + session.hits, aulaDe());
+    if (o.ok) { AU.falhas = 0; AU.ac++; AU.te++; aulaFala(AULA.L[AU.i].passos[AU.k].fala(isKb()), 'ok'); toast('BOA!', ''); toastEl.className = 'ok'; sfx(660, 0.15, 0.15, 'sine'); }
+    else { if (o.ok === false) { AU.te++; AU.falhas++; sfx(200, 0.15, 0.15, 'sine'); } aulaFala(AULA.dica(session, isKb()), 'erro'); $('auRever').classList.toggle('chama', AU.falhas >= 3); }
+  }
+  if (o.type === 'done') { if (AU.k + 1 < AULA.L[AU.i].passos.length) aulaPasso(AU.k + 1); else aulaFim(); }
 }
-window.FTV.startInicio = () => startTutorial(0, true);
-window.FTV._tut = { next: c => tutNext(c), info: () => drillInfo && { i: drillInfo.i, inicio: drillInfo.inicio, id: drillInfo.st && drillInfo.st.id } };
-function tutFinal() {
-  endSession();
-  const tutRes = progTutorial();
-  const rows = DRILLS.TUTORIAL.map(s => { const d = tutState.done[s.id]; return `<tr><td>${esc(s.titulo)}</td><td>${d ? `${d.acertos}/${d.tentativas}` : s.opcional ? 'opcional' : 'pulada'}</td></tr>`; }).join('');
-  const done = DRILLS.TUTORIAL_BASIC().filter(s => tutState.done[s.id]);
-  const a = done.reduce((x, s) => x + tutState.done[s.id].acertos, 0), t = done.reduce((x, s) => x + tutState.done[s.id].tentativas, 0);
-  const pct = t ? Math.round(a / t * 100) : 0;
-  const recCat = done.length >= 6 && t >= 15 ? (pct < 55 ? 'aprendiz' : pct < 75 ? 'iniciante' : 'intermediario') : null;
-  const rc = recCat && S.catById(recCat);
-  showCard(`<h1>Tutorial concluído!</h1>${rewardsHtml(tutRes)}<p class="lead">Etapas feitas: ${done.length} de ${DRILLS.TUTORIAL_BASIC().length} · aproveitamento geral ${pct}%</p><span class="cls">${esc(DRILLS.classify(pct))}</span>${rc ? `<p class="indtip">Pelo seu aproveitamento no tutorial (${pct}% em ${t} tentativas), sugerimos começar na categoria <b style="color:${rc.cor}">${esc(rc.nome)}</b>. Todas as categorias continuam liberadas.</p>` : '<p class="indtip">Faça pelo menos 6 etapas para receber uma sugestão de categoria.</p>'}<table>${rows}</table>`,
-    [{ t: rc ? `Jogar no ${rc.nome}` : 'Jogar uma partida', fn: () => { if (rc) { opts.cat = rc.id; try { localStorage.setItem('ftv-opts', JSON.stringify({ opts, pick })); } catch (e) {} } exitToMenu('secPlay'); } }, { t: 'Lição avançada: Bloqueio de shark', ghost: true, fn: () => startTutorial(DRILLS.TUTORIAL.findIndex(s => s.opcional)) }, { t: 'Ir para o treinamento', ghost: true, fn: () => exitToMenu('secTrain') }, { t: 'Menu principal', ghost: true, fn: () => exitToMenu('home') }]);
+/* na demonstração, os comandos do piloto acendem nos botões e no direcional de verdade (no PC, nas teclas) */
+function aulaGhost(s) {
+  const b = s && s.btn, I = s ? G.input : { mx: 0, my: 0 };
+  for (const [id, n] of [['bT', 'toque'], ['bS', 'shark'], ['bP', 'pingo']]) $(id).classList.toggle('on', b === n);
+  if (isKb()) { const t = $('auTec'); if (!t.firstChild) t.innerHTML = ['A', 'W', 'S', 'D', 'J', 'K', 'L'].map(k => `<kbd data-k="${k}">${k}</kbd>`).join('');
+    const on = { A: I.mx < -0.3, D: I.mx > 0.3, W: I.my > 0.3, S: I.my < -0.3, J: b === 'toque', K: b === 'shark', L: b === 'pingo' }; for (const e of t.children) e.classList.toggle('on', !!on[e.dataset.k]); return; }
+  if (joy.id != null) return; if (!s) { jb.style.display = 'none'; return; }
+  jb.style.display = 'block'; jb.style.left = '70px'; jb.style.top = (innerHeight - 160) + 'px'; jk.style.transform = `translate(${(I.mx * 40).toFixed(1)}px,${(-I.my * 40).toFixed(1)}px)`;
 }
+function aulaFrame(dt) {
+  if (session && session.demo) { aulaGhost(session.phase === 'done' ? { btn: null } : session); if (session.phase === 'done') G.input.mx = G.input.my = 0;
+    if (AU.fim > 0) { AU.fim -= dt; if (AU.fim <= 0) aulaPratica(); } return; }
+  if (G && G.tut) { // partida: a fala só aparece com a bola parada, para não atrapalhar a jogada
+    const parada = G.state === 'preServe' || G.state === 'serving'; $('aula').style.visibility = parada ? '' : 'hidden';
+    if (parada) { const kb = isKb(); aulaFala(!(G.rules.score[0] + G.rules.score[1]) && G.t < 2.5 ? AULA.L[AU.i].fala(kb) : G.serve && G.serve.server === human ? `Seu saque: segure <b>${kb ? 'J' : 'TOQUE'}</b> e solte.` : G.serve && G.serve.server.team === 0 ? 'Saque do seu parceiro. Prepare a defesa: <b class="r">anel rosa</b>.' : 'Saque deles: vá ao <b>anel</b> e receba no peito.'); }
+  }
+}
+function aulaPartida(li) { // partida de verdade contra o Aprendiz, fora das estatísticas, moedas e recordes
+  endSession(); const pk = pick.slice(); appMode = 'menu'; AU.pronta = false; AU.modo = 'partida';
+  startGame({ ids: [...AULA.ATLETAS, ...AULA.RIVAIS], cat: li.partida.cat, sets: 1, target: li.partida.alvo });
+  pick = pk; try { localStorage.setItem('ftv-opts', JSON.stringify({ opts, pick })); } catch (e) {} // a sua dupla escolhida não muda
+  G.tut = true; G._blkSaved = true; appMode = 'tutorial'; drillInfo = { mode: 'tutorial', i: AU.i, st: { id: li.id, titulo: li.t, ind: ['traj', 'anel'] }, d: DRILLS.D.jog, req: 1 };
+  auMostra('aula', 1); auMostra('aulaJogo', 1); auMostra('aulaDemo', 0); aulaTopo(0, 0); aulaFala(li.fala(isKb())); toastT = 0; toastEl.style.opacity = 0; paused = false;
+}
+function aulaPartidaFim(w) { AU.ac = G.rules.sets[0] ? 1 : 0; AU.te = 1; AU.venceu = w === 0; AUD.amb(false); AUD.whistle(true); aulaFim(); }
+function aulaFim() {
+  const li = AULA.L[AU.i], n0 = AULA.feitas(tutState.done); endSession(); paused = true; auMostra('aulaDemo', 0); aulaGhost(null); $('aula').style.visibility = '';
+  tutState.done[li.id] = { acertos: AU.ac, tentativas: AU.te }; tutState.cur = AULA.proxima(tutState.done); saveProfile(PROFILE);
+  const n = AULA.feitas(tutState.done), t = AULA.L.length;
+  if ((n >= t && n0 < t) || AU.i === t - 1) return aulaTudo();
+  const px = AULA.L[AU.i + 1];
+  showCard(`<p class="lead" style="margin:0">Lição ${AU.i + 1} de ${t}</p><h1>${esc(li.t)}: feito!</h1><p>Próxima: <b>${esc(px.t)}</b></p>`,
+    [{ t: 'Próxima lição', fn: () => startTutorial(AU.i + 1) }, { t: 'Repetir', ghost: true, fn: () => startTutorial(AU.i) }, { t: 'Sair do tutorial', ghost: true, fn: () => exitToMenu('secTut') }]);
+}
+function aulaPular() { if (AU.i + 1 < AULA.L.length) return startTutorial(AU.i + 1); endSession(); paused = true; aulaTudo(true); }
+function aulaTudo(pulou) { // fim do tutorial
+  const n = AULA.feitas(tutState.done), t = AULA.L.length, res = AU.tudo ? null : progTutorial(), falta = AULA.L.map((l, i) => [l, i]).filter(([l]) => !tutState.done[l.id]);
+  const h = n >= t ? (AU.i === t - 1 && !pulou ? (AU.venceu ? 'Vitória! Você está pronto' : 'Você está pronto para jogar') : 'Tutorial completo!') : 'Fim do tutorial';
+  showCard(`<h1>${h}</h1>${rewardsHtml(res)}<p class="lead">${n >= t ? 'Receber, levantar, atacar, sacar e marcar: agora é praticar.' : `Você fez ${n} de ${t} lições. ${falta.length === 1 ? 'Falta' : 'Faltam'}: ${esc(falta.map(([l]) => l.t).join(', '))}.`}</p><p>Em <b>Treinos</b> dá para praticar cada golpe e o bloqueio de shark.</p>`,
+    [...(n < t ? [{ t: `Fazer: ${falta[0][0].t}`, fn: () => startTutorial(falta[0][1]) }] : []), { t: 'Jogar no Aprendiz', ghost: n < t, fn: () => { opts.cat = 'aprendiz'; try { localStorage.setItem('ftv-opts', JSON.stringify({ opts, pick })); } catch (e) {} exitToMenu('secPlay'); } }, { t: 'Menu', ghost: true, fn: () => exitToMenu('home') }]);
+}
+function aulaSai() { AU.pronta = false; AU.modo = ''; AU.volta = null; for (const c of ['aula', 'aulaDemo', 'aulaJogo']) auMostra(c, 0); $('aula').style.visibility = ''; try { aulaGhost(null); } catch (e) {} }
+$('auVez').onclick = () => { if (session && session.demo) aulaPratica(); };
+$('auRever').onclick = () => { if (session && !session.demo) aulaRever(); };
+$('auPula').onclick = () => aulaPular();
+window.FTV._aula = { ir: i => startTutorial(i), pratica: () => $('auVez').onclick(), pular: () => aulaPular(), info: () => ({ ...AU, fase: session && session.phase, demo: !!(session && session.demo), fala: $('auFala').textContent, feitas: AULA.feitas(tutState.done) }), sess: () => session };
 // K2: treino da carreira — o próprio atleta (id 'eu'), toque manual, intensidade da categoria
 function startCarTraining(tipo, drillId, intensity, ex) {
   const d = DRILLS.D[drillId]; appMode = 'treino';
@@ -13838,7 +14006,7 @@ function exitToMenu(sec) {
   AUD.amb(false); SLOW.t = 0;
   if (appMode === 'match' && G && G.state !== 'end') recordMatch(true); // abandono: contador separado
   endSession(); appMode = 'menu'; drillInfo = null;
-  document.body.classList.remove('drill');
+  document.body.classList.remove('drill'); aulaSai();
   models.forEach(m => scene.remove(m.root)); models = []; G = null; human = null; matchTotalPts = 0; DIVE_BIRD.reset(); refAnim.whistleT = 0; refAnim.prevState = ''; AMB.set('tarde'); BAN.draw(null);
   $('pauseOv').classList.remove('show'); $('cardOv').classList.remove('show');
   openMenu(sec || 'home');
@@ -13859,8 +14027,7 @@ function openPause() {
   const btn = [];
   if (appMode === 'match' && G.circ) { $('pauseSub').textContent = `${G.circ.car ? 'Carreira' : 'Circuito'} · ${G.circ.rodada}`; btn.push(['Continuar', resumeGame], ['Desistir do jogo (W.O.)', () => { $('pauseOv').classList.remove('show'); showCard(`<h1>Desistir do jogo?</h1><p class="lead">${G.circ.racha ? 'No racha, sair no meio do jogo não conta nada (nem XP nem cansaço).' : `${G.circ.car ? 'Na Carreira' : 'No Circuito'}, sair no meio do jogo conta como <b>derrota por W.O.</b>: a dupla adversária avança na chave.`}</p><p>Para só dar uma parada, deixe o jogo pausado e toque em Continuar quando voltar.</p>`, [{ t: 'Sim, desistir (W.O.)', fn: circWO }, { t: 'Voltar ao jogo', ghost: true, fn: resumeGame }]); }]); } // C6: no Circuito não dá para sair e repetir o jogo
   else if (appMode === 'match') { $('pauseSub').textContent = 'Partida em andamento'; btn.push(['Continuar', resumeGame], ['Nova partida', () => { $('pauseOv').classList.remove('show'); openMenu('secPlay'); }], ['Menu principal', () => exitToMenu('home')]); }
-  else if (appMode === 'tutorial' && drillInfo.inicio) { $('pauseSub').textContent = `Primeiros passos · ${drillInfo.st.titulo}`; btn.push(['Continuar', resumeGame], ['Repetir lição', () => { $('pauseOv').classList.remove('show'); startTutorial(drillInfo.i, true); }]); }
-  else if (appMode === 'tutorial') { $('pauseSub').textContent = `Tutorial · ${drillInfo.st.titulo}`; btn.push(['Continuar', resumeGame], ['Repetir etapa', () => { $('pauseOv').classList.remove('show'); startTutorial(drillInfo.i); }], ['Pular etapa', () => { $('pauseOv').classList.remove('show'); tutNext(false); }], ['Sair do tutorial', () => exitToMenu('secTut')]); }
+  else if (appMode === 'tutorial') { $('pauseSub').textContent = `Tutorial · ${drillInfo.st.titulo}`; btn.push(['Continuar', resumeGame], ['Repetir lição', () => { $('pauseOv').classList.remove('show'); startTutorial(AU.i); }], ['Pular lição', () => { $('pauseOv').classList.remove('show'); aulaPular(); }], ['Sair do tutorial', () => exitToMenu('secTut')]); }
   else if (drillInfo && drillInfo.car) { $('pauseSub').textContent = `Treino da carreira · ${drillInfo.d.nome}`; btn.push(['Continuar', resumeGame], ['Voltar à carreira', () => exitToMenu('secCar')]); } // v115: treino da carreira não leva para o menu do jogo
   else { $('pauseSub').textContent = `Treinamento · ${drillInfo.d.nome}`; btn.push(['Continuar', resumeGame], ['Repetir exercício', () => { $('pauseOv').classList.remove('show'); startTraining(drillInfo.id); }], ...(session && session.attempts ? [['Encerrar e ver resultado', () => { $('pauseOv').classList.remove('show'); trainSummary(); }]] : []), ['Outro exercício', () => exitToMenu('secTrain')], ['Menu principal', () => exitToMenu('home')]); }
   btn.push(['Como jogar', () => openHelp()]);
@@ -13876,31 +14043,25 @@ $('nextBall').onclick = () => { if (session) DRILLS.next(session); };
 
 function updDrillHud() {
   if (!session || !drillInfo) return;
-  const s = session, title = drillInfo.mode === 'tutorial' ? (drillInfo.inicio ? `Primeiros passos ${drillInfo.i + 1}/${DRILLS.INICIO.length}: ${drillInfo.st.titulo}` : `Etapa ${drillInfo.i + 1}: ${drillInfo.st.titulo}`) : `${drillInfo.d.nome} · ${s.I.nome}`;
+  const s = session, title = `${drillInfo.d.nome} · ${s.I.nome}`;
   $('dhTitle').textContent = title;
-  $('dhStats').textContent = drillInfo.mode === 'tutorial' ? `Acertos ${s.hits}/${drillInfo.req} · tentativas ${s.attempts}` : drillInfo.d.free ? `Acertos ${s.hits} · tentativas ${s.attempts}` : `Acertos ${s.hits} · tentativa ${Math.min(s.attempts + (s.phase === 'active' ? 1 : 0), s.total)}/${s.total}`;
+  $('dhStats').textContent = drillInfo.d.free ? `Acertos ${s.hits} · tentativas ${s.attempts}` : `Acertos ${s.hits} · tentativa ${Math.min(s.attempts + (s.phase === 'active' ? 1 : 0), s.total)}/${s.total}`;
 }
 let hintT = 0;
 function drillFrame(dt) {
   const s = session;
   for (const o of s.out) {
+    if (drillInfo.mode === 'tutorial') { aulaSaida(o); if (session !== s) return; continue; }
     if (o.type === 'instr') $('dhInstr').textContent = o.text;
     if (o.type === 'hint') { $('dhHint').textContent = o.text; hintT = 0.9; }
     if (o.type === 'feedback') { toast(o.text, o.ok === null ? '' : `${s.hits} acerto${s.hits === 1 ? '' : 's'} em ${s.attempts}`); toastEl.className = o.ok ? 'ok' : o.ok === false ? 'bad' : ''; sfx(o.ok ? 660 : 200, 0.15, 0.15, 'sine'); }
-    if (o.type === 'done') { s.out.length = 0; if (drillInfo.mode === 'tutorial') return stepDone(); return trainSummary(); }
+    if (o.type === 'done') { s.out.length = 0; return trainSummary(); }
   }
   s.out.length = 0;
   if (hintT > 0) { hintT -= dt; if (hintT <= 0) $('dhHint').textContent = ''; }
   $('nextBall').style.display = s.phase === 'ready' ? 'block' : 'none';
-  syncTargets(s.phase === 'active' || s.phase === 'result' ? s.targets : []);
+  syncTargets((s.phase === 'active' || s.phase === 'result') && !(drillInfo.mode === 'tutorial' && /^def/.test(s.drillId)) ? s.targets : []); // J2.9: na lição de marcação só o anel rosa, o mesmo da partida
   updDrillHud();
-}
-function stepDone() {
-  const s = DRILLS.summary(session), L_ = drillInfo.inicio ? DRILLS.INICIO : DRILLS.TUTORIAL, nx_ = L_[drillInfo.i + 1], last_ = !nx_ || nx_.opcional || drillInfo.st.opcional;
-  paused = true;
-  showCard(`<h1>Etapa concluída!</h1><p class="lead">${esc(drillInfo.st.titulo)} — ${s.acertos} acertos em ${s.tentativas} tentativas</p><span class="cls">${esc(DRILLS.classify(s.pct))}</span>`,
-    drillInfo.inicio ? [{ t: last_ ? 'Concluir' : 'Próxima lição', fn: () => tutNext(true) }, { t: 'Repetir', ghost: true, fn: () => startTutorial(drillInfo.i, true) }]
-    : [{ t: last_ ? 'Ver avaliação final' : 'Próxima etapa', fn: () => tutNext(true) }, { t: 'Repetir etapa', ghost: true, fn: () => { tutState.done[drillInfo.st.id] = { acertos: s.acertos, tentativas: s.tentativas }; sv('ftv-tut', tutState); startTutorial(drillInfo.i); } }]);
 }
 // alvos na areia
 const tgtGeo = { ring: new THREE.RingGeometry(0.9, 1, 48), disc: new THREE.CircleGeometry(1, 48) };
@@ -14540,20 +14701,20 @@ function frame(now) {
   const ivBlock = !paused && !cdBlock && !$('menu').classList.contains('show') && ivFrame(dt); // v98: intervalo entre sets
   if (G && !paused && !cdBlock && !ivBlock && !$('menu').classList.contains('show')) {
     readInput();
-    const sdt = dt * SLOW.scale(dt); // Etapa 7: câmera lenta nos lances bonitos (a física é a mesma, só passa mais devagar)
+    const sdt = dt * SLOW.scale(dt) * (session && session.demo ? 0.75 : 1); // Etapa 7: câmera lenta nos lances bonitos (a física é a mesma, só passa mais devagar)
     acc += sdt;
     pfS('sim');
     while (acc >= S.DT) {
       for (const p of G.players) { p._px = p.x; p._pz = p.z; } const b0 = G.ball; b0._px = b0.x; b0._py = b0.y; b0._pz = b0.z;
       S.step(G); acc -= S.DT; if (PROF) PROF.cur.steps++;
-      if (session) DRILLS.update(session, S.DT);
+      if (session) { if (appMode === 'tutorial') AULA.vigia(session); DRILLS.update(session, S.DT); if (session.demo) AULA.piloto(session); }
       for (const e of G.events) evq.push(e); G.events.length = 0;
     }
     pfE('sim'); pfS('ui'); if (PROF && evq.length) PROF.cur.ev = evq.map(e => e.type).join(',');
     pfS('ind'); for (const e of evq) { indicatorEvent(e); ivStat(e); jogoStat(e); } pfE('ind');
     const animEv = ANIM.eventosPorAtleta(evq); // J1: mesmo mapeamento do motor compartilhado (jogo, testes e futuro online)
     pfS('hev'); handleEvents(); pfE('hev'); pfS('hud'); updHUD(); updServeUI(); pfE('hud'); pfE('ui'); pfS('markers'); updateMarkers(dt); pfE('markers');
-    if (session) drillFrame(dt);
+    if (session) drillFrame(dt); if (appMode === 'tutorial') aulaFrame(dt);
     pfS('anim');
     // interpolação entre passos da física (120 Hz) para o desenho ficar liso em qualquer taxa de quadros — só visual
     const al = Math.min(1, acc / S.DT), ip = (a, c) => (a == null || Math.abs(c - a) > 1 ? c : a + (c - a) * al);
@@ -14743,7 +14904,7 @@ function progTraining(s) {
 }
 function progTutorial() {
   if (!progAllowed()) return null;
-  const B = DRILLS.TUTORIAL_BASIC(), res = PROG.onTutorial(PROFILE, { feitas: B.filter(s => tutState.done[s.id]).length, total: B.length });
+  const res = PROG.onTutorial(PROFILE, { feitas: AULA.feitas(tutState.done), total: AULA.L.length });
   if (commitProfile(res.P)) return res; return null;
 }
 function rewardsHtml(res) {
@@ -14980,30 +15141,25 @@ $('lCreate').onclick = () => {
   P.sel = { me: lAthSel, par: lAthSel === 'juca' ? 'nando' : 'juca' };
   if (!commitProfile(P)) return;
   pick = [PROFILE.sel.me, PROFILE.sel.par]; $('login').classList.remove('show'); lgStop(); openMenu('home');
-  if (!inicioCheck(true)) offerTutorial(true);
+  inicioCheck(true);
 };
-function precisaInicio() { // v83: conta nova sem nenhuma partida e sem o tutorial → primeiros passos obrigatórios
+function precisaInicio() { // conta nova, sem partida, sem carreira e sem nenhuma lição: oferece o tutorial uma vez
   if (AUTOMATED || PROFILE.prefs.inicioOk) return false;
-  const jogou = (PROFILE.stats && PROFILE.stats.jogos) || 0, tut = DRILLS.TUTORIAL_BASIC().some(x => tutState.done[x.id]);
-  return !jogou && !tut && !PROFILE.car;
+  return !((PROFILE.stats && PROFILE.stats.jogos) || 0) && !Object.keys(tutState.done).length && !PROFILE.car;
 }
-function inicioCheck(primeira) {
-  if (!precisaInicio()) return false;
-  showCard(`<h1>${primeira ? `Bem-vindo, ${esc(PROFILE.nome)}!` : 'Falta pouco!'}</h1><p class="lead">Antes de jogar, 4 lições rapidinhas: andar, receber, atacar e sacar.</p><p>Leva uns 2 minutos e o toque é assistido.</p>`,
-    [{ t: primeira ? 'Vamos lá' : 'Continuar', fn: () => window.FTV.startInicio() }, { t: 'Não quero fazer agora', ghost: true, fn: () => { const P = JSON.parse(JSON.stringify(PROFILE)); P.prefs.inicioOk = true; P.prefs.tutOferecido = true; commitProfile(P); toast('Tudo bem', 'O tutorial fica no menu quando quiser'); } }]); // v93: pedido do amigo do Luiz
-  return true;
+function tutConvite(titulo, seguir) { // J2.9: um convite só; aceitar ou pular encerra a oferta (o tutorial continua no menu)
+  const ok = () => { const P = JSON.parse(JSON.stringify(PROFILE)); P.prefs.inicioOk = true; P.prefs.tutOferecido = true; commitProfile(P); };
+  showCard(`<h1>${titulo}</h1><p class="lead">Quer aprender a jogar? São 9 lições curtas: você vê, tenta e segue.</p><p>Leva uns 6 minutos e vale ${PROG.ECON.tutorial} FuteCoins na primeira conclusão. Dá para sair e voltar quando quiser.</p>`,
+    [{ t: 'Aprender a jogar', fn: () => { ok(); startTutorial(AULA.proxima(tutState.done)); } }, { t: 'Pular', ghost: true, fn: () => { ok(); paused = true; if (seguir) seguir(); else toast('Tudo bem', 'O tutorial fica no menu'); } }]);
 }
+function inicioCheck(primeira) { if (!precisaInicio()) return false; tutConvite(primeira ? `Bem-vindo, ${esc(PROFILE.nome)}!` : 'Vamos começar?'); return true; }
 $('lEnter').onclick = () => { $('login').classList.remove('show'); lgStop(); openMenu('home'); inicioCheck(false); };
 $('lImport').onclick = () => $('cfgFile').click();
-function offerTutorial(first) { // primeira vez: aprender jogando antes da partida
-  const B = DRILLS.TUTORIAL_BASIC(), n = B.filter(x => tutState.done[x.id]).length;
-  if (AUTOMATED || n >= B.length || (!first && PROFILE.prefs.tutOferecido)) return false;
-  const P = JSON.parse(JSON.stringify(PROFILE)); P.prefs.tutOferecido = true; commitProfile(P);
-  showCard(`<h1>${first ? `Bem-vindo, ${esc(PROFILE.nome)}!` : 'Primeira partida?'}</h1><p class="lead">Antes de jogar, aprenda o básico no tutorial: movimento, recepção, levantamento, ataque e saque, jogando.</p><p>Leva poucos minutos e vale ${PROG.ECON.tutorial} FuteCoins na primeira conclusão.</p>`,
-    [{ t: n ? 'Continuar o tutorial' : 'Começar o tutorial', fn: () => startTutorial(Math.min(tutState.cur, DRILLS.TUTORIAL.length - 1)) }, { t: first ? 'Agora não' : 'Ir para a partida', ghost: true, fn: () => { paused = true; if (!first) openMenu('secPlay'); } }]);
-  return true;
+function offerTutorial() { // antes da primeira partida, uma vez
+  if (AUTOMATED || PROFILE.prefs.tutOferecido || AULA.feitas(tutState.done)) return false;
+  tutConvite('Primeira partida?', () => openMenu('secPlay')); return true;
 }
-function playEntry() { if (!offerTutorial(false)) openMenu('secPlay'); }
+function playEntry() { if (!offerTutorial()) openMenu('secPlay'); }
 
 /* ---------- Meu Elenco ---------- */
 let elSel = null, elCmp = null;

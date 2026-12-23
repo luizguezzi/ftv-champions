@@ -865,7 +865,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v178 (prévia 3.3b)</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v178</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -1386,8 +1386,10 @@ const SIM = (() => {
     return clamp(0.55 * cr + 0.35 * mv + 0.3 * bx + (p.dive ? 0.5 : 0), 0, 1) * (esp(g, p, 'salvador') ? 0.65 : 1); }
   const tecCar = (g, p) => { const T = RC.tec[g.cat.id]; if (g.noHuman || p.team === 1) return T; const M = PARTNER_AI.tq; return { levF: (T.levF + 0.95) / 2, levD: (T.levD + M - 0.1) / 2, def: (T.def + M) / 2, exF: (T.exF + 0.95) / 2 }; }; // parceiro: metade nível da categoria, metade perfil fixo
   function fisicoCarreira(cat, s) { const F = cat && RC.fis[cat.id]; if (!F) return s; const o = { ...s }; for (const k of FIS_KEYS) o[k] = Math.max(8, Math.min(s[k], Math.round((k === 'imp' ? F.imp : F.vf) + (s[k] - F.cad) * F.k))); return o; }
-  // especializações (3.3b, lista em aprovação): efeito pequeno, em uma situação só
-  const ESPECIAIS = ['paralela', 'sharkdef', 'salvador', 'pingo', 'paredao', 'cobertura', 'saque', 'regular'];
+  // Levantador de precisão: levantamento bem preparado sai mais certo; o ganho some conforme a bola fica difícil (ali atua o Salva-passe)
+  const precLev = (g, p) => (esp(g, p, 'precisao') ? clamp(1 - (p._dif || 0) / 0.45, 0, 1) : 0);
+  // especializações (3.3b, aprovadas em 23/12 com ajuste): efeito pequeno, em uma situação só
+  const ESPECIAIS = ['paralela', 'sharkdef', 'salvador', 'precisao', 'paredao', 'cobertura', 'saque', 'regular'];
   const overall = s => Math.round((s.rec + s.lev + s.cab + s.shark + s.toque + s.saque + s.def + s.imp + s.vel + s.forca + s.leit) / 11);
 
   /* ---------- PONTUAÇÃO OFICIAL do FTV Champions (v163, 21/12/2026, regra do Luiz) — fonte única para partida rápida, carreira, circuito,
@@ -1815,7 +1817,7 @@ const SIM = (() => {
       tg._lat = Math.hypot(tg.x - p.x, tg.z - p.z);
     }
     { const exc = part ? aplicaCone(g, p, part, b, tg) : 0; if (exc > 0) { q *= 1 - clamp(exc / 90, 0, 0.5); if (kind === 'recepcao') g.recQ[p.team] = q; g.stats.cone = (g.stats.cone || 0) + 1; } } // J2.4: bola só sai para onde a superfície aponta
-    const err = (0.15 + (1 - q) * 2.6 * (1.3 - skill / 100)) * (p.human ? (g.training ? 1 : 1 + 0.8 * (1 - hf(g, skill)) * (g.car && kind === 'levantamento' ? Math.min(1.1, 0.45 + 0.7 * (p._dif || 0)) : 1)) : g.car && kind === 'levantamento' ? tecCar(g, p).exF + (Math.max(prof(g, p).exec, tecCar(g, p).exF) - tecCar(g, p).exF) * (p._dif || 0) : prof(g, p).exec) * (1 + 0.08 * Math.max(0, (tg._lat || 0) - 2.5));
+    const err = (0.15 + (1 - q) * 2.6 * (1.3 - skill / 100)) * (p.human ? (g.training ? 1 : 1 + 0.8 * (1 - hf(g, skill)) * (g.car && kind === 'levantamento' ? Math.min(1.1, 0.45 + 0.7 * (p._dif || 0)) : 1)) : g.car && kind === 'levantamento' ? tecCar(g, p).exF + (Math.max(prof(g, p).exec, tecCar(g, p).exF) - tecCar(g, p).exF) * (p._dif || 0) : prof(g, p).exec) * (1 + 0.08 * Math.max(0, (tg._lat || 0) - 2.5)) * (kind === 'levantamento' ? 1 - 0.25 * precLev(g, p) : 1);
     jitter(tg, err);
     if (part) aplicaCone(g, p, part, b, tg); // J2.4: o erro de execução também fica dentro do que a superfície consegue (erra distância/altura, não sai para trás)
     apex += (1 - q) * rnd(-1.2, 0.8);
@@ -1990,7 +1992,7 @@ const SIM = (() => {
     const skill = type === 'shark' ? s.shark : type === 'pingo' ? s.toque : type === 'cab' ? s.cab : (s.toque + s.cab) / 2;
     let err = (A.err + (1 - q) * 1.3 + (1 - skill / 100) * 1.5) * (p.human ? 1 : prof(g, p).exec * (prof(g, p).atkExec || 1)) * (type === 'shark' && g.cat ? 1 + (1 - g.cat.sharkPow) * 1.5 : 1); // shark mais fraco também é menos preciso
     if (M.modo === 'forte') { err += ATQ.forteErr * M.pw * M.pw; const hx = tg.x - b.x, hz = tg.z - b.z, hl = Math.hypot(hx, hz) || 1; tg.x += hx / hl * ATQ.forteD * M.pw; tg.z += hz / hl * ATQ.forteD * M.pw; } // forte: bola mais reta e mais longa (passa do alvo: risco de sair) else if (M.modo === 'colocada') err *= ATQ.colErr; else if (M.modo === 'lobby') err *= ATQ.lobErr;
-    const espA = !g.car || !p.esp ? 1 : p.esp === 'paralela' && type === 'cab' && Math.abs(b.z) > 0.3 * CFG.W && sgn(tg.z) === sgn(b.z) && Math.abs(tg.z) > 0.3 * CFG.W ? 0.82 : p.esp === 'sharkdef' && type === 'shark' ? 0.85 : p.esp === 'pingo' && type === 'pingo' ? 0.75 : 1; err *= espA; // 3.3b: especialização (só precisão, na situação dela)
+    const espA = !g.car || !p.esp ? 1 : p.esp === 'paralela' && type === 'cab' && Math.abs(b.z) > 0.3 * CFG.W && sgn(tg.z) === sgn(b.z) && Math.abs(tg.z) > 0.3 * CFG.W ? 0.82 : p.esp === 'sharkdef' && type === 'shark' ? 0.85 : 1; err *= espA; // 3.3b: especialização (só precisão, na situação dela)
     const t = jitterCone(b, { x: tg.x, y: R, z: tg.z }, err); // J2.5: erro em cone em volta da direção escolhida (erra ângulo e profundidade; não troca paralela por diagonal à toa)
     if (type === 'cab' || type === 'pingo') { const exc = aplicaCone(g, p, 'cabeça', b, t); if (exc > 0) q *= 1 - clamp(exc / 90, 0, 0.5); } // J2.4/J2.5: a testa só manda para onde a cabeça e o tronco permitem
     let fe = null;
@@ -2197,7 +2199,7 @@ const SIM = (() => {
       if (pf.fraco) { const st = pfEstrelas(p.s), i = st - 1; q *= 1 - PF.perdaQ[i] * (0.6 + 0.4 * Math.min(1, Math.abs(pf.lat) / 0.7)); pf.st = st; if (kind !== 'attack' && RAND() < PF.espirra[i]) pf.espirra = true; } }
     const da_ = g.car && kind === 'recepcao' && defAtaque(g)(p), dif_ = g.car && kind === 'levantamento' ? difLev(g, p) : 0; p._da = da_; p._dif = dif_; // 3.3b
     if (da_ && (g.lastAttack.type === 'cab' || g.lastAttack.type === 'shark') && !['colocada', 'lobby'].includes(g.lastAttack.modo)) q *= 1 - RC.peso * clamp((g.lastAttack.p.s.forca - 40) / 55, 0, 1.05) * (g.lastAttack.modo === 'forte' || g.lastAttack.type === 'shark' ? 1 : 0.7) * (1.25 - 0.75 * p.s.def / 100);
-    if (p.human && !g.training) { const sk = kind === 'recepcao' ? p.s.rec : kind === 'levantamento' ? p.s.lev : kind === 'attack' ? (atkType === 'pingo' ? p.s.toque : atkType === 'shark' ? p.s.shark : p.s.cab) : p.s.def; if (!g.car) q *= 0.68 + 0.32 * HF(sk); else if (kind === 'levantamento') q *= 1 - 0.32 * (1 - HFC(sk)) * Math.min(1.1, 0.45 + 0.7 * dif_); else q *= 0.68 + 0.32 * HFC(da_ ? skDef(p.s) : sk); } // v64: o toque do jogador depende do atributo do fundamento
+    if (p.human && !g.training) { const sk = kind === 'recepcao' ? p.s.rec : kind === 'levantamento' ? p.s.lev : kind === 'attack' ? (atkType === 'pingo' ? p.s.toque : atkType === 'shark' ? p.s.shark : p.s.cab) : p.s.def; if (!g.car) q *= 0.68 + 0.32 * HF(sk); else if (kind === 'levantamento') q *= 1 - 0.32 * (1 - HFC(sk)) * Math.min(1.1, 0.45 + 0.7 * dif_) * (1 - 0.3 * precLev(g, p)); else q *= 0.68 + 0.32 * HFC(da_ ? skDef(p.s) : sk); } // v64: o toque do jogador depende do atributo do fundamento
     if (!p.human && g.car) { if (da_) q *= 1 - 0.18 * (1 - HFC(skDef(p.s))); else if (kind === 'levantamento') q *= 1 - 0.25 * dif_ * (1 - HFC(p.s.lev)); }
     if (!p.human) { const TC_ = g.car && (da_ || kind === 'levantamento') ? tecCar(g, p) : null, tq_ = TC_ ? (da_ ? TC_.def : TC_.levF + (TC_.levD - TC_.levF) * dif_) : prof(g, p).tq || 1, sp_ = Math.max(IA.tqMinVar, (1 - tq_) * IA.tqVar); const u_ = RAND() - 0.5; q *= clamp(tq_ - 0.125 * sp_ + (u_ < 0 ? u_ : 2 * u_) * sp_, 0.55, 1); } /* lado ruim com metade da amplitude: o toque mal feito não vira rebote para trás com frequência */ // J2.7: técnica da categoria com consistência (mesma média; quem tem menos técnica varia mais: às vezes acerta, às vezes erra feio). Antes: multiplicador fixo // técnica da categoria (domínio, controle do contato) — só a IA; o jogador nunca é piorado
     if (!p.human && RAND() < prof(g, p).tech) { q *= rnd(0.3, 0.6); p._tech = true; } // erro técnico plausível
@@ -5437,12 +5439,12 @@ const CAR = (() => {
   const resInicial = s => Math.max(30, Math.min(90, Math.round((s.vel + s.imp + s.forca) / 3)));
   // o que cada atributo faz em quadra (textos do Perfil; mesma regra do motor, sim.js RC)
   const ATTR_TXT = { rec: 'Passe de saque e de bola fácil: qualidade e precisão. Também define as estrelas do pé fraco.', lev: 'Levantamento. Na bola fácil muda pouco; pesa quando o passe vem ruim, em movimento ou com a bola baixa.', cab: 'Precisão e força da cabeçada.', shark: 'Precisão e força do shark.', toque: 'Precisão do pingo.', saque: 'Precisão e velocidade do saque; incomoda mais a recepção.', def: 'Principal ao defender ataques: alcance na bola forte e controle da pancada.', imp: 'Altura do salto. Contato mais alto passa a fita com folga e sai mais forte.', vel: 'Corrida, arrancada e equilíbrio ao tocar em movimento.', forca: 'Velocidade da bola no ataque e fôlego do shark.', leit: 'Deixa mais nítida a trajetória da bola que já está no ar e o anel mais exato. Não mexe no seu atleta.', blk: 'Tempo, alcance e duração do bloqueio de shark.', res: 'Cansa menos nos ralis longos e recupera mais rápido entre os pontos. Não entra no Over.' };
-  // especializações em aprovação: duas por estilo, a partir do Amador
+  // especializações aprovadas em 23/12: duas por estilo, a partir do Amador
   const ESPEC = [
     { id: 'paralela', est: 'atacante', n: 'Dono da paralela', tx: 'Cabeçada na paralela, saindo da ponta: 18% menos erro.' },
     { id: 'sharkdef', est: 'atacante', n: 'Shark de definição', tx: 'Shark com 15% menos erro e fôlego que volta 25% mais rápido.' },
     { id: 'salvador', est: 'levantador', n: 'Salva-passe', tx: 'Levantamento depois de passe ruim ou correndo: 35% menos dificuldade.' },
-    { id: 'pingo', est: 'levantador', n: 'Mão leve', tx: 'Pingo com 25% menos erro.' },
+    { id: 'precisao', est: 'levantador', n: 'Levantador de precisão', tx: 'Levantamento bem preparado: bola cerca de 30% mais precisa para o atacante. Não ajuda em bola difícil.' },
     { id: 'paredao', est: 'defensor', n: 'Paredão', tx: 'Pancada forte: perde 20% menos controle e alcança 3% mais.' },
     { id: 'cobertura', est: 'defensor', n: 'Cobertura', tx: 'Arranca 8% mais rápido e perde 35% menos controle tocando em movimento.' },
     { id: 'saque', est: 'completo', n: 'Saque estratégico', tx: 'Saque com 20% menos erro.' },
@@ -15912,7 +15914,7 @@ let carAttrAj = false;
 const carEspec = C => { try { const id = localStorage.getItem('ftv-proto-esp'); return C && CAR.podeEspec(C) && CAR.especDe(C.eu.estilo).some(x => x.id === id) ? id : null; } catch (_) { return null; } };
 function carEspecHtml(C) {
   const at = carEspec(C), L = CAR.especDe(C.eu.estilo); if (!CAR.podeEspec(C)) return `<div class="ptsBox"><b>Especialização</b><br><small>Abre no Amador: ${L.map(x => esc(x.n)).join(' ou ')}.</small></div>`;
-  return `<div class="ptsBox"><b>Especialização</b> <span class="modS ${at ? 'on' : ''}">em teste</span><br><small>Uma por atleta. Nesta prévia você liga e troca à vontade; não muda o save.</small></div>${L.map(x => `<button class="msgI ${at === x.id ? 'nv' : ''}" data-esp="${x.id}" aria-pressed="${at === x.id}"><span class="av">${at === x.id ? '✅' : '🎯'}</span><span><b>${esc(x.n)}</b><span>${esc(x.tx)}</span></span></button>`).join('')}`;
+  return `<div class="ptsBox"><b>Especialização</b> <span class="modS ${at ? 'on' : ''}">em teste</span><br><small>Uma por atleta. Por enquanto você liga e troca à vontade, sem mudar o save. Depois será conquistada em treino.</small></div>${L.map(x => `<button class="msgI ${at === x.id ? 'nv' : ''}" data-esp="${x.id}" aria-pressed="${at === x.id}"><span class="av">${at === x.id ? '✅' : '🎯'}</span><span><b>${esc(x.n)}</b><span>${esc(x.tx)}</span></span></button>`).join('')}`;
 }
 function carPerfilHtml(C) {
   const e = C.eu, plan = carPlano, cp = CAR.custoPlano(C, plan), gasto = cp.ok ? cp.total : 0, sim = { ...e.s }; for (const [k, n] of Object.entries(plan)) sim[k] += n;

@@ -233,6 +233,7 @@ body.aula #auBtns{display:flex;gap:10px;position:fixed;right:calc(max(14px,env(s
 #auBtns #auVez{background:#ff6a2a;border-color:#ff6a2a;font-size:20px;padding:0 22px}#auVez{display:none}body.aulaDemo #auVez{display:block}body.aulaDemo #auRever{display:none}#auRever.chama{background:#ffd23f;color:#14233a;border-color:#ffd23f}
 body.aulaDemo #btns button{opacity:.38}body.aulaDemo #btns button.on{opacity:1;outline:4px solid #ffd23f;outline-offset:3px;transform:scale(1.06)}
 body.aulaJogo #auRever{display:none}body.aulaJogo #aula{top:calc(max(10px,env(safe-area-inset-top)) + 58px)}
+#auLeg{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}#auLeg:empty{display:none}#auLeg span{display:inline-flex;align-items:center;gap:6px;background:rgba(12,26,36,.82);color:#fff;border-radius:999px;padding:3px 10px 3px 7px;font:600 13px Barlow,sans-serif;white-space:nowrap}#auLeg i{width:14px;height:14px;border-radius:50%;box-sizing:border-box;border:3.5px solid var(--c);flex:none}#auLeg .lg-ponto i{background:var(--c);border:0;width:9px;height:9px;margin:0 2px}#auLeg .lg-aviso i{display:none}#auLeg .lg-aviso b{color:var(--c)}#auLeg .lg-rastro i{border:0;border-radius:0;width:24px;height:7px;background:radial-gradient(circle,var(--c) 3px,transparent 3.4px) 0 0/8px 7px}#auLeg .lg-barra i{border-radius:4px;border-width:2px;background:linear-gradient(to top,var(--c) 60%,transparent 60%)}.auDica{text-align:left;font-size:15px;line-height:1.4;background:rgba(255,210,63,.12);border-left:4px solid #ffd23f;border-radius:8px;padding:8px 12px}@media(max-height:480px){.auDica{font-size:13.5px;line-height:1.3;padding:6px 10px;margin:6px 0}}
 body.aulaDemo.kb #auTec{display:flex;gap:6px;position:fixed;right:24px;bottom:24px;z-index:6}#auTec kbd{min-width:40px;text-align:center;padding:8px 6px;border-radius:8px;background:rgba(12,26,36,.7);color:#fff;border:1px solid rgba(255,255,255,.3);font:800 18px 'Barlow Condensed',sans-serif}#auTec kbd.on{background:#ffd23f;color:#14233a}
 body:has(.ov.show) :is(#aula,#auBadge,#auBtns,#auTec){visibility:hidden}
 @media(max-height:480px){.au-c img{width:42px;height:42px}#auFala{font-size:14px}.au-h{font-size:12.5px}#auBtns button{min-height:40px;font-size:15px;padding:0 12px}#auBtns #auVez{font-size:17px}}
@@ -828,7 +829,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v174</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v174 (prévia: ajustes J2.9)</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -914,12 +915,13 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
 <div class="ov" id="helpOv"><div class="wrap hw"><div class="pbar"><b>Como jogar</b><button class="back" id="helpClose">Fechar ✕</button></div>
   <div class="help hgrid2">
     <div><b>Movimento</b><br>PC: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ou setas · Celular/iPad: arraste o dedo no lado esquerdo da tela. Vá até o <b>anel amarelo</b> na areia: é onde a bola vai chegar na altura do peito.</div>
-    <div><b>Toques</b><br><kbd>J</kbd>/<kbd>Espaço</kbd> = TOQUE (recepção, levantamento e cabeçada no 3º toque) · <kbd>K</kbd> = SHARK · <kbd>L</kbd> = PINGO. A parte do corpo (pé, coxa, peito, cabeça) é escolhida pela altura da bola.</div>
+    <div><b>Toques</b><br><kbd>J</kbd>/<kbd>Espaço</kbd> = TOQUE (recepção, levantamento e cabeçada no 3º toque) · <kbd>K</kbd> = SHARK · <kbd>L</kbd> = PINGO. No ataque, PINGO e SHARK entram no lugar do TOQUE, na mesma hora; ou escolha antes, durante o levantamento, e aperte só TOQUE. A parte do corpo (pé, coxa, peito, cabeça) é escolhida pela altura da bola.</div>
     <div><b>Mirar o ataque</b><br>Chegue no anel, aperte TOQUE e só então aponte: os pés firmam e o direcional passa a mirar. Lados = diagonal/paralela, frente = fundo, trás = curta.</div>
     <div><b>Saque</b><br>Segure TOQUE: a força sobe e desce; solte para sacar. Mire com a direção. O tempo que resta aparece na tela.</div>
     <div><b>Ataque (3º toque)</b><br>Mire com o direcional: o círculo ciano mostra o alvo (para cima = fundo, para baixo = curta, lados = paralela/diagonal). <b>Segure TOQUE</b> para a cabeçada forte (o botão enche: força demais pode sair). <b>Toque rápido</b> = cabeçada colocada. <b>Toque rápido + direcional para cima</b> = lobby, bola alta por cima do defensor. PINGO = bola curta.</div>
     <div><b>Parceiro</b><br>Na recepção e na defesa, se você for na bola o parceiro avisa <b>SUA!</b> e cobre. Se você ficar parado longe, ele grita <b>MINHA!</b> e salva.</div>
     <div><b>Fôlego do shark</b><br>O shark cansa: cada shark gasta 1 risquinho do botão SHARK. Quanto mais Impulsão e Força, mais sharks seguidos o atleta aguenta (de 3 a 6). Sem fôlego o botão fica cinza; cada risquinho volta em 40 s de jogo. Cabeçada e pingo não gastam.</div>
+    <div><b>Marcas na tela</b><br><b>Anel amarelo na areia</b>: onde a bola chega para você tocar (o anel nos pés só mostra quem é você). <b>Verde</b>: você alcança. <b>Vermelho</b>: a bola passou. <b>Ponto branco</b>: onde ela cairia no chão. <b>Rastro verde</b>: hora de apertar. <b>Círculo ciano</b>: sua mira no ataque e no saque. <b>Anel rosa</b>: seu posto na marcação em L ou X, enquanto eles constroem o ataque.</div>
     <div><b>Tempo do toque</b><br>Você se posiciona e aperta TOQUE; o jogo não toca sozinho. No <b>anel verde</b> você alcança a bola: aperte quando ela entrar no <b>rastro verde</b>. Cedo demais, tarde ou longe piora o toque ou perde a bola.</div>
     <div><b>Bloqueio de shark</b> (Amador para cima)<br><kbd>B</kbd> · Celular/iPad: botão roxo BLOQUEIO, que só aparece quando dá para bloquear. Fique a até ~1 m da rede, na frente do atacante, e aperte quando ele saltar. Segure o direcional para um lado junto para esticar a perna para esse lado. É raro e arriscado: se errar, seu atleta cai na areia.</div>
   </div>
@@ -953,7 +955,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
   <div class="opt" style="margin-top:10px"><label>Câmera <span style="opacity:.7;font-weight:500">(tecla C)</span></label><div class="seg" id="camSeg2"><button data-v="padrao">Padrão</button><button data-v="proxima">Próxima</button><button data-v="ampla">Ampla</button><button data-v="classica">Clássica</button></div></div>
 </div></div>
 <div class="ov" id="cardOv"><div class="wrap card" id="card"></div></div>
-<div id="aula"><div class="au-c"><img id="auImg" alt="" src=""><div class="au-t"><div class="au-h"><b id="auTit"></b><em id="auBadge">DEMONSTRAÇÃO</em><span id="auPips"></span></div><p id="auFala"></p></div></div></div>
+<div id="aula"><div class="au-c"><img id="auImg" alt="" src=""><div class="au-t"><div class="au-h"><b id="auTit"></b><em id="auBadge">DEMONSTRAÇÃO</em><span id="auPips"></span></div><p id="auFala"></p></div></div><div id="auLeg"></div></div>
 <div id="auTec"></div>
 <div id="auBtns"><button id="auVez">Minha vez ▶</button><button id="auRever">↺ Ver de novo</button><button id="auPula">Pular lição</button></div>
 <div id="drillHud"><div class="dh-top"><b id="dhTitle"></b><span id="dhStats"></span></div><div id="dhInstr"></div><div id="dhHint"></div></div>
@@ -4261,7 +4263,7 @@ const DRILLS = (() => {
 
   // alvos de precisão (no campo adversário), alinhados à mira do jogo
   function attackTargets(G) {
-    const s = G.W - 0.9, fundo = G.L - 0.9, curta = 2.3, meio = G.L * 0.6, l = G.left;
+    const s = G.W - 0.9, diag = (G.W - 0.7) * Math.SQRT1_2, fundo = G.L - 0.9, curta = 2.3, meio = G.L * 0.6, l = G.left;
     return {
       'Paralela esquerda': { ...opp(G, fundo, l * s), setZ: l * (G.W - 1.4) },
       'Paralela direita': { ...opp(G, fundo, -l * s), setZ: -l * (G.W - 1.4) },
@@ -4269,7 +4271,7 @@ const DRILLS = (() => {
       'Diagonal direita': { ...opp(G, fundo, -l * s), setZ: l * (G.W - 1.4) },
       'Fundo': { ...opp(G, fundo, 0), setZ: 0 },
       'Curta': { ...opp(G, curta, 0), setZ: 0 },
-      'Canto esquerdo': { ...opp(G, fundo, l * s), setZ: 0 }, 'Canto direito': { ...opp(G, fundo, -l * s), setZ: 0 }, // J2.9 (tutorial)
+      'Canto esquerdo': { ...opp(G, fundo, l * diag), setZ: 0 }, 'Canto direito': { ...opp(G, fundo, -l * diag), setZ: 0 }, // J2.9 (tutorial): no ponto exato para onde a diagonal cheia do direcional aponta (antes ficava 0,8 m além)
       'Linha lateral': { ...opp(G, meio, (R01() < 0.5 ? 1 : -1) * (G.W - 0.6)), setZ: 0 },
     };
   }
@@ -4357,7 +4359,7 @@ const DRILLS = (() => {
   function attackDrill(o) {
     return {
       nome: o.nome, desc: o.desc, objetivo: o.objetivo, cmd: o.cmd, partner: 'active', instr: o.instr, needShark: o.needShark,
-      setup(ctx) { const G = geo(ctx); ctx.base = own(G, 3.2, 0); ctx.resetHuman = true; ctx.partnerSpot = own(G, 2.0, -G.left * 0.6); ctx.useOpp = ctx.I.oppActive && !o.targets; },
+      setup(ctx) { const G = geo(ctx); ctx.base = o.base ? own(G, o.base[0], G.left * o.base[1]) : own(G, 3.2, 0); ctx.resetHuman = true; ctx.partnerSpot = own(G, 2.0, -G.left * 0.6); ctx.useOpp = ctx.I.oppActive && !o.targets; },
       start(ctx) {
         const g = ctx.g;
         g.forcePlan = o.plan; ctx.tgt = o.targets ? pickTarget(ctx, o.targets, o.seq) : null;
@@ -4397,10 +4399,14 @@ const DRILLS = (() => {
     return t;
   };
   /* J2.9 — exercícios só do tutorial (não entram na lista de Treinos) */
-  D.tCol = attackDrill({ nome: 'Ataque colocado', plan: 'cab', modo: 'colocada', instr: 'TOQUE RÁPIDO', cmd: ['mover', 'toque'], desc: 'Aperte e solte TOQUE.', objetivo: 'Cabeçada colocada dentro da quadra.' });
-  D.tForte = attackDrill({ nome: 'Ataque forte', plan: 'cab', modo: 'forte', instr: 'SEGURE ATÉ BATER', cmd: ['mover', 'toque'], desc: 'Segure TOQUE até a cabeça bater na bola.', objetivo: 'Cabeçada forte dentro da quadra.' });
-  D.tMira = attackDrill({ nome: 'Mira', plan: 'cab', instr: 'MIRE', seq: true, cmd: ['mover', 'toque', 'mirar'], targets: ['Canto direito', 'Curta'], desc: 'Aperte TOQUE e aponte.', objetivo: 'Acerte o alvo laranja.' });
-  D.tPingo = attackDrill({ nome: 'Pingo', plan: 'pingo', needType: 'pingo', rMul: 1.35, instr: 'PINGO', cmd: ['mover', 'pingo'], targets: ['Curta meio'], desc: 'Aperte PINGO no 3º toque.', objetivo: 'Bola curta, logo atrás da rede.' });
+  /* Anel do ataque a ~1,4 m do atleta: no meio do que acontece na partida do Aprendiz (medido: 0,6 m para quem corre logo, 3,2 m para quem fica parado).
+     O colocado, que ensina a aproximação, começa 1 m mais atrás: quem se aproxima no levantamento também encontra o anel a ~1,4 m. */
+  const PERTO = [2.2, 0];
+  D.tCol = attackDrill({ base: [3.2, 0], nome: 'Ataque colocado', plan: 'cab', modo: 'colocada', instr: 'TOQUE RÁPIDO', cmd: ['mover', 'toque'], desc: 'Aperte e solte TOQUE.', objetivo: 'Cabeçada colocada dentro da quadra.' });
+  D.tForte = attackDrill({ base: PERTO, nome: 'Ataque forte', plan: 'cab', modo: 'forte', instr: 'SEGURE ATÉ BATER', cmd: ['mover', 'toque'], desc: 'Segure TOQUE até a cabeça bater na bola.', objetivo: 'Cabeçada forte dentro da quadra.' });
+  D.tMira = attackDrill({ base: PERTO, nome: 'Mira', plan: 'cab', instr: 'MIRE', seq: true, cmd: ['mover', 'toque', 'mirar'], targets: ['Canto direito', 'Curta'], desc: 'Aperte TOQUE e aponte.', objetivo: 'Acerte o alvo laranja.' });
+  D.tShark = attackDrill({ base: PERTO, nome: 'Shark', plan: 'shark', needType: 'shark', needShark: true, seq: true, instr: 'SHARK', cmd: ['mover', 'shark', 'mirar'], targets: ['Canto esquerdo'], desc: 'Aperte SHARK no 3º toque e aponte.', objetivo: 'Shark dentro do alvo.' });
+  D.tPingo = attackDrill({ base: PERTO, nome: 'Pingo', plan: 'pingo', needType: 'pingo', rMul: 1.35, instr: 'PINGO', cmd: ['mover', 'pingo'], targets: ['Curta meio'], desc: 'Aperte PINGO no 3º toque.', objetivo: 'Bola curta, logo atrás da rede.' });
   D.saque = {
     nome: 'Saque', desc: 'Segure para carregar a força e solte no ponto certo. Mire com a direção: lados, frente = fundo, trás = curto. Mais força = mais rápido, porém menos preciso. No Avançado o saque precisa ter mais de meia barra.',
     objetivo: 'Acerte o alvo na quadra adversária em até 5 s.', cmd: ['saque', 'mirar'], partner: 'park', instr: 'SAQUE', noReact: true,
@@ -4758,30 +4764,39 @@ const AULA = (() => {
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const ATLETAS = ['davi', 'juca'], RIVAIS = ['beto', 'gui']; // Davi sabe dar shark; todos do elenco que já existe
   const TX = ['traj', 'anel'], TXT = ['sua', 'traj', 'anel', 'tempo']; // TXT: com PREPARE-SE / TOQUE AGORA; TX: só o que aparece na partida
+  /* legenda dos indicadores: forma, cor (a mesma da tela) e significado. Só os que aparecem no passo. */
+  const LEG = {
+    eu: ['anel', '#ffc400', 'nos pés: é você'], azul: ['anel', '#3aa0ff', 'vá até aqui'],
+    am: ['anel', '#ffc400', 'a bola chega aqui'], ve: ['anel', '#1fd36a', 'você alcança'], br: ['ponto', '#ffffff', 'onde cairia no chão'],
+    salto: ['anel', '#ffc400', 'ponto do ataque'], ag: ['aviso', '#1fd36a', 'TOQUE AGORA!', 'é a hora'], ra: ['rastro', '#34d17a', 'aperte aqui'],
+    ci: ['anel', '#18e6ff', 'sua mira'], la: ['anel', '#ff6a2a', 'alvo'], ro: ['anel', '#ff2e9a', 'seu posto'], barra: ['barra', '#ffd23f', 'força no botão'],
+  };
+  const PERTO_REDE = 2.2; // até onde se aproximar no levantamento: o anel do ataque aparece a ~0,8 m da rede e o último passo é dado em movimento (parado, o corpo vira para a bola e o ataque sem mira sai na diagonal)
+  const ATAQUES = ['tCol', 'tForte', 'tMira', 'tPingo', 'tShark'];
   /* fala(kb): kb = teclado. d = exercício, req = acertos, dem = semente da demonstração (0 = sem demonstração), ind = indicadores ligados */
   const L = [
     { id: 'a1', ic: 'mov', t: 'Andar', passos: [
-      { d: 'mov', req: 2, dem: 3, ind: [], fala: kb => (kb ? 'Ande com <b>WASD</b> ou as setas.' : 'Arraste o dedo no <b>lado esquerdo</b> da tela para andar.') + ' Vá até o alvo azul.' },
-      { d: 'pos', req: 1, dem: 5, ind: TX, fala: () => 'O <b>anel</b> mostra onde a bola chega. Entre nele: fica <b class="v">verde</b>.' }] },
+      { d: 'mov', req: 2, dem: 3, ind: [], leg: ['eu', 'azul'], fala: kb => (kb ? 'Ande com <b>WASD</b> ou as setas.' : 'Arraste o dedo no <b>lado esquerdo</b> da tela para andar.') + ' Vá até o alvo azul.' },
+      { d: 'pos', req: 1, dem: 5, ind: TX, leg: ['am', 've', 'br'], fala: () => 'O <b>anel</b> mostra onde a bola chega. Entre nele: fica <b class="v">verde</b>.' }] },
     { id: 'a2', ic: 'rec', t: 'Receber', passos: [
-      { d: 'rec', req: 1, dem: 7, ind: TXT, fala: kb => `Entre no anel e aperte <b>${kb ? 'J' : 'TOQUE'}</b> quando a bola chegar no peito. Sem apertar, ela cai.` },
-      { d: 'rec', req: 1, dem: 0, ind: TX, fala: kb => `Agora sem aviso, como na partida: aperte <b>${kb ? 'J' : 'TOQUE'}</b> no <b class="v">rastro verde</b> da bola.` }] },
+      { d: 'rec', req: 1, dem: 7, ind: TXT, leg: ['am', 've', 'ag'], fala: kb => `Entre no anel e aperte <b>${kb ? 'J' : 'TOQUE'}</b> quando a bola chegar no peito. Sem apertar, ela cai.` },
+      { d: 'rec', req: 1, dem: 0, ind: TX, leg: ['ve', 'ra'], fala: kb => `Agora sem aviso, como na partida: aperte <b>${kb ? 'J' : 'TOQUE'}</b> no <b class="v">rastro verde</b> da bola.` }] },
     { id: 'a3', ic: 'lev', t: 'Levantar', passos: [
-      { d: 'lev', req: 1, dem: 9, ind: TXT, fala: kb => `O 2º toque é o levantamento. Aperte <b>${kb ? 'J' : 'TOQUE'}</b>: a bola vai para onde o parceiro está.` },
-      { d: 'levPonta', req: 1, dem: 11, ind: TXT, fala: kb => `Escolha o lado: aperte <b>${kb ? 'J' : 'TOQUE'}</b> segurando <b>◄</b> ou <b>►</b>. Se a recepção for ruim, só dá no meio.` }] },
+      { d: 'lev', req: 1, dem: 9, ind: TXT, leg: ['am', 've', 'ag'], fala: kb => `O 2º toque é o levantamento. Aperte <b>${kb ? 'J' : 'TOQUE'}</b>: a bola vai para onde o parceiro está.` },
+      { d: 'levPonta', req: 1, dem: 11, ind: TXT, leg: ['am', 've', 'ag'], fala: kb => `Escolha o lado: aperte <b>${kb ? 'J' : 'TOQUE'}</b> segurando <b>◄</b> ou <b>►</b>. Se a recepção for ruim, só dá no meio.` }] },
     { id: 'a4', ic: 'cab', t: 'Atacar', passos: [
-      { d: 'tCol', req: 1, dem: 1, ind: TXT, fala: kb => `O 3º toque é o ataque. <b>Aperte e solte ${kb ? 'J' : 'TOQUE'}</b>: bola colocada, com mais controle.` },
-      { d: 'tForte', req: 1, dem: 1, ind: TXT, fala: kb => `<b>Segure ${kb ? 'J' : 'TOQUE'} até bater</b>: bola forte. Quanto mais cheia a barra, mais força e mais risco de sair.` }] },
+      { d: 'tCol', req: 1, dem: 1, ind: TXT, leg: ['salto', 've', 'ag'], fala: kb => `<b>Aproxime-se da rede enquanto o parceiro levanta.</b> Apareceu o anel, entre nele e dê um <b>toque rápido em ${kb ? 'J' : 'TOQUE'}</b>.` },
+      { d: 'tForte', req: 1, dem: 1, ind: TXT, leg: ['salto', 've', 'barra'], fala: kb => `Entre no anel em movimento e <b>segure ${kb ? 'J' : 'TOQUE'} até bater</b>: bola forte. Mais barra = mais força e mais risco de sair.` }] },
     { id: 'a5', ic: 'pos', t: 'Mirar', passos: [
-      { d: 'tMira', req: 2, dem: 1, ind: TXT, fala: kb => `Primeiro aperte <b>${kb ? 'J' : 'TOQUE'}</b>, depois aponte: <b>◄ ►</b> lado, <b>▲</b> fundo, <b>▼</b> curta. O círculo ciano é a sua mira.` }] },
-    { id: 'a6', ic: 'shark', t: 'Pingo e shark', passos: [
-      { d: 'tPingo', req: 1, dem: 3, ind: TXT, fala: kb => `<b>${kb ? 'L' : 'PINGO'}</b> no lugar do ${kb ? 'J' : 'TOQUE'}: a bola cai logo atrás da rede. Bom quando a defesa está no fundo.` },
-      { d: 'shark', req: 1, dem: 1, ind: TXT, fala: kb => `<b>${kb ? 'K' : 'SHARK'}</b>: sola do pé por cima da rede. Só do Amador para cima, com atleta que sabe o golpe.` }] },
+      { d: 'tMira', req: 2, dem: 1, ind: TXT, leg: ['ci', 'la'], fala: kb => `No anel, aperte <b>${kb ? 'J' : 'TOQUE'}</b> e <b>só então aponte</b>: <b>◄ ►</b> lado, <b>▲</b> fundo, <b>▼</b> curta. Ponha o círculo ciano no alvo.` }] },
+    { id: 'a6', ic: 'shark', t: 'Pingo e shark', dica: kb => `<b>Já dominou o pingo?</b> Aponte ao apertar: <b>◄ ►</b> escolhe o lado, <b>▲</b> fundo, <b>▼</b> bem curto (mais risco de rede).<br><b>Dá para escolher antes:</b> aperte ${kb ? 'L (pingo) ou K (shark)' : 'PINGO ou SHARK'} durante o levantamento e só ${kb ? 'J' : 'TOQUE'} na hora do ataque.`, passos: [
+      { d: 'tPingo', req: 1, dem: 3, ind: TXT, leg: ['salto', 've', 'la'], fala: kb => `No anel, <b>solte o direcional</b> e aperte <b>${kb ? 'L' : 'PINGO'}</b> no lugar do ${kb ? 'J' : 'TOQUE'}, na mesma hora: a bola cai logo atrás da rede.` },
+      { d: 'tShark', req: 1, dem: 1, ind: TXT, leg: ['salto', 'ci', 'la'], fala: kb => `Aperte <b>${kb ? 'K' : 'SHARK'}</b> no lugar do ${kb ? 'J' : 'TOQUE'}, na mesma hora, e aponte. Só do Amador para cima, com atleta que sabe o golpe.` }] },
     { id: 'a7', ic: 'saque', t: 'Sacar', passos: [
-      { d: 'tSaque', req: 2, dem: 1, ind: [], fala: kb => `O atleta arma o montinho. <b>Segure ${kb ? 'J' : 'TOQUE'}</b>: a força sobe e desce. <b>Solte</b> para sacar e mire com o direcional.` }] },
+      { d: 'tSaque', req: 2, dem: 1, ind: [], leg: ['ci', 'la'], fala: kb => `O atleta arma o montinho. <b>Segure ${kb ? 'J' : 'TOQUE'}</b>: a força sobe e desce. <b>Solte</b> para sacar e mire com o direcional.` }] },
     { id: 'a8', ic: 'def', t: 'Marcar', passos: [
-      { d: 'defL', req: 1, dem: 3, ind: TX, fala: () => 'Marcação em <b>L</b>: a dupla troca frente e fundo conforme o lado do ataque. Siga o <b class="r">anel rosa</b> e defenda.' },
-      { d: 'defX', req: 1, dem: 13, ind: TX, fala: () => 'Marcação em <b>X</b>: um fica na frente e o outro no fundo. Siga o <b class="r">anel rosa</b> e defenda.' }] },
+      { d: 'defL', req: 1, dem: 3, ind: TX, leg: ['ro', 'am', 've'], fala: () => 'Marcação em <b>L</b>: quem está do lado do ataque vai à frente, o outro ao fundo. Espere no <b class="r">rosa</b>, depois vá ao amarelo.' },
+      { d: 'defX', req: 1, dem: 13, ind: TX, leg: ['ro', 'am', 've'], fala: () => 'Marcação em <b>X</b>: um na frente e o outro no fundo, perto do meio. Espere no <b class="r">rosa</b>, depois vá ao amarelo.' }] },
     { id: 'a9', ic: 'jog', t: 'Partida de treino', partida: { cat: 'aprendiz', alvo: 3 }, passos: [], fala: () => 'Agora é com você: partida curta, primeiro a <b>3 pontos</b>. Receber, levantar e atacar.' },
   ];
   /* ---------- piloto da demonstração ---------- */
@@ -4796,15 +4811,17 @@ const AULA = (() => {
     const meu = inf.role === 'sua' && inf.contact, atk = meu && inf.kind === 'ataque';
     if (tg && tg.kind === 'own' && !meu && ctx.drillId !== 'levPonta') alvo = tg; // alvo azul (andar) ou posto da marcação
     else if (meu) alvo = inf.contact;
+    else if (ATAQUES.includes(ctx.drillId) && ctx.phase === 'active' && g.touch.team === h.team && g.touch.count === 1) alvo = { x: sd * PERTO_REDE, z: 0 }; // aproxima-se da rede enquanto o parceiro levanta
     else if (ctx.def.noTouch) { const now = g.t - g.predT0; for (const s of g.pred) if (s.t >= now && s.x * sd > 0.05 && s.vy < 0 && s.y <= S.WIN.readyAssist) { alvo = s; break; } }
     if (alvo) { const dx = alvo.x - h.x, dz = alvo.z - h.z, d = Math.hypot(dx, dz), m = d > 0.1 ? Math.min(1, 0.25 + d * 1.1) : 0; if (m) { my = -sd * dx / d * m; mx = -sd * dz / d * m; } }
     const key = g.touch.team + ':' + g.touch.count; if (st.key !== key) { st.key = key; st.ap = false; }
-    const golpe = ctx.drillId === 'tPingo' ? 'pingo' : ctx.drillId === 'shark' ? 'shark' : 'toque';
+    const golpe = ctx.drillId === 'tPingo' ? 'pingo' : ctx.drillId === 'tShark' ? 'shark' : 'toque';
     if (meu && inf.window === 'agora' && inf.inReach && !st.ap) { st.ap = true; st.t = g.t; if (atk) I.mx = I.my = 0; /* solta o direcional ao apertar: empurrando para a frente, o toque rápido viraria lobby */ S.press(g, atk ? golpe : 'toque'); }
     if (st.ap && g.t - st.t < (atk ? 0.9 : 0.25)) { // comando dado
       const dur = ctx.drillId === 'tForte' ? 0.9 : 0.12; if (g.t - st.t < dur && (golpe === 'toque' || !atk)) I.hold = true;
       if (I.hold || (golpe !== 'toque' && atk && g.t - st.t < 0.25)) ctx.btn = atk ? golpe : 'toque';
-      if (atk && tg && tg.kind === 'opp') { mx = clamp(tg.z / (-sd * (W - (ctx.drillId === 'tPingo' ? 1.2 : 0.7))), -1, 1); const p = Math.abs(tg.x); my = p > Lq * 0.75 ? 1 : p < 2.8 ? -1 : 0; const n = Math.hypot(mx, my); if (n > 1) { mx /= n; my /= n; } }
+      if (atk && ctx.drillId === 'tPingo') mx = my = 0; // pingo básico: direcional solto
+      else if (atk && tg && tg.kind === 'opp') { mx = clamp(tg.z / (-sd * (W - 0.7)), -1, 1); const p = Math.abs(tg.x); my = p > Lq * 0.75 ? 1 : p < 2.8 ? -1 : 0; const n = Math.hypot(mx, my); if (n > 1) { mx /= n; my /= n; } }
       else if (atk) { mx = my = 0; }
       if (ctx.drillId === 'levPonta' && inf.kind !== 'ataque') { mx = ctx.want === 'E' ? -1 : ctx.want === 'D' ? 1 : 0; my = 0; }
     }
@@ -4816,13 +4833,13 @@ const AULA = (() => {
     if (ctx.demo || ctx.phase !== 'active') { ctx.dg = null; return; }
     const g = ctx.g, h = ctx.human, D = ctx.dg || (ctx.dg = { n: 0, p0: h.pressT, a0: h.lastAtkPress, d: null, tt: null });
     const inf = S.assistInfo(g);
-    if (inf.role === 'sua' && inf.contact) { D.sua = true; D.d = Math.hypot(inf.contact.x - h.x, inf.contact.z - h.z); D.tt = inf.tt; D.al = inf.inReach; }
+    if (inf.role === 'sua' && inf.contact) { if (!D.sua) D.dIni = Math.hypot(inf.contact.x - h.x, inf.contact.z - h.z); D.sua = true; D.d = Math.hypot(inf.contact.x - h.x, inf.contact.z - h.z); D.tt = inf.tt; D.al = inf.inReach; }
     if (h.pressT !== D.p0 || h.lastAtkPress !== D.a0) { D.p0 = h.pressT; D.a0 = h.lastAtkPress; if (D.sua) { D.n++; D.ap = { tt: D.tt, d: D.d }; } }
-    for (const e of g.events) { if (e.type === 'drillEnd') D.fim = e; if (e.type === 'timing') D.tim = e.v; if (e.type === 'touch' && e.human) D.q = e; if (e.type === 'kick') D.forca = e.strong; }
+    for (const e of g.events) { if (e.type === 'drillEnd') D.fim = e; if (e.type === 'timing') D.tim = e.v; if (e.type === 'touch' && e.human) D.q = e; if (e.type === 'kick') D.forca = e.strong; if (e.type === 'attack' && e.who === h.nome) { const I = g.input, M = Math.hypot(I.mx, I.my) > 0.25 ? I : h.mira && h.mira.rally === (g.rallyN || 0) ? h.mira : null; D.dir = M ? { mx: M.mx, my: M.my } : null; } }
     ctx.dgU = D;
   }
   function dica(ctx, kb) {
-    const r = ctx.ult || {}, D = ctx.dgU || {}, id = ctx.drillId, T = kb ? 'J' : 'TOQUE', B = id === 'tPingo' ? (kb ? 'L' : 'PINGO') : id === 'shark' ? (kb ? 'K' : 'SHARK') : T;
+    const r = ctx.ult || {}, D = ctx.dgU || {}, id = ctx.drillId, T = kb ? 'J' : 'TOQUE', B = id === 'tPingo' ? (kb ? 'L' : 'PINGO') : id === 'tShark' ? (kb ? 'K' : 'SHARK') : T;
     const G = DR.geo(ctx), l = D.fim && D.fim.land, m = v => v.toFixed(1).replace('.', ',');
     if (r.valid === false) return 'Essa não valeu. Vem outra bola.';
     if (id === 'mov') return 'Vá direto até o círculo azul.';
@@ -4838,15 +4855,18 @@ const AULA = (() => {
       if (D.n) return 'Chegou, mas o toque saiu ruim. Espere a bola descer até o peito.';
       return `A bola era sua: corra até ela e aperte ${T}.`;
     }
-    const atacou = ['tCol', 'tForte', 'tMira', 'tPingo', 'shark'].includes(id);
+    const atacou = ATAQUES.includes(id);
     if (atacou && ctx.attacked && r.tipo !== 'salto') {
       if (r.tipo === 'modo') return id === 'tForte' ? `Soltou antes. Segure ${T} até a cabeça bater na bola.` : `Segurou demais. Só um toque rápido em ${T}.`;
       if (/SAIU/.test(r.msg)) return `Use ${B} no lugar do ${T}.`;
+      if (id === 'tPingo') return D.dir && (D.dir.my < -0.35 || Math.abs(D.dir.mx) > 0.35) ? `Solte o direcional antes de apertar ${B}.` : `Quase. Aperte ${B} bem em cima do anel, sem direcional.`;
       if (l && ctx.tgt) { const fx = Math.abs(ctx.tgt.x) - Math.abs(l.x), fz = (l.z - ctx.tgt.z) * -G.left; // >0: caiu à direita do alvo
         if (Math.abs(fz) > Math.abs(fx)) return fz > 0 ? 'Caiu à direita do alvo. Aponte mais para <b>◄</b>.' : 'Caiu à esquerda do alvo. Aponte mais para <b>►</b>.';
         return l.x * G.so < 0 || fx > 0 ? 'Caiu curta. Aponte mais para o fundo (<b>▲</b>).' : 'Passou do alvo. Aponte mais curto (<b>▼</b>).'; }
-      return /FORA/.test(r.msg) ? 'Saiu. Segure um pouco menos.' : 'Bateu na rede. Ataque bem em cima do anel.';
+      if (/FORA/.test(r.msg)) return l && Math.abs(l.z) > G.W ? 'Saiu pelo lado. Entre no anel em movimento, de frente para a rede.' : id === 'tForte' ? `Saiu por força. Aperte ${B} um instante depois.` : `Saiu longa. Só um toque rápido em ${B}, sem empurrar ▲.`;
+      return 'Bateu na rede. Ataque bem em cima do anel.';
     }
+    if (atacou && ((D.ap && D.ap.d > 1.2) || (!D.n && D.d > 1.1))) return `Ficou a ${m(D.ap ? D.ap.d : D.d)} m do anel. Aproxime-se da rede enquanto o parceiro levanta.`;
     if (!D.n) return D.d != null && D.d > 1.1 ? `Você ficou a ${m(D.d)} m do anel. Corra antes.` : `Faltou apertar ${B}. O jogo não toca sozinho.`;
     if (D.ap && D.ap.d > (atacou ? 1.2 : 0.8)) return `Longe da bola: ${m(D.ap.d)} m do anel. Chegue antes de apertar.`;
     if (D.q && D.q.kind !== 'attack') return id === 'levPonta' && r.msg && /SAIU/.test(r.msg) ? 'Segure o lado junto com o toque, até a bola sair.' : 'Tocou, mas saiu ruim. Fique no meio do anel.';
@@ -4855,7 +4875,7 @@ const AULA = (() => {
   }
   const proxima = done => { const i = L.findIndex(x => !(done || {})[x.id]); return i < 0 ? 0 : i; };
   const feitas = done => L.filter(x => (done || {})[x.id]).length;
-  return { L, ATLETAS, RIVAIS, piloto, vigia, dica, proxima, feitas };
+  return { L, LEG, ATLETAS, RIVAIS, piloto, vigia, dica, proxima, feitas };
 })();
 
 </script>
@@ -13694,6 +13714,7 @@ function restOf(ids) { return S.ROSTER.map(a => a.id).filter(id => !ids.includes
 /* J2.9: retrato do Prof. Silvano (treinador da carreira), feito pelo próprio jogo */ const AU_FOTO = 'data:image/webp;base64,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';
 /* ===== J2.9 — TUTORIAL PRÁTICO (tela). Lições e piloto em aula.js. Fala → demonstração (ao vivo, no próprio jogo) → tentativa em Manual → correção curta se errar. ===== */
 const AU = { i: 0, k: 0, modo: '', pronta: false, falhas: 0, ac: 0, te: 0, fim: 0, tudo: false };
+const aulaLeg = ks => { const h = (ks || []).map(k => { const [f, c, t, x] = AULA.LEG[k]; return `<span class="lg-${f}" style="--c:${c}"><i></i>${f === 'aviso' ? `<b>${t}</b> ${x}` : t}</span>`; }).join(''), e = $('auLeg'); if (e._h !== h) { e._h = h; e.innerHTML = h; } }; // legenda dos indicadores do passo
 const auMostra = (c, v) => document.body.classList.toggle(c, !!v);
 function startTutorialBadge() { $('catBadge').textContent = ''; }
 function aulaFala(html, cls) { if ($('auFala')._h !== html) { $('auFala')._h = html; $('auFala').innerHTML = html; } $('aula').className = cls || ''; }
@@ -13716,7 +13737,7 @@ function aulaPasso(k, semDemo) {
   drillInfo = { mode: 'tutorial', i: AU.i, st: { id: li.id, titulo: li.t, ind: p.ind }, d: DRILLS.D[p.d], req: p.req };
   beginSession(p.d, { intensity: 'basico', req: p.req, demo: !!demo, seed: p.dem }); session.timer = demo ? 1.5 : 0.9;
   auMostra('aulaDemo', demo); $('auRever').classList.remove('chama'); $('auRever').style.display = !demo && li.passos.some(x => x.dem) ? '' : demo ? '' : 'none';
-  aulaFala(p.fala(isKb())); aulaTopo(aulaAntes(), aulaDe()); if (!demo) toast('SUA VEZ!', '');
+  aulaFala(p.fala(isKb())); aulaLeg(p.leg); aulaTopo(aulaAntes(), aulaDe()); if (!demo) toast('SUA VEZ!', '');
   aulaGhost(null);
 }
 function aulaRever() { let k = AU.k; while (k > 0 && !AULA.L[AU.i].passos[k].dem) k--; const volta = AU.k, hits = session.hits; aulaPasso(k); AU.volta = volta; AU.guarda = hits; } // passo sem demonstração própria: mostra a anterior e volta para onde estava
@@ -13752,7 +13773,7 @@ function aulaPartida(li) { // partida de verdade contra o Aprendiz, fora das est
   startGame({ ids: [...AULA.ATLETAS, ...AULA.RIVAIS], cat: li.partida.cat, sets: 1, target: li.partida.alvo });
   pick = pk; try { localStorage.setItem('ftv-opts', JSON.stringify({ opts, pick })); } catch (e) {} // a sua dupla escolhida não muda
   G.tut = true; G._blkSaved = true; appMode = 'tutorial'; drillInfo = { mode: 'tutorial', i: AU.i, st: { id: li.id, titulo: li.t, ind: ['traj', 'anel'] }, d: DRILLS.D.jog, req: 1 };
-  auMostra('aula', 1); auMostra('aulaJogo', 1); auMostra('aulaDemo', 0); aulaTopo(0, 0); aulaFala(li.fala(isKb())); toastT = 0; toastEl.style.opacity = 0; paused = false;
+  auMostra('aula', 1); auMostra('aulaJogo', 1); auMostra('aulaDemo', 0); aulaTopo(0, 0); aulaLeg(null); aulaFala(li.fala(isKb())); toastT = 0; toastEl.style.opacity = 0; paused = false;
 }
 function aulaPartidaFim(w) { AU.ac = G.rules.sets[0] ? 1 : 0; AU.te = 1; AU.venceu = w === 0; AUD.amb(false); AUD.whistle(true); aulaFim(); }
 function aulaFim() {
@@ -13761,8 +13782,8 @@ function aulaFim() {
   const n = AULA.feitas(tutState.done), t = AULA.L.length;
   if ((n >= t && n0 < t) || AU.i === t - 1) return aulaTudo();
   const px = AULA.L[AU.i + 1];
-  showCard(`<p class="lead" style="margin:0">Lição ${AU.i + 1} de ${t}</p><h1>${esc(li.t)}: feito!</h1><p>Próxima: <b>${esc(px.t)}</b></p>`,
-    [{ t: 'Próxima lição', fn: () => startTutorial(AU.i + 1) }, { t: 'Repetir', ghost: true, fn: () => startTutorial(AU.i) }, { t: 'Sair do tutorial', ghost: true, fn: () => exitToMenu('secTut') }]);
+  showCard(`<p class="lead" style="margin:0">Lição ${AU.i + 1} de ${t}</p><h1>${esc(li.t)}: feito!</h1>${li.dica ? `<p class="auDica">${li.dica(isKb())}</p>` : `<p>Próxima: <b>${esc(px.t)}</b></p>`}`,
+    [{ t: li.dica ? `Próxima lição: ${px.t}` : 'Próxima lição', fn: () => startTutorial(AU.i + 1) }, { t: 'Repetir', ghost: true, fn: () => startTutorial(AU.i) }, { t: 'Sair do tutorial', ghost: true, fn: () => exitToMenu('secTut') }]);
 }
 function aulaPular() { if (AU.i + 1 < AULA.L.length) return startTutorial(AU.i + 1); endSession(); paused = true; aulaTudo(true); }
 function aulaTudo(pulou) { // fim do tutorial

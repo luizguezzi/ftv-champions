@@ -547,6 +547,36 @@ body.tabsOn #carBody .calG .d{aspect-ratio:auto;height:clamp(30px,5.4vh,50px)}
 }
 .proxMini .cCal{gap:4px}.proxMini .et{padding:5px 10px!important;min-height:0!important;font-size:13px}.proxMini .et b{font-size:14px}.proxMini .et small{font-size:12px}.proxMini .et span[style]{font-size:15px!important}
 
+/* v181 — páginas montadas bloco a bloco no celular da carreira */
+#carBody .phB.pgJ{overflow:hidden!important}
+#carBody .pgP{position:absolute;inset:0;display:flex;gap:18px;visibility:hidden;pointer-events:none}#carBody .pgP.on{visibility:visible;pointer-events:auto}
+#carBody .pgC{flex:1 1 0;min-width:0;height:100%}#carBody .pgC>:first-child{margin-top:0!important}
+#carBody .pgP.pgR>.pgC{overflow-y:auto;-webkit-overflow-scrolling:touch}
+#carBody .pgFx{flex:none;margin:0 0 7px!important}#carBody .phH .pgFx{display:flex;gap:4px;margin:0!important}#carBody .phH .pgFx button{min-height:36px!important;padding:3px 9px!important;color:#fff;font:700 12.5px Barlow,sans-serif;border-radius:9px;background:rgba(255,255,255,.1)}#carBody .phH .pgFx button.on{background:#fff;color:#10202b}#carBody .pgAba .phH>b{display:none}
+#carBody .cCal .et{flex-wrap:nowrap}#carBody .cCal .et>span:first-child{flex:none}#carBody .phB .go{height:auto;line-height:1.12;padding-top:9px;padding-bottom:9px}
+#carBody .carNav .go{line-height:1.1;font-size:clamp(16px,4.6vw,20px);padding-left:8px;padding-right:8px}
+#carBody .phNav em{font:800 14px Barlow,sans-serif;color:#dfe9ee;display:none;min-width:52px;text-align:center}#carBody .phNav.num i{display:none}#carBody .phNav.num em{display:block}
+#carBody .phNav button{min-width:44px;min-height:36px}#carBody .phNav i{flex:none}
+@media (orientation:portrait) and (max-height:760px){body.tabsOn #carBody .app{min-height:66px}body.tabsOn #carBody .apps{row-gap:7px}body.tabsOn #carBody .app i{width:50px;height:50px}body.tabsOn #carBody .carMe canvas{height:62px!important}#carBody .calAno{gap:6px}#carBody .calAno .mm{padding:4px}#carBody .calAno .mg i{aspect-ratio:auto;height:clamp(6px,1vh,11px)}#carBody .chvW>.cPlay{font-size:17px}#carBody .bracket{margin-top:4px!important}#carBody .chvLeg{font-size:12px;margin:4px 0 0}}
+@media (orientation:portrait){body.tabsOn #carBody .inApp .phone{position:relative}body.tabsOn #carBody .inApp .phSt{position:absolute;right:14px;top:19px;padding:0;gap:10px}body.tabsOn #carBody .inApp .phH{padding:0 4px 4px}}
+@media (orientation:landscape) and (max-height:520px){ /* deitado: Sair, título, páginas e moedas numa linha só */
+  body.tabsOn #secCar:has(.inApp){position:relative}
+  body.tabsOn #secCar:has(.inApp)>.pbar{position:absolute;right:14px;top:9px;z-index:3;margin:0!important}body.tabsOn #secCar:has(.inApp)>.pbar>:not(.coins){display:none!important}
+  body.tabsOn #carBody .inApp .phSt{display:none}body.tabsOn #carBody .inApp .phone{padding:6px 10px 8px}
+  body.tabsOn #carBody .inApp .phH{min-height:40px;padding:0 calc(var(--cfW,104px) + 8px) 3px 2px;margin-bottom:5px}#carBody .phH #carHome{flex:none;white-space:nowrap}#carBody .phH .phNav{flex:none}body.tabsOn #carBody .inApp .phH .phNav{margin-left:auto;padding:0}
+  body.tabsOn #carBody .carHub:not(.inApp) .phSt,body.tabsOn #carBody .xx{display:none}body.tabsOn #carBody .cPe{position:absolute;right:2px;bottom:0;width:15.5%;margin:0;font-size:9.5px;line-height:1.2;text-align:center;padding:0}body.tabsOn #carBody .carHub:not(.inApp) .phone{padding:8px 10px}
+  body.tabsOn #carBody .carMe{overflow:hidden;grid-template-rows:auto auto auto auto;align-content:center}body.tabsOn #carBody .carHub:not(.inApp) .carMe canvas{height:clamp(56px,calc(var(--mH,100dvh) - 172px),340px)!important} /* medida fixa: no Safari o desenho com altura em % passava por cima do botão Sair */
+  body.tabsOn #carBody .carPv canvas{height:clamp(84px,calc(var(--mH,100dvh) - 178px),230px)!important}
+  body.tabsOn #carBody .apps{gap:5px 4px;padding:0}body.tabsOn #carBody .app{min-height:0;gap:3px;font-size:10.5px;line-height:1.05}body.tabsOn #carBody .app i{width:clamp(34px,13vh,42px);height:clamp(34px,13vh,42px);border-radius:11px}body.tabsOn #carBody .app i svg{width:21px;height:21px}
+  body.tabsOn #carBody .cPn{margin-bottom:6px}body.tabsOn #carBody .cPn button{padding:3px 8px;gap:0}body.tabsOn #carBody .cPn b{font-size:13.5px;line-height:1.12}body.tabsOn #carBody .cPn span,body.tabsOn #carBody .cPn small{line-height:1.15}
+  #carBody .calW{grid-template-columns:minmax(170px,30%) 1fr!important}#carBody .calAno{grid-template-columns:repeat(6,1fr);gap:4px}#carBody .calAno .mm{padding:3px 4px}#carBody .calAno .mm b{font-size:11px;margin:0}#carBody .calAno .mg{gap:1px}#carBody .calAno .mg i{aspect-ratio:auto;height:clamp(8px,3.4vh,13px)}
+  body.tabsOn #carBody .calW .calG .d{height:clamp(20px,8vh,26px)}
+  #carBody .phB table{width:100%;font-size:12.5px}#carBody .phB table:not(.calT) td,#carBody .phB table:not(.calT) th{padding:4px 3px!important;letter-spacing:0!important;min-width:0!important;font-size:12.5px}#carBody .phone>.carNav{margin:4px 0 0}#carBody .phone>.carNav .go{font-size:15px;min-height:34px;padding:4px 8px;margin:0}body.tabsOn #carBody .cPn{grid-template-columns:1fr .62fr 1.5fr}body.tabsOn #carBody .cPn span{font-size:11.5px}
+  body.tabsOn #carBody .msgI{padding-top:5px;padding-bottom:5px}body.tabsOn #carBody .msgI .av{width:34px;height:34px}
+  @media (max-width:700px){body.tabsOn #carBody .inApp .phH{gap:4px}#carBody .phH #carHome{padding:0 2px;font-size:14px}#carBody .phH .pgFx{gap:3px}#carBody .phH .pgFx button{padding:3px 6px!important;font-size:11px;min-width:0}#carBody .phH .phNav{gap:2px}#carBody .phH .phNav button{min-width:36px}#carBody .phH .phNav em{min-width:40px;font-size:12px}body.tabsOn #secCar:has(.inApp)>.pbar .coins{font-size:12.5px;padding:3px 8px}}
+  @supports (-webkit-touch-callout:none){body.tabsOn #carBody .phone{padding-bottom:18px!important}} /* iPhone: a barra de início fica por cima do rodapé da página */
+}
+
 /* v104 — seções que cabem: cabeçalho fixo + corpo em páginas */
 body #menu .secFit{display:flex!important;flex-direction:column;height:calc(var(--mH,100dvh) - max(16px,env(safe-area-inset-top)) - 84px - env(safe-area-inset-bottom))}
 body:not(.tabsOn) #menu .secFit{height:calc(var(--mH,100dvh) - max(16px,env(safe-area-inset-top)) - 28px)}
@@ -607,7 +637,7 @@ body.carModo #secCar>.pbar>b{flex:1}
 @media (orientation:portrait){body.carModo.tabsOn #secCar{height:calc(var(--mH,100dvh) - max(16px,env(safe-area-inset-top)) - 14px - env(safe-area-inset-bottom))}}
 /* v114: chave no celular da carreira deitado — quartas | semifinal | final lado a lado, compacta */
 @media (orientation:landscape) and (max-height:520px){#carBody .bracket{grid-template-columns:1fr 1fr 1fr!important;gap:8px!important;margin-top:6px!important}#carBody .bcol{display:flex!important;flex-direction:column!important;justify-content:space-around!important;gap:5px!important}#carBody .bcol h4{grid-column:auto;text-align:center;margin:0;font-size:11px}#carBody .mbox{font-size:12px;padding:1px 7px;border-radius:7px;border-width:1.5px}#carBody .mbox .tbd{font-size:10.5px}#carBody .mbox .ln i{font-size:10px}#carBody .mbox .ln{line-height:1.16;min-height:0}#carBody .mbox .ln>*{line-height:1.16;padding-top:0;padding-bottom:0}#carBody .mbox .ln em{font-size:15px}#carBody .bcol{gap:4px!important}#carBody .bcol h4{line-height:1.1}
- #carBody .chvW{display:grid;grid-template-columns:minmax(150px,30%) 1fr;grid-template-rows:auto auto 1fr;column-gap:12px;align-items:start}
+ #carBody .chvW{display:grid;grid-template-columns:minmax(130px,23%) 1fr;grid-template-rows:auto auto 1fr;column-gap:12px;align-items:start}
  #carBody .chvW>*{grid-column:1}#carBody .chvW>.bracket{grid-column:2;grid-row:1/-1;margin-top:0!important}
  #carBody .chvW>.cPlay{font-size:15px;padding:9px 10px;line-height:1.15;margin:0}#carBody .chvW>.chvLeg{font-size:11.5px;margin-top:8px}}
 /* v113: tabelas no celular em pé — títulos curtos + legenda; tabela ainda larga desliza para o lado */
@@ -865,7 +895,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v179</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v181</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -2778,7 +2808,7 @@ const SIM = (() => {
       const sd = side(g, p.team), s = p.s;
       const fad = fadVel(g, p); // J2.6: cansaço do rali
       const vmax = (3.7 + 2.3 * s.vel / 100) * fad * (p.jy > 0 ? 0.35 : 1) * (p.dive ? 0.2 : 1); // J2.6: só o atributo (antes o seu atleta tinha um fator extra)
-      const acc = TAT.move.acc * (g.car ? (RC.acc[0] + RC.acc[1] * s.vel / 100) * (esp(g, p, 'cobertura') ? 1.08 : 1) : 0.6 + 0.4 * s.vel / 100) * fad;
+      const acc = TAT.move.acc * (g.car ? (RC.acc[0] + RC.acc[1] * s.vel / 100) * (esp(g, p, 'cobertura') ? 1.08 : 1) * (p.corpoAcc || 1) : 0.6 + 0.4 * s.vel / 100) * fad;
       let dvx, dvz;
       const ap = p.human && g.opt.assist ? assistApproach(g, p, g.opt.leve ? LEVE.atk : 4) : null; // v96: no MANUAL o atleta nunca anda sozinho (antes ajustava até 1,6 m no ataque)
       const aimingServe = g.state === 'serving' && g.serve && g.serve.server === p; // no saque o direcional só mira
@@ -5600,17 +5630,21 @@ const CAR = (() => {
   /* v177 (3.2b) — CORPO NA QUADRA (protótipo reversível, só na carreira; colecionáveis e outros modos não usam).
      Atributo permanente = o que o atleta treinou (salvo). Modificador do corpo = quanto a altura e o peso mudam aquele atributo na hora do jogo (nunca salvo, nunca somado ao Over).
      Altura: quem é mais baixo que 1,90 m salta mais e quem é mais alto salta menos (partiu da regra C, 1,6 ponto de impulsão por cm; calibrada em 2,0 nas simulações com os quatro estilos). Peso: mais pesado bate mais forte e corre um pouco menos; mais leve, o contrário. */
-  const CORPO_FIS = { ref: 190, impCm: 2, impM: 0.006, imc: 24.2, imcPeso: 2.2, imcMus: 0.9, forca: 6, vel: 3, saltoMax: 0.9, saltoMin: 0.25, min: 5, max: 104 };
+  /* 3.3d — cada efeito é uma tendência pequena somada ao que o atleta treinou. alt = por cm abaixo (+) ou acima (−) de 1,90 m · mus e gor = com musculatura ou peso no máximo da régua.
+     salto em cm; força, velocidade e resistência em pontos de atributo; aceleração em %. O alcance não está aqui: ele vem do tamanho real do corpo (sim.js esc). */
+  const CORPO_FIS = { ref: 190, imc: 24.2, imcPeso: 2.2, imcMus: 0.9, saltoMax: 0.9, saltoMin: 0.25, min: 5, max: 104, altMax: 12,
+    salto: { alt: 1.0, mus: 1.0, gor: -1.0 }, forca: { alt: -0.25, mus: 4, gor: 2.5 }, acel: { alt: 0.6, mus: 1, gor: -3 }, vel: { alt: 0.3, mus: -0.5, gor: -2 }, res: { alt: 0.4, mus: -3, gor: -4 } };
   const pesoKg = (alt, k) => alt * alt * (CORPO_FIS.imc + CORPO_FIS.imcPeso * (k && k.peso || 0) + CORPO_FIS.imcMus * (k && k.musculo || 0));
   function modsCorpo(alt, k) { // alt em metros
-    const F = CORPO_FIS, r = Math.max(-1, Math.min(1, (F.imcPeso * (k && k.peso || 0) + F.imcMus * (k && k.musculo || 0)) / (F.imcPeso + F.imcMus)));
-    return { imp: Math.round((F.ref - Math.round(alt * 100)) * F.impCm * 10) / 10, forca: Math.round(F.forca * r * 10) / 10, vel: Math.round(-F.vel * r * 10) / 10, kg: pesoKg(alt, k) };
+    const F = CORPO_FIS, un = v => Math.max(-1, Math.min(1, v || 0)), d = Math.max(-F.altMax, Math.min(F.altMax, F.ref - Math.round(alt * 100))), m = un(k && k.musculo), g = un(k && k.peso), o = { kg: pesoKg(alt, k) };
+    for (const x of ['salto', 'forca', 'acel', 'vel', 'res']) o[x] = Math.round((F[x].alt * d + F[x].mus * m + F[x].gor * g) * 10) / 10 || 0;
+    return o;
   }
-  // aplica UMA vez por atleta, na partida já criada (depois do nível da categoria). O atributo de impulsão fica intacto: é ele que decide quem sabe dar shark; só a altura do salto muda.
+  // aplica UMA vez por atleta, na partida já criada (depois do nível da categoria). Os atributos treinados não mudam: a impulsão treinada decide quem sabe dar shark; aqui só muda o corpo em quadra.
   function aplicaCorpo(g, kitDe) {
     for (const p of g.players) { if (p.corpoFis) continue;
-      const m = modsCorpo(p.altM, kitDe(p) || {}), F = CORPO_FIS, dJ = m.imp * F.impM, lim = v => Math.max(F.min, Math.min(F.max, v)); p.corpoFis = m;
-      p.s = { ...p.s, forca: lim(p.s.forca + m.forca), vel: lim(p.s.vel + m.vel) };
+      const m = modsCorpo(p.altM, kitDe(p) || {}), F = CORPO_FIS, dJ = m.salto / 100, lim = v => Math.max(F.min, Math.min(F.max, v)), r0 = p.s.res != null ? p.s.res : ((p.s.imp || 50) + (p.s.vel || 50) + (p.s.forca || 50)) / 3; p.corpoFis = m;
+      p.s = { ...p.s, forca: lim(p.s.forca + m.forca), vel: lim(p.s.vel + m.vel), res: lim(r0 + m.res) }; p.corpoAcc = 1 + m.acel / 100;
       for (const k of ['jmax', 'jmax0']) { let v = p[k]; Object.defineProperty(p, k, { configurable: true, enumerable: true, get: () => (v == null ? v : Math.max(F.saltoMin, Math.min(F.saltoMax, v + dJ))), set: x => { v = x; } }); }
     }
     return g;
@@ -13064,8 +13098,12 @@ function secFit(sec) {
   if (!B._mo) { let pend = false; B._mo = new MutationObserver(() => { if (pend) return; pend = true; requestAnimationFrame(() => { pend = false; if (el.classList.contains('secFit')) paginar(B, sec, el); }); }); B._mo.observe(B, { childList: true, subtree: true }); }
   requestAnimationFrame(() => requestAnimationFrame(() => paginar(B, sec, el)));
 }
+function menuAltura() { // altura que sobra de verdade para a página (v181: a menor entre a janela e a área visível, sem contar o teclado)
+  const m = $('menu'), z = parseFloat(getComputedStyle(m).zoom) || 1, v = window.visualViewport, a = document.activeElement, tec = a && /INPUT|TEXTAREA|SELECT/.test(a.tagName);
+  const h = v && !tec && Math.abs(v.scale - 1) < 0.02 ? Math.min(window.innerHeight, v.height) : window.innerHeight; m.style.setProperty('--mH', (h / z) + 'px');
+}
 function tabsSync(sec) {
-  const m = $('menu'), z = parseFloat(getComputedStyle(m).zoom) || 1; m.style.setProperty('--mH', (window.innerHeight / z) + 'px'); // altura real com o zoom do menu (PC)
+  menuAltura(); // altura real com o zoom do menu (PC)
   const on = sec in TAB_DE; tabAtual = sec;
   document.body.classList.toggle('tabsOn', on);
   document.querySelectorAll('#tabBar [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === TAB_DE[sec]));
@@ -15819,11 +15857,11 @@ function carEditor() {
   };
 }
 /* v177 — o que é do treino e o que é do corpo, em palavras simples (mesma conta do protótipo) */
-function carModsHtml(kit) {
+function carModsHtml(kit, bt) {
   const alt = carMetros(kit.altura || 0), M = CAR.modsCorpo(alt, kit), on = carCorpoOn(), lin = (n, v, u, t) => `<div class="modL"><span>${n}</span><b class="${v > 0 ? 'mais' : v < 0 ? 'menos' : ''}">${v ? sinal(v, u) : '0'}</b><small>${t}</small></div>`;
   return `<b>Efeito do corpo na quadra</b> <span class="modS ${on ? 'on' : ''}">${on ? 'experimental: ligado' : 'experimental: desligado'}</span>
-    ${lin('Alcance', Math.round((alt - 1.9) * 100), ' cm', 'altura do corpo, em relação a 1,90 m (já vale hoje)')}${lin('Salto', Math.round(M.imp * CAR.CORPO_FIS.impM * 1000) / 10, ' cm', 'o mais baixo compensa saltando mais')}${lin('Força', M.forca, '', 'mais peso, ataque mais forte')}${lin('Velocidade', M.vel, '', 'mais peso, corrida um pouco mais lenta')}
-    <small class="modT"><b>Atributo</b> é o que você treina: fica salvo, sobe com pontos e conta no Over. <b>Efeito do corpo</b> só vale na hora do jogo: não muda o atributo, o Over nem o aprendizado do shark. Salto, força e velocidade só entram com a opção experimental ligada (Ajustes da carreira).</small>`;
+    ${lin('Alcance', Math.round((alt - 1.9) * 100), ' cm', 'altura do corpo em relação a 1,90 m (vale sempre)')}${lin('Salto', M.salto, ' cm', 'mais baixo ou mais leve salta mais')}${lin('Força', M.forca, '', 'músculo, peso e altura batem mais forte')}${lin('Arranque', M.acel, '%', 'mais baixo ou mais leve sai mais rápido')}${lin('Velocidade', M.vel, '', 'mais leve corre um pouco mais')}${lin('Resistência', M.res, '', 'mais peso e músculo cansam mais')}
+    <small class="modT">É só uma tendência do corpo: o <b>treino pesa mais</b>. Não muda seus atributos, o Over nem o shark. Vale para você, o parceiro e os adversários da carreira${on ? '.' : ', e só com a opção experimental ligada.'}</small>${bt ? `<button class="go ghost" id="carProto" aria-pressed="${on}" style="width:100%;margin:6px 0 0;font-size:16px">${on ? 'Desligar para comparar' : 'Ligar para comparar'}</button>` : ''}`;
 }
 function carAleatorio(D, abas) { // só escolhe entre opções liberadas; corpo travado não muda
   const L = D.look, R = Math.random, um = a => a[Math.floor(R() * a.length)], v = o => (typeof o === 'object' ? (o.id != null ? o.id : o.c) : o), f = x => Math.round((R() * 2 - 1) * x * 20) / 20;
@@ -15947,11 +15985,84 @@ function paginar(B, chave, host) { // v104: conteúdo que não cabe vira página
   ir(PAGI[chave], false);
 }
 const pgCar = () => 'car:' + carApp + ':' + carTab + (carApp === 'msgs' && carAppArg ? ':m' : ''); // v176: a mensagem aberta não herda a página da lista
+/* v181 — páginas do celular da carreira montadas bloco a bloco (sem colunas CSS, que o Safari parte no meio).
+   Regra: um cartão, linha ou botão nunca é dividido; só a página atual existe na tela (as vizinhas não aparecem nem recebem toque); listas longas são divididas entre itens.
+   Só se o bloco sozinho não couber é que ele usa a largura toda, é dividido entre as partes dele ou, em último caso, rola por dentro. */
+const PG_LISTA = '.msgL,.pgGrupo,.cCal,.proxMini,table,tbody', PG_LARGO = '.bracket,.chvW,.calW,.calAno', PG_INTEIRO = 'button,.calAno,.calG,.bracket,svg,canvas,img,p,tr,details,select,input,.seg,.apps';
+const pgCurta = () => matchMedia('(orientation:landscape) and (max-height:520px)').matches;
+function pgDesfaz(B) { // devolve cada elemento ao lugar original (os mesmos nós: botões, eventos e campos continuam vivos)
+  if (!B._pgO) return; for (const [c, k] of B._pgO.reverse()) c.replaceChildren(...k); B._pgO = null; B.classList.remove('pgJ', 'pgRola');
+}
+function pgPartes(no, cam, G) { // filhos de um bloco como lista de folhas; texto solto e trechos em linha viram um bloco só
+  G.push([no, [...no.childNodes]]); const L = []; let w = null; const larg = no.clientWidth || 1;
+  for (const c of [...no.childNodes]) {
+    if (c.nodeType === 8 || c.nodeType === 3 && !c.data.trim()) { if (w && c.nodeType === 3) w.append(c); continue; }
+    const cs = c.nodeType === 1 ? getComputedStyle(c) : null; if (cs && cs.display === 'none') { (w || (L.length && L[L.length - 1].el.nodeType === 1 && L[L.length - 1].jun || null) || no).append(c); continue; }
+    const linha = !cs || cs.display.startsWith('inline') && !(c.tagName === 'BUTTON' && c.offsetWidth > larg * 0.6);
+    if (linha) { if (!w) { w = document.createElement('div'); w.className = 'pgIn'; L.push({ el: w, cam, jun: w }); } w.append(c); continue; }
+    w = null; if (c.matches(PG_LISTA)) L.push(...pgPartes(c, cam.concat([c]), G)); else L.push({ el: c, cam });
+  }
+  return L;
+}
+const pgCab = x => x.nodeType === 1 && x.tagName === 'TR' && (x.classList.contains('h') || !!x.querySelector(':scope > th')); // linha de título da tabela
+const PGA = {}, pgSig = e => (e && (e.innerText || e.textContent) || '').replace(/[\d\s]+/g, ' ').trim().slice(0, 40); // onde o jogador estava: vale depois de girar ou de a tela ser refeita
+const pgTit = e => e.nodeType === 1 && (pgCab(e) || e.matches('.phT,.pgT,h2,h3,.pgIn') ? !e.querySelector('button,input') && (e.innerText || '').trim().length < 60 : false);
+function paginarCar(B, chave, host) {
+  const anc = B._anc; pgDesfaz(B); { const v = host.querySelector('.phNav'); if (v) v.remove(); } B.classList.remove('pgOn', 'rolaV', 'pgImp'); B._ir = null; B._chave = chave;
+  if (!B._pgTog) { B._pgTog = true; B.addEventListener('toggle', () => requestAnimationFrame(phPaginar), true); }
+  { const cf = document.querySelector('#secCar > .pbar .coins'); host.style.setProperty('--cfW', (cf ? cf.offsetWidth : 100) + 'px'); }
+  { const f = B.querySelector(':scope > .seg:first-child'), cb = host.querySelector('.phH'); // abas e filtros ficam sempre à vista, fora das páginas: numa faixa no alto ou, deitado, na linha do título
+    if (B._pgA) { B._pgA.classList.remove('pgFx'); if (!B._pgA.closest('.phB')) B.prepend(B._pgA); } const F = f || B._pgA; B._pgA = F || null; host.classList.toggle('pgAba', !!(F && F.matches('.agTabs') && pgCurta()));
+    if (F) { F.classList.add('pgFx'); if (F.matches('.agTabs') && pgCurta() && cb) cb.append(F); else B.before(F); }
+    const N = B._pgN || (B.querySelector(':scope > .carNav #plOk') || { closest: () => null }).closest('.carNav'); if (N) { B._pgN = N; B.after(N); } } // Confirmar evolução: sempre à vista
+
+  B._sz = B.clientWidth + 'x' + B.clientHeight; if (B.clientHeight < 40 || B.scrollHeight <= B.clientHeight + 1) return;
+  const nav = document.createElement('div'); nav.className = 'phNav'; nav.innerHTML = '<button>‹</button>'; const cab = host.querySelector('.phH'); if (pgCurta() && cab) cab.append(nav); else B.after(nav);
+  B._sz = B.clientWidth + 'x' + B.clientHeight; const H = B.clientHeight, k = B.clientWidth > 560 ? 2 : 1, G = [], fila = pgPartes(B, [], G), P = []; B._pgO = G; B.classList.add('pgJ'); B.replaceChildren();
+  let pag = null, ci = 0;
+  const nova = larga => { pag = document.createElement('div'); pag.className = 'pgP on' + (larga ? ' pgL' : ''); pag.cols = []; for (let i = 0; i < (larga ? 1 : k); i++) { const c = document.createElement('div'); c.className = 'pgC'; c.cam = []; c.n = 0; c.folhas = []; pag.append(c); pag.cols.push(c); } if (P.length) P[P.length - 1].classList.remove('on'); B.append(pag); P.push(pag); ci = 0; };
+  const poe = (f, c) => { let i = 0; while (i < f.cam.length && c.cam[i] && c.cam[i][0] === f.cam[i]) i++; c.cam.length = i;
+    for (; i < f.cam.length; i++) { const o = f.cam[i], cl = o.cloneNode(false); cl.removeAttribute('id'); (i ? c.cam[i - 1][1] : c).append(cl); c.cam.push([o, cl]); const h = o.tagName === 'TBODY' && G.find(g => g[0] === o)[1].find(pgCab); if (h && h !== f.el) { const hc = h.cloneNode(true); hc.dataset.pgc = '1'; cl.append(hc); } }
+    (f.cam.length ? c.cam[f.cam.length - 1][1] : c).append(f.el); c.n++; c.folhas.push(f); };
+  const tira = c => { const f = c.folhas.pop(); c.n--; f.el.remove(); for (let i = c.cam.length - 1; i >= 0; i--) { const cl = c.cam[i][1]; if ([...cl.children].some(x => !x.dataset.pgc)) break; cl.remove(); c.cam.length = i; } return f; };
+  const cheia = c => c.scrollHeight > H + 1;
+  nova(false); let g = 0;
+  while (fila.length && g++ < 3000) {
+    const f = fila.shift(), largo = k > 1 && (f.el.matches(PG_LARGO) || f.cam.some(x => x.matches(PG_LARGO)) || f.el.querySelector && !!f.el.querySelector(PG_LARGO));
+    if (largo !== pag.classList.contains('pgL') && k > 1) { let t = null; const c = pag.cols[ci]; if (largo && c.n && pgTit(c.folhas[c.n - 1].el)) t = tira(c); if (pag.cols.some(x => x.n)) nova(largo); else if (largo) { P.pop(); pag.remove(); nova(true); } if (t) { fila.unshift(f); fila.unshift({ ...t, l: true }); poe(fila.shift(), pag.cols[0]); continue; } }
+    let c = pag.cols[ci]; poe(f, c); if (!cheia(c)) continue;
+    if (c.n > 1) { tira(c); const volta = [f]; while (c.n > 1 && pgTit(c.folhas[c.n - 1].el)) volta.unshift(tira(c)); fila.unshift(...volta); if (ci < pag.cols.length - 1) ci++; else nova(false); if (largo && !pag.classList.contains('pgL')) { P.pop(); pag.remove(); nova(true); } continue; }
+    // sozinho e ainda não cabe
+    if (!f.el.matches(PG_INTEIRO + (k > 1 ? ',.chvW,.calW' : '')) && [...f.el.children].filter(x => x.offsetHeight).length > 1) { tira(c); c.append(f.el); const sub = pgPartes(f.el, f.cam.concat([f.el]), G); f.el.remove(); if (sub.length > 1) { fila.unshift(...sub); continue; } fila.unshift(...sub); if (sub.length) { sub[0].so = true; } continue; }
+    if (k > 1 && !pag.classList.contains('pgL')) { tira(c); fila.unshift(f); if (pag.cols.some(x => x.n)) nova(true); else { P.pop(); pag.remove(); nova(true); } poe(fila.shift(), pag.cols[0]); if (!cheia(pag.cols[0])) continue; }
+    pag.classList.add('pgR'); if (fila[0] && fila[0].el.classList && fila[0].el.classList.contains('cPe')) poe(fila.shift(), pag.cols[0]); if (fila.length) nova(false);
+  }
+  P.forEach((p, i) => { p.classList.remove('on'); if (!p.cols.some(c => c.n)) { p.remove(); P[i] = null; } }); const pags = P.filter(Boolean), n = pags.length;
+  if (n <= 1) { if (pags[0]) pags[0].classList.add('on'); nav.remove(); return; }
+  let achou = anc ? pags.findIndex(p => p.contains(anc)) : -1; if (achou < 0 && PAGI[chave] != null && PGA[chave]) achou = pags.findIndex(p => p.cols.some(c => c.folhas.some(f => pgSig(f.el) === PGA[chave])));
+  PAGI[chave] = achou >= 0 ? achou : Math.min(PAGI[chave] || 0, n - 1);
+  nav.classList.toggle('num', n > 7 || pgCurta());
+  nav.innerHTML = `<button data-pg="-1" aria-label="Página anterior">‹</button>${pags.map((_, i) => `<i data-pgi="${i}"></i>`).join('')}<em aria-live="polite"></em><button data-pg="1" aria-label="Próxima página">›</button>`;
+  const ir = (q, refaz) => { const v = PAGI[chave] = Math.max(0, Math.min(n - 1, q)); pags.forEach((p, i) => p.classList.toggle('on', i === v)); const f0 = pags[v].cols.find(c => c.n); B._pags = pags; if (!refaz || achou < 0) { B._anc = f0 ? f0.folhas[0].el.classList && f0.folhas[0].el.classList.contains('pgIn') ? f0.folhas[0].el.firstChild : f0.folhas[0].el : null; PGA[chave] = f0 ? pgSig(f0.folhas[0].el) : null; } // girar não muda o ponto de referência: só quem navega muda
+    nav.querySelectorAll('i').forEach((d, i) => d.classList.toggle('on', i === v)); nav.querySelector('em').textContent = `${v + 1} de ${n}`; nav.querySelector('[data-pg="-1"]').disabled = v === 0; nav.querySelector('[data-pg="1"]').disabled = v === n - 1; };
+  nav.querySelectorAll('[data-pg]').forEach(b => (b.onclick = () => ir(PAGI[chave] + +b.dataset.pg))); nav.querySelectorAll('[data-pgi]').forEach(b => (b.onclick = () => ir(+b.dataset.pgi))); B._ir = ir;
+  if (!B._pgTouch) { B._pgTouch = true; let x0 = null, y0 = 0;
+    B.addEventListener('click', e => { for (const p of B._pags || []) for (const c of p.cols) for (const f of c.folhas) if (f.el.contains(e.target)) { PGA[B._chave] = pgSig(f.el); B._anc = f.el; return; } }, true);
+    B.addEventListener('touchstart', e => { x0 = e.target.closest && e.target.closest('.scroll.xs,input,canvas') ? null : e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    B.addEventListener('touchend', e => { if (x0 == null || !B._ir) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 40 && Math.abs(dx) > 1.5 * Math.abs(dy)) B._ir((PAGI[B._chave] || 0) + (dx < 0 ? 1 : -1)); }, { passive: true }); }
+  ir(PAGI[chave], true);
+}
 function phPaginar() {
   const B = document.querySelector('#carBody .phB'); if (!B || !document.body.classList.contains('tabsOn')) return;
-  paginar(B, pgCar(), B.closest('.phone'));
+  paginarCar(B, pgCar(), B.closest('.phone'));
 }
-addEventListener('resize', () => { if (document.querySelector('#carBody .phB')) requestAnimationFrame(phPaginar); });
+/* área útil de verdade: as barras do Safari aparecem e somem, e ao girar o iPhone informa o tamanho em etapas. Confere de novo algumas vezes e só refaz se mudou */
+function carArea() {
+  const B = document.querySelector('#carBody .phB'); if (!B) return; if (typeof menuAltura === 'function') menuAltura();
+  if (B._sz !== B.clientWidth + 'x' + B.clientHeight) phPaginar();
+}
+{ let T = []; const conf = () => { T.forEach(clearTimeout); T = [0, 120, 350, 800].map(t => setTimeout(() => requestAnimationFrame(carArea), t)); };
+  addEventListener('resize', conf); addEventListener('orientationchange', conf); addEventListener('pageshow', conf); if (window.visualViewport) visualViewport.addEventListener('resize', conf); }
 try { document.fonts.addEventListener('loadingdone', () => { if (document.querySelector('#carBody .phB')) requestAnimationFrame(phPaginar); }); } catch (_) {} // v176: a letra que chega depois muda a altura do texto
 // v176: mensagens salvas antes desta versão ainda traziam a regra antiga do shark; o texto é atualizado só na tela (o save não muda)
 const carMsgTxt = m => String(m.txt || '').replace(/Shark e Bloqueio ficam travados até você chegar no Amador; lá o Shark é liberado com nota 60 e daí em diante você investe nele se quiser\./, 'Shark e Bloqueio você aprende na Escola do Shark, no app Treino, quando chegar no Amador; depois de aprender, pode investir neles.');
@@ -15998,7 +16109,7 @@ function carPhone() {
     else if (carApp === 'agenda') inner = carAgendaHtml(C);
     else if (carApp === 'rede') inner = carRedeHtml(C);
     else if (carApp === 'hall') inner = carHallHtml(C);
-    else if (carApp === 'ajustes') inner = `<button class="go" id="carSairAj" style="width:100%;margin:2px 0 6px;font-size:18px">Sair do modo carreira</button><p class="phS" style="display:block">Sair só volta para as telas do jogo. A carreira fica salva e continua de onde parou.</p><button class="go ghost" id="carProto" aria-pressed="${carCorpoOn()}" style="width:100%;margin:2px 0 6px;font-size:17px">Equilíbrio físico (experimental): ${carCorpoOn() ? 'LIGADO' : 'DESLIGADO'}</button><p class="phS">Opção experimental, só na carreira e ainda em avaliação. Ligada, altura e peso mudam salto, força e velocidade de todos na partida e nos seus treinos. Dá para ligar e desligar quando quiser: atributos e resultados salvos não mudam.</p><p>Carreira criada em ${new Date(C.criado).toLocaleDateString('pt-BR')}.</p><button class="go ghost" id="carTourBtn" style="width:100%;margin:4px 0 8px;font-size:17px">Ver a explicação do celular de novo</button>${!C.fim && e.idade >= CAR.APOSENTA.opcional ? `<button class="go ghost" id="carApo" style="width:100%;margin-top:8px;font-size:18px">${carApo ? 'Toque de novo para se APOSENTAR' : 'Aposentar-se (opcional)'}</button><p class="phS">A aposentadoria é obrigatória aos ${CAR.APOSENTA.obrigatoria} anos.</p>` : ''}<button class="go ghost" id="carDel" style="width:100%;margin-top:8px;font-size:18px">${carDel ? 'Tem certeza? Toque de novo para ENCERRAR de vez' : 'Encerrar carreira'}</button><p class="phS" style="display:block">Encerrar apaga este atleta e o mundo da carreira, para você começar outra do zero. Moedas, atletas comprados e o resto do perfil não mudam.</p>`;
+    else if (carApp === 'ajustes') inner = `<button class="go" id="carSairAj" style="width:100%;margin:2px 0 6px;font-size:18px">Sair do modo carreira</button><p class="phS" style="display:block">Sair só volta para as telas do jogo. A carreira fica salva e continua de onde parou.</p><button class="go ghost" id="carProto" aria-pressed="${carCorpoOn()}" style="width:100%;margin:2px 0 6px;font-size:17px">Equilíbrio físico (experimental): ${carCorpoOn() ? 'LIGADO' : 'DESLIGADO'}</button><p class="phS">Opção experimental, só na carreira e ainda em avaliação. Ligada, altura, peso e musculatura mudam um pouco salto, força, arranque, velocidade e resistência de todos na partida e nos seus treinos. Dá para ligar e desligar quando quiser: atributos e resultados salvos não mudam.</p><p>Carreira criada em ${new Date(C.criado).toLocaleDateString('pt-BR')}.</p><button class="go ghost" id="carTourBtn" style="width:100%;margin:4px 0 8px;font-size:17px">Ver a explicação do celular de novo</button>${!C.fim && e.idade >= CAR.APOSENTA.opcional ? `<button class="go ghost" id="carApo" style="width:100%;margin-top:8px;font-size:18px">${carApo ? 'Toque de novo para se APOSENTAR' : 'Aposentar-se (opcional)'}</button><p class="phS">A aposentadoria é obrigatória aos ${CAR.APOSENTA.obrigatoria} anos.</p>` : ''}<button class="go ghost" id="carDel" style="width:100%;margin-top:8px;font-size:18px">${carDel ? 'Tem certeza? Toque de novo para ENCERRAR de vez' : 'Encerrar carreira'}</button><p class="phS" style="display:block">Encerrar apaga este atleta e o mundo da carreira, para você começar outra do zero. Moedas, atletas comprados e o resto do perfil não mudam.</p>`;
     scr = `<div class="phH"><button id="carHome">‹ Início</button><b>${esc(A ? A.n : '')}</b></div><div class="phB">${inner}</div>`;
   }
   if (!carApp) scr = `<div class="phB">${scr}</div>`; // v103: corpo do celular em páginas (arrasta para o lado), sem rolar
@@ -16085,7 +16196,7 @@ function carPerfilHtml(C) {
     <div class="phS">Pé fraco (${e.pe === 'E' ? 'direito' : 'esquerdo'}) <b style="color:#ffd23f">${'★'.repeat(pfN)}${'☆'.repeat(5 - pfN)}</b> · ${nv3 ? 'melhora no treino de Pé não dominante' : 'melhora com a Recepção'} (bola aberta para o pé ruim sai pior e pode espirrar)</div>
     <div class="phS">Over <b>${CAR.overall(sim)}</b> (limite atual ${CAR.overall(Object.fromEntries(CAR.KEYS.map(k => [k, Math.max(sim[k], CAR.limite(C, k))])))}) · ${maxed ? `nível máximo (${CAR.NIVEL_MAX})` : `faltam ${prox} XP para o nível ${nvl + 1} (+${e.nivel >= CAR.NIVEL_MAX ? CAR.EV3.ptsAlem : CAR.ptsNivel(C, e.nivel + 1)} pontos)`}</div>
     ${e.pts ? `<div class="ptsBox">Pontos para distribuir: <b>${e.pts - gasto}</b>${gasto ? ` <span class="phS">(usando ${gasto})</span>` : ''}<br><small>${nv3 ? `O custo de cada +1 sobe com o valor e é menor nos pontos fortes do seu estilo (${esc(CAR.estById(e.estilo).nome)}). O número no botão + é o custo.${CAR.antDe(C) ? ` <b>${CAR.antDe(C)} são pontos antigos</b>: cada um vale +1, até o limite antigo.` : ''}` : `Cada +1 custa 1 ponto. Cada nível pede mais XP que o anterior (nível máximo ${CAR.NIVEL_MAX}).`}</small></div>` : ''}
-    <button class="go ghost" id="carAtAj" style="width:100%;margin:4px 0 6px;font-size:16px">O que cada atributo faz</button><p class="phS">Aqui ficam seus <b>atributos</b>: o que você treinou. Resistência não entra no Over.${nv3 ? ' Treino excelente repetido aumenta o limite aos poucos.' : ''}</p>${carRegras3Html(C)}${rows}${carEspecHtml(C)}<div class="ptsBox">${carModsHtml(e.look.kit || NAKIT.deLook(e.look, 'eu'))}</div>${gasto ? '<div class="carNav"><button class="go ghost" id="plNo">Desfazer</button><button class="go" id="plOk">Confirmar evolução</button></div>' : ''}`;
+    <button class="go ghost" id="carAtAj" style="width:100%;margin:4px 0 6px;font-size:16px">O que cada atributo faz</button><p class="phS">Aqui ficam seus <b>atributos</b>: o que você treinou. Resistência não entra no Over.${nv3 ? ' Treino excelente repetido aumenta o limite aos poucos.' : ''}</p>${carRegras3Html(C)}${rows}${carEspecHtml(C)}<div class="ptsBox">${carModsHtml(e.look.kit || NAKIT.deLook(e.look, 'eu'), true)}</div>${gasto ? '<div class="carNav"><button class="go ghost" id="plNo">Desfazer</button><button class="go" id="plOk">Confirmar evolução</button></div>' : ''}`;
 }
 function carTreinoHtml(C) {
   const r = CAR.treinosRestantes(C), I = DRILLS.INT[CAR.intensidade(C.cat)];

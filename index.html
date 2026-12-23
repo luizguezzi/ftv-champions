@@ -533,7 +533,7 @@ body.tabsOn #carBody .phB.pgOn .msgL,body.tabsOn #carBody .phB.pgOn .cCal,body.t
 .phNav{flex:none;display:flex;align-items:center;justify-content:center;gap:7px;padding-top:6px}
 .phNav button{border:0;background:rgba(255,255,255,.1);color:#fff;border-radius:9px;min-width:34px;min-height:28px;font:800 16px system-ui}.phNav button:disabled{opacity:.25}
 .phNav i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3);cursor:pointer}.phNav i.on{background:#ffd23f;width:18px;border-radius:5px}
-body.tabsOn #carBody .apps{gap:6px 6px;padding:4px 2px;align-content:start;row-gap:clamp(6px,2.2vh,22px)}body.tabsOn #carBody .phB>.phS{display:none}
+body.tabsOn #carBody .apps{gap:6px 6px;padding:4px 2px;align-content:start;row-gap:clamp(6px,2.2vh,22px)}
 body.tabsOn #carBody .calG .d{aspect-ratio:auto;height:clamp(30px,5.4vh,50px)}
 @media (orientation:landscape){
   body.tabsOn #secCar{height:calc(var(--mH,100dvh) - max(10px,env(safe-area-inset-top)) - 12px)}
@@ -585,7 +585,7 @@ body.tabsOn #elDet:not(:empty){position:fixed;left:50%;transform:translateX(-50%
 .escGo{width:100%;font-size:16px!important;padding:9px 10px!important;line-height:1.15}
 #carBody .phB .escTx{display:block;margin:6px 0 0;font-size:12px}
 #carBody .phB.pgOn .escG,#carBody .phB.pgOn .escBox{break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid}
-@media (orientation:landscape) and (max-height:520px){#carBody .escBox{padding:6px 8px}#carBody .escL{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;margin:6px 0}#carBody .escE{font-size:12px;gap:5px}#carBody .escE i{width:18px;height:18px;font-size:10.5px}#carBody .escE small{display:none}#carBody .escGo{font-size:14.5px!important;padding:7px 8px!important;margin:4px 0 0!important;min-height:0!important}#carBody .escBox .xpb{margin:0}#carBody .phB .escTx{display:none}}
+@media (orientation:landscape) and (max-height:520px){#carBody .escBox{padding:6px 8px}#carBody .escL{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;margin:6px 0}#carBody .escE{font-size:12px;gap:5px}#carBody .escE i{width:18px;height:18px;font-size:10.5px}#carBody .escE small{font-size:11px}#carBody .escGo{font-size:14.5px!important;padding:7px 8px!important;margin:4px 0 0!important;min-height:0!important}#carBody .escBox .xpb{margin:0}#carBody .phB .escTx{font-size:11.5px;margin-top:4px}}
 .escRes{margin:8px 0;padding:8px 10px;border-radius:10px;background:rgba(255,210,63,.1);border:1.5px solid rgba(255,210,63,.4)}
 .escRes .tr{display:block;height:8px;border-radius:5px;background:rgba(255,255,255,.15);overflow:hidden;margin:6px 0}.escRes .tr .vl{display:block;height:100%}
 #carLoad{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:radial-gradient(120% 90% at 50% 30%,rgba(255,150,60,.45),transparent 60%),linear-gradient(180deg,#0d5e7a,#0a1a24);color:#fff;opacity:1;transition:opacity .35s}
@@ -660,6 +660,32 @@ body.carModo #secCar>.pbar>b{flex:1}
 .pgOn .trg .grid>.ex.exN{padding:7px 10px!important;margin-bottom:6px!important}.pgOn .trg .ex.exN .ti{width:38px;height:38px}.pgOn .trg .ex.exN{grid-template-columns:38px 1fr}.pgOn .trg .ex.exN b{font-size:16px}
 /* v110 — app Treino da carreira: cada grupo (Treinos, Eventos, Clínicas) começa numa página nova */.pgT{display:block;font-size:16px;margin:2px 0 6px}.pgOn .pgGrupo{break-before:column;-webkit-column-break-before:always}.pgOn .pgGrupo .pgT{break-after:avoid}.pgOn .pgGrupo .msgI{padding-top:6px;padding-bottom:6px}
 /* v111 — o contador de toques (Toques ○○○) saiu do jogo a pedido do Luiz: sobrepunha o placar de acertos dos treinos */#pill{display:none!important}
+/* v176 (etapa 3.2a) — carreira: leitura, páginas completas, botões sempre à vista e painel do início */
+#carBody .phB.pgImp::after{content:'';display:block;height:1px;break-before:column;-webkit-column-break-before:always}
+#carBody .phS{opacity:1;color:#b9c9d2;font-size:12.5px;line-height:1.35}#carBody .phS b{color:#fff}#carBody .phB.pgOn .phS{break-inside:avoid}
+#carBody .phT{display:block;font-size:15px;margin:8px 0 4px;break-after:avoid;-webkit-column-break-after:avoid}
+#carBody .msgI span{opacity:1;color:#b9c9d2;white-space:normal;overflow:visible;text-overflow:clip;max-width:none;line-height:1.32}#carBody .msgI b{color:#fff;line-height:1.25}#carBody .msgI .av{color:#fff}#carBody .msgI>span:last-child{flex:1;min-width:0}
+#carBody .phB.pgOn .carNav,#carBody .casaB{break-inside:avoid;-webkit-column-break-inside:avoid}@media (orientation:landscape) and (max-height:520px){#carBody .casaB svg{max-height:40vh}}
+#carBody .msgI[data-msg]>span:last-child>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#carBody .msgI:disabled{opacity:1}#carBody .msgI:disabled .av{opacity:.5}#carBody .msgI:disabled b{color:#c3d0d7}#carBody .msgI:disabled span{color:#9fb1bb}#carBody .msgI.ok:disabled .av{opacity:1}#carBody .msgI.ok:disabled b{color:#fff}
+#carBody .ptsBox small,#carBody .cHoje small,#carBody .cCal .et small{opacity:1;color:#c6d5dc}#carBody .escE{opacity:.8}#carBody .escE.cur{opacity:1}#carBody .escE small{opacity:1}
+#carBody .rkT tr.h td{opacity:.85}#carBody .carMe>div{opacity:1}
+.cPn{display:grid;grid-template-columns:.75fr 1.25fr;gap:6px;margin:0 0 8px}.cPn button{display:flex;flex-direction:column;gap:1px;min-width:0;text-align:left;background:#15232d;border:1px solid #2c414e;border-radius:12px;padding:7px 10px;color:#fff;font:inherit;cursor:pointer}.cPn button:first-child{grid-column:1/-1;border-color:#e0a21b;background:#2b2a1d}
+.cPn small{font-size:11.5px;color:#b9c9d2}.cPn button:first-child small{color:#ffd23f}.cPn b{font-size:15px;line-height:1.2}.cPn span{font-size:12.5px;color:#c6d5dc;line-height:1.25}.cPn .tr{display:block;height:7px;border-radius:4px;background:rgba(255,255,255,.16);overflow:hidden;margin:2px 0}.cPn .tr i{display:block;height:100%}
+@media (orientation:portrait){body.tabsOn #carBody .apps{grid-template-columns:repeat(4,1fr)}}
+@media (orientation:landscape){.cPn{grid-template-columns:1.1fr .8fr 1.3fr}.cPn button:first-child{grid-column:auto}}
+@media (orientation:landscape) and (max-height:520px){.cPn{margin-bottom:6px}.cPn button{padding:5px 9px}.cPn b{font-size:14px}.cPn span{font-size:12px}body.tabsOn #carBody .apps{row-gap:4px}body.tabsOn #carBody .cPe{margin:2px 4px}}
+.carIntro>div:last-child,.carEd .carNav,body.carModo #card .stack-btn:not(:has(button:nth-child(3))){position:sticky;bottom:0;z-index:3}
+.carIntro>div:last-child{padding:8px 0}.carEd .carNav{padding:8px 0;background:linear-gradient(180deg,rgba(17,52,68,0),#113444 26%)}.carIntro .go{margin:0}
+body.carModo #card .stack-btn:not(:has(button:nth-child(3))){background:var(--card);padding:8px 0;margin-bottom:-8px;box-shadow:0 16px 0 var(--card)}
+@media (orientation:landscape) and (max-height:520px){.carIntro h3{font-size:26px;margin:0}.carIntro p{margin:4px 0}.carIntro ul{line-height:1.35;font-size:14px;margin:0}.carIntro .go,.carEd .carNav .go{min-height:44px;font-size:18px;padding:6px 18px}body.carModo #card{margin-top:0;padding:14px 18px}body.carModo #card h1{margin:4px 0}body.carModo #card p{margin:6px 0}body.carModo #card .stack-btn{grid-auto-flow:column;grid-auto-columns:1fr}body.carModo #card .stack-btn .go{min-height:44px;font-size:18px}body.carModo #card .stack-btn:has(button:nth-child(3)){grid-auto-flow:row}}
+/* telas menores: tudo cabe na largura e sobra mais altura para o conteúdo */
+#carBody .mbox .ln>*{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;min-width:0}
+@media (max-width:480px){#carBody .phB table:not(.calT){font-size:12px}#carBody .phB th,#carBody .phB td{padding:6px 2px!important;letter-spacing:0!important}#carBody .bracket{font-size:12px}}
+@media (max-width:380px){#carBody .abar{grid-template-columns:84px 1fr 52px auto;gap:5px}#carBody .plb button{min-width:32px}}
+@media (orientation:landscape) and (max-height:520px){body.tabsOn #carBody .inApp .phone{position:relative}body.tabsOn #carBody .inApp .phSt{position:absolute;right:14px;top:14px;padding:0;gap:14px}body.tabsOn #carBody .phH{padding:0 4px 3px;margin-bottom:6px}body.tabsOn #carBody .phH button{min-height:34px}.phNav{padding-top:3px}}
+#carBody .phB .carNav .go{min-width:0;font-size:17px;padding:8px 6px;line-height:1.15}
+@media (orientation:landscape) and (max-height:520px){#carBody .escL{gap:2px 8px;margin:4px 0}#carBody .escE.cur{grid-column:1/-1}#carBody .phB .pgT{margin:0 0 3px}}
 </style>
 </head>
 <body>
@@ -829,7 +855,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v175</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v176</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -5544,7 +5570,7 @@ const CAR = (() => {
     const par = C.mundo.filter(a => a.cat === 'aprendiz' && !a.real).sort((a, b) => overall(b.s) - overall(a.s))[3];
     return [
       { id: 'm1', de: ORG, ic: 'trofeu', titulo: 'Inscrição confirmada', txt: `Olá, ${nm}! Sua inscrição na categoria Aprendiz foi confirmada. São 16 atletas (8 duplas) na categoria: as 2 melhores duplas do ranking da temporada sobem e as 2 últimas descem.`, lida: false },
-      { id: 'm2', de: TREINADOR, ic: 'apito', titulo: 'Bem-vindo ao time', txt: `Fala, ${nm}! Sou o ${TREINADOR}, vou acompanhar sua evolução. Você começa do zero: Over ${overall(eu.s)}. Cada atributo tem um limite (o seu potencial), então escolha bem onde investir. Shark e Bloqueio ficam travados até você chegar no Amador; lá o Shark é liberado com nota 60 e daí em diante você investe nele se quiser.`, lida: false },
+      { id: 'm2', de: TREINADOR, ic: 'apito', titulo: 'Bem-vindo ao time', txt: `Fala, ${nm}! Sou o ${TREINADOR}, vou acompanhar sua evolução. Você começa do zero: Over ${overall(eu.s)}. Cada atributo tem um limite (o seu potencial), então escolha bem onde investir. Shark e Bloqueio você aprende na Escola do Shark, no app Treino, quando chegar no Amador; depois de aprender, pode investir neles.`, lida: false },
       par && { id: 'm3', de: par.nome, ic: 'msg', titulo: 'Bora fazer dupla?', txt: `Salve! Sou ${par.nome}, de ${par.cidade}. Também tô começando no Aprendiz. Quando abrir a temporada, bora jogar junto?`, lida: false, conviteDe: par.id },
       { id: 'm4', de: DIRETOR, ic: 'doc', titulo: 'Regulamento da temporada', txt: 'Cada temporada vale 1 ano de carreira. O calendário tem 6 etapas em cidades sorteadas a cada ano (são 30 pelo Brasil, de praias a ginásios e arenas) e termina na Grande Final. Ao fim da carreira (a partir dos 33 anos), você entra para o Hall da Fama.', lida: false },
     ].filter(Boolean);
@@ -5718,7 +5744,7 @@ const CAR = (() => {
     let total = 0; const e = C.eu;
     for (const [k, n] of Object.entries(plano || {})) {
       if (!KEYS.includes(k) || !Number.isInteger(n) || n < 0) return { ok: false, err: 'Plano inválido.' };
-      if (n && travado(C, k)) return { ok: false, err: 'Shark e Bloqueio ficam travados até o Amador.' };
+      if (n && travado(C, k)) return { ok: false, err: 'Shark e Bloqueio você aprende na Escola do Shark, a partir do Amador.' };
       if (e.s[k] + n > e.pot[k]) return { ok: false, err: `${ATTRS.find(a => a.k === k).n} já chegou no limite (${e.pot[k]}).` };
       for (let v = e.s[k]; v < e.s[k] + n; v++) total += custo(v);
     }
@@ -15387,7 +15413,9 @@ function carPreview(cv, A, view) {
     }
     const c = CAR_PV.cam;
     let hy = 1.71; if (mm.naAt && mm.na) { const v = new THREE.Vector3(); mm.naAt.B.Head.getWorldPosition(v); hy = v.y + 0.07; } // v125: enquadra o rosto pela cabeça real (o atleta novo pode ser mais alto)
-    if (view === 'rosto') { c.fov = 26; c.position.set(0, hy + 0.03, 1.5); c.lookAt(0, hy, 0); } else { c.fov = 30; c.position.set(0, 1.2, 3.9); c.lookAt(0, 1.0, 0); }
+    if (view === 'rosto') { c.fov = 26; c.position.set(0, hy + 0.03, 1.5); c.lookAt(0, hy, 0); } else { // v176 (3.2a): enquadra dos pés ao topo da cabeça (com cabelo ou boné) em qualquer altura de atleta e formato de tela
+      const topo = hy + 0.27, base = -0.1, mei = Math.tan(15 * Math.PI / 180), dist = Math.max((topo - base) / 2 / mei, 0.62 / (mei * c.aspect)) + 0.35, cy = (topo + base) / 2;
+      c.fov = 30; c.position.set(0, cy + 0.12, dist); c.lookAt(0, cy, 0); }
     c.updateProjectionMatrix(); CAR_PV.ren.render(CAR_PV.sc, c);
   } catch (e) { /* sem WebGL: o editor continua funcionando sem a prévia */ }
 }
@@ -15407,7 +15435,7 @@ function carIntro() { /* v157 (M5): Over inicial calculado pelo estilo (antes di
   carPvStop();
   $('carBody').innerHTML = `<div class="carIntro"><h3>Sua história começa na areia</h3>
     <p>Crie o seu atleta do zero: rosto, cabelo, físico, estilo de jogo. Ele começa desconhecido no <b>Aprendiz</b> e vive a carreira pelo celular: mensagens, convites, agenda e ranking.</p>
-    <ul><li>${(() => { const L = CAR.ESTILOS.map(e => ({ n: e.nome, o: CAR.overall(CAR.inicial(e.id)) })), mn = Math.min(...L.map(x => x.o)), mx = Math.max(...L.map(x => x.o)); return mn === mx ? `Você começa com Over ${mn}` : `Você começa com Over ${mn} a ${mx}, conforme o estilo (${L.map(x => `${esc(x.n)} ${x.o}`).join(', ')})`; })()}, abaixo dos adversários do Aprendiz (50 a 56). Over máximo: <b>90</b>, por volta dos 30 anos.</li><li>Shark e Bloqueio só a partir do <b>Amador</b>.</li><li>96 atletas no circuito, de 6 categorias, com 2 duplas subindo e 2 descendo por temporada.</li><li>Cada temporada é 1 ano: auge, veteranice e aposentadoria rumo ao Hall da Fama.</li><li>O atleta da carreira é só da carreira; os prêmios em FuteCoins valem na loja.</li></ul>
+    <ul><li>${(() => { const L = CAR.ESTILOS.map(e => ({ n: e.nome, o: CAR.overall(CAR.inicial(e.id)) })), mn = Math.min(...L.map(x => x.o)), mx = Math.max(...L.map(x => x.o)); return mn === mx ? `Você começa com Over ${mn}` : `Você começa com Over ${mn} a ${mx}, conforme o estilo (${L.map(x => `${esc(x.n)} ${x.o}`).join(', ')})`; })()}, abaixo dos adversários do Aprendiz (50 a 56). Over máximo: <b>90</b>, por volta dos 30 anos.</li><li>Shark e Bloqueio: você aprende na <b>Escola do Shark</b>, a partir do <b>Amador</b>.</li><li>96 atletas no circuito, de 6 categorias, com 2 duplas subindo e 2 descendo por temporada.</li><li>Cada temporada é 1 ano: auge, veteranice e aposentadoria rumo ao Hall da Fama.</li><li>O atleta da carreira é só da carreira; os prêmios em FuteCoins valem na loja.</li></ul>
     <div><button class="go" id="carNew">Criar meu atleta</button></div></div>`;
   $('carNew').onclick = () => { carDraft = CAR.rascunho(); carStep = 0; carEdit = false; carErr = []; carView = 'corpo'; renderCar(); };
 }
@@ -15459,7 +15487,7 @@ function carEditor() {
       <div><label class="l">Pé dominante</label>${seg([{ id: 'D', n: 'Destro' }, { id: 'E', n: 'Canhoto' }], D.pe, 'pe')}</div>
       <div><label class="l">Lado da quadra</label>${seg([{ id: 'D', n: 'Direito' }, { id: 'E', n: 'Esquerdo' }], D.lado, 'lado')}</div>
       <div><label class="l">Atributos iniciais e limite (potencial)</label>${carBars(s0, p0, true)}
-      <p class="note">Over inicial <b>${CAR.overall(s0)}</b> · Over máximo possível <b>${CAR.overall(p0)}</b>. A barra clara é até onde você pode chegar. 🔒 Shark e Bloqueio ficam travados até o Amador: lá o Shark é liberado com nota 60.</p></div></div>`;
+      <p class="note">Over inicial <b>${CAR.overall(s0)}</b> · Over máximo possível <b>${CAR.overall(p0)}</b>. A barra clara é até onde você pode chegar. 🔒 Shark e Bloqueio você aprende na Escola do Shark, no app Treino, a partir do Amador.</p></div></div>`;
   }
   if (carStep === 3) {
     const r = CAR.criarAtleta(D); carErr = r.ok ? [] : r.err;
@@ -15546,7 +15574,7 @@ const TOUR = [
   { app: 'visual', t: 'Visual: muda o cabelo, o rosto e a roupa do seu atleta.' },
   { app: 'estilo', t: 'Estilo: casa, uniformes e comemorações. É só aparência, comprada com FuteCoins.' },
   { app: 'rede', t: 'Rede social: seus seguidores e a sua fama, que cresce com as vitórias.' },
-  { app: 'hall', t: 'Hall da Fama: as lendas do futevôlei. No fim da carreira, a sua história entra aqui.' },
+  { app: 'hall', t: 'Hall da Fama: o resumo da sua carreira. Quando você se aposentar, ela fica guardada aqui.' },
   { app: 'ajustes', t: 'Ajustes: opções da carreira. Se quiser ver esta explicação de novo, é aqui.' },
   { t: 'É isso! Comece pela Agenda e bora pra areia. Tamo junto!' },
 ];
@@ -15597,19 +15625,23 @@ const PAGI = {}; // página atual por tela
 function paginar(B, chave, host) { // v104: conteúdo que não cabe vira páginas lado a lado (colunas CSS) com ‹ bolinhas › e arrastar
   if (!B || !host) return; let nav = host.querySelector(':scope > .phNav'); if (nav) nav.remove();
   B.classList.remove('pgOn'); B.style.removeProperty('--pgW'); B.scrollLeft = 0;
-  B.classList.remove('rolaV');
+  B.classList.remove('rolaV', 'pgImp');
   if (!B._pgTog) { B._pgTog = true; B.addEventListener('toggle', () => requestAnimationFrame(() => paginar(B, chave, host)), true); } // abrir/fechar "Mais ajustes" refaz as páginas
   if (B.scrollHeight <= B.clientHeight) return;
   { const Hp0 = B.clientHeight - 4, aberto = [...B.querySelectorAll('details[open]')].some(d => d.offsetHeight > Hp0 * 0.6);
     if (aberto || B.querySelector('.bracket, .calW') || (B.closest('#secStats, #carBody') && [...B.querySelectorAll('table')].some(t => t.rows.length >= 6 && t.offsetParent))) { B.classList.add('rolaV'); return; } } // v114: a chave (quartas → final) nunca é partida em páginas // tabela longa (estatísticas, ranking): rola para baixo, que fica mais legível do que partir a tabela em páginas // v108: com "Mais ajustes" aberto (lista longa), a página rola para baixo em vez de cortar
-  const W = B.clientWidth, G = 24; B.style.setProperty('--pgW', (W > 560 && !B.querySelector('table') ? (W - G) / 2 : W) + 'px'); B.classList.add('pgOn'); // tabelas ficam em coluna única (largura cheia)
+  // v176 (3.2a): os botões entram ANTES da conta (eles tiram altura do conteúdo) e a conta é por coluna, sempre para cima: nada fica depois da última página
+  nav = document.createElement('div'); nav.className = 'phNav'; nav.innerHTML = '<button>‹</button>'; B.after(nav);
+  const W = B.clientWidth, G = 24, duas = W > 560 && !B.querySelector('table'), cw = duas ? (W - G) / 2 : W; B.style.setProperty('--pgW', cw + 'px'); B.classList.add('pgOn'); // tabelas ficam em coluna única (largura cheia)
   // v108: um bloco mais alto que a página não pode ficar "inteiro": libera a quebra dele para não esconder o fim
   const Hp = B.clientHeight - 4; B.querySelectorAll('*').forEach(e => { if (e.offsetHeight > Hp && getComputedStyle(e).breakInside === 'avoid') e.style.breakInside = 'auto'; });
-  const n = Math.max(1, Math.round((B.scrollWidth + G) / (W + G))); if (n <= 1) return;
+  const R0 = B.getBoundingClientRect(), zz = R0.width / (B.offsetWidth || 1) || 1; let ult = 0; // última coluna com conteúdo de verdade (pelo começo de cada item, não pela largura rolável)
+  const preso = e => { for (let p = e.parentElement; p && p !== B; p = p.parentElement) if (getComputedStyle(p).overflowX !== 'visible') return true; return false; }; // item de carrossel ou lista que já desliza sozinha não conta
+  B.querySelectorAll('*').forEach(e => { if (!e.offsetWidth && !e.getClientRects().length) return; for (const r of e.getClientRects()) { if (r.width < 1 || r.height < 1) continue; const c = Math.floor(((r.left - R0.left) / zz + 4) / (cw + G)); if (c > ult && !preso(e)) ult = c; } });
+  const cols = ult + 1, n = duas ? Math.ceil(cols / 2) : cols; if (n <= 1) { nav.remove(); return; }
+  if (duas && cols % 2) B.classList.add('pgImp'); // coluna vazia no fim: a última página fica alinhada
   PAGI[chave] = Math.min(PAGI[chave] || 0, n - 1);
-  nav = document.createElement('div'); nav.className = 'phNav';
   nav.innerHTML = `<button data-pg="-1" aria-label="Página anterior">‹</button>${Array.from({ length: n }, (_, k) => `<i data-pgi="${k}"></i>`).join('')}<button data-pg="1" aria-label="Próxima página">›</button>`;
-  B.after(nav);
   const ir = (k, suave) => { PAGI[chave] = Math.max(0, Math.min(n - 1, k)); B.scrollTo({ left: PAGI[chave] * (W + G), behavior: suave ? 'smooth' : 'auto' }); nav.querySelectorAll('i').forEach((d, j) => d.classList.toggle('on', j === PAGI[chave])); nav.querySelector('[data-pg="-1"]').disabled = PAGI[chave] === 0; nav.querySelector('[data-pg="1"]').disabled = PAGI[chave] === n - 1; };
   nav.querySelectorAll('[data-pg]').forEach(b => (b.onclick = () => ir(PAGI[chave] + +b.dataset.pg, true)));
   nav.querySelectorAll('[data-pgi]').forEach(b => (b.onclick = () => ir(+b.dataset.pgi, true)));
@@ -15619,23 +15651,47 @@ function paginar(B, chave, host) { // v104: conteúdo que não cabe vira página
   B._ir = k => ir(k, true); B._chave = chave;
   ir(PAGI[chave], false);
 }
+const pgCar = () => 'car:' + carApp + ':' + carTab + (carApp === 'msgs' && carAppArg ? ':m' : ''); // v176: a mensagem aberta não herda a página da lista
 function phPaginar() {
   const B = document.querySelector('#carBody .phB'); if (!B || !document.body.classList.contains('tabsOn')) return;
-  paginar(B, 'car:' + carApp + ':' + carTab, B.closest('.phone'));
+  paginar(B, pgCar(), B.closest('.phone'));
 }
 addEventListener('resize', () => { if (document.querySelector('#carBody .phB')) requestAnimationFrame(phPaginar); });
+try { document.fonts.addEventListener('loadingdone', () => { if (document.querySelector('#carBody .phB')) requestAnimationFrame(phPaginar); }); } catch (_) {} // v176: a letra que chega depois muda a altura do texto
+// v176: mensagens salvas antes desta versão ainda traziam a regra antiga do shark; o texto é atualizado só na tela (o save não muda)
+const carMsgTxt = m => String(m.txt || '').replace(/Shark e Bloqueio ficam travados até você chegar no Amador; lá o Shark é liberado com nota 60 e daí em diante você investe nele se quiser\./, 'Shark e Bloqueio você aprende na Escola do Shark, no app Treino, quando chegar no Amador; depois de aprender, pode investir neles.');
+const carTravaTxt = (C, k) => (CAR.CATS.indexOf(C.cat) < CAR.CATS.indexOf('amador') ? '🔒 Amador' : k === 'blk' && !C.eu.sharkLib ? '🔒 Após o shark' : '🔒 Na Escola'); // v176: já no Amador, o que falta é aprender
+/* v176 (3.2a) — painel do início: próximo compromisso, condição e objetivo, só com dados que já existem */
+function carPainel(C) {
+  const T = C.temp, c = CAR.compromisso(C), cat = carCatNome(C.cat), i = CAR.CATS.indexOf(C.cat), topo = i === CAR.CATS.length - 1;
+  let P = { ir: 'agenda', t: 'Ver a Agenda', s: '' };
+  if (C.fim) P = { ir: 'hall', t: 'Carreira encerrada', s: 'Veja seu legado no Hall da Fama' };
+  else if (C.mund) P = { ir: 'agenda', t: C.mund.cur ? 'Mundial em andamento' : 'Convite para o Mundial', s: CAR.MUND.nome };
+  else if (!T) P = { ir: 'agenda', t: `Pré-temporada ${CAR.anoCal(C)}`, s: 'Escolha a dupla e comece' };
+  else if (T.fim) P = { ir: 'agenda', t: 'Temporada encerrada', s: 'Veja o resultado' };
+  else if (C.ev) P = { ir: 'treino', t: `${C.ev.tipo === 'open' ? C.ev.nome : 'Rei da Praia'} em andamento`, s: 'Continue no app Treino' };
+  else if (c && c.tipo === 'acao') P = { ir: 'treino', t: `Dia de ação ${c.n} de ${c.de}`, s: `${CAR.dataTxt(c.t, 1)} · ${CIRC.ETAPAS[c.e].nome} em ${CAR.dataTxt(c.etapaT, 1)}` };
+  else if (c) P = { ir: 'agenda', t: CIRC.ETAPAS[c.e].nome, s: c.andamento ? 'Etapa em andamento' : CAR.precisaViajar(C) ? `${CAR.dataTxt(c.t, 1)} · escolha a viagem` : `${CAR.dataTxt(c.t, 1)} · dia de etapa` };
+  const cd = CAR.condDe(C), pen = CAR.condPen(C);
+  let O;
+  if (C.fim) O = { t: 'Nova carreira', s: 'Encerre esta em Ajustes para criar outra' };
+  else if (C.mund) O = { t: 'Ganhar o Mundial', s: 'Quartas, semifinal e final' };
+  else { O = { t: topo ? 'Ir ao Mundial: ficar entre os 2 primeiros' : `Subir para o ${carCatNome(CAR.CATS[i + 1])}: ficar entre os 2 primeiros`, s: 'A temporada ainda não começou' };
+    if (T) { const L = CIRC.ranking(T), p = L.findIndex(d => d.id === 'eu') + 1; O.s = T.etapa > 0 || T.fim ? `Hoje: ${p}º de ${L.length} · ${T.pts.eu} pontos` : '6 etapas pela frente'; } }
+  return `<div class="cPn"><button data-app="${P.ir}"><small>Próximo compromisso</small><b>${esc(P.t)}</b><span>${esc(P.s)}</span></button><button data-app="${C.les ? 'equipe' : 'treino'}"><small>Condição física</small><b>${cd}%</b><i class="tr"><i style="width:${cd}%;background:${cd < 30 ? '#ff6b57' : cd < 70 ? '#ffd23f' : '#5ef0c8'}"></i></i><span>${C.les ? esc(CAR.NOME_LES[C.les.tipo]) : pen ? `Cansaço: −${pen} no físico` : 'Em forma'}</span></button><button data-app="agenda"><small>Objetivo atual</small><b>${esc(O.t)}</b><span>${esc(O.s)}</span></button></div>`;
+}
 function carPhone() {
   if (PROFILE.car && PROFILE.car.hst) { HIST.limpa(PROFILE.car); if (HIST.pendentes(PROFILE.car)) return carCn && carCn.pend ? cnMostrarResp() : carCena(); } cnStop();
   const C = PROFILE.car, e = C.eu, n = CAR.naoLidas(C), now = new Date();
   S.setExtra(CAR.extras(C));
   let scr = '';
-  if (!carApp) scr = `<div class="apps">${CAR_APPS.map(a => `<button class="app ${a.off ? 'off' : ''}" data-app="${a.id}"><i style="background-color:${a.bg}">${carIc(a)}</i>${esc(a.n)}${a.id === 'msgs' && n ? `<span class="bd">${n}</span>` : ''}${a.id === 'equipe' && C.les ? '<span class="bd">!</span>' : ''}</button>`).join('')}</div>
-    <p class="phS">${(() => { const c = CAR.compromisso(C); return c ? `📅 ${CAR.dataTxt(c.t)} · ${c.tipo === 'acao' ? `dia de ação ${c.n} de ${c.de}` : 'dia de etapa'}<br>` : ''; })()}Temporada ${CAR.anoCal(C)} · ${esc(carCatNome(C.cat))} · ${C.seguidores} seguidores</p>`;
+  if (!carApp) scr = carPainel(C) + `<div class="apps">${CAR_APPS.map(a => `<button class="app ${a.off ? 'off' : ''}" data-app="${a.id}"><i style="background-color:${a.bg}">${carIc(a)}</i>${esc(a.n)}${a.id === 'msgs' && n ? `<span class="bd">${n}</span>` : ''}${a.id === 'equipe' && C.les ? '<span class="bd">!</span>' : ''}</button>`).join('')}</div>
+    <p class="phS cPe">Temporada ${CAR.anoCal(C)} · ${esc(carCatNome(C.cat))} · ${C.seguidores} seguidores</p>`;
   else {
     const A = CAR_APPS.find(a => a.id === carApp);
     let inner = '';
-    if (carApp === 'msgs' && carAppArg) { const m = C.msgs.find(x => x.id === carAppArg); inner = m ? `<b>${esc(m.titulo)}</b><div class="phS">${esc(m.de)}</div><div class="bubble">${esc(m.txt)}</div>${m.conviteDe ? '<p class="phS">Você pode escolhê-lo como parceiro na Agenda, antes de começar a temporada.</p>' : ''}` : ''; }
-    else if (carApp === 'msgs') inner = `<div class="msgL">${C.msgs.map(m => `<button class="msgI ${m.lida ? '' : 'nv'}" data-msg="${m.id}"><span class="av">${CAR_ICON[m.ic] || '💬'}</span><span><b>${esc(m.de)}</b><span>${esc(m.titulo)} — ${esc(m.txt)}</span></span></button>`).join('')}</div>`;
+    if (carApp === 'msgs' && carAppArg) { const m = C.msgs.find(x => x.id === carAppArg); inner = m ? `<b>${esc(m.titulo)}</b><div class="phS">${esc(m.de)}</div><div class="bubble">${esc(carMsgTxt(m))}</div>${m.conviteDe ? '<p class="phS">Você pode escolhê-lo como parceiro na Agenda, antes de começar a temporada.</p>' : ''}` : ''; }
+    else if (carApp === 'msgs') inner = `<div class="msgL">${C.msgs.slice().reverse().map(m => `<button class="msgI ${m.lida ? '' : 'nv'}" data-msg="${m.id}"><span class="av">${CAR_ICON[m.ic] || '💬'}</span><span><b>${esc(m.de)}</b><span>${esc(m.titulo)} — ${esc(carMsgTxt(m))}</span></span></button>`).join('')}</div>`;
     else if (carApp === 'perfil') inner = carPerfilHtml(C);
     else if (carApp === 'treino') inner = carTreinoHtml(C);
     else if (carApp === 'equipe') inner = carEquipeHtml(C);
@@ -15647,7 +15703,7 @@ function carPhone() {
     else if (carApp === 'agenda') inner = carAgendaHtml(C);
     else if (carApp === 'rede') inner = carRedeHtml(C);
     else if (carApp === 'hall') inner = carHallHtml(C);
-    else if (carApp === 'ajustes') inner = `<button class="go" id="carSairAj" style="width:100%;margin:2px 0 6px;font-size:18px">Sair do modo carreira</button><p class="phS" style="display:block">Sair só volta para as telas do jogo. A carreira fica salva e continua de onde parou.</p><p>Carreira criada em ${new Date(C.criado).toLocaleDateString('pt-BR')}.</p><button class="go ghost" id="carTourBtn" style="width:100%;margin:4px 0 8px;font-size:17px">Ver a explicação do celular de novo</button>${!C.fim && e.idade >= CAR.APOSENTA.opcional ? `<button class="go ghost" id="carApo" style="width:100%;margin-top:8px;font-size:18px">${carApo ? 'Toque de novo para se APOSENTAR' : 'Aposentar-se (opcional)'}</button><p class="phS">A aposentadoria é obrigatória aos ${CAR.APOSENTA.obrigatoria} anos.</p>` : ''}<button class="go ghost" id="carDel" style="width:100%;margin-top:8px;font-size:18px">${carDel ? 'Tem certeza? Toque de novo para ENCERRAR de vez' : 'Encerrar carreira'}</button><p class="phS" style="display:block">Encerrar apaga este atleta e o mundo da carreira, para você começar outra do zero. Moedas, atletas comprados e o resto do perfil não mudam. Moedas, atletas comprados e o resto do perfil não mudam.</p>`;
+    else if (carApp === 'ajustes') inner = `<button class="go" id="carSairAj" style="width:100%;margin:2px 0 6px;font-size:18px">Sair do modo carreira</button><p class="phS" style="display:block">Sair só volta para as telas do jogo. A carreira fica salva e continua de onde parou.</p><p>Carreira criada em ${new Date(C.criado).toLocaleDateString('pt-BR')}.</p><button class="go ghost" id="carTourBtn" style="width:100%;margin:4px 0 8px;font-size:17px">Ver a explicação do celular de novo</button>${!C.fim && e.idade >= CAR.APOSENTA.opcional ? `<button class="go ghost" id="carApo" style="width:100%;margin-top:8px;font-size:18px">${carApo ? 'Toque de novo para se APOSENTAR' : 'Aposentar-se (opcional)'}</button><p class="phS">A aposentadoria é obrigatória aos ${CAR.APOSENTA.obrigatoria} anos.</p>` : ''}<button class="go ghost" id="carDel" style="width:100%;margin-top:8px;font-size:18px">${carDel ? 'Tem certeza? Toque de novo para ENCERRAR de vez' : 'Encerrar carreira'}</button><p class="phS" style="display:block">Encerrar apaga este atleta e o mundo da carreira, para você começar outra do zero. Moedas, atletas comprados e o resto do perfil não mudam.</p>`;
     scr = `<div class="phH"><button id="carHome">‹ Início</button><b>${esc(A ? A.n : '')}</b></div><div class="phB">${inner}</div>`;
   }
   if (!carApp) scr = `<div class="phB">${scr}</div>`; // v103: corpo do celular em páginas (arrasta para o lado), sem rolar
@@ -15659,7 +15715,7 @@ function carPhone() {
   const B = $('carBody');
   B.querySelectorAll('[data-app]').forEach(b => (b.onclick = () => { const a = CAR_APPS.find(x => x.id === b.dataset.app); if (a.off) { toast(a.n, a.off); return; } if (b.dataset.app === 'agenda') carTab = 'hoje'; // v103: a Agenda sempre abre no Hoje
     if (a.id === 'visual') { const E = PROFILE.car.eu; carDraft = JSON.parse(JSON.stringify({ ...CAR.rascunho(), ...E })); carEdit = true; carStep = 1; carView = 'corpo'; renderCar(); return; }
-    carApp = a.id; carAppArg = null; carDel = false; carPlano = {}; carPhone(); }));
+    carApp = a.id; carAppArg = null; carDel = false; carPlano = {}; delete PAGI[pgCar()]; carPhone(); }));
   if ($('carHome')) $('carHome').onclick = () => { if (carApp === 'msgs' && carAppArg) carAppArg = null; else carApp = null; carPhone(); };
   if (!carApp && !PROFILE.prefs.carTour && !AUTOMATED && tourI < 0) setTimeout(() => { if (curSec === 'secCar' && !carApp && $('carBody').querySelector('.apps') && tourI < 0) carTourStart(); }, 450); // v90: tour na 1ª vez
   if ($('carTourBtn')) $('carTourBtn').onclick = () => { carApp = null; carPhone(); setTimeout(carTourStart, 300); };
@@ -15702,7 +15758,7 @@ renderCarCard(); renderCircCard(); // cartões dos modos já atualizados ao abri
 function carPerfilHtml(C) {
   const e = C.eu, plan = carPlano, cp = CAR.custoPlano(C, plan), gasto = cp.ok ? cp.total : 0, sim = { ...e.s }; for (const [k, n] of Object.entries(plan)) sim[k] += n;
   const rows = CAR.ATTRS.map(a => { const k = a.k, t = CAR.travado(C, k), v = sim[k], up = (plan[k] || 0) > 0, nx = CAR.custo(v);
-    return `<div class="abar ${t ? 'lk' : ''}"><span>${esc(a.n)}</span><span class="tr"><i class="pt" style="width:${e.pot[k]}%"></i><i class="vl" style="width:${v}%"></i></span><em>${t ? '🔒 Amador' : `<b style="color:${up ? '#5ef0c8' : 'inherit'}">${v}</b> / ${e.pot[k]}`}</em>${!t && e.pts ? `<span class="plb"><button data-pl="${k}" data-d="-1" ${up ? '' : 'disabled'} aria-label="tirar 1 de ${esc(a.n)}">−</button><button data-pl="${k}" data-d="1" ${v < e.pot[k] ? '' : 'disabled'} aria-label="somar 1 em ${esc(a.n)}">+</button></span>` : ''}</div>`; }).join('');
+    return `<div class="abar ${t ? 'lk' : ''}"><span>${esc(a.n)}</span><span class="tr"><i class="pt" style="width:${e.pot[k]}%"></i><i class="vl" style="width:${v}%"></i></span><em>${t ? carTravaTxt(C, k) : `<b style="color:${up ? '#5ef0c8' : 'inherit'}">${v}</b> / ${e.pot[k]}`}</em>${!t && e.pts ? `<span class="plb"><button data-pl="${k}" data-d="-1" ${up ? '' : 'disabled'} aria-label="tirar 1 de ${esc(a.n)}">−</button><button data-pl="${k}" data-d="1" ${v < e.pot[k] ? '' : 'disabled'} aria-label="somar 1 em ${esc(a.n)}">+</button></span>` : ''}</div>`; }).join('');
   const need = CAR.xpNivel(e.nivel), maxed = e.nivel >= CAR.NIVEL_MAX, prox = need - e.xp;
   return `<b style="font-size:18px">${esc(e.nome)}</b>${e.apelido ? ` "${esc(e.apelido)}"` : ''}<div class="phS">${esc(e.cidade)} · ${e.idade} anos · nº ${e.look.num} · ${esc(CAR.estById(e.estilo).nome)} · ${e.pe === 'D' ? 'destro' : 'canhoto'} · lado ${e.lado === 'D' ? 'direito' : 'esquerdo'}</div>
     ${carLesLinha(C)}<div class="phS">Condição física <b>${CAR.condDe(C)}%</b>${CAR.condPen(C) ? ` (cansaço −${CAR.condPen(C)} em velocidade, impulsão e força)` : ''}</div><div class="xpb"><span>Nível <b>${e.nivel}</b></span><span class="tr"><i class="vl" style="width:${maxed ? 100 : Math.round(e.xp / need * 100)}%"></i></span><span>${maxed ? 'máximo' : `${e.xp}/${need} XP`}</span></div>
@@ -15729,8 +15785,8 @@ function carEscolaHtml(C, r) {
   const lista = E.etapas.map((x, i) => `<div class="escE ${i < et.i ? 'ok' : i === et.i ? 'cur' : ''}"><i>${i < et.i ? '✓' : i + 1}</i><span><b>${esc(x.n)}</b>${i === et.i ? `<small>${esc(x.dica)}</small>` : ''}</span></div>`).join('');
   const dis = r <= 0 || CAR.condDe(C) < CAR.COND.min;
   return `<div class="pgGrupo escG"><b class="pgT">${E.ic} ${esc(E.nome)}</b><div class="escBox"><div class="xpb"><span>Aprendizado</span><span class="tr"><i class="vl" style="width:${pct}%;background:linear-gradient(90deg,#ffb000,#ffd23f)"></i></span><span>${Math.floor(pct)}%</span></div>
-    <div class="escL">${lista}</div>
     <button class="go cPlay escGo" data-tr="${t === 'shark' ? 'eshark' : 'eblk'}" ${dis ? 'disabled' : ''}>Treinar etapa ${et.i + 1} de ${n} · ${esc(et.n)}</button>
+    <div class="escL">${lista}</div>
     <p class="phS escTx">${t === 'shark' ? 'Enquanto não aprender, nada de shark nos jogos. Quanto mais você acerta, mais o aprendizado sobe; impulsão e força ajudam. Gasta 1 ação, como um treino.' : 'Última parte da escola: aprender a parar o shark do adversário. Gasta 1 ação, como um treino.'}${dis && r > 0 ? ' · Descanse antes: condição baixa.' : ''}</p></div></div>`;
 }
 function carTreinar(tipo) {
@@ -15831,12 +15887,12 @@ function carAgendaHtml(C) {
   if (C.mund && !C.fim) return carMundHtml(C);
   if (C.fim) return carLegadoHtml(C) + `<b>Carreira encerrada</b><div class="bubble">${esc(e.nome)} se aposentou ${C.fim.motivo === 'idade' ? `aos ${e.idade} anos (limite da carreira)` : 'por escolha'} depois de ${C.fim.ano} temporada${C.fim.ano > 1 ? 's' : ''}. Última categoria: ${esc(nc)}.</div><p class="phS">Moedas e atletas comprados continuam seus. Você pode apagar a carreira em Ajustes e criar outro atleta.</p>`;
   if (!T) { const L = CAR.candidatos(S, C), par = L.find(x => x.atual), q = CAR.quimDe(C);
-    const K0 = CAR.calTemporada(C), cal = `<b style="font-size:14px">Calendário de ${K0.ano}</b><div class="cCal">${CIRC.ETAPAS.map((E, i) => `<div class="et"><span style="font-size:22px">${E.dobro ? '🏆' : ({ clube: '🌳', ginasio: '🏟️', pro: '🏟️', resort: '🌺', urbana: '🏙️' }[E.tipo] || '🏖️')}</span><span><b>${i + 1}. ${esc(E.nome)}</b><br><small>📅 ${CAR.dataTxt(K0.etapas[i])} · ${esc(E.praia)}${E.tipo && CIRC.ARENAS[E.tipo] ? ` · ${CIRC.ARENAS[E.tipo].nome}` : ''} · ${E.tipo === 'ginasio' ? 'coberto' : HORA_NOME[E.hora]}${E.dobro ? ' · pontos em dobro' : ''}</small></span></div>`).join('')}</div>`;
-    const lista = `<div class="msgL">${L.map(x => `<button class="msgI ${x.atual ? 'nv' : ''}" data-par="${x.id}"><span class="av">${x.bloqueado ? '🔒' : x.atual ? '🤝' : '🏐'}</span><span><b>${esc(x.nome)}${x.atual ? ' · seu parceiro' : x.convite ? ' · convidou você' : ''}</b><span>${x.idade} anos · ${esc(x.estilo)} · Over ${x.over}${x.atual ? ` · química ${x.quim}/${CAR.QUIM.max}` : ''}${x.bloqueado ? ` · exige fama ${x.famaMin}` : ''}</span></span></button>`).join('')}</div>`;
+    const K0 = CAR.calTemporada(C), cal = `<b class="phT">Calendário de ${K0.ano}</b><div class="cCal">${CIRC.ETAPAS.map((E, i) => `<div class="et"><span style="font-size:22px">${E.dobro ? '🏆' : ({ clube: '🌳', ginasio: '🏟️', pro: '🏟️', resort: '🌺', urbana: '🏙️' }[E.tipo] || '🏖️')}</span><span><b>${i + 1}. ${esc(E.nome)}</b><br><small>📅 ${CAR.dataTxt(K0.etapas[i])} · ${esc(E.praia)}${E.tipo && CIRC.ARENAS[E.tipo] ? ` · ${CIRC.ARENAS[E.tipo].nome}` : ''} · ${E.tipo === 'ginasio' ? 'coberto' : HORA_NOME[E.hora]}${E.dobro ? ' · pontos em dobro' : ''}</small></span></div>`).join('')}</div>`;
+    const lista = `<div class="msgL">${L.map(x => `<button class="msgI ${x.atual ? 'nv' : ''}" data-par="${x.id}"><span class="av">${x.bloqueado ? '🔒' : x.atual ? '🤝' : '🏐'}</span><span><b>${esc(x.nome)}${x.atual ? ' · seu parceiro' : x.convite ? ' · convidou você' : ''}</b><span>${x.idade} anos${x.estilo ? ` · ${esc(x.estilo)}` : ''} · Over ${x.over}${x.atual ? ` · química ${x.quim}/${CAR.QUIM.max}` : ''}${x.bloqueado ? ` · exige fama ${x.famaMin}` : ''}</span></span></button>`).join('')}</div>`;
     return `<b>Temporada ${CAR.anoCal(C)} · ${esc(nc)}</b><p class="phS">8 duplas, 6 etapas em mata-mata. No fim, as 2 melhores duplas sobem de categoria e as 2 últimas descem.</p>
       <div class="ptsBox">Parceiro: <b>${esc(par.nome)}</b> · química <b>${q}/${CAR.QUIM.max}</b><br><small>A química cresce a cada jogo e etapa que vocês fazem juntos e dá um pequeno bônus de levantamento e leitura de jogo (até +${CAR.QUIM.bonusMax}). Trocar de parceiro zera a química. A dupla fica fixa durante a temporada.</small></div>
       <button class="go cPlay" id="tpAbrir" style="width:100%;margin:8px 0">Começar a temporada ${CAR.anoCal(C)} com ${esc(par.nome.split(' ')[0])}</button>
-      <b style="font-size:14px">Escolher parceiro (${esc(nc)})</b>${lista}${cal}`; }
+      <b class="phT">Escolher parceiro (${esc(nc)})</b>${lista}${cal}`; }
   const tabs = [['hoje', 'Hoje'], ['cal', 'Calendário'], ['chave', 'Chave'], ['rank', 'Ranking']].filter(t => !(T.fim && t[0] === 'chave'));
   const tab = tabs.some(t => t[0] === carTab) ? carTab : tabs[0][0];
   let body = tab === 'hoje' ? '' : tab === 'chave' ? circChaveHtml(T) : tab === 'cal' ? carCalHtml(C) : circRankHtml(T);
@@ -15846,7 +15902,7 @@ function carAgendaHtml(C) {
   if (tab === 'hoje') { const cpr = CAR.compromisso(C); // v103: aba Hoje = o que fazer agora
     const cdH = CAR.condDe(C);
     body = hoje + `<div class="xpb" style="margin:4px 0 8px"><span>Condição</span><span class="tr"><i class="vl" style="width:${cdH}%;background:${cdH < 30 ? '#ff6b57' : cdH < 70 ? '#ffd23f' : '#5ef0c8'}"></i></span><span>${cdH}%</span></div>` + `<div class="ptsBox">Dupla: <b>${esc(dNome(T, 'eu'))}</b> · química <b>${CAR.quimDe(C)}/${CAR.QUIM.max}</b>${CAR.quimBonus(C) ? ` (+${CAR.quimBonus(C)} levantamento e leitura)` : ''}</div>`;
-    if (cpr && cpr.tipo === 'acao') body += `<b style="display:block;font-size:14px;margin:10px 0 4px">Próximos dias</b>` + `<div class="proxMini">${carProxDiasHtml(C)}</div>`; // v103: preenche o Hoje com o que vem pela frente
+    if (cpr && cpr.tipo === 'acao') body += `<b class="phT">Próximos dias</b>` + `<div class="proxMini">${carProxDiasHtml(C)}</div>`; // v103: preenche o Hoje com o que vem pela frente
     if (cpr && cpr.tipo === 'etapa' && !T.fim) { const bt = (circChaveHtml(T).match(/<button class="go cPlay[^"]*" id="circPlay">[\s\S]*?<\/button>/) || [''])[0];
       body += CAR.precisaViajar(C) ? carViagemHtml(C) : bt + `<button class="go ghost" data-ct="chave" style="width:100%;margin-top:6px;font-size:16px">Ver a chave</button>`; }
   }
@@ -15897,7 +15953,7 @@ function carRedeHtml(C) {
   const pat = P ? `<div class="ptsBox"><b>📣 ${esc(P.n)}</b><br>Meta: ${esc(P.meta)}${pg != null ? ` · progresso <b>${pg}/${P.alvo}</b>` : ''}<br><small>Prêmio ao cumprir na virada da temporada: ${PROG.circPremio(C.cat, P.base)} FC + bermuda da marca no visual.</small></div>`
     : `<p class="phS">${C.temp ? 'Os contratos são assinados entre as temporadas.' : 'Escolha um patrocinador para a próxima temporada (um por vez).'}</p><div class="msgL">${CAR.PATS.map(p => { const lib = f >= p.fama, tem = (C.unl || []).includes(p.id); return `<button class="msgI" data-pat="${p.id}" ${lib && !C.temp ? '' : 'disabled'}><span class="av" style="background:${p.cor}">${lib ? '📣' : '🔒'}</span><span><b>${esc(p.n)}${tem ? ' ✓' : ''}</b><span>${esc(p.meta)} · ${PROG.circPremio(C.cat, p.base)} FC${lib ? '' : ` · exige fama ${p.fama}`}</span></span></button>`; }).join('')}</div>`;
   const R = C.rival && CAR.rivalAtleta(C), riv = R ? `<div class="ptsBox"><b>⚔️ Rival: ${esc(R.nome)}</b><br>${R.idade} anos · ${esc(carCatNome(R.cat))} · Over ${CAR.overall(CAR.statsDe(S, R))}<br>Confrontos: você <b>${C.rival.v}</b> × <b>${C.rival.d}</b> ele<br><small>Vencer o rival dá +${CAR.FAMA.rival} de fama e +${CAR.FAMA.rivalXP} XP.</small></div>` : '<p class="phS">Ainda sem rival: ele aparece depois da sua primeira derrota para uma dupla da sua categoria.</p>';
-  return fama + ent + `<b style="font-size:15px">Patrocínio</b>` + pat + `<b style="font-size:15px">Rival</b>` + riv;
+  return fama + ent + `<b class="phT">Patrocínio</b>` + pat + `<b class="phT">Rival</b>` + riv;
 }
 
 /* ===== K7 (06/12/2026) — Mundial, legado e Hall da Fama ===== */
@@ -15929,8 +15985,8 @@ function carLegHtml(h, atual) {
 function carLegadoHtml(C) { return `<b>Legado</b>${carLegHtml(CAR.legado(S, C), true)}<p class="phS">Essa carreira está no Hall da Fama (app 🏛️).</p>`; }
 function carHallHtml(C) {
   const L = (Array.isArray(PROFILE.hall) ? PROFILE.hall : []).slice().sort((a, b) => b.pts - a.pts);
-  const cur = C && !C.fim ? `<b style="font-size:14px">Sua carreira até agora</b>${carLegHtml(CAR.legado(S, C), true)}` : '';
-  return `<p class="phS">As carreiras encerradas ficam aqui para sempre, mesmo se você apagar o atleta e começar outro. Ordem: pontos de legado (títulos, acessos, categoria máxima, Mundiais e fama).</p>${cur}<b style="font-size:14px">Hall da Fama</b>${L.length ? L.map(h => carLegHtml(h, false)).join('') : '<p class="phS">Ainda vazio: quando um atleta se aposentar, ele entra aqui.</p>'}`;
+  const cur = C && !C.fim ? `<b class="phT">Sua carreira até agora</b>${carLegHtml(CAR.legado(S, C), true)}` : '';
+  return `<p class="phS">As carreiras encerradas ficam aqui para sempre, mesmo se você apagar o atleta e começar outro. Ordem: pontos de legado (títulos, acessos, categoria máxima, Mundiais e fama).</p>${cur}<b class="phT">Hall da Fama</b>${L.length ? L.map(h => carLegHtml(h, false)).join('') : '<p class="phS">Ainda vazio: quando um atleta se aposentar, ele entra aqui.</p>'}`;
 }
 
 /* ===== FASE A (07/12/2026) — despesas de viagem, equipe do atleta e lesões (app Equipe e viagem na Agenda) ===== */
@@ -15949,8 +16005,8 @@ function carEquipeHtml(C) {
     return `<button class="msgI wr ${tem ? 'nv ok' : ''}" data-eq="${x.id}" ${dis ? 'disabled' : ''}><span class="av">${x.ic}</span><span><b>${esc(x.n)}${tem ? ' · contratado ✓' : ` · ${fcTxt(pr)}`}</b><span>${esc(x.ef)}</span></span></button>`; }).join('');
   const meio = C.temp && !C.temp.fim && C.temp.etapa > 0 ? ` Contratando agora, você paga só as ${CI_N() - C.temp.etapa} etapas que faltam.` : '';
   const vb = CAR.VIAGEM_BASE[C.cat];
-  return saldo + les + `<b style="font-size:15px">Equipe da temporada ${C.ano}</b><p class="phS">Contrato válido até o fim da temporada. Ninguém compra atributo: a equipe ajuda a evoluir, recuperar e evitar lesões.${meio}${pc.ok ? '' : ` <b>${esc(pc.err)}</b>`}</p><div class="msgL">${lista}</div>
-    <b style="font-size:15px">Viagens (${esc(carCatNome(C.cat))})</b><p class="phS">Antes de cada etapa, na Agenda: Econômica grátis (condição −15%), Padrão ${fcTxt(vb)} e Conforto ${fcTxt(vb * 2)} (condição +10%). A Grande Final custa 1,5×. Sem saldo, só a Econômica.</p>`;
+  return saldo + les + `<b class="phT">Equipe da temporada ${C.ano}</b><p class="phS">Contrato válido até o fim da temporada. Ninguém compra atributo: a equipe ajuda a evoluir, recuperar e evitar lesões.${meio}${pc.ok ? '' : ` <b>${esc(pc.err)}</b>`}</p><div class="msgL">${lista}</div>
+    <b class="phT">Viagens (${esc(carCatNome(C.cat))})</b><p class="phS">Antes de cada etapa, na Agenda: Econômica grátis (condição −15%), Padrão ${fcTxt(vb)} e Conforto ${fcTxt(vb * 2)} (condição +10%). A Grande Final custa 1,5×. Sem saldo, só a Econômica.</p>`;
 }
 const CI_N = () => CIRC.ETAPAS.length;
 function carViagemHtml(C) {
@@ -16078,7 +16134,7 @@ function carCasaSvg(n) { // Fase C: ilustração da casa por nível (0 quarto �
 function carEstiloHtml(C) {
   const sal = carSaldo(), E = CAR.estDe(C), cs = CAR.CASAS[E.casa], nx = CAR.CASAS[E.casa + 1];
   const pode = v => sal == null || sal >= v;
-  const casa = `<b style="font-size:15px">Sua casa</b>${carCasaSvg(E.casa)}<div class="ptsBox"><b>${esc(cs.n)}</b> (${E.casa + 1} de ${CAR.CASAS.length})<br><small>${esc(cs.d)}</small></div>
+  const casa = `<div class="casaB"><b class="phT">Sua casa</b>${carCasaSvg(E.casa)}</div><div class="ptsBox"><b>${esc(cs.n)}</b> (${E.casa + 1} de ${CAR.CASAS.length})<br><small>${esc(cs.d)}</small></div>
     ${nx ? `<button class="msgI wr" data-lj="casa" ${pode(nx.p) ? '' : 'disabled'}><span class="av">🔑</span><span><b>Mudar para: ${esc(nx.n)} · ${fcTxt(nx.p)}</b><span>${esc(nx.d)}${pode(nx.p) ? '' : ' · saldo insuficiente'}</span></span></button>` : '<p class="phS">Você chegou ao topo: a mansão pé na areia é sua.</p>'}`;
   const sw2 = (lista, pre, preco, tipo) => lista.map(x => { const k = `${pre}:${x.c}`, tem = CAR.temItem(C, k), cor = typeof x.c === 'number' ? '#' + x.c.toString(16).padStart(6, '0') : x.c;
     return `<button class="msgI wr ${tem ? 'nv ok' : ''}" data-lj="${k}" ${tem || !pode(preco) ? 'disabled' : ''}><span class="av" style="background:${cor}"></span><span><b>${esc(tipo)} ${esc(x.n)}${tem ? ' · sua ✓' : ` · ${fcTxt(preco)}`}</b><span>${tem ? 'Use no app Visual' : pode(preco) ? 'Coleção exclusiva da carreira' : 'Saldo insuficiente'}</span></span></button>`; }).join('');
@@ -16087,8 +16143,8 @@ function carEstiloHtml(C) {
     return tem ? `<button class="msgI wr ${on ? 'nv ok' : ''}" data-com="${x.id}" ${on ? 'disabled' : ''}><span class="av">${on ? '✅' : '🙌'}</span><span><b>${esc(x.n)}${on ? ' · em uso' : ''}</b><span>${on ? 'Você faz essa ao fechar a partida' : 'Toque para usar'}</span></span></button>`
       : `<button class="msgI wr" data-lj="com:${x.id}" ${pode(x.p) ? '' : 'disabled'}><span class="av">🙌</span><span><b>${esc(x.n)} · ${fcTxt(x.p)}</b><span>${pode(x.p) ? 'Comprar comemoração' : 'Saldo insuficiente'}</span></span></button>`; }).join('');
   return `<div class="ptsBox">Saldo: <b>${sal == null ? 'simulação (sem cobrança)' : fcTxt(sal)}</b><br><small>Tudo aqui é só estética: não muda atributos nem resultados.</small></div>${casa}
-    <b style="font-size:15px">Uniformes</b><p class="phS">Depois de comprar, escolha a cor no app Visual.</p><button class="go ghost" id="carVisIr" style="width:100%;margin:0 0 6px;font-size:14px">Abrir o Visual</button><div class="msgL">${sw2(CAR.CAMISAS_EST, 'cam', CAR.PRECO_CAMISA, 'Camisa')}${sw2(CAR.BERMUDAS_EST, 'ber', CAR.PRECO_BERMUDA, 'Bermuda')}${CAR.ESTAMPAS.filter(x => x.p).map(x => { const k = 'est:' + x.id, tem = CAR.temItem(C, k); return `<button class="msgI wr ${tem ? 'nv ok' : ''}" data-lj="${k}" ${tem || !pode(x.p) ? 'disabled' : ''}><span class="av">👕</span><span><b>Estampa ${esc(x.n)}${tem ? ' · sua ✓' : ` · ${fcTxt(x.p)}`}</b><span>${tem ? 'Use no app Visual (camisa e bermuda)' : pode(x.p) ? 'Estampa exclusiva da carreira' : 'Saldo insuficiente'}</span></span></button>`; }).join('')}</div>
-    <b style="font-size:15px">Comemorações</b><p class="phS">A comemoração escolhida aparece quando você vence a partida.</p><div class="msgL">${com}</div>`;
+    <b class="phT">Uniformes</b><p class="phS">Depois de comprar, escolha a cor no app Visual.</p><button class="go ghost" id="carVisIr" style="width:100%;margin:0 0 6px;font-size:14px">Abrir o Visual</button><div class="msgL">${sw2(CAR.CAMISAS_EST, 'cam', CAR.PRECO_CAMISA, 'Camisa')}${sw2(CAR.BERMUDAS_EST, 'ber', CAR.PRECO_BERMUDA, 'Bermuda')}${CAR.ESTAMPAS.filter(x => x.p).map(x => { const k = 'est:' + x.id, tem = CAR.temItem(C, k); return `<button class="msgI wr ${tem ? 'nv ok' : ''}" data-lj="${k}" ${tem || !pode(x.p) ? 'disabled' : ''}><span class="av">👕</span><span><b>Estampa ${esc(x.n)}${tem ? ' · sua ✓' : ` · ${fcTxt(x.p)}`}</b><span>${tem ? 'Use no app Visual (camisa e bermuda)' : pode(x.p) ? 'Estampa exclusiva da carreira' : 'Saldo insuficiente'}</span></span></button>`; }).join('')}</div>
+    <b class="phT">Comemorações</b><p class="phS">A comemoração escolhida aparece quando você vence a partida.</p><div class="msgL">${com}</div>`;
 }
 function carComprarEstilo(k) {
   const C2 = JSON.parse(JSON.stringify(PROFILE.car)), r = CAR.comprarEstilo(C2, k, carSaldo()); if (!r.ok) { toast('Estilo', r.err); return; }

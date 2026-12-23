@@ -686,6 +686,15 @@ body.carModo #card .stack-btn:not(:has(button:nth-child(3))){background:var(--ca
 @media (orientation:landscape) and (max-height:520px){body.tabsOn #carBody .inApp .phone{position:relative}body.tabsOn #carBody .inApp .phSt{position:absolute;right:14px;top:14px;padding:0;gap:14px}body.tabsOn #carBody .phH{padding:0 4px 3px;margin-bottom:6px}body.tabsOn #carBody .phH button{min-height:34px}.phNav{padding-top:3px}}
 #carBody .phB .carNav .go{min-width:0;font-size:17px;padding:8px 6px;line-height:1.15}
 @media (orientation:landscape) and (max-height:520px){#carBody .escL{gap:2px 8px;margin:4px 0}#carBody .escE.cur{grid-column:1/-1}#carBody .phB .pgT{margin:0 0 3px}}
+/* v177 (etapa 3.2b) — criador: abas, régua, aleatório e efeito do corpo */
+.carAbas{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:0 0 6px;padding:4px;border-radius:12px;background:rgba(0,0,0,.28)}.carAbas button{min-height:42px;border:0;border-radius:9px;background:transparent;color:#fff;font:700 15px Barlow,sans-serif;cursor:pointer}.carAbas button.on{background:#ffd23f;color:#14233a}
+.carAle{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 10px}.carAle button{min-height:38px;border-radius:9px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.07);color:#fff;font:600 13.5px Barlow,sans-serif;cursor:pointer}
+.carCvB{position:relative}.regua{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:16px}.regua[hidden]{display:none}.regua i{position:absolute;left:0;width:7px;height:1px;background:rgba(16,43,60,.55)}.regua i.g{width:13px;height:1.5px}.regua i em{position:absolute;left:16px;top:-6px;font:600 10px/12px Barlow,sans-serif;color:#17384a}
+.regua>b{position:absolute;left:0;right:0;height:0;border-top:2px dashed #e0562a}.regua>b span{position:absolute;right:4px;bottom:3px;font:700 12px/16px Barlow,sans-serif;color:#fff;background:#b83d14;border-radius:6px;padding:0 5px;white-space:nowrap}
+.carPvB{display:grid;grid-template-columns:repeat(6,1fr)}.carPvB button{padding:0 4px;grid-column:span 2}.carPvB button[data-rot]{grid-column:span 3;min-height:32px}.carTrv{border-left:0;background:rgba(255,210,63,.14);border-radius:10px;padding:8px 10px;margin:0}
+.modS{display:inline-block;font:600 11.5px/18px Barlow,sans-serif;border-radius:9px;padding:0 8px;background:rgba(255,255,255,.16)}.modS.on{background:#19c2a0;color:#06251f}.modL{display:grid;grid-template-columns:82px 58px 1fr;gap:6px;align-items:baseline;padding:2px 0}.modL b{text-align:right}.modL b.mais{color:#5ef0c8}.modL b.menos{color:#ffb08f}.modL small,.modT{font-size:12px;line-height:1.35;color:#c6d5dc;opacity:1}.modT{display:block;margin-top:5px}
+.kitR input:disabled{opacity:.35}#carAltT,#carPesoT{font-weight:700;font-size:15px;color:#fff;opacity:1}
+@media (orientation:landscape) and (max-height:520px){.carAbas button{min-height:36px}.carAle{margin-bottom:8px}.carAle button{min-height:34px}}
 </style>
 </head>
 <body>
@@ -855,7 +864,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v176</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v177</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -5473,6 +5482,32 @@ const CAR = (() => {
   const KIT_KEYS = ['altura', 'musculo', 'peso', 'ombro', 'mand', 'macas', 'nariz', 'queixo'];
   const kitOk = K => !!K && typeof K === 'object' && !Array.isArray(K) && Object.keys(K).every(k => KIT_KEYS.includes(k) && typeof K[k] === 'number' && isFinite(K[k]) && K[k] >= -1 && K[k] <= 1);
   const kitLimpo = K => { const o = {}; for (const k of KIT_KEYS) { const v = Math.round(Number(K && K[k]) * 100) / 100; o[k] = isFinite(v) ? Math.max(-1, Math.min(1, v)) : 0; } return o; };
+  /* v177 (3.2b) — cabelos: os 19 códigos continuam valendo nos saves; o criador mostra uma vez só cada visual (códigos repetidos apontam para o que têm em comum) */
+  const CAB_IGUAL = { rabo: 'longo', cortina: 'ondulado', mullet: 'ondulado', trancas: 'afro', dreads: 'afro' };
+  const CABELO_UI = [{ id: 'careca', n: 'Careca' }, { id: 'raspado', n: 'Raspado' }, { id: 'degrade', n: 'Degradê baixo' }, { id: 'curto', n: 'Curto' }, { id: 'texturizado', n: 'Curto texturizado' }, { id: 'boxer', n: 'Curto com lateral raspada' },
+    { id: 'cacheado', n: 'Cacheado com degradê' }, { id: 'afro', n: 'Crespo cheio' }, { id: 'ondulado', n: 'Ondulado de lado' }, { id: 'slick', n: 'Para trás' }, { id: 'samurai', n: 'Para trás com lateral raspada' }, { id: 'longo', n: 'Para trás cheio' },
+    { id: 'pompadour', n: 'Topete' }, { id: 'moicano', n: 'Topete com lateral raspada' }];
+  const cabeloUI = id => CAB_IGUAL[id] || id;
+  // corpos prontos: só um ponto de partida para os controles (a altura não muda)
+  const CORPOS = [{ id: 'esguio', n: 'Esguio', k: { peso: -0.8, musculo: -0.6, ombro: -0.7 } }, { id: 'equil', n: 'Equilibrado', k: { peso: 0, musculo: 0, ombro: 0 } }, { id: 'atletico', n: 'Atlético', k: { peso: -0.2, musculo: 0.6, ombro: 0.8 } }, { id: 'forte', n: 'Forte', k: { peso: 0.3, musculo: 1, ombro: 1 } }, { id: 'robusto', n: 'Robusto', k: { peso: 1, musculo: 0.2, ombro: 0.3 } }];
+  /* v177 (3.2b) — CORPO NA QUADRA (protótipo reversível, só na carreira; colecionáveis e outros modos não usam).
+     Atributo permanente = o que o atleta treinou (salvo). Modificador do corpo = quanto a altura e o peso mudam aquele atributo na hora do jogo (nunca salvo, nunca somado ao Over).
+     Altura: quem é mais baixo que 1,90 m salta mais e quem é mais alto salta menos (partiu da regra C, 1,6 ponto de impulsão por cm; calibrada em 2,0 nas simulações com os quatro estilos). Peso: mais pesado bate mais forte e corre um pouco menos; mais leve, o contrário. */
+  const CORPO_FIS = { ref: 190, impCm: 2, impM: 0.006, imc: 24.2, imcPeso: 2.2, imcMus: 0.9, forca: 6, vel: 3, saltoMax: 0.9, saltoMin: 0.25, min: 5, max: 104 };
+  const pesoKg = (alt, k) => alt * alt * (CORPO_FIS.imc + CORPO_FIS.imcPeso * (k && k.peso || 0) + CORPO_FIS.imcMus * (k && k.musculo || 0));
+  function modsCorpo(alt, k) { // alt em metros
+    const F = CORPO_FIS, r = Math.max(-1, Math.min(1, (F.imcPeso * (k && k.peso || 0) + F.imcMus * (k && k.musculo || 0)) / (F.imcPeso + F.imcMus)));
+    return { imp: Math.round((F.ref - Math.round(alt * 100)) * F.impCm * 10) / 10, forca: Math.round(F.forca * r * 10) / 10, vel: Math.round(-F.vel * r * 10) / 10, kg: pesoKg(alt, k) };
+  }
+  // aplica UMA vez por atleta, na partida já criada (depois do nível da categoria). O atributo de impulsão fica intacto: é ele que decide quem sabe dar shark; só a altura do salto muda.
+  function aplicaCorpo(g, kitDe) {
+    for (const p of g.players) { if (p.corpoFis) continue;
+      const m = modsCorpo(p.altM, kitDe(p) || {}), F = CORPO_FIS, dJ = m.imp * F.impM, lim = v => Math.max(F.min, Math.min(F.max, v)); p.corpoFis = m;
+      p.s = { ...p.s, forca: lim(p.s.forca + m.forca), vel: lim(p.s.vel + m.vel) };
+      for (const k of ['jmax', 'jmax0']) { let v = p[k]; Object.defineProperty(p, k, { configurable: true, enumerable: true, get: () => (v == null ? v : Math.max(F.saltoMin, Math.min(F.saltoMax, v + dJ))), set: x => { v = x; } }); }
+    }
+    return g;
+  }
   // rascunho padrão do editor
   function rascunho() {
     return { nome: '', apelido: '', cidade: 'Florianópolis', estilo: 'completo', pe: 'D', lado: 'D', cor: LOOK.corAtleta[0], pefraco: 2,
@@ -5499,7 +5534,7 @@ const CAR = (() => {
     if (err.length) return { ok: false, err };
     return { ok: true, atleta: { id: 'eu', nome, apelido, cidade, idade: 18, estilo: R.estilo, pe: R.pe, lado: R.lado, cor: R.cor, pefraco: 2, vis,
       look: { skin: look.skin, hairStyle: look.hairStyle, hair: look.hair, brow: look.brow, beard: look.beard, eye: look.eye, build: look.build, num: look.num, ...(look.kit ? { kit: look.kit } : {}), ...(look.base ? { base: look.base } : {}) },
-      s: inicial(R.estilo), pot: potencial(R.estilo), xp: 0, nivel: 1, pts: 0, sharkLib: false } };
+      s: inicial(R.estilo), pot: potencial(R.estilo), xp: 0, nivel: 1, pts: 0, sharkLib: false, corpoOk: true } }; // v177: corpoOk = altura e peso já definidos (carreiras antigas não têm o campo e podem ajustar uma vez)
   }
   /* ---------- mundo: 6 categorias × 16 atletas (96) ---------- */
   const CATS = ['aprendiz', 'iniciante', 'intermediario', 'amador', 'qualify', 'profissional'];
@@ -6423,7 +6458,7 @@ const CAR = (() => {
     return true;
   }
   const naoLidas = C => (C && C.msgs ? C.msgs.filter(m => !m.lida).length : 0);
-  return { ESTAMPAS, estampasDisp, estampaDeC, diaFeito, calTemporada, compromisso, acoesPendentes, dataTxt, diaSem, anoCal, MESES, CONF_ATTRS, confDe, mudarConf, histOk, somaQuim, CAMISAS_EST, BERMUDAS_EST, COMEMORACOES, CASAS, PRECO_CAMISA, PRECO_BERMUDA, estDe, temItem, bermudasDisp, camisasDisp, comemoracao, itemLoja, comprarEstilo, usarComemoracao, faseCOk, EV, OPENS, LENDAS, precoEv, premioEv, podeEvento, inscrever, jogoEvento, placarEvento, reiClassif, registrarEvento, desistirEvento, lendasLiberadas, clinica, clinBonus, faseBOk, VIAGENS, VIAGEM_BASE, VIAGEM_FINAL, EQUIPE, EQ_PRECO, EQ_EF, LES, NOME_LES, eqById, temEq, eqXP, bonusPct, descansoVal, etapaVal, precoEquipe, podeContratar, contratar, precoViagem, viajou, precisaViajar, viajar, fora, lesPen, chanceLesao, rolarLesao, precoTrat, tratar, abandonarEtapa, ficarFora, faseAOk, MUND, criaMundial, mundOk, recusarMundial, fecharMundial, legado, leg, pontosLegado, FAMA_NIV, FAMA, famaDe, famaNivel, famaFator, ganhaFama, PATS, patById, patProg, assinarPatrocinio, bermudasLiberadas, rivalAtleta, registrarConfronto, ENTR, ENTR_EFEITO, criaEntrevista, responderEntrevista, famaMinParceiro, COND, condDe, condPen, descansar, podeRacha, rachaAdversarios, registrarRacha, QUIM, quimDe, quimBonus, candidatos, trocarParceiro, extras, escolherParceiro, novaTemporada, abrirTemporada, registrarJogo, fecharEtapa, fecharTemporada, aposentar, tempOk, envelhecerAtleta, PERDA, APOSENTA, envelhecer, XP_NIVEL, xpNivel, NIVEL_MAX, PTS_NIVEL, TREINOS_INTERVALO, custo, XP, xpPartida, TREINOS, treinoById, treinoLiberado, XP_ACADEMIA, BONUS_PCT, xpTreino, intensidade, treinosRestantes, ganharXP, registrarTreino, custoPlano, aplicarPlano, atletaJogo, V, VIS, TRAVADOS, SHARK_LIB, BLK_LIB, travado, ESC, escAtivo, escPct, escEtapa, escGanho, atualiza, visOk, ATTRS, KEYS, ESTILOS, estById, TETO, LOOK, CIDADES, CATS, POR_CAT, FAIXA, overall, inicial, potencial, rascunho, criarAtleta, gerarMundo, nova, valida, statsDe, naoLidas, nomeOk, lookOk, KIT_KEYS, kitOk, kitLimpo };
+  return { CAB_IGUAL, CABELO_UI, cabeloUI, CORPOS, CORPO_FIS, pesoKg, modsCorpo, aplicaCorpo, ESTAMPAS, estampasDisp, estampaDeC, diaFeito, calTemporada, compromisso, acoesPendentes, dataTxt, diaSem, anoCal, MESES, CONF_ATTRS, confDe, mudarConf, histOk, somaQuim, CAMISAS_EST, BERMUDAS_EST, COMEMORACOES, CASAS, PRECO_CAMISA, PRECO_BERMUDA, estDe, temItem, bermudasDisp, camisasDisp, comemoracao, itemLoja, comprarEstilo, usarComemoracao, faseCOk, EV, OPENS, LENDAS, precoEv, premioEv, podeEvento, inscrever, jogoEvento, placarEvento, reiClassif, registrarEvento, desistirEvento, lendasLiberadas, clinica, clinBonus, faseBOk, VIAGENS, VIAGEM_BASE, VIAGEM_FINAL, EQUIPE, EQ_PRECO, EQ_EF, LES, NOME_LES, eqById, temEq, eqXP, bonusPct, descansoVal, etapaVal, precoEquipe, podeContratar, contratar, precoViagem, viajou, precisaViajar, viajar, fora, lesPen, chanceLesao, rolarLesao, precoTrat, tratar, abandonarEtapa, ficarFora, faseAOk, MUND, criaMundial, mundOk, recusarMundial, fecharMundial, legado, leg, pontosLegado, FAMA_NIV, FAMA, famaDe, famaNivel, famaFator, ganhaFama, PATS, patById, patProg, assinarPatrocinio, bermudasLiberadas, rivalAtleta, registrarConfronto, ENTR, ENTR_EFEITO, criaEntrevista, responderEntrevista, famaMinParceiro, COND, condDe, condPen, descansar, podeRacha, rachaAdversarios, registrarRacha, QUIM, quimDe, quimBonus, candidatos, trocarParceiro, extras, escolherParceiro, novaTemporada, abrirTemporada, registrarJogo, fecharEtapa, fecharTemporada, aposentar, tempOk, envelhecerAtleta, PERDA, APOSENTA, envelhecer, XP_NIVEL, xpNivel, NIVEL_MAX, PTS_NIVEL, TREINOS_INTERVALO, custo, XP, xpPartida, TREINOS, treinoById, treinoLiberado, XP_ACADEMIA, BONUS_PCT, xpTreino, intensidade, treinosRestantes, ganharXP, registrarTreino, custoPlano, aplicarPlano, atletaJogo, V, VIS, TRAVADOS, SHARK_LIB, BLK_LIB, travado, ESC, escAtivo, escPct, escEtapa, escGanho, atualiza, visOk, ATTRS, KEYS, ESTILOS, estById, TETO, LOOK, CIDADES, CATS, POR_CAT, FAIXA, overall, inicial, potencial, rascunho, criarAtleta, gerarMundo, nova, valida, statsDe, naoLidas, nomeOk, lookOk, KIT_KEYS, kitOk, kitLimpo };
 })();
 
 /* ===== FTV HISTÓRIA — cenas de conversa da Carreira (H1 motor · H2 primeiro ano · H3 arcos) — 07/12/2026 =====
@@ -7016,7 +7051,7 @@ const HIST = (() => {
 const NAKIT = (() => {
   const MORPHS = ['musculo', 'peso', 'mand', 'macas', 'nariz', 'queixo'];
   const BASE_HSV = { pele: [0.058, 0.44, 0.69], azul: [0.585, 0.89, 0.36], friso: [0.129, 0.69, 0.93], lat: [0.59, 0.07, 0.57], cabelo: [0.08, 0.45, 0.16] };
-  const PADRAO = { corte: null, sobr: null, altura: 0, musculo: 0, peso: 0, ombro: 0, mand: 0, macas: 0, nariz: 0, queixo: 0, pele: null, cabelo: null, olhos: null, barba: 'nenhuma', cam: null, lat: null, friso: null, bermuda: null, num: null, modelo: null, est: null, estB: null, acc: null, accCor: null };
+  const PADRAO = { corte: null, sobr: null, altura: 0, musculo: 0, peso: 0, ombro: 0, mand: 0, macas: 0, nariz: 0, queixo: 0, pele: null, cabelo: null, olhos: null, amp: null, barba: 'nenhuma', cam: null, lat: null, friso: null, bermuda: null, num: null, modelo: null, est: null, estB: null, acc: null, accCor: null };
   const g = (x, c, s) => Math.exp(-((x - c) * (x - c)) / (2 * s * s));
   const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const hsv = hex => { const c = new THREE.Color(hex); const r = c.r, gg = c.g, b = c.b; // hex já em sRGB (Color guarda como veio)
@@ -7103,13 +7138,13 @@ const NAKIT = (() => {
       uPele: { value: new THREE.Vector3(...base.cal.pele) }, uAzul: { value: new THREE.Vector3(...base.cal.azul) }, uFriso: { value: new THREE.Vector3(...base.cal.friso) },
       uLat: { value: new THREE.Vector3(...base.cal.lat) }, uBerm: { value: new THREE.Vector3(...base.cal.azul) }, uCab: { value: new THREE.Vector3(...base.cal.cabelo) },
       uOlho: { value: new THREE.Vector3(0.07, 0.6, 0.18) }, uSobr: { value: new THREE.Vector3(...base.cal.cabelo) }, uRasp: { value: 0 }, uModo: { value: 0 }, uFade: { value: 0 }, uLin: { value: new THREE.Vector4(0, 0, 0, 0) }, uEar: { value: new THREE.Vector3(base.F.earZ, base.F.zF, base.F.cranX) }, uBarba: { value: new THREE.Vector3(0, 0, 0) }, uRosto: { value: new THREE.Vector4(base.F.sub, base.F.boca, base.F.men, base.F.earX) }, uBar: { value: new THREE.Vector4(0, 0, 0, 0) }, uQz: { value: base.F.queixoZ }, uBar2: { value: new THREE.Vector4(0, 0, 0, 0) }, uDbgM: { value: 0 }, uBarbaC: { value: new THREE.Vector3(0.08, 0.45, 0.12) },
-      uF: { value: new THREE.Vector4(base.F.hy, base.F.hh, base.F.zF, base.F.cx) }, uCabY: { value: new THREE.Vector3(base.P.head.y - 0.045, base.P.head.y - 0.015, base.F.hw) }, uEye: { value: new THREE.Vector3(base.F.eyeX, base.F.eyeY, base.F.eyeZ) }, uQuad: { value: base.P.hips.y + (base.cal.quad != null ? base.cal.quad : -0.075) }, /* v131: a camisa vai até o quadril (antes a parte de baixo da camisa saía na cor da bermuda) */ uUni: { value: new THREE.Vector4(0, 0, 0, 0) }, uCorpo: { value: new THREE.Vector4(base.P.hips.y, base.P.sp2.y, base.P.neck.y, base.P.upleg.y) }, uBraco: { value: base.P.arm.clone() }, uPesc: { value: base.P.neck.clone() }, uCot: { value: base.P.fore.clone() },
+      uF: { value: new THREE.Vector4(base.F.hy, base.F.hh, base.F.zF, base.F.cx) }, uCabY: { value: new THREE.Vector3(base.P.head.y - 0.045, base.P.head.y - 0.015, base.F.hw) }, uEye: { value: new THREE.Vector3(base.F.eyeX, base.F.eyeY, base.F.eyeZ) }, uQuad: { value: base.P.hips.y + (base.cal.quad != null ? base.cal.quad : -0.075) }, /* v131: a camisa vai até o quadril (antes a parte de baixo da camisa saía na cor da bermuda) */ uUni: { value: new THREE.Vector4(0, 0, 0, 0) }, uGola: { value: 0 }, uCorpo: { value: new THREE.Vector4(base.P.hips.y, base.P.sp2.y, base.P.neck.y, base.P.upleg.y) }, uBraco: { value: base.P.arm.clone() }, uPesc: { value: base.P.neck.clone() }, uCot: { value: base.P.fore.clone() },
     };
     m.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, U);
       sh.vertexShader = 'varying vec3 vKitP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vKitP = position;');
       sh.fragmentShader = `varying vec3 vKitP;
-uniform vec3 uDPele, uDAzul, uDFriso, uDLat, uDCab; uniform float uRasp, uModo, uFade; uniform vec4 uLin; float kRgh = 0.; uniform vec4 uRosto; uniform float uDbgM; uniform vec4 uBar, uBar2; uniform float uQz; uniform vec4 uUni, uCorpo; uniform vec3 uBraco, uCot, uPesc; uniform vec3 uEar; uniform vec3 uSobr, uPele, uAzul, uFriso, uLat, uBerm, uCab, uOlho, uBarba, uBarbaC, uEye, uCabY; uniform vec4 uF; uniform float uQuad;
+uniform vec3 uDPele, uDAzul, uDFriso, uDLat, uDCab; uniform float uRasp, uModo, uFade; uniform vec4 uLin; float kRgh = 0.; uniform vec4 uRosto; uniform float uDbgM; uniform vec4 uBar, uBar2; uniform float uQz; uniform vec4 uUni, uCorpo; uniform float uGola; uniform vec3 uBraco, uCot, uPesc; uniform vec3 uEar; uniform vec3 uSobr, uPele, uAzul, uFriso, uLat, uBerm, uCab, uOlho, uBarba, uBarbaC, uEye, uCabY; uniform vec4 uF; uniform float uQuad;
 vec3 kRgb2hsv(vec3 c){ vec4 K=vec4(0.,-1./3.,2./3.,-1.); vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g)); vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r));
  float d=q.x-min(q.w,q.y); float e=1e-10; return vec3(abs(q.z+(q.w-q.y)/(6.*d+e)),d/(q.x+e),q.x); }
 vec3 kHsv2rgb(vec3 c){ vec3 p=abs(fract(c.xxx+vec3(1.,2./3.,1./3.))*6.-3.); return c.z*mix(vec3(1.),clamp(p-1.,0.,1.),c.y); }
@@ -7143,8 +7178,9 @@ vec4 kBarbaZ(vec3 P, float cx, float zF, vec4 R, float E, vec3 EA, float Qz, out
   vec3 cs = pow(max(diffuseColor.rgb, vec3(0.)), vec3(1./2.2)); vec3 h = kRgb2hsv(cs);
   float hy=uF.x, hh=uF.y, zF=uF.z, cx=uF.w; float v=(vKitP.y-hy)/hh; float cab=smoothstep(hy-.01,hy+.03,vKitP.y);
   float cabR = smoothstep(uCabY.x,uCabY.y,vKitP.y)*(1.-smoothstep(uCabY.z*1.05,uCabY.z*1.45,abs(vKitP.x-cx))); // só a cabeça (a gola da camisa fica de fora)
+  float yG = uCabY.x + .004 - .32*(vKitP.z-uPesc.z) + .1*max(0., abs(vKitP.x-cx)-.05), cabG = smoothstep(yG-.0012, yG+.0012, vKitP.y)*(1.-smoothstep(uCabY.z*1.05,uCabY.z*1.45,abs(vKitP.x-cx))); /* v177: na carreira a gola termina em linha limpa (antes a cor da camisa sumia no pescoço como um borrão) */
   float dh = abs(h.x-uDAzul.x); dh=min(dh,1.-dh);
-  float wAzul = (1.-smoothstep(.09,.15,dh))*smoothstep(.25,.4,h.y)*(1.-cabR);
+  float wAzul = (1.-smoothstep(.09,.15,dh))*smoothstep(.25,.4,h.y)*(1.-cabR*smoothstep(uRosto.z+.02, uRosto.z+.035, vKitP.y)); /* v177: a gola abaixo do queixo também troca de cor (ficava um resto do azul original) */
   float dhy = abs(h.x-uDFriso.x); float wFriso = (1.-smoothstep(.035,.06,dhy))*smoothstep(.35,.5,h.y)*smoothstep(.45,.6,h.z)*(1.-cabR);
   float wLat = (1.-smoothstep(.12,.2,h.y))*smoothstep(.3,.45,h.z)*(1.-cabR)*(1.-wAzul);
   float dps = abs(h.x-uDPele.x); dps=min(dps,1.-dps); float wPele = (1.-smoothstep(.06,.1,dps))*smoothstep(.12,.22,h.y)*(1.-smoothstep(.8,.92,h.y))*smoothstep(uDPele.z*.32,uDPele.z*.46,h.z);
@@ -7192,7 +7228,7 @@ vec4 kBarbaZ(vec3 P, float cx, float zF, vec4 R, float E, vec3 EA, float Qz, out
     vec3 ax = normalize(uCot - uBraco); float t = dot(pl - uBraco, ax), r = length((pl - uBraco) - ax*t), L = length(uCot - uBraco);
     float dPesc = length(vec2(vKitP.x - cx, vKitP.z - uPesc.z));
     float naoPainel = 1. - wLat*(1.-smoothstep(uBraco.y-.11, uBraco.y-.08, vKitP.y)); /* painel lateral (abaixo da axila) continua painel */
-    float faixaAlta = smoothstep(uBraco.y-.2, uBraco.y-.15, vKitP.y)*(1.-smoothstep(uPesc.y+.07, uPesc.y+.09, vKitP.y))*(1.-cabR)*smoothstep(uCorpo.x, uCorpo.x+.05, vKitP.y);
+    float faixaAlta = smoothstep(uBraco.y-.2, uBraco.y-.15, vKitP.y)*(1.-smoothstep(uPesc.y+.07, uPesc.y+.09, vKitP.y))*(1.-mix(cabR, cabG, uGola))*smoothstep(uCorpo.x, uCorpo.x+.05, vKitP.y);
     vec3 Tr = uAzul; float sh = clamp(.75 + .25*h.z/max(.05, uDPele.z), .7, 1.02)*.84;
     if (uUni.x > .5) {
       float noBraco = smoothstep(-.004, .004, t);
@@ -7304,7 +7340,7 @@ vec4 kBarbaZ(vec3 P, float cx, float zF, vec4 R, float E, vec3 EA, float Qz, out
       const geo = new THREE.CylinderGeometry(r, r, larg, 10, 1, true, (frente ? 0 : Math.PI) - L / 2, L);
       const q = new THREE.Mesh(geo, mat); q.position.set(0, y, frente ? zSup - r : zSup + r); q.renderOrder = 2; b.add(q); return q; };
     // posição em relação ao osso Spine2 (medida na malha em repouso); afasta conforme peso/músculo (morphs)
-    const sp = base.P.sp2, k = 1 / at.escala, ex = 0.026 * Math.max(0, at.p.peso || 0) + 0.008 * Math.max(0, at.p.musculo || 0);
+    const sp = base.P.sp2, k = 1 / at.escala, am = at.p.amp || { peso: 1, musculo: 1 }, ex = 0.026 * Math.max(0, at.p.peso || 0) * (1 + (am.peso - 1) * 0.6) + (at.p.amp ? 0.011 : 0.008) * Math.max(0, at.p.musculo || 0) * am.musculo; /* v177: o número acompanha o corpo mais forte */
     at.numM = [mk((base.F.peitoZ - sp.z + 0.012 + ex) * k, true, -0.075 * k, 0.12 * k), mk((base.F.costasZ - sp.z - 0.012 - ex * 0.4) * k, false, 0.0, 0.19 * k)];
     at.numM.forEach(q => q.scale.setScalar(1));
   }
@@ -7387,15 +7423,15 @@ vec4 kBarbaZ(vec3 P, float cx, float zF, vec4 R, float E, vec3 EA, float Qz, out
   }
   function aplica(at, params) {
     const p = Object.assign(at.p, params), U = at.mesh.material.userData.U, cl = v => Math.max(-1, Math.min(1, +v || 0));
-    MORPHS.forEach((k, i) => { at.mesh.morphTargetInfluences[i] = cl(p[k]); });
+    MORPHS.forEach((k, i) => { at.mesh.morphTargetInfluences[i] = cl(p[k]) * (p.amp && p.amp[k] ? (p[k] < 0 ? p.amp[k + 'N'] || 1 : p.amp[k]) : 1); }); // v177: na carreira o corpo aparece mais (só o desenho; os outros modos continuam iguais)
     at.altura = 1 + 0.04 * cl(p.altura);                       // ±4% (contato da bola fica no lugar)
-    const om = 1 + 0.05 * cl(p.ombro);
+    const om = 1 + 0.05 * cl(p.ombro) * (p.amp && p.amp.ombro || 1);
     for (const k of ['LeftArm', 'RightArm']) if (at.restPos[k]) at.B[k].position.copy(at.restPos[k]).multiplyScalar(om);
     const set = (u, hex, def) => { if (hex != null) u.value.copy(hsv(hex)); else if (def) u.value.set(...def); }; // sem cor escolhida: volta ao natural da base
     const C0 = at.base.cal; set(U.uPele, p.pele, C0.pele); set(U.uCab, p.cabelo, C0.cabelo); set(U.uSobr, p.sobr != null ? p.sobr : p.cabelo, C0.cabelo); set(U.uOlho, p.olhos); set(U.uAzul, p.cam); set(U.uLat, p.lat); set(U.uFriso, p.friso); set(U.uBerm, p.bermuda != null ? p.bermuda : p.cam);
     const bc = hsv(p.cabelo != null ? p.cabelo : 0x2b1a10); U.uBarbaC.value.set(bc.x, Math.min(1, bc.y * 1.05), Math.max(0.05, bc.z * 0.9));
     U.uBarba.value.set(0, 0, 0);
-    U.uUni.value.set(p.modelo === 'camiseta' ? 1 : 0, ESTAMPAS.indexOf(p.est) > 0 ? ESTAMPAS.indexOf(p.est) : 0, ESTAMPAS.indexOf(p.estB) > 0 ? ESTAMPAS.indexOf(p.estB) : 0, 0);
+    U.uGola.value = p.amp ? 1 : 0; U.uUni.value.set(p.modelo === 'camiseta' ? 1 : 0, ESTAMPAS.indexOf(p.est) > 0 ? ESTAMPAS.indexOf(p.est) : 0, ESTAMPAS.indexOf(p.estB) > 0 ? ESTAMPAS.indexOf(p.estB) : 0, 0);
     const BB = BARBAS[p.barba === 'rala' ? 'por_fazer' : p.barba] || BARBAS.nenhuma, temB = BB.peca && at.base.barbas && at.base.barbas[BB.peca];
     U.uBar.value.set(...BB.z); U.uBar2.value.set(BB.lig || 0, temB ? BB.densP : BB.dens, temB ? 1 : 0, 0);
     poeBarba(at, temB ? BB.peca : null); casca(at, temB ? 0 : (BB.esp || 0)); /* sem a peça carregada: casca por código */
@@ -7405,7 +7441,7 @@ vec4 kBarbaZ(vec3 P, float cx, float zF, vec4 R, float E, vec3 EA, float Qz, out
     U.uModo.value = temP ? 0 : (est.modo || 0); U.uFade.value = (temP || !est.peca) ? (est.fade || 0) : 0; // sem a peça: fica o corte da base
     const pc = temP && at.base.cabelos[temP], cr = at.base.F.cr || CRANIO_Y, liga = temP || est.modo || est.fade; /* linha do cabelo por geometria só nos cortes escolhidos; "corte da base" fica como veio */
     if (liga) U.uLin.value.set(pc ? pc.linha - 0.003 : 0.058 * cr / CRANIO_Y, -0.012, -0.07, 1); else U.uLin.value.set(0, 0, 0, 0);
-    const chave = [p.num, nc, (+p.peso || 0).toFixed(2), (+p.musculo || 0).toFixed(2)].join('|'); if (chave !== at._numK) { at._numK = chave; numeros(at, p.num, nc); }
+    const chave = [p.num, nc, (+p.peso || 0).toFixed(2), (+p.musculo || 0).toFixed(2), p.amp ? 1 : 0].join('|'); if (chave !== at._numK) { at._numK = chave; numeros(at, p.num, nc); }
     return at;
   }
   // gera parâmetros a partir do visual que o jogo já tem (ATH_LOOK / atleta da carreira) — mantém as características individuais
@@ -11833,11 +11869,14 @@ function naPrepara(K) { // dados de reposicionamento comuns a todos os clones (m
   K.rig = { restLocal, map, mixRest, align, hips0: wp(B.Hips), pelvis0: new THREE.Vector3(0, 0.92, 0), s, y0, pe: (K.cal && K.cal.pe) || 0 };
 }
 // parâmetros do kit a partir do visual que o atleta já tem no jogo (cores do time, número, pele, barba, olhos, físico)
+const CAR_AMP = { musculo: 2.9, peso: 2, ombro: 2, musculoN: 0.75, pesoN: 0.9 }; // v177: atletas da carreira — peso, músculo e ombros mais visíveis
+const carKitDe = p => NAKIT.deLook(ATH_LOOK[p.r.id] || p.r.look, p.r.id, { kit: (p.r.look || {}).kit }); // corpo que aparece = corpo que conta
 function naParams(m, id) {
   const L = m.look || {}, C = m.kitCor || {}, cam = new THREE.Color(C.cam != null ? C.cam : 0x2c7be8), lum = 0.299 * cam.r + 0.587 * cam.g + 0.114 * cam.b;
   /* v130: estampa precisa de contraste — se o destaque for a mesma cor da camisa, usa branco (camisa escura) ou azul-marinho (camisa clara) */
   const acN = new THREE.Color(C.ac != null ? C.ac : 0xffffff), mesma = Math.abs(acN.r - cam.r) + Math.abs(acN.g - cam.g) + Math.abs(acN.b - cam.b) < 0.25, fr = mesma ? (lum > 0.55 ? 0x1b2a44 : 0xffffff) : C.ac;
-  return NAKIT.deLook(L, id || 'x', { kit: L.kit, cores: { cam: C.cam, lat: C.ac, friso: fr, bermuda: C.bermuda, num: L.num, numCor: lum > 0.62 ? 0x1b1b1b : 0xffffff, modelo: C.modelo || null, est: C.est || null, estB: C.estB || null, acc: (m.vis && m.vis.acc) || null, accCor: m.vis && m.vis.accCor != null ? m.vis.accCor : null } });
+  const carr = id === 'eu' || (typeof PROFILE !== 'undefined' && PROFILE && PROFILE.car && /^k\d+$/.test(String(id)));
+  return NAKIT.deLook(L, id || 'x', { kit: L.kit, cores: { amp: carr ? CAR_AMP : null, cam: C.cam, lat: C.ac, friso: fr, bermuda: C.bermuda, num: L.num, numCor: lum > 0.62 ? 0x1b1b1b : 0xffffff, modelo: C.modelo || null, est: C.est || null, estB: C.estB || null, acc: (m.vis && m.vis.acc) || null, accCor: m.vis && m.vis.accCor != null ? m.vis.accCor : null } });
 }
 function naVeste(m, id) { // troca o visual de um atleta (os 4 da quadra, o do Lab ou a prévia da carreira)
   if (!NA.on || !m || NA.falhou) return Promise.resolve(null);
@@ -12537,7 +12576,7 @@ function startGame(ov) { // ov (Circuito): { ids, cat, sets, circ }
   try { localStorage.setItem('ftv-opts', JSON.stringify({ opts, pick })); } catch (e) {}
   const rest = S.ROSTER.map(a => a.id).filter(id => !pick.includes(id)).sort(() => Math.random() - 0.5); // adversários: qualquer atleta, inclusive os da loja
   G = S.createGame({ ids: ov && ov.ids ? ov.ids : [pick[0], pick[1], rest[0], rest[1]], human: ov && ov.demo ? -1 : 0, assist: SO_MANUAL || (ov && ov.circ && ov.circ.car) ? false : opts.assist !== '0', leve: SO_MANUAL ? false : (ov && ov.circ && ov.circ.car ? false : opts.assist === 'L'), /* v96: carreira SEMPRE manual (antes usava o toque das Configurações, que vem como Assistido) */ setsToWin: ov ? ov.sets : +opts.mode, setTarget: ov && ov.target ? ov.target : 0, formato: ov && ov.formato ? ov.formato : null, /* v163: pontuação oficial (sim.js PONTUACAO) */ court: opts.court, cat: ov ? ov.cat : opts.cat, marc: opts.marc || 'auto' });
-  G.circ = ov && ov.circ ? ov.circ : null; G.setHist = []; G.demo = !!(ov && ov.demo); // demo: os 4 atletas no automático (teste de nitidez)
+  G.circ = ov && ov.circ ? ov.circ : null; { const cr = G.circ && G.circ.car && PROFILE.car; carShirt = cr ? PROFILE.car.eu.cor : null; for (const t of [0, 1]) document.documentElement.style.setProperty(t ? '--b' : '--a', cr ? '#' + teamColor(t).toString(16).padStart(6, '0') : ''); if (cr && carCorpoOn()) CAR.aplicaCorpo(G, carKitDe); } /* v177: camisa do atleta também na partida; protótipo do corpo só na carreira */ G.setHist = []; G.demo = !!(ov && ov.demo); // demo: os 4 atletas no automático (teste de nitidez)
   G.local = G.circ || G.demo || window.__FTV_ARENA ? null : LOCAL.resolve({ arena: opts.arena, hora: opts.hora }); // v168: arena e horário escolhidos (Rápida/Oficial); carreira e circuito seguem a etapa
   { const E0 = G.circ && CIRC.ETAPAS[G.circ.e], tipo = ARENA.set(E0 && E0.tipo ? E0.tipo : G.local ? G.local.arena : (window.__FTV_ARENA || 'praia')); /* v141 (A8): arena da etapa; capacidade dela limita a lotação */
     CROWD.fama((G.circ && G.circ.car && PROFILE.car ? CAR.famaFator(PROFILE.car) : 1) * ARENA.cap(tipo)); setTimeout(m2Nitidez, 4000); }
@@ -13721,7 +13760,7 @@ function showCard(html, buttons) {
 }
 function buildDrillGame(ids, assist, court, leve) {
   endSession();
-  G = S.createGame({ ids, human: 0, assist, leve: !!leve, setsToWin: 1, court });
+  G = S.createGame({ ids, human: 0, assist, leve: !!leve, setsToWin: 1, court }); if (carShirt != null && ids[0] === 'eu' && carCorpoOn()) CAR.aplicaCorpo(G, carKitDe);
   human = G.players[0]; sharkBtnSync();
   models.forEach(m => scene.remove(m.root));
   models = G.players.map((p, i) => { const m = makeAthlete(teamColor(p.team), p.r.cor, 0, ATH_LOOK[p.r.id] || p.r.look, teamVis(p)); escFis(m, p.esc); scene.add(m.root); return m; }); athPhysSync(); naModelos(models, G.players);
@@ -14721,7 +14760,11 @@ async function connectAccount() {
 }
 /* J2.6d: altura do atleta da carreira em metros (mesma conta da física); novos atletas até 1,95 m. Valor acima do limite já salvo não é mudado. */
 const carAltM = a => (S.ALT_REF * S.CORPO * S.fatorAltura(a)).toFixed(2).replace('.', ',') + ' m';
-const carAltTxt = L => `${carAltM(L.kit && L.kit.altura || 0)} · baixo – alto`;
+const carMetros = a => S.ALT_REF * S.CORPO * S.fatorAltura(a), carAltDe = met => Math.max(-1, Math.min(S.ALT_PARAM_MAX, (met / (S.ALT_REF * S.CORPO) - 1) / 0.04)); // metros ↔ controle do corpo
+/* v177 (3.2b): protótipo do equilíbrio físico. Fica fora do save (preferência deste aparelho) e começa DESLIGADO. */
+const carCorpoOn = () => { try { return localStorage.getItem('ftv-proto-corpo') === '1'; } catch (_) { return false; } };
+const carCorpoSet = v => { try { localStorage.setItem('ftv-proto-corpo', v ? '1' : '0'); } catch (_) {} };
+const sinal = (v, u = '') => `${v > 0 ? '+' : v < 0 ? '−' : ''}${String(Math.abs(v)).replace('.', ',')}${u}`;
 function updSaveState() {
   const t = STORE.estado === 'conta' ? 'Progresso salvo na sua conta Claude' : 'Progresso salvo neste aparelho';
   document.querySelectorAll('.saveState').forEach(el => (el.textContent = t));
@@ -15393,7 +15436,7 @@ function carPreview(cv, A, view) {
   if (!cv) return;
   try {
     if (CAR_PV.cv !== cv) { carPvStop(); CAR_PV.cv = cv; }
-    if (!CAR_PV.ren) { const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); r.outputEncoding = THREE.sRGBEncoding; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.08; CAR_PV.ren = r; CAR_PV.sc = new THREE.Scene(); studioLights(CAR_PV.sc); CAR_PV.cam = new THREE.PerspectiveCamera(30, 1, 0.05, 20); }
+    if (!CAR_PV.ren) { const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); r.outputEncoding = THREE.sRGBEncoding; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 0.92; CAR_PV.ren = r; CAR_PV.sc = new THREE.Scene(); studioLights(CAR_PV.sc); CAR_PV.sc.traverse(o => { if (o.isLight) o.intensity *= o.isHemisphereLight ? 0.8 : 0.58; }); /* v177: luz mais suave — a pele clara estourava */ CAR_PV.cam = new THREE.PerspectiveCamera(30, 1, 0.05, 20); }
     const w = cv.clientWidth || 260, h = cv.clientHeight || 320;
     CAR_PV.ren.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); CAR_PV.ren.setSize(w, h, false); CAR_PV.cam.aspect = w / h;
     const key = JSON.stringify([{ ...A.look, kit: undefined }, A.vis, A.cor]); // v125: o kit (corpo/rosto) só ajusta, não recria
@@ -15413,11 +15456,19 @@ function carPreview(cv, A, view) {
     }
     const c = CAR_PV.cam;
     let hy = 1.71; if (mm.naAt && mm.na) { const v = new THREE.Vector3(); mm.naAt.B.Head.getWorldPosition(v); hy = v.y + 0.07; } // v125: enquadra o rosto pela cabeça real (o atleta novo pode ser mais alto)
-    if (view === 'rosto') { c.fov = 26; c.position.set(0, hy + 0.03, 1.5); c.lookAt(0, hy, 0); } else { // v176 (3.2a): enquadra dos pés ao topo da cabeça (com cabelo ou boné) em qualquer altura de atleta e formato de tela
-      const topo = hy + 0.27, base = -0.1, mei = Math.tan(15 * Math.PI / 180), dist = Math.max((topo - base) / 2 / mei, 0.62 / (mei * c.aspect)) + 0.35, cy = (topo + base) / 2;
-      c.fov = 30; c.position.set(0, cy + 0.12, dist); c.lookAt(0, cy, 0); }
-    c.updateProjectionMatrix(); CAR_PV.ren.render(CAR_PV.sc, c);
+    if (view === 'perto') { c.fov = 15; c.position.set(0, hy + 0.0, 1.5); c.lookAt(0, hy - 0.015, 0); } // v177: detalhes do rosto
+    else if (view === 'rosto') { c.fov = 26; c.position.set(0, hy + 0.03, 1.5); c.lookAt(0, hy, 0); } else { // v177 (3.2b): câmera FIXA de 0 a 2,10 m — quem é mais alto aparece mais alto, e cabe até o boné do mais alto
+      const u = 1 / S.CORPO, topo = 2.12 * u, base = -0.08 * u, mei = Math.tan(15 * Math.PI / 180), dist = Math.max((topo - base) / 2 / mei, 0.62 / (mei * c.aspect)), cy = (topo + base) / 2;
+      c.fov = 30; c.position.set(0, cy, dist); c.lookAt(0, cy, 0); }
+    c.updateProjectionMatrix(); CAR_PV.ren.render(CAR_PV.sc, c); carRegua(cv, c, A, view);
   } catch (e) { /* sem WebGL: o editor continua funcionando sem a prévia */ }
+}
+/* v177 — régua de altura do criador: mesma escala da câmera fixa (metros de verdade, iguais aos da física) */
+function carRegua(cv, c, A, view) {
+  const R = $('carRegua'); if (!R || R.parentNode !== cv.parentNode) return; R.hidden = view === 'rosto' || view === 'perto'; if (R.hidden) return;
+  const k = A.look.kit || {}, alt = carMetros(k.altura || 0), u = 1 / S.CORPO, y = met => { c.updateMatrixWorld(); const v = new THREE.Vector3(0, met * u, 0).project(c); return (1 - v.y) / 2 * 100; };
+  let h = ''; for (let i = 0; i <= 20; i++) { const met = i / 10, cheio = i % 5 === 0 || i >= 17; h += `<i class="${cheio ? 'g' : ''}" style="top:${y(met).toFixed(2)}%">${cheio && Math.abs(met - alt) > 0.035 ? `<em>${met.toFixed(2).replace('.', ',')}</em>` : ''}</i>`; }
+  R.innerHTML = h + `<b style="top:${y(alt).toFixed(2)}%"><span>${carAltM(k.altura || 0)} · ${Math.round(CAR.pesoKg(alt, k))} kg</span></b>`; R.dataset.alt = alt.toFixed(3);
 }
 function carDrag(cv, getA) {
   let x0 = null, raf = 0;
@@ -15437,10 +15488,12 @@ function carIntro() { /* v157 (M5): Over inicial calculado pelo estilo (antes di
     <p>Crie o seu atleta do zero: rosto, cabelo, físico, estilo de jogo. Ele começa desconhecido no <b>Aprendiz</b> e vive a carreira pelo celular: mensagens, convites, agenda e ranking.</p>
     <ul><li>${(() => { const L = CAR.ESTILOS.map(e => ({ n: e.nome, o: CAR.overall(CAR.inicial(e.id)) })), mn = Math.min(...L.map(x => x.o)), mx = Math.max(...L.map(x => x.o)); return mn === mx ? `Você começa com Over ${mn}` : `Você começa com Over ${mn} a ${mx}, conforme o estilo (${L.map(x => `${esc(x.n)} ${x.o}`).join(', ')})`; })()}, abaixo dos adversários do Aprendiz (50 a 56). Over máximo: <b>90</b>, por volta dos 30 anos.</li><li>Shark e Bloqueio: você aprende na <b>Escola do Shark</b>, a partir do <b>Amador</b>.</li><li>96 atletas no circuito, de 6 categorias, com 2 duplas subindo e 2 descendo por temporada.</li><li>Cada temporada é 1 ano: auge, veteranice e aposentadoria rumo ao Hall da Fama.</li><li>O atleta da carreira é só da carreira; os prêmios em FuteCoins valem na loja.</li></ul>
     <div><button class="go" id="carNew">Criar meu atleta</button></div></div>`;
-  $('carNew').onclick = () => { carDraft = CAR.rascunho(); carStep = 0; carEdit = false; carErr = []; carView = 'corpo'; renderCar(); };
+  $('carNew').onclick = () => { carDraft = CAR.rascunho(); carStep = 0; carEdit = false; carErr = []; carView = 'corpo'; carAba = 'rosto'; carAjConf = false; renderCar(); };
 }
 const CAR_STEPS = ['Identidade', 'Aparência', 'Estilo de jogo', 'Confirmar'];
-const KIT_UI = [['altura', 'Altura', 'baixo', 'alto'], ['musculo', 'Musculatura', 'definido', 'forte'], ['peso', 'Peso', 'seco', 'pesado'], ['ombro', 'Ombros', 'estreitos', 'largos'],
+const CAR_ABAS = [['rosto', 'Rosto'], ['cabelo', 'Cabelo'], ['corpo', 'Corpo'], ['uniforme', 'Uniforme']]; let carAba = 'rosto', carAjConf = false; // v177: quatro abas
+const carTrava = () => !!(carEdit && PROFILE.car && PROFILE.car.eu.corpoOk); // altura, peso e musculatura definidos: não mudam mais
+const KIT_UI = [['musculo', 'Musculatura', 'definido', 'forte'], ['ombro', 'Ombros', 'estreitos', 'largos'],
   ['mand', 'Mandíbula', 'fina', 'larga'], ['macas', 'Maçãs do rosto', 'suaves', 'marcadas'], ['nariz', 'Nariz', 'menor', 'maior'], ['queixo', 'Queixo', 'recuado', 'projetado']];
 function carEditor() {
   const D = carDraft, L = D.look;
@@ -15449,7 +15502,7 @@ function carEditor() {
   const seg = (list, cur, attr) => `<div class="seg">${list.map(o => `<button data-${attr}="${o.id}" class="${cur === o.id ? 'on' : ''}">${esc(o.n)}</button>`).join('')}</div>`;
   // v126: seletor com setas ‹ › (cabelo, barba, sobrancelha, olhos, pele): cada toque troca e a prévia mostra na hora
   if (!L.base) L.base = 'f';
-  const ARW = { base: [CAR.LOOK.base, () => L.base, v => (L.base = v)], hs: [CAR.LOOK.cabelo, () => L.hairStyle, v => (L.hairStyle = v)], bd: [CAR.LOOK.barba, () => L.beard, v => (L.beard = v)],
+  const ARW = { base: [CAR.LOOK.base, () => L.base, v => (L.base = v)], hs: [CAR.CABELO_UI, () => CAR.cabeloUI(L.hairStyle), v => (L.hairStyle = v)], bd: [CAR.LOOK.barba, () => L.beard, v => (L.beard = v)],
     brow: [CAR.LOOK.corCabelo, () => L.brow, v => (L.brow = v)], eye: [CAR.LOOK.olhos, () => L.eye, v => (L.eye = v)], skin: [CAR.LOOK.pele, () => L.skin, v => (L.skin = v)] };
   const arwVal = o => (typeof o === 'object' ? (o.id != null ? o.id : o.c) : o), arwNome = (k, o, i) => (typeof o === 'object' ? o.n : `Tom ${i + 1}`);
   const arwTxt = k => { const [list, get] = ARW[k], i = Math.max(0, list.findIndex(o => arwVal(o) === get())), o = list[i], c = typeof o === 'object' ? o.c : o;
@@ -15461,30 +15514,34 @@ function carEditor() {
       <div><label class="l" for="carNome">Nome completo</label><input type="text" id="carNome" maxlength="22" value="${esc(D.nome)}" placeholder="Ex.: João Pedro Silva" autocomplete="off"></div>
       <div><label class="l" for="carApe">Apelido (como a torcida chama) · opcional</label><input type="text" id="carApe" maxlength="22" value="${esc(D.apelido)}" placeholder="Ex.: Jota" autocomplete="off"></div>
       <div><label class="l" for="carCid">Cidade natal</label><select id="carCid">${CAR.CIDADES.map(c => `<option ${c === D.cidade ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
-      <div><label class="l" for="carNum">Número da camisa</label><input type="number" id="carNum" min="1" max="99" value="${L.num}"></div>
-      <div><label class="l">Cor do atleta (camisa)</label>${sw(CAR.LOOK.corAtleta, D.cor, 'data-cor')}</div></div>`;
-  if (carStep === 1) body = `<div class="carF">
-      ${arw('base', 'Rosto')}${arw('hs', 'Cabelo')}
-      <div><label class="l">Cor do cabelo</label>${sw(CAR.LOOK.corCabelo, L.hair, 'data-hair')}</div>
-      ${arw('bd', 'Barba')}${arw('brow', 'Sobrancelha')}${arw('eye', 'Olhos')}${arw('skin', 'Tom de pele')}
-      <div><label class="l" for="carBuild">Físico: <span id="carBuildT">${L.build < 0.99 ? 'magro' : L.build < 1.07 ? 'atlético' : 'forte'}</span></label><input type="range" id="carBuild" min="${CAR.LOOK.build[0]}" max="${CAR.LOOK.build[1]}" step="0.01" value="${L.build}"></div>
-      <div><label class="l">Modelo</label>${seg([{ id: 'camiseta', n: 'Camiseta' }, { id: 'regata', n: 'Regata' }], D.vis.modelo, 'mod')}</div>
-      ${carEdit ? `<div><label class="l">Cor da camisa</label>${sw(CAR.camisasDisp(PROFILE.car), D.cor, 'data-cor')}</div>` : ''}
-      <div><label class="l">Bermuda</label>${sw(carEdit ? CAR.bermudasDisp(PROFILE.car) : CAR.bermudasLiberadas(PROFILE.car), D.vis.bermuda, 'data-ber')}</div>
-      <div><label class="l">Estampa da camisa</label>${seg(carEdit ? CAR.estampasDisp(PROFILE.car) : CAR.ESTAMPAS.filter(x => !x.p), D.vis.est || 'lisa', 'estc')}</div>
-      <div><label class="l">Estampa da bermuda</label>${seg((carEdit ? CAR.estampasDisp(PROFILE.car) : CAR.ESTAMPAS.filter(x => !x.p)).filter(x => x.id !== 'diagonal' && x.id !== 'gola'), D.vis.estB || 'lisa', 'estb')}</div>
-      <div><label class="l">Acessórios</label><div class="seg">${Object.entries(ACC_N).map(([k, n]) => `<button data-acc="${k}" class="${D.vis.acc[k] ? 'on' : ''}">${n}</button>`).join('')}</div></div>
-      <div><label class="l">Cor dos acessórios</label>${sw(CAR.VIS.accCor, D.vis.accCor, 'data-accc')}</div>
-      <div class="kitBox"><label class="l">Atleta novo · corpo e rosto</label>
-        ${KIT_UI.map(([k, n, a, b]) => `<div class="kitR"><span>${n}</span><input type="range" min="-1" max="${k === 'altura' ? Math.max(S.ALT_PARAM_MAX, L.kit.altura || 0) : 1}" step="0.05" value="${L.kit[k] || 0}" data-kit="${k}" aria-label="${n}"><em${k === 'altura' ? ' id="carAltT"' : ''}>${k === 'altura' ? carAltTxt(L) : `${a} · ${b}`}</em></div>`).join('')}
-        ${(L.kit.altura || 0) > S.ALT_PARAM_MAX + 1e-6 ? `<p class="note" id="carAltAviso">Seu atleta tem ${carAltM(L.kit.altura)}, acima do novo limite de 1,95 m. Ele continua assim se você não mudar. <button class="go ghost" id="carAlt195" style="margin-left:6px">Ajustar para 1,95 m</button></p>` : ''}
-        <p class="note">A prévia acima já mostra o seu atleta. Rosto, corte de cabelo, barba, pele e olhos mudam na hora.</p></div>
-      <p class="note">A altura vai de ${carAltM(-1)} a ${carAltM(S.ALT_PARAM_MAX)} e muda o alcance do corpo (testa, peito, pernas), como na quadra de verdade; não muda atributos nem impulsão. O resto da aparência é só estético.</p></div>`;
+      <div><label class="l" for="carNum">Número da camisa</label><input type="number" id="carNum" min="1" max="99" value="${L.num}"></div></div>`;
+  if (carStep === 1) {
+    const kitR = ks => ks.map(k => { const [, n, a, b] = KIT_UI.find(x => x[0] === k), tr = k === 'musculo' && carTrava(); return `<div class="kitR"><span>${n}</span><input type="range" min="-1" max="1" step="0.05" value="${L.kit[k] || 0}" data-kit="${k}" aria-label="${n}" ${tr ? 'disabled' : ''}><em>${a} · ${b}</em></div>`; }).join('');
+    const altMax = Math.max(195, Math.round(carMetros(L.kit.altura || 0) * 100)), T = carTrava(), est = carEdit ? CAR.estampasDisp(PROFILE.car) : CAR.ESTAMPAS.filter(x => !x.p);
+    const ABA = {
+      rosto: () => `${arw('base', 'Rosto')}${arw('skin', 'Tom de pele')}${arw('eye', 'Olhos')}<div class="kitBox"><label class="l">Traços do rosto</label>${kitR(['mand', 'macas', 'nariz', 'queixo'])}</div><p class="note">Toque em <b>Perto</b> para ver os detalhes. O rosto é só visual.</p>`,
+      cabelo: () => `${arw('hs', 'Corte')}<div><label class="l">Cor do cabelo</label>${sw(CAR.LOOK.corCabelo, L.hair, 'data-hair')}</div>${arw('bd', 'Barba')}${arw('brow', 'Sobrancelha')}<p class="note">Cabelo e barba são só visuais. O boné esconde o corte.</p>`,
+      corpo: () => `${T ? `<p class="note carTrv">🔒 Altura, peso e musculatura já foram definidos nesta carreira. Os ombros continuam livres.</p>` : `<div><label class="l">Corpos prontos (ponto de partida)</label><div class="seg">${CAR.CORPOS.map(x => `<button data-corpo="${x.id}" class="${['peso', 'musculo', 'ombro'].every(k => Math.abs((L.kit[k] || 0) - x.k[k]) < 0.011) ? 'on' : ''}">${x.n}</button>`).join('')}</div></div>`}
+        ${carEdit && !T ? `<p class="note carTrv" id="carUmaVez">Você pode ajustar altura, peso e musculatura <b>uma única vez</b> nesta carreira. É opcional: se não mudar, nada acontece e o ajuste continua guardado. Nível, atributos e resultados não mudam.</p>` : ''}
+        <div class="kitBox"><div class="kitR"><span>Altura</span><input type="range" id="carAlt" min="182" max="${altMax}" step="1" value="${Math.round(carMetros(L.kit.altura || 0) * 100)}" aria-label="Altura em centímetros" ${T ? 'disabled' : ''}><em id="carAltT">${carAltM(L.kit.altura || 0)}</em></div>
+        <div class="kitR"><span>Peso</span><input type="range" id="carPeso" min="-1" max="1" step="0.05" value="${L.kit.peso || 0}" aria-label="Peso" ${T ? 'disabled' : ''}><em id="carPesoT">${Math.round(CAR.pesoKg(carMetros(L.kit.altura || 0), L.kit))} kg</em></div>${kitR(['musculo', 'ombro'])}</div>
+        ${altMax > 195 ? `<p class="note" id="carAltAviso">Seu atleta tem ${carAltM(L.kit.altura)}, acima do limite de 1,95 m. Ele continua assim se você não mudar.${T ? '' : ' <button class="go ghost" id="carAlt195" style="margin-left:6px">Ajustar para 1,95 m</button>'}</p>` : ''}
+        <div class="ptsBox" id="carMods">${carModsHtml(L.kit)}</div>`,
+      uniforme: () => `<div><label class="l">Cor da camisa</label>${sw(carEdit ? CAR.camisasDisp(PROFILE.car) : CAR.LOOK.corAtleta, D.cor, 'data-cor')}</div>
+        <div><label class="l">Modelo</label>${seg([{ id: 'camiseta', n: 'Camiseta' }, { id: 'regata', n: 'Regata' }], D.vis.modelo, 'mod')}</div>
+        <div><label class="l">Bermuda</label>${sw(carEdit ? CAR.bermudasDisp(PROFILE.car) : CAR.bermudasLiberadas(PROFILE.car), D.vis.bermuda, 'data-ber')}</div>
+        <div><label class="l">Estampa da camisa</label>${seg(est, D.vis.est || 'lisa', 'estc')}</div>
+        <div><label class="l">Estampa da bermuda</label>${seg(est.filter(x => x.id !== 'diagonal' && x.id !== 'gola'), D.vis.estB || 'lisa', 'estb')}</div>
+        <div><label class="l">Acessórios</label><div class="seg">${Object.entries(ACC_N).map(([k, n]) => `<button data-acc="${k}" class="${D.vis.acc[k] ? 'on' : ''}">${n}</button>`).join('')}</div></div>
+        <div><label class="l">Cor dos acessórios</label>${sw(CAR.VIS.accCor, D.vis.accCor, 'data-accc')}</div><p class="note">Sua dupla joga com esta camisa na carreira; os adversários usam sempre uma cor bem diferente.</p>` };
+    body = `<div class="carAbas" role="tablist">${CAR_ABAS.map(([id, n]) => `<button role="tab" aria-selected="${id === carAba}" data-aba="${id}" class="${id === carAba ? 'on' : ''}">${n}</button>`).join('')}</div>
+      <div class="carAle"><button data-ale="aba">🎲 Aleatório nesta aba</button><button data-ale="tudo">🎲 Aleatório em tudo</button></div><div class="carF" id="carAbaC">${ABA[carAba]()}</div>`;
+  }
   if (carStep === 2) {
     const s0 = CAR.inicial(D.estilo), p0 = CAR.potencial(D.estilo);
     body = `<div class="carF">
       <div><label class="l">Estilo de jogo (define seu ponto forte e o limite de cada atributo)</label><div class="estG">${CAR.ESTILOS.map(e => `<button class="est ${D.estilo === e.id ? 'on' : ''}" data-est="${e.id}"><b>${esc(e.nome)}</b><span>${esc(e.desc)} <em style="font-style:normal;opacity:.75">· Over inicial ${CAR.overall(CAR.inicial(e.id))}</em></span></button>`).join('')}</div></div>
-      <div><label class="l">Pé dominante</label>${seg([{ id: 'D', n: 'Destro' }, { id: 'E', n: 'Canhoto' }], D.pe, 'pe')}</div>
+      <div><label class="l">Pé dominante</label>${seg([{ id: 'D', n: 'Destro' }, { id: 'E', n: 'Canhoto' }], D.pe, 'pe')}<p class="note"><b>Pé dominante:</b> é a perna do saque e do shark. <b>Pé fraco:</b> é o outro. Quando a bola vem aberta para o lado dele e você toca de chapa ou carrinho, o toque sai pior e às vezes espirra. Todos começam com <b style="color:#ffd23f">★☆☆☆☆</b> e melhoram junto com a <b>Recepção</b>, até 5 estrelas. Destro ou canhoto não muda atributos.</p></div>
       <div><label class="l">Lado da quadra</label>${seg([{ id: 'D', n: 'Direito' }, { id: 'E', n: 'Esquerdo' }], D.lado, 'lado')}</div>
       <div><label class="l">Atributos iniciais e limite (potencial)</label>${carBars(s0, p0, true)}
       <p class="note">Over inicial <b>${CAR.overall(s0)}</b> · Over máximo possível <b>${CAR.overall(p0)}</b>. A barra clara é até onde você pode chegar. 🔒 Shark e Bloqueio você aprende na Escola do Shark, no app Treino, a partir do Amador.</p></div></div>`;
@@ -15492,13 +15549,13 @@ function carEditor() {
   if (carStep === 3) {
     const r = CAR.criarAtleta(D); carErr = r.ok ? [] : r.err;
     body = `<div class="carF"><div><b style="font:900 30px 'Barlow Condensed',sans-serif">${esc(D.nome || 'Sem nome')}</b>${D.apelido ? ` <span style="opacity:.8">"${esc(D.apelido)}"</span>` : ''}
-      <p>${esc(D.cidade)} · 18 anos · nº ${L.num} · ${esc(CAR.estById(D.estilo).nome)} · ${D.pe === 'D' ? 'destro' : 'canhoto'} · lado ${D.lado === 'D' ? 'direito' : 'esquerdo'}</p>
-      <p>Começa no <b>Aprendiz</b> com Over <b>${CAR.overall(CAR.inicial(D.estilo))}</b>. O estilo e o pé não podem ser trocados depois; o visual pode.</p></div>
+      <p>${esc(D.cidade)} · 18 anos · ${carAltM(L.kit.altura || 0)} · ${Math.round(CAR.pesoKg(carMetros(L.kit.altura || 0), L.kit))} kg · nº ${L.num} · ${esc(CAR.estById(D.estilo).nome)} · ${D.pe === 'D' ? 'destro' : 'canhoto'} · lado ${D.lado === 'D' ? 'direito' : 'esquerdo'}</p>
+      <p>Começa no <b>Aprendiz</b> com Over <b>${CAR.overall(CAR.inicial(D.estilo))}</b>. O estilo, o pé, a altura, o peso e a musculatura não podem ser trocados depois; o resto do visual pode.</p></div>
       ${carErr.length ? `<div class="carErr">${carErr.map(esc).join('<br>')}</div>` : ''}</div>`;
   }
-  const last = carEdit ? 'Salvar visual' : carStep === 3 ? 'Começar carreira' : 'Próximo';
-  $('carBody').innerHTML = `<div class="carEd"><div class="carPv"><canvas id="carCv" aria-label="Prévia 3D do atleta (arraste para girar)"></canvas>
-      <div class="carPvB"><button data-view="corpo" class="${carView === 'corpo' ? 'on' : ''}">Corpo</button><button data-view="rosto" class="${carView === 'rosto' ? 'on' : ''}">Rosto</button><button data-rot="-1" aria-label="Girar para a esquerda">⟲</button><button data-rot="1" aria-label="Girar para a direita">⟳</button></div></div>
+  const last = carEdit ? (carAjConf ? 'Confirmar ajuste único' : 'Salvar visual') : carStep === 3 ? 'Começar carreira' : 'Próximo';
+  $('carBody').innerHTML = `<div class="carEd"><div class="carPv"><div class="carCvB"><canvas id="carCv" aria-label="Prévia 3D do atleta (arraste para girar)"></canvas><div id="carRegua" class="regua" aria-hidden="true"></div></div>
+      <div class="carPvB"><button data-view="corpo" class="${carView === 'corpo' ? 'on' : ''}">Corpo</button><button data-view="rosto" class="${carView === 'rosto' ? 'on' : ''}">Rosto</button><button data-view="perto" class="${carView === 'perto' ? 'on' : ''}">Perto</button><button data-rot="-1" aria-label="Girar para a esquerda">⟲</button><button data-rot="1" aria-label="Girar para a direita">⟳</button></div></div>
     <div>${carEdit ? '<h3 style="margin:0 0 8px">Mudar o visual</h3>' : `<div class="carSteps">${CAR_STEPS.map((n, i) => `<button data-step="${i}" class="${i === carStep ? 'on' : ''}">${i + 1}. ${n}</button>`).join('')}</div>`}
       ${body}
       <div class="carNav"><button class="go ghost" id="carBack">${carEdit || carStep === 0 ? 'Cancelar' : 'Voltar'}</button><button class="go" id="carNext" ${carStep === 3 && carErr.length ? 'disabled' : ''}>${last}</button></div></div></div>`;
@@ -15511,11 +15568,11 @@ function carEditor() {
   const on = (sel, fn) => B.querySelectorAll(sel).forEach(b => (b.onclick = () => { fn(b); carEditor(); }));
   const arwGo = (box, d) => { const k = box.dataset.arw, [list, get, set] = ARW[k], n = list.length; let i = list.findIndex(o => arwVal(o) === get()); if (i < 0) i = 0;
     set(arwVal(list[(i + d + n) % n]));
-    if (k !== 'skin') carView = 'rosto'; box.querySelector('.arwT').innerHTML = arwTxt(k);
+    if (carView === 'corpo') carView = 'rosto'; box.querySelector('.arwT').innerHTML = arwTxt(k);
     B.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('on', x.dataset.view === carView)); upd(); };
   B.querySelectorAll('.arw').forEach(box => { box.querySelectorAll('button').forEach(b => (b.onclick = () => arwGo(box, +b.dataset.d)));
     box.onkeydown = e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); arwGo(box, e.key === 'ArrowLeft' ? -1 : 1); } }; });
-  on('[data-cor]', b => (D.cor = +b.dataset.cor)); on('[data-skin]', b => (L.skin = +b.dataset.skin)); on('[data-eye]', b => { L.eye = +b.dataset.eye; carView = 'rosto'; });
+  on('[data-cor]', b => (D.cor = +b.dataset.cor)); on('[data-skin]', b => (L.skin = +b.dataset.skin)); on('[data-eye]', b => { L.eye = +b.dataset.eye; });
   on('[data-hs]', b => (L.hairStyle = b.dataset.hs)); on('[data-hair]', b => { const old = L.hair; L.hair = +b.dataset.hair; if (L.brow === old) L.brow = L.hair === 0xece6d0 || L.hair === 0x8f8a86 ? 0x5a3a22 : L.hair; });
   on('[data-brow]', b => { L.brow = +b.dataset.brow; carView = 'rosto'; }); on('[data-bd]', b => (L.beard = b.dataset.bd));
   on('[data-mod]', b => (D.vis.modelo = b.dataset.mod)); on('[data-estc]', b => (D.vis.est = b.dataset.estc)); on('[data-estb]', b => (D.vis.estB = b.dataset.estb)); on('[data-ber]', b => (D.vis.bermuda = b.dataset.ber)); on('[data-accc]', b => (D.vis.accCor = b.dataset.accc));
@@ -15524,19 +15581,45 @@ function carEditor() {
   const inp = (id, fn) => { const el = $(id); if (el) el.oninput = () => fn(el); };
   inp('carNome', el => (D.nome = el.value)); inp('carApe', el => (D.apelido = el.value)); inp('carCid', el => (D.cidade = el.value));
   inp('carNum', el => { const n = Math.round(+el.value); if (n >= 1 && n <= 99) { L.num = n; upd(); } });
-  { const b195 = $('carAlt195'); if (b195) b195.onclick = () => { L.kit.altura = Math.floor(S.ALT_PARAM_MAX * 100) / 100; renderCar(); upd(); }; } // J2.6e: migração opcional (só com o toque do jogador; salva junto com o visual)
-  B.querySelectorAll('[data-kit]').forEach(el => (el.oninput = () => { L.kit[el.dataset.kit] = Math.round(+el.value * 100) / 100; if (el.dataset.kit === 'altura' && $('carAltT')) $('carAltT').textContent = carAltTxt(L); upd(); }));
-  inp('carBuild', el => { L.build = Math.round(+el.value * 100) / 100; $('carBuildT').textContent = L.build < 0.99 ? 'magro' : L.build < 1.07 ? 'atlético' : 'forte'; upd(); });
-  $('carBack').onclick = () => { if (carEdit || carStep === 0) { carDraft = null; carEdit = false; carPvStop(); renderCar(); } else { carStep--; renderCar(); } };
+  { const b195 = $('carAlt195'); if (b195) b195.onclick = () => { L.kit.altura = Math.floor(S.ALT_PARAM_MAX * 100) / 100; carAjConf = false; renderCar(); }; } // J2.6e: migração opcional (só com o toque do jogador; salva junto com o visual)
+  const corpoTxt = () => { const met = carMetros(L.kit.altura || 0); if ($('carAltT')) $('carAltT').textContent = carAltM(L.kit.altura || 0); if ($('carPesoT')) $('carPesoT').textContent = `${Math.round(CAR.pesoKg(met, L.kit))} kg`; if ($('carMods')) $('carMods').innerHTML = carModsHtml(L.kit); B.querySelectorAll('[data-corpo]').forEach(b => b.classList.remove('on'));
+    if (carAjConf) { carAjConf = false; $('carNext').textContent = 'Salvar visual'; } if (carView !== 'corpo') { carView = 'corpo'; B.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('on', x.dataset.view === 'corpo')); } upd(); };
+  B.querySelectorAll('[data-kit]').forEach(el => (el.oninput = () => { L.kit[el.dataset.kit] = Math.round(+el.value * 100) / 100; if (el.dataset.kit === 'musculo' || el.dataset.kit === 'ombro') corpoTxt(); else upd(); }));
+  inp('carAlt', el => { L.kit.altura = +el.value > 195 ? L.kit.altura : Math.floor(carAltDe(+el.value / 100) * 100 + 1e-6) / 100; corpoTxt(); }); inp('carPeso', el => { L.kit.peso = Math.round(+el.value * 100) / 100; corpoTxt(); });
+  on('[data-corpo]', b => { Object.assign(L.kit, CAR.CORPOS.find(x => x.id === b.dataset.corpo).k); carView = 'corpo'; carAjConf = false; });
+  on('[data-aba]', b => { carAba = b.dataset.aba; carView = carAba === 'rosto' || carAba === 'cabelo' ? 'rosto' : 'corpo'; });
+  on('[data-ale]', b => { carAleatorio(D, b.dataset.ale === 'tudo' ? CAR_ABAS.map(x => x[0]) : [carAba]); carAjConf = false; });
+  $('carBack').onclick = () => { carAjConf = false; if (carEdit || carStep === 0) { carDraft = null; carEdit = false; carPvStop(); renderCar(); } else { carStep--; renderCar(); } };
   $('carNext').onclick = () => {
     if (carEdit) { const t = CAR.criarAtleta({ ...carDraft, nome: PROFILE.car.eu.nome, apelido: PROFILE.car.eu.apelido, cidade: PROFILE.car.eu.cidade, estilo: PROFILE.car.eu.estilo, pe: PROFILE.car.eu.pe, lado: PROFILE.car.eu.lado });
       if (!t.ok) { toast('Não deu para salvar', t.err[0]); return; }
-      carSave(P => { P.car.eu.look = t.atleta.look; P.car.eu.vis = t.atleta.vis; P.car.eu.cor = t.atleta.cor; }); carDraft = null; carEdit = false; carPvStop(); toast('Visual atualizado', 'Novo visual salvo na carreira'); renderCar(); return; }
+      // v177: carreira antiga pode ajustar altura, peso e musculatura uma única vez, com confirmação
+      const k0 = CAR.kitLimpo(PROFILE.car.eu.look.kit || NAKIT.deLook(PROFILE.car.eu.look, 'eu')), k1 = t.atleta.look.kit, mudou = ['altura', 'peso', 'musculo'].some(k => Math.abs(k0[k] - k1[k]) > 0.004);
+      if (mudou && PROFILE.car.eu.corpoOk) { for (const k of ['altura', 'peso', 'musculo']) k1[k] = k0[k]; }
+      else if (mudou && !carAjConf) { carAjConf = true; carAba = 'corpo'; carView = 'corpo'; carEditor(); toast('Ajuste único do corpo', `${carAltM(k1.altura)} e ${Math.round(CAR.pesoKg(carMetros(k1.altura), k1))} kg. Depois de confirmar, altura, peso e musculatura não mudam mais.`); return; }
+      const usou = mudou && !PROFILE.car.eu.corpoOk; carAjConf = false;
+      carSave(P => { if (usou) P.car.eu.corpoOk = true; P.car.eu.look = t.atleta.look; P.car.eu.vis = t.atleta.vis; P.car.eu.cor = t.atleta.cor; }); carDraft = null; carEdit = false; carPvStop(); toast('Visual atualizado', 'Novo visual salvo na carreira'); renderCar(); return; }
     if (carStep === 0) { const t = CAR.criarAtleta(D); const e = t.ok ? [] : t.err.filter(x => /Nome|Apelido|cidade/i.test(x)); if (e.length) { toast('Confira a identidade', e[0]); return; } }
-    if (carStep < 3) { carStep++; renderCar(); return; }
+    if (carStep === 1) { const i = CAR_ABAS.findIndex(x => x[0] === carAba); if (i < 3) { carAba = CAR_ABAS[i + 1][0]; carView = i < 1 ? 'rosto' : 'corpo'; renderCar(); return; } carView = 'corpo'; } // v177: Próximo passa pelas quatro abas
+    if (carStep < 3) { carStep++; if (carStep === 1) { carAba = 'rosto'; carView = 'rosto'; } renderCar(); return; }
     const r = CAR.nova(S, D); if (!r.ok) { carErr = r.err; carEditor(); return; }
     HIST.ev(r.car, 'criada'); carSave(P => { P.car = r.car; }); carDraft = null; carApp = PROFILE.prefs.carTour || AUTOMATED ? 'msgs' : null; carAppArg = null; carPvStop(); toast('Carreira criada!', 'Você tem mensagens novas no celular'); renderCar(); // v90b: na 1ª carreira, o celular abre no início para o tour
   };
+}
+/* v177 — o que é do treino e o que é do corpo, em palavras simples (mesma conta do protótipo) */
+function carModsHtml(kit) {
+  const alt = carMetros(kit.altura || 0), M = CAR.modsCorpo(alt, kit), on = carCorpoOn(), lin = (n, v, u, t) => `<div class="modL"><span>${n}</span><b class="${v > 0 ? 'mais' : v < 0 ? 'menos' : ''}">${v ? sinal(v, u) : '0'}</b><small>${t}</small></div>`;
+  return `<b>Efeito do corpo na quadra</b> <span class="modS ${on ? 'on' : ''}">${on ? 'experimental: ligado' : 'experimental: desligado'}</span>
+    ${lin('Alcance', Math.round((alt - 1.9) * 100), ' cm', 'altura do corpo, em relação a 1,90 m (já vale hoje)')}${lin('Salto', Math.round(M.imp * CAR.CORPO_FIS.impM * 1000) / 10, ' cm', 'o mais baixo compensa saltando mais')}${lin('Força', M.forca, '', 'mais peso, ataque mais forte')}${lin('Velocidade', M.vel, '', 'mais peso, corrida um pouco mais lenta')}
+    <small class="modT"><b>Atributo</b> é o que você treina: fica salvo, sobe com pontos e conta no Over. <b>Efeito do corpo</b> só vale na hora do jogo: não muda o atributo, o Over nem o aprendizado do shark. Salto, força e velocidade só entram com a opção experimental ligada (Ajustes da carreira).</small>`;
+}
+function carAleatorio(D, abas) { // só escolhe entre opções liberadas; corpo travado não muda
+  const L = D.look, R = Math.random, um = a => a[Math.floor(R() * a.length)], v = o => (typeof o === 'object' ? (o.id != null ? o.id : o.c) : o), f = x => Math.round((R() * 2 - 1) * x * 20) / 20;
+  if (abas.includes('rosto')) { L.base = v(um(CAR.LOOK.base)); L.skin = um(CAR.LOOK.pele); L.eye = v(um(CAR.LOOK.olhos)); for (const k of ['mand', 'macas', 'nariz', 'queixo']) L.kit[k] = f(0.8); }
+  if (abas.includes('cabelo')) { L.hairStyle = v(um(CAR.CABELO_UI)); L.hair = v(um(CAR.LOOK.corCabelo.slice(0, 7))); L.brow = L.hair; L.beard = v(um(CAR.LOOK.barba)); }
+  if (abas.includes('corpo')) { L.kit.ombro = f(0.9); if (!carTrava() && !(carEdit && abas.length > 1)) { L.kit.altura = Math.floor(carAltDe(1.82 + R() * 0.13) * 100) / 100; L.kit.peso = f(0.9); L.kit.musculo = f(0.9); } } // em carreira antiga, "tudo" não gasta o ajuste único do corpo
+  if (abas.includes('uniforme')) { const C = PROFILE.car, est = carEdit ? CAR.estampasDisp(C) : CAR.ESTAMPAS.filter(x => !x.p); D.cor = v(um(carEdit ? CAR.camisasDisp(C) : CAR.LOOK.corAtleta)); D.vis.modelo = um(['camiseta', 'regata']); D.vis.bermuda = v(um(carEdit ? CAR.bermudasDisp(C) : CAR.bermudasLiberadas(C)));
+    D.vis.est = um(est).id; D.vis.estB = um(est.filter(x => x.id !== 'diagonal' && x.id !== 'gola')).id; D.vis.accCor = um(CAR.VIS.accCor); const h = R(); D.vis.acc = { faixa: h < 0.2, bone: h > 0.8, munh: R() < 0.3, oculos: R() < 0.2 }; }
 }
 function carBars(s, p, lock) { // lock: Shark e Bloqueio travados até o Amador
   return CAR.ATTRS.map(a => { const t = lock && CAR.TRAVADOS.includes(a.k); return `<div class="abar ${t ? 'lk' : ''}"><span>${esc(a.n)}</span><span class="tr"><i class="pt" style="width:${p[a.k]}%"></i><i class="vl" style="width:${s[a.k]}%"></i></span><em>${t ? '🔒 Amador' : `${s[a.k]} / ${p[a.k]}`}</em></div>`; }).join('');
@@ -15703,7 +15786,7 @@ function carPhone() {
     else if (carApp === 'agenda') inner = carAgendaHtml(C);
     else if (carApp === 'rede') inner = carRedeHtml(C);
     else if (carApp === 'hall') inner = carHallHtml(C);
-    else if (carApp === 'ajustes') inner = `<button class="go" id="carSairAj" style="width:100%;margin:2px 0 6px;font-size:18px">Sair do modo carreira</button><p class="phS" style="display:block">Sair só volta para as telas do jogo. A carreira fica salva e continua de onde parou.</p><p>Carreira criada em ${new Date(C.criado).toLocaleDateString('pt-BR')}.</p><button class="go ghost" id="carTourBtn" style="width:100%;margin:4px 0 8px;font-size:17px">Ver a explicação do celular de novo</button>${!C.fim && e.idade >= CAR.APOSENTA.opcional ? `<button class="go ghost" id="carApo" style="width:100%;margin-top:8px;font-size:18px">${carApo ? 'Toque de novo para se APOSENTAR' : 'Aposentar-se (opcional)'}</button><p class="phS">A aposentadoria é obrigatória aos ${CAR.APOSENTA.obrigatoria} anos.</p>` : ''}<button class="go ghost" id="carDel" style="width:100%;margin-top:8px;font-size:18px">${carDel ? 'Tem certeza? Toque de novo para ENCERRAR de vez' : 'Encerrar carreira'}</button><p class="phS" style="display:block">Encerrar apaga este atleta e o mundo da carreira, para você começar outra do zero. Moedas, atletas comprados e o resto do perfil não mudam.</p>`;
+    else if (carApp === 'ajustes') inner = `<button class="go" id="carSairAj" style="width:100%;margin:2px 0 6px;font-size:18px">Sair do modo carreira</button><p class="phS" style="display:block">Sair só volta para as telas do jogo. A carreira fica salva e continua de onde parou.</p><button class="go ghost" id="carProto" aria-pressed="${carCorpoOn()}" style="width:100%;margin:2px 0 6px;font-size:17px">Equilíbrio físico (experimental): ${carCorpoOn() ? 'LIGADO' : 'DESLIGADO'}</button><p class="phS">Opção experimental, só na carreira e ainda em avaliação. Ligada, altura e peso mudam salto, força e velocidade de todos na partida e nos seus treinos. Dá para ligar e desligar quando quiser: atributos e resultados salvos não mudam.</p><p>Carreira criada em ${new Date(C.criado).toLocaleDateString('pt-BR')}.</p><button class="go ghost" id="carTourBtn" style="width:100%;margin:4px 0 8px;font-size:17px">Ver a explicação do celular de novo</button>${!C.fim && e.idade >= CAR.APOSENTA.opcional ? `<button class="go ghost" id="carApo" style="width:100%;margin-top:8px;font-size:18px">${carApo ? 'Toque de novo para se APOSENTAR' : 'Aposentar-se (opcional)'}</button><p class="phS">A aposentadoria é obrigatória aos ${CAR.APOSENTA.obrigatoria} anos.</p>` : ''}<button class="go ghost" id="carDel" style="width:100%;margin-top:8px;font-size:18px">${carDel ? 'Tem certeza? Toque de novo para ENCERRAR de vez' : 'Encerrar carreira'}</button><p class="phS" style="display:block">Encerrar apaga este atleta e o mundo da carreira, para você começar outra do zero. Moedas, atletas comprados e o resto do perfil não mudam.</p>`;
     scr = `<div class="phH"><button id="carHome">‹ Início</button><b>${esc(A ? A.n : '')}</b></div><div class="phB">${inner}</div>`;
   }
   if (!carApp) scr = `<div class="phB">${scr}</div>`; // v103: corpo do celular em páginas (arrasta para o lado), sem rolar
@@ -15714,7 +15797,7 @@ function carPhone() {
   requestAnimationFrame(() => carPreview(cv, A2(), 'corpo')); carDrag(cv, A2);
   const B = $('carBody');
   B.querySelectorAll('[data-app]').forEach(b => (b.onclick = () => { const a = CAR_APPS.find(x => x.id === b.dataset.app); if (a.off) { toast(a.n, a.off); return; } if (b.dataset.app === 'agenda') carTab = 'hoje'; // v103: a Agenda sempre abre no Hoje
-    if (a.id === 'visual') { const E = PROFILE.car.eu; carDraft = JSON.parse(JSON.stringify({ ...CAR.rascunho(), ...E })); carEdit = true; carStep = 1; carView = 'corpo'; renderCar(); return; }
+    if (a.id === 'visual') { const E = PROFILE.car.eu; carDraft = JSON.parse(JSON.stringify({ ...CAR.rascunho(), ...E })); carEdit = true; carStep = 1; carAba = 'rosto'; carView = 'rosto'; carAjConf = false; renderCar(); return; }
     carApp = a.id; carAppArg = null; carDel = false; carPlano = {}; delete PAGI[pgCar()]; carPhone(); }));
   if ($('carHome')) $('carHome').onclick = () => { if (carApp === 'msgs' && carAppArg) carAppArg = null; else carApp = null; carPhone(); };
   if (!carApp && !PROFILE.prefs.carTour && !AUTOMATED && tourI < 0) setTimeout(() => { if (curSec === 'secCar' && !carApp && $('carBody').querySelector('.apps') && tourI < 0) carTourStart(); }, 450); // v90: tour na 1ª vez
@@ -15723,6 +15806,7 @@ function carPhone() {
   B.querySelectorAll('[data-pl]').forEach(b => (b.onclick = () => { const k = b.dataset.pl, d = +b.dataset.d, n = Math.max(0, (carPlano[k] || 0) + d), P2 = { ...carPlano, [k]: n }; if (d > 0 && !CAR.custoPlano(PROFILE.car, P2).ok) { toast('Não dá', CAR.custoPlano(PROFILE.car, P2).err); return; } carPlano = P2; if (!n) delete carPlano[k]; carPhone(); }));
   if ($('plOk')) $('plOk').onclick = () => { const C2 = JSON.parse(JSON.stringify(PROFILE.car)), r = CAR.aplicarPlano(C2, carPlano); if (!r.ok) { toast('Não deu', r.err); return; } carSave(P => { P.car = C2; }); carPlano = {}; toast('Evolução salva', `Over agora ${CAR.overall(C2.eu.s)}`); renderCarCard(); carPhone(); };
   if ($('plNo')) $('plNo').onclick = () => { carPlano = {}; carPhone(); };
+  { const pt = $('carProto'); if (pt) pt.onclick = () => { carCorpoSet(!carCorpoOn()); carPhone(); }; }
   B.querySelectorAll('[data-tr]').forEach(b => (b.onclick = () => carTreinar(b.dataset.tr)));
   B.querySelectorAll('[data-rk]').forEach(b => (b.onclick = () => { carAppArg = b.dataset.rk; carPhone(); }));
   B.querySelectorAll('[data-ct]').forEach(b => (b.onclick = () => { carTab = b.dataset.ct; carPhone(); }));
@@ -15765,7 +15849,7 @@ function carPerfilHtml(C) {
     <div class="phS">Pé fraco (${e.pe === 'E' ? 'direito' : 'esquerdo'}) <b style="color:#ffd23f">${'★'.repeat(S.pfEstrelas(sim))}${'☆'.repeat(5 - S.pfEstrelas(sim))}</b> · melhora com a Recepção (bola aberta para o pé ruim sai pior e pode espirrar)</div>
     <div class="phS">Over <b>${CAR.overall(sim)}</b> (máximo ${CAR.overall(e.pot)}) · ${maxed ? `nível máximo (${CAR.NIVEL_MAX})` : `faltam ${prox} XP para o nível ${e.nivel + 1} (+${CAR.PTS_NIVEL} pontos)`}</div>
     ${e.pts ? `<div class="ptsBox">Pontos para distribuir: <b>${e.pts - gasto}</b>${gasto ? ` <span class="phS">(usando ${gasto})</span>` : ''}<br><small>Cada +1 custa 1 ponto. Cada nível pede mais XP que o anterior (nível máximo ${CAR.NIVEL_MAX}).</small></div>` : ''}
-    ${rows}${gasto ? '<div class="carNav"><button class="go ghost" id="plNo">Desfazer</button><button class="go" id="plOk">Confirmar evolução</button></div>' : ''}`;
+    <p class="phS">Aqui ficam seus <b>atributos</b>: o que você treinou.</p>${rows}<div class="ptsBox">${carModsHtml(e.look.kit || NAKIT.deLook(e.look, 'eu'))}</div>${gasto ? '<div class="carNav"><button class="go ghost" id="plNo">Desfazer</button><button class="go" id="plOk">Confirmar evolução</button></div>' : ''}`;
 }
 function carTreinoHtml(C) {
   const r = CAR.treinosRestantes(C), I = DRILLS.INT[CAR.intensidade(C.cat)];

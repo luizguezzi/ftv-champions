@@ -397,7 +397,7 @@ body:has(#login.show) .ov:not(#login){visibility:hidden!important}
 @media (pointer:coarse) and (max-height:520px){.carEd{grid-template-columns:220px 1fr}.carPv canvas{height:230px}.carHub{grid-template-columns:200px 1fr}.carMe canvas{height:170px}.phone{min-height:0}}
 .xpb{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;font-size:13px;margin:8px 0 2px}.xpb .tr{position:relative;height:10px;border-radius:6px;background:rgba(255,255,255,.1)}.xpb .vl{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:#ffd23f}
 .ptsBox{background:rgba(25,194,160,.14);border:1px solid rgba(25,194,160,.5);border-radius:12px;padding:8px 10px;margin:8px 0;font-size:14px}.ptsBox small{opacity:.75}
-.abar{grid-template-columns:110px 1fr 58px auto}.plb{display:flex;gap:4px}.plb button{min-width:38px;min-height:34px;border-radius:8px;border:0;background:#19c2a0;color:#10202b;font:900 16px Barlow,sans-serif;cursor:pointer;position:relative;padding:0 6px}.plb button:disabled{opacity:.25}.plb button[data-d="-1"]{background:rgba(255,255,255,.15);color:#fff}.plb small{font:700 9px Barlow,sans-serif;position:absolute;right:3px;bottom:1px}
+.abar{grid-template-columns:110px 1fr 58px auto}.plb{display:flex;gap:4px}.plb button{min-width:38px;min-height:34px;border-radius:8px;border:0;background:#19c2a0;color:#10202b;font:900 16px Barlow,sans-serif;cursor:pointer;position:relative;padding:0 6px}.plb button:disabled{opacity:.25}.plb button small{font:700 12px Barlow,sans-serif;margin-left:3px;opacity:.85}.plb button[data-d="-1"]{background:rgba(255,255,255,.15);color:#fff}.plb small{font:700 9px Barlow,sans-serif;position:absolute;right:3px;bottom:1px}
 .msgI:disabled{opacity:.4;cursor:not-allowed}.cena{position:relative;height:min(78vh,560px);max-width:1100px;margin:0 auto;border-radius:18px;overflow:hidden;background:#1b2f4a}.cnFundo{position:absolute;inset:0;width:100%;height:100%;display:block}.cnBg{position:absolute;inset:0;background:var(--bgL) center/cover no-repeat #1b2f4a}@media (orientation:portrait){.cnBg{background-image:var(--bgP)}}.cnPalco{position:absolute;inset:0;z-index:1}.cnPalco canvas{width:100%;height:100%;display:block}.cnBox{position:absolute;z-index:2;left:10px;right:10px;bottom:10px;max-height:52%;display:flex;flex-direction:column;gap:6px;background:rgba(10,18,28,.84);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:10px 14px;overflow:auto}.cnTag{display:flex;gap:8px;align-items:baseline}.cnTag.dir{justify-content:flex-end}.cnTag b{font-size:16px;color:#ffd23f}.cnTag span{font-size:12px;opacity:.75}.cnTxt{font-size:18px;line-height:1.35;cursor:pointer;animation:cnIn .25s ease-out both}@keyframes cnIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}.cnBts{display:flex;flex-wrap:wrap;gap:6px}.cnEsc{flex:1 1 30%;min-height:42px;text-align:left;padding:8px 11px;border-radius:12px;border:1px solid rgba(94,240,200,.5);background:rgba(94,240,200,.12);color:#fff;font:inherit;font-size:14.5px;cursor:pointer;animation:cnIn .3s ease-out both}.cnEsc:active{transform:scale(.98)}.cnGo{flex:1;font-size:16px;min-height:42px}.cnEf{margin:0;font-size:13px;color:#5ef0c8}.cnPular{background:none;border:0;color:#9aa7b4;font:inherit;font-size:13px;cursor:pointer;padding:4px 8px}@media (max-height:430px){.cena{height:calc(100vh - 64px)}.cnBox{max-height:56%;padding:8px 12px}.cnTxt{font-size:15.5px}.cnEsc{min-height:36px;font-size:13px;padding:6px 9px}.cnTag b{font-size:14px}.cnGo{min-height:36px;font-size:15px}}@media (orientation:portrait){.cena{height:calc(100vh - 90px)}.cnBox{max-height:50%}.cnEsc{flex-basis:100%}}.msgI.wr span{white-space:normal;max-width:none}.msgI.wr span span{display:inline}.msgI.ok:disabled{opacity:1;cursor:default}
 
 /* (01/12) chave do Circuito mais legível: letras e números maiores, mais contraste e fundo mais escuro */
@@ -865,7 +865,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v178</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v179</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -2062,7 +2062,7 @@ const SIM = (() => {
     const alc = classifyLanding(g, p.team, tg.origem, lnd0);
     if (tg.intencao && alc === tg.intencao) g.tat.team[p.team].acerto++;
     emit(g, { type: 'attack', atk: type, who: p.nome, nome: A.nome, alvo: tg.n, q, team: p.team, spd: Math.hypot(g.ball.vx, g.ball.vy, g.ball.vz) * 3.6,
-      origem: tg.origem.tipo === 'ponta' ? 'ponta ' + tg.origem.reg : 'meio', intencao: tg.intencao || null, plano: tg.plano || null, alcancado: alc, human: p.human, modo: M.modo, pw: M.pw });
+      origem: tg.origem.tipo === 'ponta' ? 'ponta ' + tg.origem.reg : 'meio', intencao: tg.intencao || null, plano: tg.plano || null, alcancado: alc, human: p.human, modo: M.modo, pw: M.pw, alt: g.ball.y });
   }
 
   /* ---------- Contato ---------- */
@@ -2187,15 +2187,16 @@ const SIM = (() => {
   /* Pé fraco (pedido do Luiz, 06/12/2026): bola de pé (chapa/carrinho) aberta para o lado da perna ruim sai pior e pode espirrar.
      Estrelas de 1 a 5 pela recepção do atleta (melhora com a evolução). Bola no meio do corpo: o atleta usa o pé bom. */
   const PF = { centro: 0.18, perdaQ: [0.34, 0.25, 0.17, 0.1, 0.05], espirra: [0.16, 0.1, 0.06, 0.03, 0.012] };
-  const pfEstrelas = s => (s.rec < 50 ? 1 : s.rec < 62 ? 2 : s.rec < 74 ? 3 : s.rec < 86 ? 4 : 5);
+  const pfEstrelas = s => (s.pf ? s.pf : s.rec < 50 ? 1 : s.rec < 62 ? 2 : s.rec < 74 ? 3 : s.rec < 86 ? 4 : 5);
   function pernaDoToque(g, p) { // mesma convenção da animação (lat ≤ 0 = perna direita), com o corpo virado para a rede
     const b = g.ball, yaw = p.yaw != null ? p.yaw : Math.atan2(-side(g, p.team), 0) /* J2.4: frente real do corpo */, lat = (b.x - p.x) * Math.cos(yaw) - (b.z - p.z) * Math.sin(yaw), boa = (p.pe || 'D') === 'E' ? 'l' : 'r';
+    if (g.pfTreino && p.human) return { perna: boa === 'r' ? 'l' : 'r', fraco: true, lat }; // 3.3c: treino do pé não dominante (só no treino)
     if (Math.abs(lat) < PF.centro) return { perna: boa, fraco: false, lat };
     const perna = lat <= 0 ? 'r' : 'l'; return { perna, fraco: perna !== boa, lat };
   }
   function doTouch(g, p, kind, q, atkType, part) {
     p._ctx = kind === 'recepcao' ? contextoBola(g, p) : null; p._tech = false; p._pf = null; const vIn = Math.hypot(g.ball.vx, g.ball.vy, g.ball.vz); // J2.3: velocidade de chegada (chapa de reflexo × preparada)
-    if ((part === 'chapa' || part === 'carrinho') && !g.training) { const pf = pernaDoToque(g, p); p._pf = pf;
+    if ((part === 'chapa' || part === 'carrinho') && (!g.training || g.pfTreino)) { const pf = pernaDoToque(g, p); p._pf = pf;
       if (pf.fraco) { const st = pfEstrelas(p.s), i = st - 1; q *= 1 - PF.perdaQ[i] * (0.6 + 0.4 * Math.min(1, Math.abs(pf.lat) / 0.7)); pf.st = st; if (kind !== 'attack' && RAND() < PF.espirra[i]) pf.espirra = true; } }
     const da_ = g.car && kind === 'recepcao' && defAtaque(g)(p), dif_ = g.car && kind === 'levantamento' ? difLev(g, p) : 0; p._da = da_; p._dif = dif_; // 3.3b
     if (da_ && (g.lastAttack.type === 'cab' || g.lastAttack.type === 'shark') && !['colocada', 'lobby'].includes(g.lastAttack.modo)) q *= 1 - RC.peso * clamp((g.lastAttack.p.s.forca - 40) / 55, 0, 1.05) * (g.lastAttack.modo === 'forte' || g.lastAttack.type === 'shark' ? 1 : 0.7) * (1.25 - 0.75 * p.s.def / 100);
@@ -3080,7 +3081,7 @@ const SIM = (() => {
     let type = null;
     if (atk) { type = (p.jumpQ && p.jumpQ.type) || p.jumpType || (p.intencao && p.intencao.rally === (g.rallyN || 0) ? p.intencao.type : null) || p.plan || 'cab'; if (type === 'shark' && !sharkOk(g, p)) type = 'cab'; } // J2.5: o indicador mostra a intenção da jogada
     const manual = !g.opt.assist;
-    const h = atk ? hitH(p, type) : (manual ? WIN.readyManual : WIN.readyAssist) * E(p);
+    const h = atk ? hitH(p, type) : g.pfTreino ? 0.5 * E(p) : (manual ? WIN.readyManual : WIN.readyAssist) * E(p);
     const c = contactSample(g, p, h);
     if (!c) return info;
     info.contact = { x: c.x, y: c.y, z: c.z }; info.tt = c.tt;
@@ -4449,6 +4450,7 @@ const DRILLS = (() => {
       },
       onEvent(ctx, e) {
         if (e.type === 'attack' && e.who === ctx.human.nome) ctx.attacked = e;
+        if (e.type === 'drillEnd' && o.chk && ctx.attacked) { const r = o.chk(ctx, ctx.attacked, e); if (r) return r; }
         if (e.type === 'drillEnd') {
           if (!ctx.attacked) return { ok: false, msg: 'NÃO ATACOU — vá até o anel e ' + (o.press === 'shark' ? 'aperte SHARK' : o.press === 'pingo' ? 'aperte PINGO' : 'toque no 3º toque') };
           if (o.modo && ctx.attacked.atk === 'dev') return { ok: false, msg: 'NÃO SALTOU', tipo: 'salto' };
@@ -4725,6 +4727,49 @@ const DRILLS = (() => {
   }
   D.defL = formDrill('L');
   D.defX = formDrill('X');
+  /* ---------- 3.3c: treinos próprios da carreira (impulsão, força, resistência, pé não dominante e especialização). Física e comandos do jogo, sem nada automático ---------- */
+  const PISO_ALT = { basico: 0.80, inter: 0.86, avancado: 0.90 }, FUNDO_MIN = { basico: 4.2, inter: 4.8, avancado: 5.3 };
+  D.impuls = attackDrill({ nome: 'Impulsão', plan: 'cab', instr: 'PEGUE A BOLA NO ALTO', cmd: ['mover', 'toque'], base: [3.0, 0], desc: 'O parceiro levanta. Aperte TOQUE na hora certa para bater na bola perto do ponto mais alto do SEU salto. Cedo ou tarde demais, o contato sai baixo.', objetivo: 'Contato no alto e bola dentro da quadra adversária.',
+    chk(ctx, a) { const h = ctx.human, sem = S.hitH({ ...h, jmax: 0 }, 'cab'), k = (a.alt - sem) / Math.max(0.05, S.hitH(h, 'cab') - sem); ctx.altK = k;
+      if (a.atk === 'dev') return { ok: false, msg: 'NÃO SALTOU — aperte TOQUE um pouco antes' }; return k < PISO_ALT[ctx.intensity] ? { ok: false, msg: `CONTATO BAIXO (${Math.max(0, Math.round(k * 100))}% do seu salto) — acerte o tempo` } : null; } });
+  D.potencia = attackDrill({ nome: 'Força', plan: 'cab', instr: 'FORTE NO FUNDO', cmd: ['mover', 'toque', 'mirar'], base: [3.0, 0], desc: 'Segure TOQUE até bater e aponte para o fundo (frente no direcional). Vale a cabeçada forte que cai no fundo da quadra.', objetivo: 'Ataque forte, dentro e no fundo da quadra adversária.',
+    chk(ctx, a, e) { if (a.atk === 'dev') return { ok: false, msg: 'NÃO SALTOU — aperte TOQUE um pouco antes' }; if (a.modo !== 'forte') return { ok: false, msg: 'SOLTOU ANTES — segure TOQUE até bater' };
+      const G = geo(ctx), l = e.land; return inCourt(G, l) && l.x * G.so > 0 && Math.abs(l.x) < FUNDO_MIN[ctx.intensity] ? { ok: false, msg: 'CURTA — aponte para o fundo' } : null; } });
+  D.resist = {
+    nome: 'Resistência', desc: 'Tiros curtos na areia: passe pelos três alvos na ordem, sem parar. O tempo aperta a cada tiro.', objetivo: 'Complete os três alvos antes do tempo acabar.', cmd: ['mover'], partner: 'park', instr: 'CORRA ATÉ O ALVO', noBall: true,
+    setup(ctx) { const G = geo(ctx); ctx.base = own(G, G.L * 0.6, 0); },
+    prox(ctx) { const G = geo(ctx), t = ctx.rota[ctx.ri]; ctx.targets = [{ kind: 'own', x: t[0] * G.sd, z: t[1], r: ctx.I.movR + 0.15, nome: `${ctx.ri + 1} de 3` }]; ctx.instr = `ALVO ${ctx.ri + 1} DE 3`; },
+    start(ctx) { const G = geo(ctx), P = [[2.2, 2.6], [6.6, 2.4], [2.2, -2.6], [6.6, -2.4], [4.4, 0]], h = ctx.human; let a = null; ctx.rota = [];
+      for (let i = 0, x = Math.abs(h.x), z = h.z; i < 3; i++) { const c = P.filter(p => p !== a && Math.hypot(p[0] - x, p[1] - z) > 2.4); a = c[Math.floor(R01() * c.length)]; ctx.rota.push(a); x = a[0]; z = a[1]; }
+      let d = 0, x = Math.abs(h.x), z = h.z; for (const p of ctx.rota) { d += Math.hypot(p[0] - x, p[1] - z) - 0.5; x = p[0]; z = p[1]; }
+      const vm = 3.7 + 2.3 * h.s.vel / 100, folga = { basico: 1.42, inter: 1.32, avancado: 1.24 }[ctx.intensity] - 0.012 * Math.min(10, ctx.attempts); ctx.ri = 0; ctx.timeout = d / vm * folga + 1.35; D.resist.prox(ctx); }, // tempo pela distância e pela velocidade do próprio atleta
+    frame(ctx) { const t = ctx.targets[0], h = ctx.human; if (t && Math.hypot(h.x - t.x, h.z - t.z) <= t.r) { if (++ctx.ri >= 3) return { ok: true, msg: 'TIRO COMPLETO!' }; D.resist.prox(ctx); ctx.out.push({ type: 'instr', text: ctx.instr }); } },
+    timeoutMsg: 'TEMPO ESGOTADO — vá direto de um alvo ao outro',
+  };
+  D.pefraco = {
+    nome: 'Pé não dominante', desc: 'Neste treino a chapa sai sempre com o pé não dominante. Vá até o anel, deixe a bola descer e aperte TOQUE só quando ela estiver baixa, abaixo do joelho.', objetivo: 'Recepção boa de chapa com o pé não dominante.', cmd: ['mover', 'toque'], partner: 'park', instr: 'RECEBA COM O PÉ NÃO DOMINANTE', pf: true,
+    setup(ctx) { const G = geo(ctx); ctx.base = own(G, G.L * 0.62, 0); ctx.resetHuman = true; ctx.g.pfTreino = true; },
+    start(ctx) { const G = geo(ctx), q = nearHuman(ctx, 3, G.L - 1.4, 0.45, 0.55); q.z = clamp(q.z, -G.W + 1.4, G.W - 1.4);
+      S.launch(ctx.g, { from: { x: G.so * (G.L - 1.5), y: 1.0, z: q.z * 0.4 }, to: { x: q.x, y: S.R, z: q.z }, apex: ctx.I.apex - 0.4, touch: { team: 1 - ctx.human.team, count: 3 }, recv: ctx.human }); },
+    onEvent(ctx, e) {
+      if (e.type === 'touch' && e.human) { if (e.part !== 'chapa' && e.part !== 'carrinho') return { ok: false, msg: `PEGOU DE ${String(e.part).toUpperCase()} — deixe a bola descer mais` };
+        return e.q >= { basico: 0.28, inter: 0.32, avancado: 0.36 }[ctx.intensity] ? { ok: true, msg: 'BOA COM O PÉ RUIM!', q: e.q } : { ok: false, msg: e.part === 'carrinho' ? 'BAIXO DEMAIS — aperte um pouco antes' : 'SAIU TORTA — chegue parado e equilibrado', q: e.q }; }
+      if (e.type === 'drillEnd') return outOrFail(ctx, e, 'A BOLA CAIU — vá até o anel');
+    },
+    cleanup(ctx) { ctx.g.pfTreino = false; },
+  };
+  // aulas da especialização: a situação em que ela vale, um pouco mais exigente que o treino comum
+  D.espParalela = attackDrill({ nome: 'Dono da paralela', plan: 'cab', instr: 'NA PARALELA', cmd: ['mover', 'toque', 'mirar'], rMul: 1.35, targets: ['Paralela esquerda', 'Paralela direita'], desc: 'Só bola de ponta: cabeceie na paralela, no fundo do seu próprio lado.', objetivo: 'Acerte o alvo na paralela.' });
+  D.espSharkdef = attackDrill({ nome: 'Shark de definição', plan: 'shark', press: 'shark', needType: 'shark', needShark: true, rMul: 1.2, instr: 'SHARK', cmd: ['mover', 'shark', 'mirar'], targets: ['Diagonal esquerda', 'Paralela direita', 'Diagonal direita', 'Paralela esquerda'], desc: 'Shark nos cantos, para definir o ponto.', objetivo: 'Shark dentro do alvo.' });
+  D.espSalvador = { ...D.lev, nome: 'Salva-passe', desc: 'O passe do parceiro vem ruim. Corra até a bola e levante mesmo assim, para ele conseguir atacar.', objetivo: 'O parceiro ataca no salto depois de um passe ruim.',
+    start(ctx) { const G = geo(ctx), p = ctx.partner, a = R01() < 0.5 ? 1 : -1; S.placeAt(p, ctx.partnerSpot.x, ctx.partnerSpot.z); serveLike(ctx, { x: p.x + G.sd * 0.1, z: clamp(p.z + a * rnd(1.3, 1.9), -G.W + 0.6, G.W - 0.6) }, p); ctx.setQ = null; } };
+  D.espPrecisao = { ...D.levPonta, nome: 'Levantador de precisão', desc: 'Passe bom na sua mão. No toque, segure ◄ ou ► e coloque a bola na ponta pedida, limpa para o ataque.', objetivo: 'Bola na ponta pedida, com qualidade.',
+    onEvent(ctx, e) { if (e.type === 'touch' && e.human && e.kind === 'levantamento') ctx.setQ = e.q; const r = D.levPonta.onEvent.call(this, ctx, e); return r && r.ok && ctx.setQ < 0.7 ? { ok: false, msg: 'NO LADO CERTO, MAS TORTA — chegue antes e parado' } : r; } };
+  D.espParedao = { ...D.def, nome: 'Paredão', desc: 'Pancadas mais fortes que as do treino de Defesa. Base baixa e controle.', start(ctx) { const v = ctx.I; ctx.I = { ...v, defSpeed: v.defSpeed * 1.08 }; D.def.start(ctx); ctx.I = v; } };
+  D.espCobertura = { ...D.def, nome: 'Cobertura', desc: 'A bola cai longe: arranque cedo e defenda em movimento.', start(ctx) { const v = ctx.I; ctx.I = { ...v, minR: (v.minR || 1.5) * 1.5, spread: v.spread * 1.25, defSpeed: v.defSpeed * 0.82 }; D.def.start(ctx); ctx.I = v; } };
+  D.espSaque = { ...D.saque, nome: 'Saque estratégico', desc: 'Alvo atrás de alvo, nos cantos. Escolha a força com calma.', start(ctx) { D.saque.start(ctx); ctx.targets[0].r *= 1.05; } };
+  D.espRegular = { ...D.jog, nome: 'Regularidade', desc: 'Jogada completa, bola atrás de bola: receba, espere o levantamento e ataque. O intervalo entre as bolas é curto.', setup(ctx) { D.jog.setup(ctx); ctx.interval = 0.5; } };
+  const ESP_DRILL = { paralela: 'espParalela', sharkdef: 'espSharkdef', salvador: 'espSalvador', precisao: 'espPrecisao', paredao: 'espParedao', cobertura: 'espCobertura', saque: 'espSaque', regular: 'espRegular' };
   const inCourt = (G, l) => Math.abs(l.x) <= G.L + 0.05 && Math.abs(l.z) <= G.W + 0.05;
   function outOrFail(ctx, e, msg) {
     const G = geo(ctx), l = e.land;
@@ -4828,7 +4873,7 @@ const DRILLS = (() => {
     g.state = 'idle';
   }
 
-  return { CONFIG, INT, INT_CAR, CMD, D, ORDER, createSession, update, next, summary, stop, classify, attackTargets: G => attackTargets(G), geo };
+  return { ESP_DRILL, CONFIG, INT, INT_CAR, CMD, D, ORDER, createSession, update, next, summary, stop, classify, attackTargets: G => attackTargets(G), geo };
 })();
 
 </script>
@@ -5438,7 +5483,7 @@ const CAR = (() => {
   const ATTRS_UI = ATTRS.concat([{ k: 'res', n: 'Resistência' }]), KEYS_PL = KEYS.concat(['res']);
   const resInicial = s => Math.max(30, Math.min(90, Math.round((s.vel + s.imp + s.forca) / 3)));
   // o que cada atributo faz em quadra (textos do Perfil; mesma regra do motor, sim.js RC)
-  const ATTR_TXT = { rec: 'Passe de saque e de bola fácil: qualidade e precisão. Também define as estrelas do pé fraco.', lev: 'Levantamento. Na bola fácil muda pouco; pesa quando o passe vem ruim, em movimento ou com a bola baixa.', cab: 'Precisão e força da cabeçada.', shark: 'Precisão e força do shark.', toque: 'Precisão do pingo.', saque: 'Precisão e velocidade do saque; incomoda mais a recepção.', def: 'Principal ao defender ataques: alcance na bola forte e controle da pancada.', imp: 'Altura do salto. Contato mais alto passa a fita com folga e sai mais forte.', vel: 'Corrida, arrancada e equilíbrio ao tocar em movimento.', forca: 'Velocidade da bola no ataque e fôlego do shark.', leit: 'Deixa mais nítida a trajetória da bola que já está no ar e o anel mais exato. Não mexe no seu atleta.', blk: 'Tempo, alcance e duração do bloqueio de shark.', res: 'Cansa menos nos ralis longos e recupera mais rápido entre os pontos. Não entra no Over.' };
+  const ATTR_TXT = { rec: 'Passe de saque e de bola fácil: qualidade e precisão.', lev: 'Levantamento. Na bola fácil muda pouco; pesa quando o passe vem ruim, em movimento ou com a bola baixa.', cab: 'Precisão e força da cabeçada.', shark: 'Precisão e força do shark.', toque: 'Precisão do pingo.', saque: 'Precisão e velocidade do saque; incomoda mais a recepção.', def: 'Principal ao defender ataques: alcance na bola forte e controle da pancada.', imp: 'Altura do salto. Contato mais alto passa a fita com folga e sai mais forte.', vel: 'Corrida, arrancada e equilíbrio ao tocar em movimento.', forca: 'Velocidade da bola no ataque e fôlego do shark.', leit: 'Deixa mais nítida a trajetória da bola que já está no ar e o anel mais exato. Não mexe no seu atleta.', blk: 'Tempo, alcance e duração do bloqueio de shark.', res: 'Cansa menos nos ralis longos e recupera mais rápido entre os pontos. Não entra no Over.' };
   // especializações aprovadas em 23/12: duas por estilo, a partir do Amador
   const ESPEC = [
     { id: 'paralela', est: 'atacante', n: 'Dono da paralela', tx: 'Cabeçada na paralela, saindo da ponta: 18% menos erro.' },
@@ -5684,6 +5729,7 @@ const CAR = (() => {
     const A = criarAtleta(R); if (!A.ok) return A;
     const sd = (seed != null ? seed : Date.now() % 2147483646) % 2147483646 + 1;
     const C = { v: V, seed: sd, criado: Date.now(), ano: 1, cat: 'aprendiz', eu: A.atleta, mundo: gerarMundo(S, sd), fama: 0, seguidores: 12, msgs: [], treino: { int: 0, usadas: 0 }, hist: [] };
+    C.eu.ev3 = ev3Novo(1); liga3(C);
     C.msgs = msgsIniciais(C);
     return { ok: true, car: ajustaMeuGrupo(S, C) };
   }
@@ -5699,6 +5745,8 @@ const CAR = (() => {
     }
     if (C && typeof C === 'object' && C.v === V && Array.isArray(C.mundo) && C.mundo.length === CATS.length * POR_CAT && CATS.includes(C.cat) && C.mundo.filter(a => a.cat === C.cat).length === POR_CAT) C = ajustaMeuGrupo(S, C);
     if (C && typeof C === 'object' && C.v === V && C.eu && C.eu.s && C.eu.pot && estById(C.eu.estilo) && C.eu.s.res == null && Number.isFinite(C.eu.s.vel + C.eu.s.imp + C.eu.s.forca)) { const D = JSON.parse(JSON.stringify(C)); D.eu.s.res = resInicial(D.eu.s); D.eu.pot.res = potencial(D.eu.estilo).res; return D; } // 3.3b: carreiras antigas ganham Resistência pela média do físico; nada é retirado
+    if (C && typeof C === 'object' && C.v === V && C.eu && C.eu.s && Number.isInteger(C.ano) && !C.fim && (!ev3Ok(C.eu.ev3) || (novo3(C) && !C.eu.ev3.pf))) { // 3.3c: carreira antiga recebe as regras novas na próxima temporada (se está entre temporadas, já na que vai abrir)
+      const D = JSON.parse(JSON.stringify(C)); if (!ev3Ok(D.eu.ev3)) D.eu.ev3 = ev3Novo(D.temp || D.mund ? D.ano + 1 : D.ano); liga3(D); return D; }
     if (!C || typeof C !== 'object' || C.v === V) return C;
     if (C.v === 1 && C.eu && estById(C.eu.estilo)) {
       const D = JSON.parse(JSON.stringify(C)); D.v = V; D.eu.pot = potencial(D.eu.estilo); D.eu.sharkLib = false;
@@ -5761,6 +5809,78 @@ const CAR = (() => {
   const xpNivel = n => 75 + 4 * n; // XP para ir do nível n ao n+1
   const XP_NIVEL = xpNivel(1);
   const custo = () => 1;
+  /* ---------- 3.3c: progressão nova (proposta C) — custo progressivo, limites por estilo, treino que desenvolve o próprio atributo ----------
+     Tudo que é novo fica em C.eu.ev3 (os campos antigos do save continuam iguais e a versão anterior do jogo ainda abre a carreira).
+     Carreira nova: vale desde o 1º ano. Carreira antiga: vale a partir da temporada seguinte (ev3.ini), sem retirar nada.
+     ant = pontos guardados na regra antiga: cada um continua valendo +1, até o limite antigo. */
+  const EV3 = {
+    natural: { foco: 97, sec: 89, outro: 78, completo: 87 }, // limite natural; treino excelente repetido (domínio) leva até o limite antigo (TETO)
+    custo: { foco: [1, 1, 2, 3, 4, 6], sec: [1, 2, 3, 4, 6, 9], outro: [1, 2, 4, 6, 9, 9] }, faixas: [60, 70, 80, 85, 90],
+    pts: [[25, 10], [40, 7], [60, 5]], ptsAlem: 3, // pontos por nível: 10 até o nível 25, 7 até o 40, 5 até o 60, 3 depois (sem nível máximo)
+    treino: [0.4, 1.9], rep: [1, 0.7, 0.45, 0.3], trein: 1.15, academia: 0.9, // rendimento da sessão (em pontos de evolução) e queda por repetir o mesmo treino no intervalo
+    dom: 6, pf: [0, 4, 7, 11, 16], pfG: [0.5, 0.6], esp: [4, 10], // domínio: sessões excelentes para +1 no limite · pé fraco: progresso por estrela · especialização: % por sessão
+    jogo: 8, nota: 13, exp: 0.6, // partida: XP fixo 8 + até 13 pela atuação; os 2 fundamentos em que você foi melhor evoluem um pouco
+  };
+  const novo3 = C => !!(C && C.eu && C.eu.ev3 && C.ano >= C.eu.ev3.ini);
+  const classe3 = (e, k) => { const E = estById(e.estilo); return E.id === 'completo' ? 'completo' : E.foco.includes(k) ? 'foco' : k === 'res' || E.sec.includes(k) ? 'sec' : 'outro'; };
+  const dom3 = (C, k) => Math.floor(((C.eu.ev3.dom || {})[k] || 0) / EV3.dom);
+  const natural3 = (C, k) => EV3.natural[classe3(C.eu, k)];
+  const limite = (C, k) => (novo3(C) ? Math.min(C.eu.pot[k], natural3(C, k) + dom3(C, k)) : C.eu.pot[k]);
+  const custoDe = (C, k, v) => { if (!novo3(C)) return 1; const c = classe3(C.eu, k), i = EV3.faixas.filter(f => v >= f).length; return EV3.custo[c === 'completo' ? 'sec' : c][i]; };
+  const pfRec = r => (r < 50 ? 1 : r < 62 ? 2 : r < 74 ? 3 : r < 86 ? 4 : 5); // regra antiga (sim.js pfEstrelas)
+  const pfDe = C => (novo3(C) ? C.eu.ev3.pf.n : pfRec(C.eu.s.rec));
+  const antDe = C => (novo3(C) ? Math.min(C.eu.ev3.ant || 0, C.eu.pts) : 0);
+  // uma especialização ativa; depois de conquistada, uma única troca na carreira, com treino completo de novo (esp.tr = já trocou)
+  const espPode = C => { const x = novo3(C) && C.eu.ev3.esp; return !!x && podeEspec(C) && (!x.ok || !x.tr); };
+  const espTreina = C => espPode(C) && !!C.eu.ev3.esp.foco && C.eu.ev3.esp.foco !== C.eu.ev3.esp.ok;
+  const espDe = C => (novo3(C) && C.eu.ev3.esp.ok) || null;
+  const ev3Novo = ini => ({ ini, ant: null, b: {}, dom: {}, pf: null, esp: { foco: null, p: {}, ok: null }, ult: null, nx: 0, xp: 0 });
+  const ev3Ok = x => !!(x && typeof x === 'object' && Number.isInteger(x.ini) && (x.ant == null || (Number.isInteger(x.ant) && x.ant >= 0)) && ['b', 'dom'].every(k => x[k] && typeof x[k] === 'object' && Object.entries(x[k]).every(([a, v]) => KEYS_PL.includes(a) && Number.isFinite(v) && v >= 0))
+    && (x.pf == null || (Number.isInteger(x.pf.n) && x.pf.n >= 1 && x.pf.n <= 5 && Number.isFinite(x.pf.p))) && x.esp && typeof x.esp === 'object' && x.esp.p && Object.entries(x.esp.p).every(([a, v]) => ESPEC.some(z => z.id === a) && v >= 0 && v <= 100) && (x.esp.tr == null || typeof x.esp.tr === 'boolean') && [x.esp.foco, x.esp.ok].every(a => a == null || ESPEC.some(z => z.id === a))
+    && Number.isInteger(x.nx) && x.nx >= 0 && Number.isInteger(x.xp) && x.xp >= 0);
+  function liga3(C) { // liga a regra nova quando chega a temporada dela (muta C). Nada é retirado: atributos, pontos, nível e estrelas do pé fraco ficam
+    const e = C.eu, x = e.ev3; if (!novo3(C) || x.pf) return false;
+    x.ant = e.pts; x.pf = { n: pfRec(e.s.rec), p: 0 }; return true;
+  }
+  function antecipar3(C) { if (!C.eu.ev3 || novo3(C)) return false; C.eu.ev3.ini = C.ano; return liga3(C); } // só para testar na prévia
+  const nivelMostra = C => C.eu.nivel + (novo3(C) ? C.eu.ev3.nx : 0);
+  const xpMostra = C => (novo3(C) && C.eu.nivel >= NIVEL_MAX ? { xp: C.eu.ev3.xp, de: xpNivel(NIVEL_MAX), max: false } : { xp: C.eu.xp, de: xpNivel(C.eu.nivel), max: C.eu.nivel >= NIVEL_MAX });
+  const ptsNivel = (C, n) => (!novo3(C) ? PTS_NIVEL : (EV3.pts.find(([a]) => n <= a) || [0, EV3.ptsAlem])[1]); // pontos ao chegar no nível n
+  // cada exercício tem dificuldade diferente: 'exc' é o aproveitamento que conta como excelente (padrão 80%); a conta usa o valor equivalente. Medido com pessoa emulada (docs/3_3c_previa)
+  const EXC = { atq: 55, shark: 55, blk: 55, pingo: 50, def: 50, saque: 65, potencia: 65, espec: { paralela: 45, sharkdef: 50, paredao: 45, cobertura: 50, saque: 65 } };
+  const excDe = (C, T) => (!novo3(C) || T.esc ? bonusPct(C) : Math.round((T.espT ? EXC.espec[C.eu.ev3.esp.foco] || 80 : EXC[T.id] || 80) * bonusPct(C) / 80));
+  const equiv3 = (C, T, p) => Math.min(100, Math.round(p * 80 / (T.espT ? EXC.espec[C.eu.ev3.esp.foco] || 80 : EXC[T.id] || 80)));
+  // rendimento por repetir o mesmo treino dentro do intervalo entre etapas
+  const chInt = C => C.ano + ':' + ((C.treino && C.treino.int) || 0);
+  const repDe = (C, tipo) => { const u = novo3(C) && C.eu.ev3.ult; const n = u && u.k === chInt(C) ? u.l.filter(t => t === tipo).length : 0; return EV3.rep[Math.min(n, EV3.rep.length - 1)]; };
+  function evolui3(C, k, g) { // soma progresso no atributo; cada +1 custa o mesmo que custaria em pontos
+    const e = C.eu, x = e.ev3, de = e.s[k]; if (travado(C, k)) return null;
+    x.b[k] = (x.b[k] || 0) + g; while (e.s[k] < limite(C, k) && x.b[k] >= custoDe(C, k, e.s[k])) { x.b[k] -= custoDe(C, k, e.s[k]); e.s[k]++; }
+    if (e.s[k] >= limite(C, k)) x.b[k] = 0; x.b[k] = Math.round(x.b[k] * 100) / 100;
+    return { k, de, para: e.s[k], lim: limite(C, k), falta: e.s[k] >= limite(C, k) ? 0 : Math.round(100 * x.b[k] / custoDe(C, k, e.s[k])) };
+  }
+  // qual atributo físico a academia trabalha: o mais atrasado em relação ao limite
+  const fisAcad = C => ['imp', 'forca', 'vel', 'res'].filter(k => C.eu.s[k] < limite(C, k)).sort((a, b) => C.eu.s[a] / limite(C, a) - C.eu.s[b] / limite(C, b))[0] || null;
+  function treina3(C, T, p) { // efeito do treino na regra nova (muta C)
+    const x = C.eu.ev3, rep = repDe(C, T.id), tr = temEq(C, 'trein') ? EV3.trein : 1, q = (p == null ? 50 : p) / 100, o = { rep };
+    x.ult = { k: chInt(C), l: ((x.ult && x.ult.k === chInt(C) && x.ult.l) || []).concat([T.id]) };
+    if (T.pf) { const P = x.pf, de = P.n; if (P.n < 5) { P.p = Math.round((P.p + (EV3.pfG[0] + EV3.pfG[1] * q) * rep * tr) * 100) / 100; if (P.p >= EV3.pf[P.n]) { P.p = Math.round((P.p - EV3.pf[P.n]) * 100) / 100; P.n++; if (P.n === 5) P.p = 0; } } o.pf = { de, para: P.n, falta: P.n >= 5 ? 100 : Math.floor(100 * P.p / EV3.pf[P.n]) }; return o; }
+    if (T.espT) { const id = x.esp.foco, de = x.esp.p[id] || 0, para = Math.min(100, Math.round((de + (EV3.esp[0] + EV3.esp[1] * q) * rep * tr) * 10) / 10); x.esp.p[id] = para; o.esp = { id, de, para, ok: para >= 100 };
+      if (o.esp.ok) { const velha = x.esp.ok; if (velha) { x.esp.tr = true; x.esp.p[velha] = 0; o.esp.velha = velha; } x.esp.ok = id; const Z = ESPEC.find(z => z.id === id); msg(C, TREINADOR, 'apito', `Especialização conquistada: ${Z.n} 🎯`, `${Z.tx} Você treinou para isso, ${C.eu.nome.split(' ')[0]}. Ela já vale nos próximos jogos da carreira.${velha ? ` ${ESPEC.find(z => z.id === velha).n} deixou de valer, e essa foi sua única troca.` : ''}`); } return o; }
+    const k = T.drill ? T.attr : fisAcad(C); if (!k || travado(C, k)) return o;
+    if (T.drill && p >= bonusPct(C)) { const l0 = limite(C, k); x.dom[k] = Math.round(((x.dom[k] || 0) + rep) * 100) / 100; if (limite(C, k) > l0) o.limite = limite(C, k); }
+    o.at = evolui3(C, k, (EV3.treino[0] + EV3.treino[1] * q) * rep * tr * (T.drill ? 1 : EV3.academia)); return o;
+  }
+  // atuação na partida (só os toques do próprio jogador): des = { atributo: { n, q } } com q de 0 a 1 → nota de 0 a 10
+  const notaDe = des => { let n = 0, t = 0; for (const x of Object.values(des || {})) { const w = Math.min(12, x.n); n += w; t += w * Math.max(0, Math.min(1, x.q)); } return n >= 3 ? Math.round(100 * t / n) / 10 : null; };
+  function xpJogo(C, { venceu, pontos, des }, mult = 1) { // XP de uma partida (muta C) → { xp, niveis, nota, exp }
+    const nt = novo3(C) ? notaDe(des) : null, base = xpPartida({ venceu, pontos }) + (nt == null ? 0 : EV3.jogo - XP.partida + Math.round(EV3.nota * nt / 10)), xp = Math.round(base * mult), niveis = ganharXP(C, xp); let exp = null;
+    if (nt != null) exp = Object.entries(des).filter(([k, x]) => KEYS_PL.includes(k) && x.n >= 2 && !travado(C, k) && C.eu.s[k] < limite(C, k)).sort((a, b) => b[1].q * Math.min(8, b[1].n) - a[1].q * Math.min(8, a[1].n)).slice(0, 2).map(([k, x]) => evolui3(C, k, EV3.exp * x.q * mult)).filter(Boolean);
+    return { xp, niveis, nota: nt, exp };
+  }
+  function focoEsp(C, id) { // escolhe o que treinar. Até conquistar a 1ª dá para trocar sem perder o progresso; na troca única, a nova começa do zero e a atual vale até a nova chegar a 100%. Escolher a atual desiste da troca
+    if (!espPode(C) || !especDe(C.eu.estilo).some(z => z.id === id)) return false; const x = C.eu.ev3.esp;
+    if (x.ok && x.foco === x.ok && id !== x.ok) x.p[id] = 0; x.foco = id; return true; }
   // XP de partida e de colocação na etapa (usados a partir da K3). Calibrado por modelo de temporada (test_k2.js): ~100 pontos/temporada para quem vence ~75% dos jogos
   const XP = { partida: 15, porPonto: 0.5, vitoria: 15, etapa: { campeao: 60, vice: 40, semi: 20, quartas: 10 } };
   const xpPartida = ({ venceu, pontos }) => Math.round(XP.partida + XP.porPonto * Math.max(0, Math.min(40, pontos | 0)) + (venceu ? XP.vitoria : 0));
@@ -5770,23 +5890,27 @@ const CAR = (() => {
     { id: 'mov', drill: 'mov', attr: 'vel', n: 'Movimentação (velocidade)', desde: 'aprendiz' }, { id: 'pos', drill: 'pos', attr: 'leit', n: 'Posicionamento (leitura)', desde: 'aprendiz' },
     { id: 'rec', drill: 'rec', attr: 'rec', n: 'Recepção', desde: 'aprendiz' }, { id: 'saque', drill: 'saque', attr: 'saque', n: 'Saque', desde: 'aprendiz' },
     { id: 'academia', drill: null, attr: null, n: 'Academia (físico)', desde: 'aprendiz' },
+    { id: 'resist', drill: 'resist', attr: 'res', n: 'Resistência (tiros na areia)', desde: 'aprendiz', novo: true }, { id: 'pefraco', drill: 'pefraco', attr: null, n: 'Pé não dominante', desde: 'aprendiz', novo: true, pf: true },
+    { id: 'impuls', drill: 'impuls', attr: 'imp', n: 'Impulsão (bola no alto)', desde: 'iniciante', novo: true }, { id: 'potencia', drill: 'potencia', attr: 'forca', n: 'Força (ataque forte no fundo)', desde: 'intermediario', novo: true },
     { id: 'lev', drill: 'lev', attr: 'lev', n: 'Levantamento', desde: 'iniciante' }, { id: 'def', drill: 'def', attr: 'def', n: 'Defesa', desde: 'iniciante' },
     { id: 'atq', drill: 'atq', attr: 'cab', n: 'Cabeceio e ataque', desde: 'intermediario' }, { id: 'pingo', drill: 'pingo', attr: 'toque', n: 'Pingo', desde: 'intermediario' },
     { id: 'jog', drill: 'jog', attr: 'leit', n: 'Jogada completa (leitura)', desde: 'intermediario' },
     { id: 'shark', drill: 'shark', attr: 'shark', n: 'Shark', desde: 'amador', shark: true }, { id: 'blk', drill: 'blk', attr: 'blk', n: 'Bloqueio de shark', desde: 'amador', shark: true },
+    { id: 'espec', drill: 'esp', attr: null, n: 'Treino da especialização', desde: 'aprendiz', novo: true, espT: true },
     { id: 'eshark', drill: 'esc', attr: null, n: 'Escola do Shark', desde: 'amador', esc: 'shark' }, { id: 'eblk', drill: 'esc', attr: null, n: 'Aprender o bloqueio de shark', desde: 'amador', esc: 'blk' },
   ];
   const treinoById = id => TREINOS.find(t => t.id === id) || null;
-  const treinoLiberado = (C, t) => (t.esc ? escAtivo(C) === t.esc : CATS.indexOf(C.cat) >= CATS.indexOf(t.desde) && (!t.shark || !travado(C, t.attr)));
+  const treinoLiberado = (C, t) => (t.novo && !novo3(C) ? false : t.espT ? espTreina(C) && !(C.eu.ev3.esp.foco === 'sharkdef' && travado(C, 'shark')) : t.pf && C.eu.ev3.pf.n >= 5 ? false : t.esc ? escAtivo(C) === t.esc : CATS.indexOf(C.cat) >= CATS.indexOf(t.desde) && (!t.shark || !travado(C, t.attr)));
   const XP_ACADEMIA = 10, BONUS_PCT = 80; // treino excelente (80%+) dá +1 grátis no atributo do exercício (respeitando o limite)
   const xpTreino = pct => Math.round(4 + 10 * Math.max(0, Math.min(100, pct)) / 100);
   const intensidade = cat => (['aprendiz', 'iniciante'].includes(cat) ? 'basico' : ['intermediario', 'amador'].includes(cat) ? 'inter' : 'avancado');
   const treinosRestantes = C => TREINOS_INTERVALO - ((C.treino && C.treino.usadas) || 0);
   function ganharXP(C, xp) { // muta C
-    const e = C.eu; let niv = 0; if (e.nivel >= NIVEL_MAX) { e.xp = 0; return 0; }
+    const e = C.eu; let niv = 0; if (novo3(C) && e.nivel >= NIVEL_MAX) { const x = e.ev3, d = xpNivel(NIVEL_MAX); e.xp = 0; x.xp += Math.max(0, Math.round(xp)); while (x.xp >= d) { x.xp -= d; x.nx++; e.pts += EV3.ptsAlem; niv++; } return niv; } // 3.3c: sem nível máximo
+    if (e.nivel >= NIVEL_MAX) { e.xp = 0; return 0; }
     e.xp += Math.max(0, Math.round(xp));
-    while (e.nivel < NIVEL_MAX && e.xp >= xpNivel(e.nivel)) { e.xp -= xpNivel(e.nivel); e.nivel++; e.pts += PTS_NIVEL; niv++; }
-    if (e.nivel >= NIVEL_MAX) e.xp = 0;
+    while (e.nivel < NIVEL_MAX && e.xp >= xpNivel(e.nivel)) { e.xp -= xpNivel(e.nivel); e.nivel++; e.pts += ptsNivel(C, e.nivel); niv++; }
+    if (e.nivel >= NIVEL_MAX) { const s = e.xp; e.xp = 0; if (novo3(C) && s > 0) niv += ganharXP(C, s); }
     return niv;
   }
   // registra um treino concluído (muta C). Recusa se acabaram os treinos do intervalo.
@@ -5794,13 +5918,17 @@ const CAR = (() => {
     if (C.fim) return { ok: false, err: 'Carreira encerrada.' }; // revisão: atleta aposentado não treina
     const T = treinoById(tipo); if (!T) return { ok: false, err: 'Treino desconhecido.' };
     if (T.esc && !treinoLiberado(C, T)) return { ok: false, err: `${T.n} não está aberta agora.` };
+    if (T.novo && !novo3(C)) return { ok: false, err: 'Este treino entra na próxima temporada, com as regras novas.' };
+    if (T.pf && novo3(C) && C.eu.ev3.pf.n >= 5) return { ok: false, err: 'Seu pé não dominante já está no máximo.' };
+    if (T.espT && !treinoLiberado(C, T)) return { ok: false, err: C.eu.ev3.esp.ok ? (C.eu.ev3.esp.tr ? 'Você já usou a única troca de especialização.' : 'Você já conquistou sua especialização. Para trocar, escolha a nova no Perfil.') : 'Escolha antes a especialização no Perfil (a partir do Amador).' };
     if (!treinoLiberado(C, T)) return { ok: false, err: `${T.n} é liberado no ${T.desde === 'amador' ? 'Amador' : T.desde === 'intermediario' ? 'Intermediário' : 'Iniciante'}.` };
     if (treinosRestantes(C) <= 0) return { ok: false, err: 'Os treinos deste intervalo acabaram. Agora é jogar a próxima etapa.' };
     if (condDe(C) < COND.min) return { ok: false, err: 'Você está exausto: descanse antes de treinar.' };
-    const p = T.drill ? Math.max(0, Math.min(100, Math.round(pct || 0))) : null;
-    let xp = T.drill ? xpTreino(p) : XP_ACADEMIA;
-    let bonus = null;
-    if (T.attr && p >= bonusPct(C) && !travado(C, T.attr) && C.eu.s[T.attr] < C.eu.pot[T.attr]) { C.eu.s[T.attr]++; bonus = T.attr; }
+    const p = T.drill ? Math.max(0, Math.min(100, Math.round(pct || 0))) : null, pq = p == null || !novo3(C) || T.esc ? p : equiv3(C, T, p);
+    let xp = T.drill ? xpTreino(pq) : XP_ACADEMIA;
+    let bonus = null, ev = null;
+    if (novo3(C)) { if (!T.esc) ev = treina3(C, T, pq); }
+    else if (T.attr && p >= bonusPct(C) && !travado(C, T.attr) && C.eu.s[T.attr] < C.eu.pot[T.attr]) { C.eu.s[T.attr]++; bonus = T.attr; }
     xp = Math.round(xp * eqXP(C)); const niveis = ganharXP(C, xp); gastaCond(C, T.drill ? COND.drill : COND.academia);
     marcaDia(C, 'treino', tipo); C.treino = { int: (C.treino && C.treino.int) || 0, usadas: ((C.treino && C.treino.usadas) || 0) + 1 };
     let esc = null;
@@ -5817,7 +5945,7 @@ const CAR = (() => {
         msg(C, TREINADOR, 'apito', 'Bloqueio de shark aprendido! 🧱', `Escola completa! Agora você também bloqueia shark (Bloqueio ${e.s.blk}). Os dois evoluem com os treinos normais.`); }
     }
     C.hist = (C.hist || []).concat([{ t: 'treino', tipo, pct: p, xp, bonus, ano: C.ano }]).slice(-60);
-    return { ok: true, xp, bonus, niveis, esc };
+    return { ok: true, xp, bonus, niveis, esc, ev };
   }
   function descansar(C) { // gasta 1 ação da semana e recupera a condição
     if (C.fim) return { ok: false, err: 'Carreira encerrada.' };
@@ -5832,27 +5960,34 @@ const CAR = (() => {
     const par = C.par || escolherParceiro(S, C), g = C.mundo.filter(a => a.cat === C.cat && a.id !== par).sort((x, y) => (x.id < y.id ? -1 : 1)), r = rngOf(sementeTemp(C) + 31 * ((C.treino && C.treino.int) || 0) + 7 * ((C.treino && C.treino.usadas) || 0) + 5);
     const a = g.splice(Math.floor(r() * g.length), 1)[0], b = g.splice(Math.floor(r() * g.length), 1)[0]; return { par, ids: [a.id, b.id] };
   }
-  function registrarRacha(C, { venceu, pontos, rng }) { // jogo extra de praia: um pouco de XP, química com o parceiro e cansaço; gasta 1 ação
+  function registrarRacha(C, { venceu, pontos, rng, des }) { // jogo extra de praia: um pouco de XP, química com o parceiro e cansaço; gasta 1 ação
     const p = podeRacha(C); if (!p.ok) return p;
-    const lesao = rolarLesao(C, { racha: true, rng }); const xp = Math.round(xpPartida({ venceu, pontos }) * COND.rachaXP * eqXP(C)), niveis = ganharXP(C, xp); somaQuim(C, COND.rachaQuim); gastaCond(C, COND.racha); ganhaFama(C, venceu ? FAMA.racha : FAMA.rachaPerde); if (venceu) patSoma(C, 'rachas');
+    const lesao = rolarLesao(C, { racha: true, rng }); const { xp, niveis, nota, exp } = xpJogo(C, { venceu, pontos, des }, COND.rachaXP * eqXP(C)); somaQuim(C, COND.rachaQuim); gastaCond(C, COND.racha); ganhaFama(C, venceu ? FAMA.racha : FAMA.rachaPerde); if (venceu) patSoma(C, 'rachas');
     marcaDia(C, 'racha', venceu ? 'v' : 'd'); C.treino = { int: (C.treino && C.treino.int) || 0, usadas: ((C.treino && C.treino.usadas) || 0) + 1 };
-    C.hist = (C.hist || []).concat([{ t: 'racha', venceu: !!venceu, xp, ano: C.ano }]).slice(-60); return { ok: true, xp, niveis, lesao };
+    C.hist = (C.hist || []).concat([{ t: 'racha', venceu: !!venceu, xp, ano: C.ano }]).slice(-60); return { ok: true, xp, niveis, lesao, nota, exp };
   }
   // distribuição de pontos: plano = { atributo: quantos pontos de atributo subir }. Valida tudo de uma vez (muta C só se der certo)
   function custoPlano(C, plano) {
-    let total = 0; const e = C.eu;
+    let total = 0, alem = 0; const e = C.eu, L = [], nv = novo3(C);
     for (const [k, n] of Object.entries(plano || {})) {
       if (!KEYS_PL.includes(k) || !Number.isInteger(n) || n < 0) return { ok: false, err: 'Plano inválido.' };
       if (n && travado(C, k)) return { ok: false, err: 'Shark e Bloqueio você aprende na Escola do Shark, a partir do Amador.' };
       if (e.s[k] + n > e.pot[k]) return { ok: false, err: `${ATTRS_UI.find(a => a.k === k).n} já chegou no limite (${e.pot[k]}).` };
-      for (let v = e.s[k]; v < e.s[k] + n; v++) total += custo(v);
+      for (let v = e.s[k]; v < e.s[k] + n; v++) { if (nv && v >= limite(C, k)) alem++; L.push(custoDe(C, k, v)); }
     }
+    if (nv) { // pontos da regra antiga: cada um ainda vale +1 (cobrem primeiro o que passa do limite novo e depois o mais caro)
+      const A = antDe(C); if (alem > A) return { ok: false, err: A ? 'Só os pontos antigos passam do limite novo, e eles acabaram.' : 'Esse atributo já está no limite. Treinos excelentes aumentam o limite aos poucos.' };
+      for (const [k, n] of Object.entries(plano || {})) if (n) for (let v = e.s[k] + n - 1, i = 0; i < n; i++, v--) if (v >= limite(C, k)) L.splice(L.indexOf(custoDe(C, k, v)), 1);
+      L.sort((a, b) => b - a); const u = Math.min(A - alem, L.filter(c => c > 1).length); total = alem + u + L.slice(u).reduce((a, c) => a + c, 0);
+      return total > e.pts ? { ok: false, err: 'Pontos insuficientes.', total } : { ok: true, total, ant: alem + u };
+    }
+    total = L.length;
     return total > e.pts ? { ok: false, err: 'Pontos insuficientes.', total } : { ok: true, total };
   }
   function aplicarPlano(C, plano) {
     const r = custoPlano(C, plano); if (!r.ok) return r;
     for (const [k, n] of Object.entries(plano)) C.eu.s[k] += n;
-    C.eu.pts -= r.total; return r;
+    C.eu.pts -= r.total; if (r.ant != null) C.eu.ev3.ant = Math.max(0, (C.eu.ev3.ant || 0) - r.ant); return r;
   }
   // atleta do mundo → atributos (os atletas reais usam os atributos do jogo)
   const statsDe = (S, a) => (a.real ? S.athById(a.id).s : a.s);
@@ -5879,6 +6014,7 @@ const CAR = (() => {
   const quimDe = C => (C.quim && C.quim.id === C.par ? C.quim.v : 0);
   const quimBonus = C => (C.temp ? Math.round(quimDe(C) / QUIM.max * QUIM.bonusMax) : 0); // pequeno bônus de levantamento e leitura durante a temporada
   const atletaJogo = C => { const b = quimBonus(C), p = condPen(C) + lesPen(C), s = { ...C.eu.s }; if (b) { s.lev = Math.min(97, s.lev + b); s.leit = Math.min(97, s.leit + b); }
+    if (novo3(C)) s.pf = pfDe(C); // 3.3c: pé não dominante próprio (não depende mais da Recepção)
     if (p) for (const k of ['vel', 'imp', 'forca']) s[k] = Math.max(30, s[k] - p);
     { const cb = clinBonus(C); if (cb) s[cb.attr] = Math.min(97, s[cb.attr] + EV.clin.bonus); }
     { const cf = confDe(C); if (cf) for (const k of CONF_ATTRS) s[k] = Math.max(30, Math.min(97, s[k] + cf)); } // História: confiança da conversa vale só na próxima etapa // Fase B: dica da lenda vale na próxima etapa
@@ -5942,8 +6078,8 @@ const CAR = (() => {
     return { ok: true, T };
   }
   // fim de uma partida da sua dupla: XP de jogo (vale também para derrota)
-  function registrarJogo(C, { venceu, pontos, adv, S, rng }) { const lesao = rolarLesao(C, { rng }); const xp = xpPartida({ venceu, pontos }), niveis = ganharXP(C, xp); somaQuim(C, QUIM.jogo); gastaCond(C, COND.partida);
-    ganhaFama(C, venceu ? FAMA.vit : FAMA.derrota); if (venceu) patSoma(C, 'vit'); const cf = registrarConfronto(S, C, adv, venceu); if (cf.bonus && Math.random() < 0.5) criaEntrevista(C, 'rival'); return { xp, niveis, confronto: cf, lesao }; }
+  function registrarJogo(C, { venceu, pontos, adv, S, rng, des }) { const lesao = rolarLesao(C, { rng }); const { xp, niveis, nota, exp } = xpJogo(C, { venceu, pontos, des }); somaQuim(C, QUIM.jogo); gastaCond(C, COND.partida);
+    ganhaFama(C, venceu ? FAMA.vit : FAMA.derrota); if (venceu) patSoma(C, 'vit'); const cf = registrarConfronto(S, C, adv, venceu); if (cf.bonus && Math.random() < 0.5) criaEntrevista(C, 'rival'); return { xp, niveis, confronto: cf, lesao, nota, exp }; }
   function somaQuim(C, n) { if (C.quim && C.quim.id === C.par) C.quim.v = Math.min(QUIM.max, C.quim.v + n); }
   const NOME_COL = { campeao: 'campeã', vice: 'vice', semi: 'semifinal', quartas: 'quartas de final' };
   function msg(C, de, ic, titulo, txt) { C.msgs = (C.msgs || []).concat([{ id: `m${Date.now().toString(36)}${(C.msgs || []).length}`, de, ic, titulo, txt, lida: false }]).slice(-40); }
@@ -6049,7 +6185,7 @@ const CAR = (() => {
       parceiro: parceiro ? parceiro.nome : null, parceiroAntes: parAntes ? parAntes.nome : null, parceiroStatus: saiu ? 'saiu' : aposentou ? 'aposentou' : parceiro ? 'renova' : 'nenhum', quim: quimAntes, fama: famaDe(C), famaTemp, pat: patRes, rival: C.rival ? { nome: (rivalAtleta(C) || {}).nome, v: C.rival.v, d: C.rival.d } : null, aposentaObrigatorio: e.idade >= APOSENTA.obrigatoria, podeAposentar: e.idade >= APOSENTA.opcional };
     C.hist = (C.hist || []).concat([{ t: 'temporada', ano: C.ano, cat: catAntes, pos, pts: eu.pts, sobe: resumo.subiu, desce: resumo.desceu }]).slice(-60);
     { const L = leg(C); L.temp++; if (resumo.subiu) L.subidas++; L.melhorCat = Math.max(L.melhorCat, ci); L.famaMax = Math.max(L.famaMax, famaDe(C)); }
-    const lesCurada = !!C.les; C.les = null; C.ev = null; C.via = null; C.ano++; C.temp = null; C.treino = { int: 0, usadas: 0 }; C.cond = COND.max; resumo.lesCurada = lesCurada; // entre temporadas o corpo descansa
+    const lesCurada = !!C.les; C.les = null; C.ev = null; C.via = null; C.ano++; resumo.regras33c = liga3(C); C.temp = null; C.treino = { int: 0, usadas: 0 }; C.cond = COND.max; resumo.lesCurada = lesCurada; // entre temporadas o corpo descansa
     const nCat = k => ({ aprendiz: 'Aprendiz', iniciante: 'Iniciante', intermediario: 'Intermediário', amador: 'Amador', qualify: 'Qualify', profissional: 'Profissional' }[k]);
     msg(C, DIRETOR, 'doc', `Temporada ${resumo.ano} encerrada`, `Você terminou em ${pos}º no ranking do ${nCat(catAntes)} com ${eu.pts} pontos. ${resumo.subiu ? `Parabéns: sua dupla subiu para o ${nCat(cat1)}!` : resumo.desceu ? `Sua dupla desceu para o ${nCat(cat1)}. Dá para voltar na próxima.` : ci0 === CATS.length - 1 && pos <= 2 ? 'Você segue no topo: o convite para o Circuito Mundial vem em breve.' : `Sua dupla continua no ${nCat(cat1)}.`}`);
     if (resumo.subiu) criaEntrevista(C, 'sobe');
@@ -6420,16 +6556,16 @@ const CAR = (() => {
     // v68: desempate vitórias → saldo → pontos feitos; empate total fica com o adversário (antes favorecia você: o teste de economia mostrou Rei fácil demais)
     return Object.entries(T).map(([id, t]) => ({ id, ...t })).sort((a, b) => b.v - a.v || b.s - a.s || b.p - a.p || (a.id === 'eu' ? 1 : b.id === 'eu' ? -1 : 0));
   }
-  function registrarEvento(C, { venceu, pontos, ptsAdv, rng }) { // fim de uma partida do evento; muta C
+  function registrarEvento(C, { venceu, pontos, ptsAdv, rng, des }) { // fim de uma partida do evento; muta C
     const E = C.ev; if (!E) return { ok: false, err: 'Nenhum evento em andamento.' }; const K = EV[E.tipo];
-    const lesao = rolarLesao(C, { rng, mult: K.les }); const xp = Math.round(xpPartida({ venceu, pontos }) * K.xp), niveis = ganharXP(C, xp); gastaCond(C, COND.partida); somaQuim(C, E.tipo === 'open' ? 2 : 0);
+    const lesao = rolarLesao(C, { rng, mult: K.les }); const { xp, niveis, nota, exp } = xpJogo(C, { venceu, pontos, des }, K.xp); gastaCond(C, COND.partida); somaQuim(C, E.tipo === 'open' ? 2 : 0);
     ganhaFama(C, venceu ? 1 : 0);
     E.res.push({ venceu: !!venceu, pts: pontos | 0, ptsAdv: ptsAdv | 0 }); E.fase++;
     let fim = false, col = null;
     if (E.tipo === 'open') { if (!venceu) { fim = true; col = E.fase === 1 ? 'semi' : 'vice'; } else if (E.fase >= 2) { fim = true; col = 'campeao'; } }
     else if (E.fase >= 3) { fim = true; col = reiClassif(E).findIndex(x => x.id === 'eu') + 1; }
     if (!fim && lesao && lesao.fora) { fim = true; if (E.tipo === 'rei') while (E.res.length < 3) E.res.push({ venceu: false, pts: 0, ptsAdv: EV.rei.alvo }); col = E.tipo === 'open' ? 'vice' : reiClassif(E).findIndex(x => x.id === 'eu') + 1; } // lesão: sai do evento (os jogos que faltam contam como derrota no Rei)
-    let out = { ok: true, xp, niveis, lesao, fim, col };
+    let out = { ok: true, xp, niveis, lesao, fim, col, nota, exp };
     if (fim) out = { ...out, ...fecharEvento(C, col) };
     return out;
   }
@@ -6524,7 +6660,7 @@ const CAR = (() => {
     return true;
   }
   const naoLidas = C => (C && C.msgs ? C.msgs.filter(m => !m.lida).length : 0);
-  return { ATTRS_UI, ATTR_TXT, ESPEC, especDe, podeEspec, overQuadra, resInicial, CAB_IGUAL, CABELO_UI, cabeloUI, CORPOS, CORPO_FIS, pesoKg, modsCorpo, aplicaCorpo, ESTAMPAS, estampasDisp, estampaDeC, diaFeito, calTemporada, compromisso, acoesPendentes, dataTxt, diaSem, anoCal, MESES, CONF_ATTRS, confDe, mudarConf, histOk, somaQuim, CAMISAS_EST, BERMUDAS_EST, COMEMORACOES, CASAS, PRECO_CAMISA, PRECO_BERMUDA, estDe, temItem, bermudasDisp, camisasDisp, comemoracao, itemLoja, comprarEstilo, usarComemoracao, faseCOk, EV, OPENS, LENDAS, precoEv, premioEv, podeEvento, inscrever, jogoEvento, placarEvento, reiClassif, registrarEvento, desistirEvento, lendasLiberadas, clinica, clinBonus, faseBOk, VIAGENS, VIAGEM_BASE, VIAGEM_FINAL, EQUIPE, EQ_PRECO, EQ_EF, LES, NOME_LES, eqById, temEq, eqXP, bonusPct, descansoVal, etapaVal, precoEquipe, podeContratar, contratar, precoViagem, viajou, precisaViajar, viajar, fora, lesPen, chanceLesao, rolarLesao, precoTrat, tratar, abandonarEtapa, ficarFora, faseAOk, MUND, criaMundial, mundOk, recusarMundial, fecharMundial, legado, leg, pontosLegado, FAMA_NIV, FAMA, famaDe, famaNivel, famaFator, ganhaFama, PATS, patById, patProg, assinarPatrocinio, bermudasLiberadas, rivalAtleta, registrarConfronto, ENTR, ENTR_EFEITO, criaEntrevista, responderEntrevista, famaMinParceiro, COND, condDe, condPen, descansar, podeRacha, rachaAdversarios, registrarRacha, QUIM, quimDe, quimBonus, candidatos, trocarParceiro, extras, escolherParceiro, novaTemporada, abrirTemporada, registrarJogo, fecharEtapa, fecharTemporada, aposentar, tempOk, envelhecerAtleta, PERDA, APOSENTA, envelhecer, XP_NIVEL, xpNivel, NIVEL_MAX, PTS_NIVEL, TREINOS_INTERVALO, custo, XP, xpPartida, TREINOS, treinoById, treinoLiberado, XP_ACADEMIA, BONUS_PCT, xpTreino, intensidade, treinosRestantes, ganharXP, registrarTreino, custoPlano, aplicarPlano, atletaJogo, V, VIS, TRAVADOS, SHARK_LIB, BLK_LIB, travado, ESC, escAtivo, escPct, escEtapa, escGanho, atualiza, visOk, ATTRS, KEYS, ESTILOS, estById, TETO, LOOK, CIDADES, CATS, POR_CAT, FAIXA, overall, inicial, potencial, rascunho, criarAtleta, gerarMundo, nova, valida, statsDe, naoLidas, nomeOk, lookOk, KIT_KEYS, kitOk, kitLimpo };
+  return { espPode, espTreina, EXC, excDe, EV3, novo3, limite, natural3, custoDe, classe3, pfDe, antDe, espDe, antecipar3, liga3, nivelMostra, xpMostra, ptsNivel, repDe, fisAcad, notaDe, focoEsp, atualiza3: ev3Novo, ATTRS_UI, ATTR_TXT, ESPEC, especDe, podeEspec, overQuadra, resInicial, CAB_IGUAL, CABELO_UI, cabeloUI, CORPOS, CORPO_FIS, pesoKg, modsCorpo, aplicaCorpo, ESTAMPAS, estampasDisp, estampaDeC, diaFeito, calTemporada, compromisso, acoesPendentes, dataTxt, diaSem, anoCal, MESES, CONF_ATTRS, confDe, mudarConf, histOk, somaQuim, CAMISAS_EST, BERMUDAS_EST, COMEMORACOES, CASAS, PRECO_CAMISA, PRECO_BERMUDA, estDe, temItem, bermudasDisp, camisasDisp, comemoracao, itemLoja, comprarEstilo, usarComemoracao, faseCOk, EV, OPENS, LENDAS, precoEv, premioEv, podeEvento, inscrever, jogoEvento, placarEvento, reiClassif, registrarEvento, desistirEvento, lendasLiberadas, clinica, clinBonus, faseBOk, VIAGENS, VIAGEM_BASE, VIAGEM_FINAL, EQUIPE, EQ_PRECO, EQ_EF, LES, NOME_LES, eqById, temEq, eqXP, bonusPct, descansoVal, etapaVal, precoEquipe, podeContratar, contratar, precoViagem, viajou, precisaViajar, viajar, fora, lesPen, chanceLesao, rolarLesao, precoTrat, tratar, abandonarEtapa, ficarFora, faseAOk, MUND, criaMundial, mundOk, recusarMundial, fecharMundial, legado, leg, pontosLegado, FAMA_NIV, FAMA, famaDe, famaNivel, famaFator, ganhaFama, PATS, patById, patProg, assinarPatrocinio, bermudasLiberadas, rivalAtleta, registrarConfronto, ENTR, ENTR_EFEITO, criaEntrevista, responderEntrevista, famaMinParceiro, COND, condDe, condPen, descansar, podeRacha, rachaAdversarios, registrarRacha, QUIM, quimDe, quimBonus, candidatos, trocarParceiro, extras, escolherParceiro, novaTemporada, abrirTemporada, registrarJogo, fecharEtapa, fecharTemporada, aposentar, tempOk, envelhecerAtleta, PERDA, APOSENTA, envelhecer, XP_NIVEL, xpNivel, NIVEL_MAX, PTS_NIVEL, TREINOS_INTERVALO, custo, XP, xpPartida, TREINOS, treinoById, treinoLiberado, XP_ACADEMIA, BONUS_PCT, xpTreino, intensidade, treinosRestantes, ganharXP, registrarTreino, custoPlano, aplicarPlano, atletaJogo, V, VIS, TRAVADOS, SHARK_LIB, BLK_LIB, travado, ESC, escAtivo, escPct, escEtapa, escGanho, atualiza, visOk, ATTRS, KEYS, ESTILOS, estById, TETO, LOOK, CIDADES, CATS, POR_CAT, FAIXA, overall, inicial, potencial, rascunho, criarAtleta, gerarMundo, nova, valida, statsDe, naoLidas, nomeOk, lookOk, KIT_KEYS, kitOk, kitLimpo };
 })();
 
 /* ===== FTV HISTÓRIA — cenas de conversa da Carreira (H1 motor · H2 primeiro ano · H3 arcos) — 07/12/2026 =====
@@ -12648,7 +12784,7 @@ function startGame(ov) { // ov (Circuito): { ids, cat, sets, circ }
     CROWD.fama((G.circ && G.circ.car && PROFILE.car ? CAR.famaFator(PROFILE.car) : 1) * ARENA.cap(tipo)); setTimeout(m2Nitidez, 4000); }
   { const E = G.circ && CIRC.ETAPAS[G.circ.e]; AMB.set(E ? E.hora : G.local ? G.local.amb : 'tarde'); BAN.draw(E ? (E.dobro ? `${E.nome} · ${E.praia}` : E.nome) : null); } // C5: horário e faixas da etapa
   matchCounted = false; lastMatchResult = null; mpKey = ''; refAnim.whistleT = 0; refAnim.prevState = '';
-  human = G.players[0]; sharkBtnSync(); IV.on = false; IV.done = -1; IV.fim = 0; ivReset(); JOGO = [ivJZ(), ivJZ()]; jogoLast = null; $('ivBox').className = ''; document.body.classList.remove('ivOn');
+  human = G.players[0]; sharkBtnSync(); IV.on = false; IV.done = -1; IV.fim = 0; ivReset(); JOGO = [ivJZ(), ivJZ()]; jogoLast = jogoEu = jogoSq = null; $('ivBox').className = ''; document.body.classList.remove('ivOn');
   MT = newTracker();
   const nm = (a, b) => innerWidth < 600 ? `${a.nome[0]}. / ${b.nome[0]}.` : `${a.nome.split(' ')[0]} / ${b.nome.split(' ')[0]}`;
   $('nA').textContent = nm(G.players[0], G.players[1]); $('nB').textContent = nm(G.players[2], G.players[3]);
@@ -12678,21 +12814,27 @@ const IV = { on: false, t: 0, done: -1, st: null, last: null, ph: 0, cam0: null,
 function ivZ() { return { pts: 0, atkPts: 0, erros: 0, ataques: 0, defesas: 0, sharks: 0, tipo: {}, humPts: 0, humAtk: 0 }; }
 function ivReset() { IV.st = [ivZ(), ivZ()]; IV.last = null; }
 /* v107 — estatística da PARTIDA inteira (aparece no fim de todo jogo) */
-const ivJZ = () => ({ pts: 0, atkPts: 0, erros: 0, def: 0, at: { porrada: 0, pingo: 0, shark: 0 }, pt: { porrada: 0, pingo: 0, shark: 0 }, rec: 0, recBoa: 0, lev: 0, levBoa: 0, humPts: 0, humAtk: 0, humErr: 0 });
-let JOGO = null, jogoLast = null;
+const ivJZ = () => ({ pts: 0, atkPts: 0, erros: 0, def: 0, at: { porrada: 0, pingo: 0, shark: 0 }, pt: { porrada: 0, pingo: 0, shark: 0 }, rec: 0, recBoa: 0, lev: 0, levBoa: 0, humPts: 0, humAtk: 0, humErr: 0, eu: {} });
+/* 3.3c — atuação do jogador por fundamento: { atributo: { n: toques, q: soma da qualidade } } */
+const euFez = (k, q) => { if (!JOGO || !human || !JOGO[human.team]) return; const E = JOGO[human.team].eu, x = E[k] || (E[k] = { n: 0, q: 0 }); x.n++; x.q += Math.max(0, Math.min(1, q)); };
+const euDes = () => { const o = {}; for (const [k, x] of Object.entries((JOGO && human && JOGO[human.team] || {}).eu || {})) o[k] = { n: x.n, q: x.q / x.n }; return o; };
+let JOGO = null, jogoLast = null, jogoEu = null, jogoSq = null;
 /* v166: além do total, guarda a estatística de cada set (JOGO.ps[set] = [time0, time1]) */
 function jogoStat(e) {
   if (!JOGO) return;
   if (!JOGO.ps) { JOGO.ps = [[ivJZ(), ivJZ()]]; JOGO.cur = 0; JOGO.placar = []; }
   const P = JOGO.ps[JOGO.cur], AL = [JOGO, P];
   const tp = a => (a === 'shark' ? 'shark' : a === 'pingo' ? 'pingo' : 'porrada');
-  if (e.type === 'attack' && JOGO[e.team]) { for (const X of AL) { const s = X[e.team]; s.at[tp(e.atk)]++; if (human && e.who === human.nome) s.humAtk++; } jogoLast = e; }
-  else if (e.type === 'touch' && JOGO[e.team]) { for (const X of AL) { const s = X[e.team];
+  if (e.type === 'kick') jogoSq = human && e.who === human.nome ? human.team : null;
+  if (e.type === 'attack' && JOGO[e.team]) { for (const X of AL) { const s = X[e.team]; s.at[tp(e.atk)]++; if (human && e.who === human.nome) s.humAtk++; } jogoLast = e; if (e.human) jogoEu = { k: e.atk === 'shark' ? 'shark' : e.atk === 'pingo' ? 'toque' : 'cab', team: e.team }; else if (jogoEu && jogoEu.team !== e.team) jogoEu = null; }
+  else if (e.type === 'touch' && JOGO[e.team]) { if (e.human && e.kind === 'recepcao') euFez(e.def ? 'def' : 'rec', e.q); if (e.human && e.kind === 'levantamento') euFez('lev', e.q);
+    if (!e.human && jogoEu && jogoEu.team !== e.team) { euFez(jogoEu.k, 0.35 + 0.6 * (1 - Math.min(1, e.q))); jogoEu = null; } if (!e.human && jogoSq != null && jogoSq !== e.team) { euFez('saque', 0.4 + 0.6 * (1 - Math.min(1, e.q))); jogoSq = null; } // ataque ou saque que voltou: vale pelo estrago no passe deles
+    for (const X of AL) { const s = X[e.team];
     if (e.def) s.def++;
     if (e.kind === 'recepcao' && !e.def) { s.rec++; if (e.q >= 0.6) s.recBoa++; }
     if (e.kind === 'levantamento') { s.lev++; if (e.q >= 0.6) s.levBoa++; } } }
   else if (e.type === 'point' && e.winner != null && JOGO[e.winner]) {
-    const w = e.winner, la = jogoLast;
+    const w = e.winner, la = jogoLast; if (jogoEu) { euFez(jogoEu.k, jogoEu.team === w ? 1 : 0); jogoEu = null; } if (jogoSq != null) { euFez('saque', jogoSq === w ? 1 : 0); jogoSq = null; }
     for (const X of AL) { const s = X[w]; s.pts++;
       if (la && la.team === w && /chão/.test(e.reason || '')) { s.atkPts++; s.pt[tp(la.atk)]++; if (human && la.who === human.nome) s.humPts++; }
       else if (!/^Ponto/.test(e.reason || '')) { X[1 - w].erros++; } }
@@ -13001,8 +13143,10 @@ function showEnd(w) {
     $('endS').textContent += nx ? ` · Próximo: ${nx.rodada.toLowerCase()} contra ${CIRC.nomeDupla(S, nx.adv)}` : ' · Etapa encerrada — toque em Continuar ' + (G.circ.car ? 'na Carreira' : 'no Circuito') + ' para receber o prêmio';
     if (L.car && L.xp && !L.racha) $('endS').textContent += ` · +${L.xp} XP${L.niveis ? ` · nível ${L.nivel}!` : ''}`;
     if (L.rivalBonus) $('endS').textContent += ' · Rival vencido! +6 fama'; else if (L.rivalNovo) $('endS').textContent += ' · Você ganhou um rival…';
+    const atu = L.car && L.nota != null ? ` · atuação ${String(L.nota.toFixed(1)).replace('.', ',')}${(L.exp || []).filter(x => x.para > x.de).map(x => ` · ${CAR.ATTRS_UI.find(a => a.k === x.k).n} ${x.para}`).join('')}` : ''; // 3.3c
     if (L.racha) { $('endT').textContent = L.venceu ? 'Racha vencido! 🏖️' : 'Racha perdido'; $('endS').textContent = `Sets ${G.rules.sets[0]} × ${G.rules.sets[1]} · +${L.xp || 0} XP${L.niveis ? ` · nível ${L.nivel}!` : ''} · condição ${L.cond}%`; }
     if (L.ev) { const R = L.res; $('endT').textContent = R ? (R.tipo === 'rei' && R.col === 1 ? 'Rei da Praia! 👑' : R.col === 'campeao' ? `${R.nome}: campeões! 🏆` : `${R.nome}: ${R.txt}`) : L.venceu ? 'Vitória!' : 'Derrota'; $('endS').textContent = `Sets ${G.rules.sets[0]} × ${G.rules.sets[1]} · +${L.xp || 0} XP${L.niveis ? ` · nível ${L.nivel}!` : ''}${R ? `${R.fc ? ` · +${R.fc} FC` : ''}${R.fama ? ` · +${R.fama} fama` : ''}` : L.prox ? ` · Próximo: ${L.prox} (app Treino)` : ''}`; }
+    if (atu) $('endS').textContent += atu;
     if (L.lesao) $('endS').textContent += L.lesao.piorou ? ` · 🩺 A lesão piorou: grave, fora por ${L.lesao.etapas} etapas` : L.lesao.fora ? ` · 🩺 ${CAR.NOME_LES[L.lesao.tipo]}: fora por ${L.lesao.etapas} etapa${L.lesao.etapas > 1 ? 's' : ''}${L.racha ? '' : ' (o resto desta etapa vira W.O.)'}` : ` · 🩺 Lesão leve: −${CAR.LES.penLeve} no físico por ${L.lesao.etapas} etapa${L.lesao.etapas > 1 ? 's' : ''}`; }
   $('endOv').classList.add('show');
 }
@@ -13053,20 +13197,20 @@ function carEvento() { // Fase B: próxima partida do torneio aberto / Rei da Pr
 }
 function carEventoEnd(venceu, wo) {
   const C = JSON.parse(JSON.stringify(PROFILE.car)); if (!C.ev) return; const alvo = CAR.EV[C.ev.tipo].alvo;
-  const sc = wo ? [0, alvo] : CAR.placarEvento(C.ev.tipo, G.setHist && G.setHist.length ? G.setHist : [G.rules.score.slice()]), x = CAR.registrarEvento(C, { venceu: !!venceu && !wo, pontos: sc[0], ptsAdv: sc[1] });
+  const sc = wo ? [0, alvo] : CAR.placarEvento(C.ev.tipo, G.setHist && G.setHist.length ? G.setHist : [G.rules.score.slice()]), x = CAR.registrarEvento(C, { venceu: !!venceu && !wo, pontos: sc[0], ptsAdv: sc[1], des: wo ? null : euDes() });
   if (!x.ok) { circLast = { ev: true, erro: x.err, car: true }; return; }
   const P = JSON.parse(JSON.stringify(PROFILE)); let fc = 0;
   if (x.fim && x.premio && progAllowed()) { const g = PROG.grantOnce(P, `carEv:${C.seed}-${x.chave}`, x.premio, `Carreira · ${x.nome}: ${x.txt}`, Date.now()); fc = g ? g.valor : 0; }
   if (x.lesao) HIST.ev(C, 'lesao', { tipo: x.lesao.tipo }); if (x.fim) HIST.ev(C, 'evento', { tipo: x.tipo, col: x.col });
   P.car = C; commitProfile(P);
-  circLast = { ev: true, car: true, venceu: !!venceu && !wo, xp: x.xp, niveis: x.niveis, nivel: C.eu.nivel, lesao: x.lesao || null, fim: x.fim, res: x.fim ? { nome: x.nome, txt: x.txt, fc, fama: x.fama, tipo: x.tipo, col: x.col } : null, prox: C.ev ? CAR.jogoEvento(C).rodada : null };
+  circLast = { ev: true, car: true, venceu: !!venceu && !wo, xp: x.xp, niveis: x.niveis, nivel: CAR.nivelMostra(C), nota: x.nota, exp: x.exp, lesao: x.lesao || null, fim: x.fim, res: x.fim ? { nome: x.nome, txt: x.txt, fc, fama: x.fama, tipo: x.tipo, col: x.col } : null, prox: C.ev ? CAR.jogoEvento(C).rodada : null };
 }
 function carRachaEnd(venceu, wo) {
   if (wo) { circLast = { racha: true, wo: true, car: true }; return; } // desistiu: nada é contado e a ação não é gasta
   const C = JSON.parse(JSON.stringify(PROFILE.car)), placar = G.setHist && G.setHist.length ? G.setHist : [G.rules.score.slice()], pts = placar.reduce((x, p) => x + p[0], 0);
-  const x = CAR.registrarRacha(C, { venceu, pontos: pts }); if (!x.ok) { circLast = { racha: true, erro: x.err, car: true }; return; }
+  const x = CAR.registrarRacha(C, { venceu, pontos: pts, des: euDes() }); if (!x.ok) { circLast = { racha: true, erro: x.err, car: true }; return; }
   if (x.lesao) HIST.ev(C, 'lesao', { tipo: x.lesao.tipo }); // História
-  circLast = { racha: true, lesao: x.lesao || null, venceu, xp: x.xp, niveis: x.niveis, nivel: C.eu.nivel, cond: C.cond, car: true }; carSaveC(C);
+  circLast = { racha: true, lesao: x.lesao || null, venceu, xp: x.xp, niveis: x.niveis, nivel: CAR.nivelMostra(C), nota: x.nota, exp: x.exp, cond: C.cond, car: true }; carSaveC(C);
 }
 function carEnd(venceu, wo) {
   if (G.circ && G.circ.racha) return carRachaEnd(venceu, wo);
@@ -13074,10 +13218,10 @@ function carEnd(venceu, wo) {
   const C = JSON.parse(JSON.stringify(PROFILE.car)), T = C && (G.circ.mund ? C.mund : C.temp); if (!T || !T.cur) return;
   const placar = wo ? S.placarWO(G.rules.formato) : G.setHist && G.setHist.length ? G.setHist : [G.rules.score.slice()];
   CIRC.registrarMeu(S, T, venceu, placar, circRng(), wo);
-  const pts = wo ? 0 : Math.round(placar.reduce((x, p) => x + p[0], 0) * (G.rules.econ || 1)), /* v163: pontos equivalentes ao set de 18 (economia igual) */ dAdv = CIRC.dupla(T, G.circ.adv), xr = wo ? { xp: 0, niveis: 0 } : CAR.registrarJogo(C, { S, venceu, pontos: pts, adv: dAdv ? [dAdv.a, dAdv.b] : [] });
+  const pts = wo ? 0 : Math.round(placar.reduce((x, p) => x + p[0], 0) * (G.rules.econ || 1)), /* v163: pontos equivalentes ao set de 18 (economia igual) */ dAdv = CIRC.dupla(T, G.circ.adv), xr = wo ? { xp: 0, niveis: 0 } : CAR.registrarJogo(C, { S, venceu, pontos: pts, adv: dAdv ? [dAdv.a, dAdv.b] : [], des: euDes() });
   const les = xr.lesao || null; if (les && les.fora && T.cur && !T.cur.fim) CAR.abandonarEtapa(S, C, circRng());
   if (les) HIST.ev(C, 'lesao', { tipo: les.tipo }); if (!wo || !venceu) HIST.ev(C, 'jogo', { venceu: !!venceu, wo: !!wo, mund: !!G.circ.mund, rival: !!(xr.confronto && xr.confronto.rival), novoRival: !!(xr.confronto && xr.confronto.novo) }); // História // Fase A: lesão que tira da etapa = W.O. no resto (decisão do Luiz)
-  circLast = { lesao: les, venceu, rodada: G.circ.rodada, fimEtapa: T.cur.fim, col: CIRC.colocacao(T, 'eu'), xp: xr.xp, niveis: xr.niveis, nivel: C.eu.nivel, car: true, rival: xr.confronto && xr.confronto.rival, rivalBonus: xr.confronto && xr.confronto.bonus, rivalNovo: xr.confronto && xr.confronto.novo };
+  circLast = { lesao: les, venceu, rodada: G.circ.rodada, fimEtapa: T.cur.fim, col: CIRC.colocacao(T, 'eu'), xp: xr.xp, niveis: xr.niveis, nivel: CAR.nivelMostra(C), nota: xr.nota, exp: xr.exp, car: true, rival: xr.confronto && xr.confronto.rival, rivalBonus: xr.confronto && xr.confronto.bonus, rivalNovo: xr.confronto && xr.confronto.novo };
   carSaveC(C);
 }
 function circWO() { if (!G || !G.circ || G.state === 'end') return; const car = G.circ.car; circEnd(false, true); exitToMenu(car ? 'secCar' : 'secCirc'); }
@@ -13940,13 +14084,13 @@ function startCarTraining(tipo, drillId, intensity, ex) {
     const h = G.players[0]; h.s = { ...h.s, shark: Math.max(h.s.shark, 60), imp: Math.max(h.s.imp, 55), blk: ex.esc === 'blk' ? Math.max(h.s.blk || 0, S.BLK.min) : h.s.blk };
     h.shk = { n: S.shkCap(h.s), cap: S.shkCap(h.s), t: 0 }; sharkBtnSync();
   }
-  drillInfo = { mode: 'treino', id: drillId, d, car: { tipo, intensity, esc: ex && ex.esc } };
+  drillInfo = { mode: 'treino', id: drillId, d, car: { tipo, intensity, esc: ex && ex.esc, exc: ex && ex.exc } };
   const I = DRILLS.INT[intensity];
   if (ex && ex.esc) { const E = CAR.ESC[ex.esc];
     showCard(`<p class="lead" style="margin:0">${E.ic} ${esc(E.nome)} · etapa ${ex.et.i + 1} de ${ex.et.de} · ${esc(I.nome)}</p><h1>${esc(ex.et.n)}</h1><p>${esc(ex.et.dica)}</p><div class="cmd">${cmdText(d)}</div><p><b>Valendo:</b> aprendizado ${ex.esc === 'shark' ? 'do shark' : 'do bloqueio'} (quanto mais acertos, mais sobe) e XP.</p>`,
       [{ t: 'Começar', fn: () => beginSession(drillId, { intensity, auto: true, car: true }) }, { t: 'Voltar', ghost: true, fn: () => exitToMenu('secCar') }]);
     return; }
-  showCard(`<p class="lead" style="margin:0">Treino da carreira · ${esc(I.nome)} · toque manual</p><h1>${esc(d.nome)}</h1><p>${esc(d.desc)}</p><div class="cmd">${cmdText(d)}</div><p><b>Valendo:</b> XP para o seu atleta. Com 80% ou mais de acerto, +1 grátis no atributo.</p>`,
+  showCard(`<p class="lead" style="margin:0">Treino da carreira · ${esc(I.nome)} · toque manual</p><h1>${esc(d.nome)}</h1><p>${esc(d.desc)}</p><div class="cmd">${cmdText(d)}</div><p><b>Valendo:</b> ${ex && ex.v3 ? `evolução e XP. ${ex.v3}.` : 'XP para o seu atleta. Com 80% ou mais de acerto, +1 grátis no atributo.'}</p>`,
     [{ t: 'Começar', fn: () => beginSession(drillId, { intensity, auto: true, car: true }) }, { t: 'Voltar', ghost: true, fn: () => exitToMenu('secCar') }]);
 }
 // treinamento
@@ -15876,6 +16020,9 @@ function carPhone() {
   if ($('plNo')) $('plNo').onclick = () => { carPlano = {}; carPhone(); };
   if ($('carAtAj')) $('carAtAj').onclick = () => { carAttrAj = !carAttrAj; for (const k in PAGI) delete PAGI[k]; carPhone(); };
   B.querySelectorAll('[data-esp]').forEach(b => (b.onclick = () => { try { if (carEspec(PROFILE.car) === b.dataset.esp) localStorage.removeItem('ftv-proto-esp'); else localStorage.setItem('ftv-proto-esp', b.dataset.esp); } catch (_) {} carPhone(); }));
+  B.querySelectorAll('[data-foco]').forEach(b => (b.onclick = () => { const C2 = JSON.parse(JSON.stringify(PROFILE.car)); if (!CAR.focoEsp(C2, b.dataset.foco)) return; carSave(P => { P.car = C2; }); carPhone(); }));
+  if ($('v3Ja')) $('v3Ja').onclick = () => { const C2 = JSON.parse(JSON.stringify(PROFILE.car)); try { localStorage.setItem(V3_COPIA, JSON.stringify(PROFILE.car)); } catch (_) { toast('Prévia', 'Sem espaço para guardar a cópia de segurança.'); return; } if (!CAR.antecipar3(C2)) return; carPlano = {}; carSave(P => { P.car = C2; }); toast('Regras novas ligadas', 'Guardei uma cópia da carreira de antes. Dá para voltar aqui no Perfil.'); carPhone(); };
+  if ($('v3Volta')) $('v3Volta').onclick = () => { if (!v3Volta1) { v3Volta1 = true; $('v3Volta').textContent = 'Toque de novo: o que você jogou depois se perde'; return; } v3Volta1 = false; const D = v3Copia(PROFILE.car); if (!D || !CAR.valida(S, D)) { toast('Prévia', 'A cópia não está disponível.'); return; } carPlano = {}; carSave(P => { P.car = D; }); try { localStorage.removeItem(V3_COPIA); } catch (_) {} toast('Carreira de antes do teste', 'Voltou como estava.'); carPhone(); };
   { const pt = $('carProto'); if (pt) pt.onclick = () => { carCorpoSet(!carCorpoOn()); carPhone(); }; }
   B.querySelectorAll('[data-tr]').forEach(b => (b.onclick = () => carTreinar(b.dataset.tr)));
   B.querySelectorAll('[data-rk]').forEach(b => (b.onclick = () => { carAppArg = b.dataset.rk; carPhone(); }));
@@ -15909,25 +16056,36 @@ $('mCar').onclick = () => { if (PROFILE.car && !PROFILE.car.fim) { carApp = 'age
 renderCarCard(); renderCircCard(); // cartões dos modos já atualizados ao abrir o jogo
 
 /* ===== K2 (01/12/2026) — evolução: XP, níveis, pontos com custo crescente e treinos limitados ===== */
-let carAttrAj = false;
-/* 3.3b — especialização EM TESTE: guardada só neste aparelho (não vai para o save) até a lista ser aprovada; o treino dela fica para a 3.3c */
-const carEspec = C => { try { const id = localStorage.getItem('ftv-proto-esp'); return C && CAR.podeEspec(C) && CAR.especDe(C.eu.estilo).some(x => x.id === id) ? id : null; } catch (_) { return null; } };
+let carAttrAj = false, v3Volta1 = false;
+/* 3.3b/3.3c — especialização: com as regras novas é conquistada em treino (fica no save, C.eu.ev3.esp). Antes delas, continua o teste guardado só no aparelho */
+const carEspec = C => { if (C && CAR.novo3(C)) return CAR.espDe(C); try { const id = localStorage.getItem('ftv-proto-esp'); return C && CAR.podeEspec(C) && CAR.especDe(C.eu.estilo).some(x => x.id === id) ? id : null; } catch (_) { return null; } };
 function carEspecHtml(C) {
-  const at = carEspec(C), L = CAR.especDe(C.eu.estilo); if (!CAR.podeEspec(C)) return `<div class="ptsBox"><b>Especialização</b><br><small>Abre no Amador: ${L.map(x => esc(x.n)).join(' ou ')}.</small></div>`;
+  const at = carEspec(C), L = CAR.especDe(C.eu.estilo);
+  if (CAR.novo3(C) && CAR.podeEspec(C)) { const x = C.eu.ev3.esp;
+    if (x.ok) { const Z = L.find(z => z.id === x.ok); return `<div class="ptsBox"><b>Especialização</b><br><small>${x.tr ? 'Você já usou a única troca da carreira.' : 'Só uma vale por vez. Você pode trocar uma única vez na carreira, com um treinamento completo. A atual vale até a nova ser conquistada.'}</small></div><div class="msgI nv"><span class="av">✅</span><span><b>${esc(Z.n)}</b><span>${esc(Z.tx)}</span></span></div>${x.tr ? '' : L.filter(z => z.id !== x.ok).map(z => `<button class="msgI" data-foco="${x.foco === z.id ? x.ok : z.id}" aria-pressed="${x.foco === z.id}"><span class="av">🔁</span><span><b>${x.foco === z.id ? `Trocando para ${esc(z.n)} · ${Math.floor(x.p[z.id] || 0)}%` : `Trocar para ${esc(z.n)}`}</b><span>${x.foco === z.id ? 'Continue no app Treino. Toque aqui para desistir (perde o progresso da troca).' : esc(z.tx)}</span></span></button>`).join('')}`; }
+    return `<div class="ptsBox"><b>Especialização</b><br><small>Conquistada em treino, uma por atleta. Escolha a que quer treinar; até conquistar, dá para mudar sem perder o progresso. Depois, só uma troca na carreira.</small></div>${L.map(z => `<button class="msgI ${x.foco === z.id ? 'nv' : ''}" data-foco="${z.id}" aria-pressed="${x.foco === z.id}"><span class="av">🎯</span><span><b>${esc(z.n)} · ${Math.floor(x.p[z.id] || 0)}%</b><span>${esc(z.tx)}${x.foco === z.id ? ' Treinando: faça o treino da especialização no app Treino.' : ''}</span></span></button>`).join('')}`; }
+  if (!CAR.podeEspec(C)) return `<div class="ptsBox"><b>Especialização</b><br><small>Abre no Amador: ${L.map(x => esc(x.n)).join(' ou ')}.</small></div>`;
   return `<div class="ptsBox"><b>Especialização</b> <span class="modS ${at ? 'on' : ''}">em teste</span><br><small>Uma por atleta. Por enquanto você liga e troca à vontade, sem mudar o save. Depois será conquistada em treino.</small></div>${L.map(x => `<button class="msgI ${at === x.id ? 'nv' : ''}" data-esp="${x.id}" aria-pressed="${at === x.id}"><span class="av">${at === x.id ? '✅' : '🎯'}</span><span><b>${esc(x.n)}</b><span>${esc(x.tx)}</span></span></button>`).join('')}`;
+}
+const V3_PREVIA = () => /pr[ée]via/i.test(($('verTag') || {}).textContent || '');
+const V3_COPIA = 'ftv-car-antes-33c';
+const v3Copia = C => { try { const D = JSON.parse(localStorage.getItem(V3_COPIA)); return D && D.seed === C.seed && D.criado === C.criado ? D : null; } catch (_) { return null; } };
+function carRegras3Html(C) { // carreira antiga: aviso das regras novas; na prévia dá para testar já e desfazer
+  if (C.fim || !C.eu.ev3) return ''; if (!CAR.novo3(C)) return `<div class="ptsBox"><b>Evolução nova na próxima temporada</b><br><small>Custo por ponto conforme o estilo, treinos que desenvolvem o atributo, impulsão, força, resistência, pé não dominante e especialização. Nada do que você conquistou é retirado.</small></div>${V3_PREVIA() ? '<button class="go ghost" id="v3Ja" style="width:100%;margin:4px 0 8px;font-size:16px">Prévia: usar já nesta temporada</button>' : ''}`;
+  return V3_PREVIA() && v3Copia(C) ? '<button class="go ghost" id="v3Volta" style="width:100%;margin:4px 0 8px;font-size:16px">Prévia: voltar à carreira de antes do teste</button>' : '';
 }
 function carPerfilHtml(C) {
   const e = C.eu, plan = carPlano, cp = CAR.custoPlano(C, plan), gasto = cp.ok ? cp.total : 0, sim = { ...e.s }; for (const [k, n] of Object.entries(plan)) sim[k] += n;
   if (carAttrAj) return `<b style="font-size:18px">O que cada atributo faz</b><button class="go ghost" id="carAtAj" style="width:100%;margin:6px 0;font-size:16px">Voltar aos atributos</button>${CAR.ATTRS_UI.map(a => `<div class="atx"><b>${esc(a.n)} <span>${CAR.travado(C, a.k) ? '🔒' : e.s[a.k]}</span></b><small>${esc(CAR.ATTR_TXT[a.k])}</small></div>`).join('')}<p class="phS">Atributo melhora a execução. Posição, tempo do toque e mira continuam sendo seus.</p>`;
-  const rows = CAR.ATTRS_UI.map(a => { const k = a.k, t = CAR.travado(C, k), v = sim[k], up = (plan[k] || 0) > 0, nx = CAR.custo(v);
-    return `<div class="abar ${t ? 'lk' : ''}"><span>${esc(a.n)}</span><span class="tr"><i class="pt" style="width:${e.pot[k]}%"></i><i class="vl" style="width:${v}%"></i></span><em>${t ? carTravaTxt(C, k) : `<b style="color:${up ? '#5ef0c8' : 'inherit'}">${v}</b> / ${e.pot[k]}`}</em>${!t && e.pts ? `<span class="plb"><button data-pl="${k}" data-d="-1" ${up ? '' : 'disabled'} aria-label="tirar 1 de ${esc(a.n)}">−</button><button data-pl="${k}" data-d="1" ${v < e.pot[k] ? '' : 'disabled'} aria-label="somar 1 em ${esc(a.n)}">+</button></span>` : ''}</div>`; }).join('');
-  const need = CAR.xpNivel(e.nivel), maxed = e.nivel >= CAR.NIVEL_MAX, prox = need - e.xp;
+  const rows = CAR.ATTRS_UI.map(a => { const k = a.k, t = CAR.travado(C, k), v = sim[k], up = (plan[k] || 0) > 0, L = CAR.limite(C, k), tp = CAR.antDe(C) ? e.pot[k] : L, nx = CAR.custoDe(C, k, v), n3 = CAR.novo3(C);
+    return `<div class="abar ${t ? 'lk' : ''}"><span>${esc(a.n)}</span><span class="tr"><i class="pt" style="width:${L}%"></i><i class="vl" style="width:${v}%"></i></span><em>${t ? carTravaTxt(C, k) : `<b style="color:${up ? '#5ef0c8' : 'inherit'}">${v}</b> / ${L}`}</em>${!t && e.pts ? `<span class="plb"><button data-pl="${k}" data-d="-1" ${up ? '' : 'disabled'} aria-label="tirar 1 de ${esc(a.n)}">−</button><button data-pl="${k}" data-d="1" ${v < tp ? '' : 'disabled'} aria-label="somar 1 em ${esc(a.n)}${n3 ? `, custa ${v < L ? nx : 1}` : ''}">+${n3 && v < L && nx > 1 ? `<small>${nx}</small>` : ''}</button></span>` : ''}</div>`; }).join('');
+  const XM = CAR.xpMostra(C), need = XM.de, maxed = XM.max, prox = need - XM.xp, nv3 = CAR.novo3(C), nvl = CAR.nivelMostra(C), pfN = nv3 ? CAR.pfDe(C) : S.pfEstrelas(sim);
   return `<b style="font-size:18px">${esc(e.nome)}</b>${e.apelido ? ` "${esc(e.apelido)}"` : ''}<div class="phS">${esc(e.cidade)} · ${e.idade} anos · nº ${e.look.num} · ${esc(CAR.estById(e.estilo).nome)} · ${e.pe === 'D' ? 'destro' : 'canhoto'} · lado ${e.lado === 'D' ? 'direito' : 'esquerdo'}</div>
-    ${carLesLinha(C)}<div class="phS">Condição física <b>${CAR.condDe(C)}%</b>${CAR.condPen(C) ? ` (cansaço −${CAR.condPen(C)} em velocidade, impulsão e força)` : ''}</div><div class="xpb"><span>Nível <b>${e.nivel}</b></span><span class="tr"><i class="vl" style="width:${maxed ? 100 : Math.round(e.xp / need * 100)}%"></i></span><span>${maxed ? 'máximo' : `${e.xp}/${need} XP`}</span></div>
-    <div class="phS">Pé fraco (${e.pe === 'E' ? 'direito' : 'esquerdo'}) <b style="color:#ffd23f">${'★'.repeat(S.pfEstrelas(sim))}${'☆'.repeat(5 - S.pfEstrelas(sim))}</b> · melhora com a Recepção (bola aberta para o pé ruim sai pior e pode espirrar)</div>
-    <div class="phS">Over <b>${CAR.overall(sim)}</b> (máximo ${CAR.overall(e.pot)}) · ${maxed ? `nível máximo (${CAR.NIVEL_MAX})` : `faltam ${prox} XP para o nível ${e.nivel + 1} (+${CAR.PTS_NIVEL} pontos)`}</div>
-    ${e.pts ? `<div class="ptsBox">Pontos para distribuir: <b>${e.pts - gasto}</b>${gasto ? ` <span class="phS">(usando ${gasto})</span>` : ''}<br><small>Cada +1 custa 1 ponto. Cada nível pede mais XP que o anterior (nível máximo ${CAR.NIVEL_MAX}).</small></div>` : ''}
-    <button class="go ghost" id="carAtAj" style="width:100%;margin:4px 0 6px;font-size:16px">O que cada atributo faz</button><p class="phS">Aqui ficam seus <b>atributos</b>: o que você treinou. Resistência não entra no Over.</p>${rows}${carEspecHtml(C)}<div class="ptsBox">${carModsHtml(e.look.kit || NAKIT.deLook(e.look, 'eu'))}</div>${gasto ? '<div class="carNav"><button class="go ghost" id="plNo">Desfazer</button><button class="go" id="plOk">Confirmar evolução</button></div>' : ''}`;
+    ${carLesLinha(C)}<div class="phS">Condição física <b>${CAR.condDe(C)}%</b>${CAR.condPen(C) ? ` (cansaço −${CAR.condPen(C)} em velocidade, impulsão e força)` : ''}</div><div class="xpb"><span>Nível <b>${nvl}</b></span><span class="tr"><i class="vl" style="width:${maxed ? 100 : Math.round(XM.xp / need * 100)}%"></i></span><span>${maxed ? 'máximo' : `${XM.xp}/${need} XP`}</span></div>
+    <div class="phS">Pé fraco (${e.pe === 'E' ? 'direito' : 'esquerdo'}) <b style="color:#ffd23f">${'★'.repeat(pfN)}${'☆'.repeat(5 - pfN)}</b> · ${nv3 ? 'melhora no treino de Pé não dominante' : 'melhora com a Recepção'} (bola aberta para o pé ruim sai pior e pode espirrar)</div>
+    <div class="phS">Over <b>${CAR.overall(sim)}</b> (limite atual ${CAR.overall(Object.fromEntries(CAR.KEYS.map(k => [k, Math.max(sim[k], CAR.limite(C, k))])))}) · ${maxed ? `nível máximo (${CAR.NIVEL_MAX})` : `faltam ${prox} XP para o nível ${nvl + 1} (+${e.nivel >= CAR.NIVEL_MAX ? CAR.EV3.ptsAlem : CAR.ptsNivel(C, e.nivel + 1)} pontos)`}</div>
+    ${e.pts ? `<div class="ptsBox">Pontos para distribuir: <b>${e.pts - gasto}</b>${gasto ? ` <span class="phS">(usando ${gasto})</span>` : ''}<br><small>${nv3 ? `O custo de cada +1 sobe com o valor e é menor nos pontos fortes do seu estilo (${esc(CAR.estById(e.estilo).nome)}). O número no botão + é o custo.${CAR.antDe(C) ? ` <b>${CAR.antDe(C)} são pontos antigos</b>: cada um vale +1, até o limite antigo.` : ''}` : `Cada +1 custa 1 ponto. Cada nível pede mais XP que o anterior (nível máximo ${CAR.NIVEL_MAX}).`}</small></div>` : ''}
+    <button class="go ghost" id="carAtAj" style="width:100%;margin:4px 0 6px;font-size:16px">O que cada atributo faz</button><p class="phS">Aqui ficam seus <b>atributos</b>: o que você treinou. Resistência não entra no Over.${nv3 ? ' Treino excelente repetido aumenta o limite aos poucos.' : ''}</p>${carRegras3Html(C)}${rows}${carEspecHtml(C)}<div class="ptsBox">${carModsHtml(e.look.kit || NAKIT.deLook(e.look, 'eu'))}</div>${gasto ? '<div class="carNav"><button class="go ghost" id="plNo">Desfazer</button><button class="go" id="plOk">Confirmar evolução</button></div>' : ''}`;
 }
 function carTreinoHtml(C) {
   const r = CAR.treinosRestantes(C), I = DRILLS.INT[CAR.intensidade(C.cat)];
@@ -15936,9 +16094,24 @@ function carTreinoHtml(C) {
   const semana = `<button class="msgI" data-tr="descansar" ${r <= 0 ? 'disabled' : ''}><span class="av">😴</span><span><b>${rest ? 'Descansar' : 'Dia de folga'}</b><span>${rest ? `Recupera ${CAR.descansoVal(C)}% de condição` : 'Condição já está cheia: só descansa'} · gasta 1 ação</span></span></button><button class="msgI" data-tr="racha" ${r <= 0 || cd < CAR.COND.min || C.fim || CAR.fora(C) ? 'disabled' : ''}><span class="av">🏖️</span><span><b>Racha na praia</b><span>1 set curto (até 10 pontos) com seu parceiro contra 2 atletas da categoria · XP e química · gasta 1 ação</span></span></button>`;
   const cpr = CAR.compromisso(C), hj = cpr && cpr.tipo === 'acao' ? `<div class="cHoje"><div class="hd">📅 Hoje · ${CAR.diaSem(cpr.t)}, ${CAR.dataTxt(cpr.t)}</div><b>Dia de ação ${cpr.n} de ${cpr.de}: escolha uma ação abaixo</b></div>` : '';
   const evs = carEventosHtml(C), evAnd = evs.startsWith('<div class="ptsBox"'); // v110: evento em andamento fica no topo; o resto em páginas por grupo
-  return hj + cond + (evAnd ? evs : '') + `<div class="ptsBox">Treinos até a próxima etapa: <b>${r} de ${CAR.TREINOS_INTERVALO}</b><br><small>Intensidade ${esc(I.nome)} (pela sua categoria) · toque manual. Cada treino dá XP${CAR.temEq(C, 'trein') ? ' (+30% com o treinador particular)' : ''}; com ${CAR.bonusPct(C)}% ou mais, +1 grátis no atributo. A maior parte do XP vem dos jogos.</small></div>
-    <div class="msgL">${semana}</div>${carEscolaHtml(C, r)}<div class="pgGrupo"><b class="pgT">🏐 Treinos</b><div class="msgL">${CAR.TREINOS.filter(t => !t.esc && CAR.treinoLiberado(C, t)).map(t => { const a = t.attr, lib = CAR.treinoLiberado(C, t), v = a ? `${C.eu.s[a]} / ${C.eu.pot[a]}` : `+${CAR.XP_ACADEMIA} XP`; return `<button class="msgI" data-tr="${t.id}" ${r <= 0 || !lib ? 'disabled' : ''}><span class="av">${!lib ? '🔒' : t.drill ? '🏐' : '🏋️'}</span><span><b>${esc(t.n)}</b><span>${!lib ? `Liberado no ${esc(carCatNome(t.desde))}` : a ? esc(CAR.ATTRS.find(x => x.k === a).n) + ' ' + v : 'Treino físico sem minijogo · ' + v}</span></span></button>`; }).join('')}</div>${(() => { const bl = CAR.TREINOS.filter(t => !t.esc && !CAR.treinoLiberado(C, t) && !(t.shark && CAR.CATS.indexOf(C.cat) >= CAR.CATS.indexOf('amador'))); if (!bl.length) return ''; const por = {}; bl.forEach(t => (por[t.desde] = por[t.desde] || []).push(t.n.split(' (')[0])); return `<p class="phS trBloq">🔒 Mais tarde: ${Object.entries(por).map(([c, L]) => `<b>${esc(carCatNome(c))}</b>: ${L.map(esc).join(', ')}`).join(' · ')}</p>`; })()}</div>${evAnd ? '' : evs}
+  return hj + cond + (evAnd ? evs : '') + `<div class="ptsBox">Treinos até a próxima etapa: <b>${r} de ${CAR.TREINOS_INTERVALO}</b><br><small>Intensidade ${esc(I.nome)} (pela sua categoria) · toque manual. Cada treino dá XP${CAR.temEq(C, 'trein') ? ' (+30% com o treinador particular)' : ''}${CAR.novo3(C) ? ' e desenvolve o próprio atributo. Repetir o mesmo treino antes da próxima etapa rende menos: varie. Treino excelente repetido aumenta o limite.' : `; com ${CAR.bonusPct(C)}% ou mais, +1 grátis no atributo. A maior parte do XP vem dos jogos.`}</small></div>
+    <div class="msgL">${semana}</div>${carEscolaHtml(C, r)}<div class="pgGrupo"><b class="pgT">🏐 Treinos</b><div class="msgL">${CAR.TREINOS.filter(t => !t.esc && CAR.treinoLiberado(C, t)).map(t => { const a = t.attr, lib = CAR.treinoLiberado(C, t), v = a ? `${C.eu.s[a]} / ${CAR.limite(C, a)}` : `+${CAR.XP_ACADEMIA} XP`; const tx3 = carTreino3(C, t); return `<button class="msgI" data-tr="${t.id}" ${r <= 0 || !lib ? 'disabled' : ''}><span class="av">${!lib ? '🔒' : t.drill ? '🏐' : '🏋️'}</span><span><b>${esc(t.n)}</b><span>${!lib ? `Liberado no ${esc(carCatNome(t.desde))}` : tx3 ? tx3 : a ? esc(CAR.ATTRS_UI.find(x => x.k === a).n) + ' ' + v : 'Treino físico sem minijogo · ' + v}</span></span></button>`; }).join('')}</div>${(() => { const bl = CAR.TREINOS.filter(t => !t.esc && !t.espT && !t.pf && (!t.novo || CAR.novo3(C)) && !CAR.treinoLiberado(C, t) && !(t.shark && CAR.CATS.indexOf(C.cat) >= CAR.CATS.indexOf('amador'))); if (!bl.length) return ''; const por = {}; bl.forEach(t => (por[t.desde] = por[t.desde] || []).push(t.n.split(' (')[0])); return `<p class="phS trBloq">🔒 Mais tarde: ${Object.entries(por).map(([c, L]) => `<b>${esc(carCatNome(c))}</b>: ${L.map(esc).join(', ')}`).join(' · ')}</p>`; })()}</div>${evAnd ? '' : evs}
     ${r <= 0 ? '<p class="phS">Os treinos deste intervalo acabaram. Eles voltam depois da próxima etapa.</p>' : ''}`;
+}
+/* 3.3c — linha de cada treino: valor, progresso para o próximo +1, quanto rende agora e o que conta como excelente */
+function carTreino3(C, t) {
+  if (!CAR.novo3(C)) return ''; const x = C.eu.ev3, rp = CAR.repDe(C, t.id), rd = rp < 1 ? ` · repetido: rende ${Math.round(rp * 100)}%` : '', ex = t.drill ? ` · excelente: ${CAR.excDe(C, t)}%+` : '';
+  if (t.pf) return `${'★'.repeat(x.pf.n)}${'☆'.repeat(5 - x.pf.n)} · próxima estrela: ${Math.floor(100 * x.pf.p / CAR.EV3.pf[x.pf.n])}%${rd}`;
+  if (t.espT) { const Z = CAR.ESPEC.find(z => z.id === x.esp.foco); return `${esc(Z.n)}: ${Math.floor(x.esp.p[Z.id] || 0)}%${ex}${rd}`; }
+  const k = t.attr || CAR.fisAcad(C); if (!k) return 'Seu físico já está no limite: dá só XP'; const L = CAR.limite(C, k), v = C.eu.s[k], n = esc(CAR.ATTRS_UI.find(a => a.k === k).n);
+  return `${n} ${v} / ${L} · ${v >= L ? 'no limite' : `próximo +1: ${Math.min(99, Math.round(100 * (x.b[k] || 0) / CAR.custoDe(C, k, v)))}%`}${ex}${rd}`;
+}
+function carEv3Html(C, r) { // resultado do treino
+  const o = r.ev; if (!o) return ''; const nm = k => esc(CAR.ATTRS_UI.find(a => a.k === k).n), bar = p => `<span class="tr"><i class="vl" style="width:${p}%"></i></span>`; let h = '';
+  if (o.at) h = `<div class="escRes"><b>${nm(o.at.k)} ${o.at.para > o.at.de ? `${o.at.de} → ${o.at.para}` : o.at.para}</b>${bar(o.at.falta || (o.at.para >= o.at.lim ? 100 : 0))}<p class="note">${o.at.para >= o.at.lim ? `No limite atual (${o.at.lim}).` : `Próximo +1: ${o.at.falta}%`}</p></div>`;
+  if (o.pf) h = `<div class="escRes"><b>Pé não dominante ${'★'.repeat(o.pf.para)}${'☆'.repeat(5 - o.pf.para)}</b>${bar(o.pf.falta)}<p class="note">${o.pf.para > o.pf.de ? 'Ganhou uma estrela!' : `Próxima estrela: ${o.pf.falta}%`}</p></div>`;
+  if (o.esp) { const Z = CAR.ESPEC.find(z => z.id === o.esp.id); h = `<div class="escRes"><b>${esc(Z.n)}: ${Math.floor(o.esp.de)}% → ${Math.floor(o.esp.para)}%</b>${bar(o.esp.para)}${o.esp.ok ? `<p class="lead"><b>Especialização conquistada!</b>${o.esp.velha ? ` ${esc(CAR.ESPEC.find(z => z.id === o.esp.velha).n)} deixou de valer.` : ''}</p>` : ''}</div>`; }
+  return h + (o.limite ? `<p class="lead">Domínio: limite de ${nm(o.at.k)} subiu para <b>${o.limite}</b></p>` : '') + (o.rep < 1 ? `<p class="note">Treino repetido neste intervalo: rendeu ${Math.round(o.rep * 100)}%.</p>` : '');
 }
 /* v116 — Escola do Shark: grupo próprio no app Treino (barra de aprendizado + etapas) */
 function carEscolaHtml(C, r) {
@@ -15961,23 +16134,23 @@ function carTreinar(tipo) {
   if (tipo.startsWith('clin:')) { carClinica(tipo.slice(5)); return; }
   const T = CAR.treinoById(tipo); if (!T) return;
   if (CAR.treinosRestantes(C) <= 0) { toast('Sem treinos', 'Os treinos deste intervalo acabaram.'); return; }
-  if (!T.drill) { const C2 = JSON.parse(JSON.stringify(C)), r = CAR.registrarTreino(C2, { tipo }); if (!r.ok) { toast('Treino', r.err); return; } carSave(P => { P.car = C2; }); toast('Academia concluída', `+${r.xp} XP${r.niveis ? ` · subiu para o nível ${C2.eu.nivel}!` : ''}`); carPhone(); return; }
+  if (!T.drill) { const C2 = JSON.parse(JSON.stringify(C)), r = CAR.registrarTreino(C2, { tipo }); if (!r.ok) { toast('Treino', r.err); return; } carSave(P => { P.car = C2; }); toast('Academia concluída', `+${r.xp} XP${r.ev && r.ev.at ? ` · ${CAR.ATTRS_UI.find(a => a.k === r.ev.at.k).n} ${r.ev.at.para > r.ev.at.de ? `${r.ev.at.de} → ${r.ev.at.para}` : `próximo +1: ${r.ev.at.falta}%`}` : ''}${r.niveis ? ` · subiu para o nível ${CAR.nivelMostra(C2)}!` : ''}`); carPhone(); return; }
   S.setExtra(CAR.extras(C)); carPvStop(); carShirt = C.eu.cor;
   if (T.esc) { const et = CAR.escEtapa(C, T.esc); startCarTraining(tipo, et.drill, et.int, { esc: T.esc, et }); return; } // v116: aula da escola
-  startCarTraining(tipo, T.drill, CAR.intensidade(C.cat));
+  startCarTraining(tipo, T.espT ? DRILLS.ESP_DRILL[C.eu.ev3.esp.foco] : T.drill, CAR.intensidade(C.cat), CAR.novo3(C) ? { v3: `${CAR.excDe(C, T)}% ou mais conta como treino excelente`, exc: CAR.excDe(C, T) } : undefined);
 }
 function carTrainSummary() {
   const s = DRILLS.summary(session), car = drillInfo.car; endSession();
   let html = '', ok = false;
   if (PROFILE.car && progAllowed()) {
-    const C2 = JSON.parse(JSON.stringify(PROFILE.car)), r = CAR.registrarTreino(C2, { tipo: car.tipo, pct: s.pct });
+    const C2 = JSON.parse(JSON.stringify(PROFILE.car)), PTS0 = C2.eu.pts, r = CAR.registrarTreino(C2, { tipo: car.tipo, pct: s.pct });
     if (r.ok) { if (r.esc && r.esc.concluiu) HIST.ev(C2, 'escola', { fase: r.esc.tipo }); carSave(P => { P.car = C2; }); ok = true;
       const ex = r.esc, EN = ex && CAR.ESC[ex.tipo];
       html = ex ? `<div class="escRes"><b>${EN.ic} ${esc(EN.nome)}: ${Math.floor(ex.de)}% → ${Math.floor(ex.para)}%</b><span class="tr"><i class="vl" style="width:${ex.para}%;background:linear-gradient(90deg,#ffb000,#ffd23f)"></i></span>${ex.concluiu ? `<p class="lead">${ex.tipo === 'shark' ? '🦈 <b>Shark aprendido!</b> Ele já aparece nas partidas da carreira.' : '🧱 <b>Bloqueio de shark aprendido!</b> Escola completa.'}</p>` : ex.etapaPara > ex.etapaDe ? `<p class="lead">Etapa concluída! Próxima: <b>${esc(EN.etapas[ex.etapaPara].n)}</b></p>` : `<p class="note">${s.pct >= 70 ? 'Bom treino: o aprendizado subiu bem.' : s.pct >= 40 ? 'Treino razoável. Acertando mais, o aprendizado sobe mais rápido.' : 'Treino difícil: rendeu pouco. Faz parte, continua.'}</p>`}</div>` : '';
-      html += `<p class="lead">+${r.xp} XP${r.niveis ? ` · <b>subiu para o nível ${C2.eu.nivel}</b> (+${CAR.PTS_NIVEL * r.niveis} pontos para distribuir)` : ''}</p>${r.bonus ? `<p class="lead">Treino excelente: <b>+1 em ${esc(CAR.ATTRS.find(a => a.k === r.bonus).n)}</b></p>` : `<p class="note">Com ${CAR.bonusPct(C2)}% ou mais você ganha +1 grátis no atributo.</p>`}<p class="note">Treinos restantes até a próxima etapa: ${CAR.treinosRestantes(C2)}</p>`; }
+      if (r.ev) html = carEv3Html(C2, r); html += `<p class="lead">+${r.xp} XP${r.niveis ? ` · <b>subiu para o nível ${CAR.nivelMostra(C2)}</b> (+${C2.eu.pts - PTS0} pontos para distribuir)` : ''}</p>${r.ev || r.esc && CAR.novo3(C2) ? '' : r.bonus ? `<p class="lead">Treino excelente: <b>+1 em ${esc(CAR.ATTRS.find(a => a.k === r.bonus).n)}</b></p>` : `<p class="note">Com ${CAR.bonusPct(C2)}% ou mais você ganha +1 grátis no atributo.</p>`}<p class="note">Treinos restantes até a próxima etapa: ${CAR.treinosRestantes(C2)}</p>`; }
     else html = `<p class="lead">${esc(r.err)}</p>`;
   }
-  showCard(`<p class="lead" style="margin:0">Treino da carreira · ${esc(s.nome)} · ${esc(s.intensidade)}</p><h1>${s.pct >= (PROFILE.car ? CAR.bonusPct(PROFILE.car) : CAR.BONUS_PCT) ? 'Treino excelente!' : 'Treino concluído'}</h1><span class="cls">${esc(s.classe)}</span><table><tr><td>Tentativas</td><td>${s.tentativas}</td></tr><tr><td>Acertos</td><td>${s.acertos}</td></tr><tr><td>Aproveitamento</td><td>${s.pct}%</td></tr></table>${html}`,
+  showCard(`<p class="lead" style="margin:0">Treino da carreira · ${esc(s.nome)} · ${esc(s.intensidade)}</p><h1>${s.pct >= (car.exc || (PROFILE.car ? CAR.bonusPct(PROFILE.car) : CAR.BONUS_PCT)) ? 'Treino excelente!' : 'Treino concluído'}</h1><span class="cls">${esc(s.classe)}</span>${car.exc ? `<p class="lead" style="margin:6px 0"><b>${s.acertos} de ${s.tentativas}</b> acertos · <b>${s.pct}%</b></p>` : `<table><tr><td>Tentativas</td><td>${s.tentativas}</td></tr><tr><td>Acertos</td><td>${s.acertos}</td></tr><tr><td>Aproveitamento</td><td>${s.pct}%</td></tr></table>`}${html}`,
     [{ t: 'Voltar à carreira', fn: () => { carApp = ok ? 'treino' : carApp; exitToMenu('secCar'); } }]);
 }
 

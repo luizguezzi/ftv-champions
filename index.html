@@ -683,6 +683,14 @@ body.carModo #secCar>.pbar>b{flex:1}
 .pgOn .trg .grid>.ex.exN{display:grid!important}.pgOn #tutList>.tstep{display:grid!important}.pgOn .acg>.ac{display:flex!important}
 .pgOn .msgL>.msgI{display:flex!important}
 .pgOn .opt,.pgOn .ac,.pgOn .ex,.pgOn .msgI,.pgOn .step,.pgOn .cHoje,.pgOn .ptsBox,.pgOn .q,.pgOn .seg,.pgOn .et,.pgOn .calG,.pgOn .calNav,.pgOn .xpb,.pgOn tr,.pgOn .tutProg{break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid}
+@media (orientation:landscape) and (max-height:900px){/* Partida deitada (celular e PC de tela baixa): o Jogar fica na linha do título (render.js jogarLugar), sem cobrir nada */
+#secPlay .pbar .playbar{position:static;flex:0 1 min(300px,34vw);order:0;padding:0;background:none}#secPlay .pbar .playbar .go{min-height:44px;font-size:21px;padding:4px 10px;white-space:nowrap}#secPlay .pbar b{flex:1 1 auto}#secPlay .pbar .back{white-space:nowrap}
+#secPlay .pbar{position:sticky;top:calc(-1*max(16px,env(safe-area-inset-top)));z-index:3;margin:calc(-1*max(16px,env(safe-area-inset-top))) -14px 4px!important;padding:max(8px,env(safe-area-inset-top)) 14px 6px;background:#0f4a60}}
+/* v184: blocos de categoria inteiros na página (o Safari partia os botões ao meio) e nomes completos */
+#menu .secFit .junto,#menu .secFit .cats,#menu .secFit .cDupla,#menu .secFit .cPrem,#menu .secFit .cTrof,#menu .secFit .localBox,#menu .secFit .lcRow,#menu .secFit details.more:not([open]){break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid}
+#menu .secFit .junto{display:inline-block;width:100%;vertical-align:top}#circCats .cat{min-width:0;min-height:44px;padding:8px 6px 8px 40px;display:flex;align-items:center}#circCats .cat .emb{left:8px;top:50%;margin-top:-14px;width:24px;height:28px;font-size:14px}#circCats .cat b{font-size:15px;letter-spacing:-.01em;white-space:nowrap}
+@media (orientation:landscape) and (max-height:520px){#circCats{gap:6px}#circCats .cat{padding:6px 2px 6px 27px}#circCats .cat .emb{left:4px;width:20px;height:24px;margin-top:-12px;font-size:12px}#circCats .cat b{font-size:clamp(11px,1.55vw,14px);letter-spacing:-.035em}#menu .secFit .cSetup .cNote{font-size:14px;line-height:1.35}#menu .secFit .cSetup .cDupla,#menu .secFit .cSetup .cPrem{margin-top:0}
+#secPlay .cats .cat b{font-size:clamp(11px,1.6vw,13.5px)!important;letter-spacing:-.03em!important}}
 .secB.rolaV,.phB.rolaV{overflow-y:auto!important;overflow-x:hidden!important}
 .pgOn .pg,.pgOn .setup,.pgOn details.more{display:block!important}.pgOn .pg>*{margin-bottom:10px}
 .pgOn .acg>*,.pgOn .trg .grid>*,.pgOn .msgL>*,.pgOn #tutList>*,.pgOn .opts>*{width:100%!important;box-sizing:border-box}
@@ -868,7 +876,6 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <h2>Configurações</h2>
     <div class="opts">
       <div class="opt"><label>Gráficos</label><div class="seg" data-k="gfx"><button data-v="auto" class="on">Automático</button><button data-v="leve">Leve</button><button data-v="alto">Alto</button></div></div>
-      <div class="opt" style="display:none"><label>Toque (partidas e treinos)</label><div class="seg" data-k="assist"><button data-v="1" class="on">Assistido</button><button data-v="L">Leve</button><button data-v="0">Manual</button></div><p class="note" style="margin-top:4px">Assistido: o jogo ajusta a posição e o tempo do toque. Leve: só ajusta bem de perto. Manual: tudo por sua conta. A carreira é sempre manual.</p></div>
       <div class="opt"><label>Som</label><div class="seg" data-k="som"><button data-v="0">Desligado</button><button data-v="1">Baixo</button><button data-v="2" class="on">Médio</button><button data-v="3">Alto</button></div></div>
       <div class="opt"><label>Bola</label><div class="seg" data-k="bola"><button data-v="amarela" class="on">Amarela</button><button data-v="branca">Branca</button><button data-v="rosa">Rosa</button></div></div>
       <div class="opt"><label>Música</label><div class="seg" data-k="mus"><button data-v="0">Desligada</button><button data-v="1" class="on">Só nos menus</button><button data-v="2">Menus e partida</button></div></div>
@@ -897,7 +904,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v183</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v184</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -915,7 +922,6 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
           <div class="chips" id="trRoster"></div></details>
         <p class="note" id="trTrial"></p>
         <div class="q"><span>Nível</span><div class="seg" id="trInt"><button data-v="basico" class="on">Básico</button><button data-v="inter">Médio</button><button data-v="avancado">Avançado</button></div></div>
-        <div class="q"><span>Toque</span><div class="seg" id="trAssist"><button data-v="1" class="on">Assistido</button><button data-v="L">Leve</button><button data-v="0">Manual</button></div></div>
         <div class="localBox" id="trLocal"></div>
         <details class="more" id="trMore"><summary>Mais ajustes</summary>
           <div class="q"><span>Bola lançada</span><div class="seg" id="trAuto"><button data-v="1" class="on">Sozinha</button><button data-v="0">Quando eu pedir</button></div></div>
@@ -941,12 +947,11 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
       <p class="vs">VS <span>adversários sorteados na hora · atletas da loja também aparecem</span></p>
     </div>
     <div class="setup">
-      <div class="lbl">Categoria</div>
-      <div class="cats" id="cats"></div>
+      <div class="junto"><div class="lbl">Categoria</div>
+      <div class="cats" id="cats"></div></div>
       <div class="catinfo"><span id="catStats"></span><span id="catRec"></span></div>
       <div class="quick">
         <div class="q"><span>Partida</span><div class="seg" data-k="mode"><button data-v="1" class="on">Rápida</button><button data-v="2">Oficial</button></div></div>
-        <div class="q" style="display:none"><span>Toque</span><div class="seg" data-k="assist"><button data-v="1" class="on">Assistido</button><button data-v="L">Leve</button><button data-v="0">Manual</button></div></div>
       </div>
       <div class="localBox" id="playLocal"></div>
       <details class="more" id="playMore"><summary>Mais ajustes <small>marcação, câmera, assistência visual e estatísticas</small></summary>
@@ -1018,7 +1023,6 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
 <div class="ov" id="pauseOv"><div class="wrap" style="max-width:560px;padding-top:6vh">
   <h1 style="font-size:40px">Pausa</h1><p class="lead" id="pauseSub"></p>
   <div class="stack-btn" id="pauseBtns"></div>
-  <div class="opt" id="pauseAssist" style="margin-top:14px;display:none"><label>Toque</label><div class="seg" data-k="assist"><button data-v="1" class="on">Assistido</button><button data-v="L">Leve</button><button data-v="0">Manual</button></div></div>
   <div class="opt" style="margin-top:14px"><label>Assistência visual</label><div class="seg visSeg"><button data-v="completa">Completa</button><button data-v="moderada">Moderada</button><button data-v="minima">Mínima</button><button data-v="desligada">Off</button></div></div>
   <div class="opt" style="margin-top:10px"><label>Câmera <span style="opacity:.7;font-weight:500">(tecla C)</span></label><div class="seg" id="camSeg2"><button data-v="padrao">Padrão</button><button data-v="proxima">Próxima</button><button data-v="ampla">Ampla</button><button data-v="classica">Clássica</button></div></div>
 </div></div>
@@ -1428,12 +1432,14 @@ const SIM = (() => {
   const esp = (g, p, id) => !!(g.car && p.esp === id);
   // dificuldade do levantamento (0 a 1): passe ruim, em movimento, bola baixa ou mergulho
   function difLev(g, p) { const e = E(p), cr = clamp((0.62 - g.recQ[p.team]) / 0.35, 0, 1), mv = clamp((Math.hypot(p.vx || 0, p.vz || 0) - 1.5) / 3, 0, 1), bx = clamp((1.0 * e - g.ball.y) / (0.6 * e), 0, 1);
-    return clamp(0.55 * cr + 0.35 * mv + 0.3 * bx + (p.dive ? 0.5 : 0), 0, 1) * (esp(g, p, 'salvador') ? 0.65 : 1); }
+    return clamp(0.55 * cr + 0.35 * mv + 0.3 * bx + (p.dive ? 0.5 : 0), 0, 1); }
   const tecCar = (g, p) => { const T = RC.tec[g.cat.id]; if (g.noHuman || p.team === 1) return T; const M = PARTNER_AI.tq; return { levF: (T.levF + 0.95) / 2, levD: (T.levD + M - 0.1) / 2, def: (T.def + M) / 2, exF: (T.exF + 0.95) / 2 }; }; // parceiro: metade nível da categoria, metade perfil fixo
   function fisicoCarreira(cat, s) { const F = cat && RC.fis[cat.id]; if (!F) return s; const o = { ...s }; for (const k of FIS_KEYS) o[k] = Math.max(8, Math.min(s[k], Math.round((k === 'imp' ? F.imp : F.vf) + (s[k] - F.cad) * F.k))); return o; }
   // Levantador de precisão: levantamento bem preparado sai mais certo; o ganho some conforme a bola fica difícil (ali atua o Salva-passe)
   const precLev = (g, p) => (esp(g, p, 'precisao') ? clamp(1 - (p._dif || 0) / 0.45, 0, 1) : 0);
   // especializações (3.3b, aprovadas em 23/12 com ajuste): efeito pequeno, em uma situação só
+  // Salva-passe (v184): age direto no erro de execução e só em bola difícil (nada até SALVA.de de dificuldade, cheio a partir de SALVA.ate). Antes reduzia a dificuldade, que quase não pesa para quem levanta bem
+  const SALVA = { de: 0.2, ate: 0.75, k: 0.45 }, salvaLev = (g, p) => (esp(g, p, 'salvador') ? clamp(((p._dif || 0) - SALVA.de) / (SALVA.ate - SALVA.de), 0, 1) : 0);
   const ESPECIAIS = ['paralela', 'sharkdef', 'salvador', 'precisao', 'paredao', 'cobertura', 'saque', 'regular'];
   const overall = s => Math.round((s.rec + s.lev + s.cab + s.shark + s.toque + s.saque + s.def + s.imp + s.vel + s.forca + s.leit) / 11);
 
@@ -1611,6 +1617,20 @@ const SIM = (() => {
     g.state = 'serving'; g.rallyT = 0;
     emit(g, { type: 'serveReady', server: server.nome, human: server.human });
   }
+
+  /* v184 — partida interrompida: guarda o que vale entre um ponto e outro (placar, saque, lados, cansaço, cargas do shark, leitura da IA e estatística) e recoloca numa partida nova dos mesmos atletas */
+  const GP = ['cansaco', 'fad2', 'shk', 'lastZone', 'lastZone2', 'lado', 'foraDoLado', 'pe'], GG = ['stats', 'obs', 'atkMem', 'sharkMem', 'sharkN', 'atkHist', 'tend', 'tat', 'rallyN', 'possN', 'matchPts'];
+  function guarda(g) {
+    const vira = g.state === 'point' && g.pending && (g.pending.sideChange || g.pending.setEnd) && !g.pending.matchEnd, o = { r: { ...g.rules }, lado: g.teams.map(t => (vira ? -t.side : t.side)), p: g.players.map(p => Object.fromEntries(GP.filter(k => p[k] !== undefined).map(k => [k, p[k]]))), g: {}, t: g.t };
+    for (const k of GG) if (g[k] !== undefined) o.g[k] = g[k]; if (g.state === 'point' && g.pending && g.pending.matchEnd) o.fim = g.pending.winner; return JSON.parse(JSON.stringify(o));
+  }
+  function retoma(g, o) { // muta g (criada com as mesmas opções). Volta sempre no saque; jogo que já tinha acabado volta no apito final
+    usaRng(g); o = JSON.parse(JSON.stringify(o)); Object.assign(g.rules, o.r); g.t = o.t; // o relógio continua (memórias da IA e recarga do shark usam o tempo da partida)
+    g.teams.forEach((t, i) => { t.side = o.lado[i]; }); g.players.forEach((p, i) => Object.assign(p, o.p[i])); Object.assign(g, o.g); g.rallyN = (g.rallyN || 1) - 1; g.events.length = 0; setupServe(g);
+    if (o.fim != null) { g.state = 'point'; g.timer = 0.6; g.pointT = 0; g.walkSet = false; g.waitT = 0; g.pending = { winner: o.fim, matchEnd: true, setEnd: true }; }
+    return g;
+  }
+  function pontoPerdido(g, team) { if (g.state !== 'serving') return false; g.state = 'rally'; endRally(g, 1 - team, 'Jogo interrompido no meio do ponto'); return true; }
 
   function doServe(g, aimZ, depth, power) {
     const p = g.serve.server, b = g.ball, sd = side(g, p.team), so = -sd, L = CFG.L, W = CFG.W, s = p.s;
@@ -1862,7 +1882,7 @@ const SIM = (() => {
       tg._lat = Math.hypot(tg.x - p.x, tg.z - p.z);
     }
     { const exc = part ? aplicaCone(g, p, part, b, tg) : 0; if (exc > 0) { q *= 1 - clamp(exc / 90, 0, 0.5); if (kind === 'recepcao') g.recQ[p.team] = q; g.stats.cone = (g.stats.cone || 0) + 1; } } // J2.4: bola só sai para onde a superfície aponta
-    const err = (0.15 + (1 - q) * 2.6 * (1.3 - skill / 100)) * (p.human ? (g.training ? 1 : 1 + 0.8 * (1 - hf(g, skill)) * (g.car && kind === 'levantamento' ? Math.min(1.1, 0.45 + 0.7 * (p._dif || 0)) : 1)) : g.car && kind === 'levantamento' ? tecCar(g, p).exF + (Math.max(prof(g, p).exec, tecCar(g, p).exF) - tecCar(g, p).exF) * (p._dif || 0) : prof(g, p).exec) * (1 + 0.08 * Math.max(0, (tg._lat || 0) - 2.5)) * (kind === 'levantamento' ? 1 - 0.25 * precLev(g, p) : 1);
+    const err = (0.15 + (1 - q) * 2.6 * (1.3 - skill / 100)) * (p.human ? (g.training ? 1 : 1 + 0.8 * (1 - hf(g, skill)) * (g.car && kind === 'levantamento' ? Math.min(1.1, 0.45 + 0.7 * (p._dif || 0)) : 1)) : g.car && kind === 'levantamento' ? tecCar(g, p).exF + (Math.max(prof(g, p).exec, tecCar(g, p).exF) - tecCar(g, p).exF) * (p._dif || 0) : prof(g, p).exec) * (1 + 0.08 * Math.max(0, (tg._lat || 0) - 2.5)) * (kind === 'levantamento' ? (1 - 0.25 * precLev(g, p)) * (1 - SALVA.k * salvaLev(g, p)) : 1);
     jitter(tg, err);
     if (part) aplicaCone(g, p, part, b, tg); // J2.4: o erro de execução também fica dentro do que a superfície consegue (erra distância/altura, não sai para trás)
     apex += (1 - q) * rnd(-1.2, 0.8);
@@ -3180,7 +3200,7 @@ const SIM = (() => {
     g.rules.serveTeam = p.team; g.rules.serverSlot = p.slot; setupServe(g);
   }
 
-  return { HF, PF, pfEstrelas, pernaDoToque, P2, CIRC_ATH, CIRC_DUPLAS, athById, setExtra, EXTRA, E5, SHK, shkCap, MOVE_H, TOQ, TOQ_H, LEVE, E3, ATQ, COL, aimPreview, atkMode, createGame, step, press, ROSTER, CFG, canShark, overall, Rules, FIS, REDE, PONTUACAO, formatoDe, placarWO, mulberry, partOf, PARTE, cabecaAgora, alcanceParte, regiaoDinamica, touchQuality, contextoBola, planoFundamento, limPeito, orienta, aplicaCone, CONE, ORI, IMPULSAO, atributosDaCategoria, attackBall, SETX, CABK, FOLGA_TEC, CMD_SALTO, SALTOS, IA, origemAtributos, CORPO, ALT_REF, ALT_PARAM_MAX, fatorAltura, alturaParam, escDe, alturaM, predict, R, DT,
+  return { guarda, retoma, pontoPerdido, SALVA, HF, PF, pfEstrelas, pernaDoToque, P2, CIRC_ATH, CIRC_DUPLAS, athById, setExtra, EXTRA, E5, SHK, shkCap, MOVE_H, TOQ, TOQ_H, LEVE, E3, ATQ, COL, aimPreview, atkMode, createGame, step, press, ROSTER, CFG, canShark, overall, Rules, FIS, REDE, PONTUACAO, formatoDe, placarWO, mulberry, partOf, PARTE, cabecaAgora, alcanceParte, regiaoDinamica, touchQuality, contextoBola, planoFundamento, limPeito, orienta, aplicaCone, CONE, ORI, IMPULSAO, atributosDaCategoria, attackBall, SETX, CABK, FOLGA_TEC, CMD_SALTO, SALTOS, IA, origemAtributos, CORPO, ALT_REF, ALT_PARAM_MAX, fatorAltura, alturaParam, escDe, alturaM, predict, R, DT,
     RC, HFC, resDe, fisicoCarreira, ESPECIAIS, difLev, SERVE_KICK, trainingInit, park, placeAt, launch, trainingServe, BLK, blockOk, blockAvail, blockInfo, blkLeg, blkLegAt, blkFootTop, blkParams, _t: { startBlock, sharkThreat, chooseIntent, escFat, chanceShark, ESC_SHK }, assignSides, ladoZ, TAT, TAT_KEYS, tatZero, formSpots, assignRoles, oppOrigin, ROLE_NAME, blkCoverSpot, mkForm, setOptions, setSpot, zonesFor, originOf, classifyLanding, consClass, blkPeakT, blkZero, BLK_KEYS, sharkContactEst, CATEGORIES, PARTNER_AI, catById, sharkOk, side: (g, t) => side(g, t), hitH: (p, t) => hitH(p, t), assistInfo, WIN, stepBall };
 })();
 
@@ -4833,7 +4853,7 @@ const DRILLS = (() => {
     const ctx = {
       g, drillId, def, human, partner, I: (o.car ? INT_CAR : INT)[o.intensity || 'basico'], intensity: o.intensity || 'basico', car: !!o.car,
       total: o.req ? Infinity : def.free ? Infinity : (def.maxAttempts || o.total || CONFIG.sessionTotal), req: o.req || def.reqHits || 0, auto: o.auto !== false,
-      phase: 'wait', timer: 0.6, attempts: 0, hits: 0, streak: 0, best: 0, react: [], precision: [], targets: [], instr: def.instr,
+      phase: 'wait', timer: 0.6, attempts: 0, hits: 0, ativas: 0, agiu: false, x0: 0, z0: 0, streak: 0, best: 0, react: [], precision: [], targets: [], instr: def.instr,
       demo: !!o.demo, out: [], log: [], t0: 0, reacted: false, timeout: CONFIG.attemptTimeout, blocked: null,
     };
     RR = o.demo ? S.mulberry(o.seed || 1) : null; if (o.demo) { g.rng = S.mulberry((o.seed || 1) + 77); for (const p of g.players) { p.yaw = null; p.cansaco = 0; } }
@@ -4864,14 +4884,14 @@ const DRILLS = (() => {
     g.events.length = 0;
     ctx.timeout = CONFIG.attemptTimeout; ctx.badFeed = false;
     ctx.def.start(ctx);
-    ctx.phase = 'active'; ctx.timer = 0; ctx.t0 = g.t; ctx.reacted = false;
+    ctx.phase = 'active'; ctx.timer = 0; ctx.t0 = g.t; ctx.reacted = false; ctx.agiu = false; ctx.pT = ctx.human.pressT; ctx.tT = g.input.typeT;
     ctx.out.push({ type: 'instr', text: ctx.instr });
   }
   function finish(ctx, r) {
     ctx.ult = r;
     if (ctx.demo) { ctx.phase = 'done'; ctx.fimT = 0; ctx.out.push({ type: 'demoFim', ok: !!r.ok }); return; }
     if (r.valid === false) { ctx.out.push({ type: 'feedback', ok: null, text: r.msg }); ctx.phase = 'result'; ctx.timer = CONFIG.resultTime; ctx.log.push({ valid: false }); return; }
-    ctx.attempts++;
+    ctx.attempts++; if (ctx.agiu || r.ok) ctx.ativas++; // v184: bola em que o jogador fez alguma coisa (correu ou apertou um botão)
     if (r.ok) { ctx.hits++; ctx.streak++; ctx.best = Math.max(ctx.best, ctx.streak); } else ctx.streak = 0;
     ctx.log.push({ ok: !!r.ok, q: r.q });
     ctx.out.push({ type: 'feedback', ok: !!r.ok, text: r.msg });
@@ -4894,6 +4914,7 @@ const DRILLS = (() => {
     // ativo
     ctx.timer += dt;
     const h = ctx.human;
+    if (!ctx.agiu && (Math.hypot(h.vx, h.vz) > 1.2 || g.input.hold || h.pressT !== ctx.pT || g.input.typeT !== ctx.tT)) ctx.agiu = true;
     if (!ctx.def.noReact && !ctx.reacted && Math.hypot(h.vx, h.vz) > 1.2) { ctx.reacted = true; const rt = g.t - ctx.t0; if (rt < 2.5) ctx.react.push(rt); }
     for (const e of g.events) {
       if (ctx.phase !== 'active') break;
@@ -4904,12 +4925,18 @@ const DRILLS = (() => {
     if (ctx.phase === 'active' && ctx.timer > ctx.timeout) finish(ctx, { ok: false, msg: ctx.def.timeoutMsg || 'TEMPO ESGOTADO' });
   }
   function next(ctx) { if (ctx.phase === 'ready') { ctx.phase = 'wait'; ctx.timer = 0.2; } }
-  function summary(ctx) {
+  function summary(ctx) { // part: parte das bolas com participação
     const pct = ctx.attempts ? Math.round(ctx.hits / ctx.attempts * 100) : 0;
     const avg = a => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
     return { drill: ctx.drillId, nome: ctx.def.nome, intensidade: ctx.I.nome, tentativas: ctx.attempts, acertos: ctx.hits, pct, melhorSeq: ctx.best,
-      reacao: avg(ctx.react), precisao: avg(ctx.precision), classe: classify(pct) };
+      reacao: avg(ctx.react), precisao: avg(ctx.precision), classe: classify(pct), part: ctx.attempts ? Math.max(ctx.ativas, ctx.hits) / ctx.attempts : 0 };
   }
+  // v184 — treino interrompido: guarda e recoloca a contagem (o exercício recomeça na bola seguinte)
+  const GS = ['attempts', 'hits', 'ativas', 'streak', 'best', 'react', 'precision'];
+  const guarda = ctx => JSON.parse(JSON.stringify(Object.fromEntries(GS.map(k => [k, ctx[k]]))));
+  function retoma(ctx, o) { for (const k of GS) if (o[k] != null) ctx[k] = JSON.parse(JSON.stringify(o[k])); if (ctx.attempts >= ctx.total) { ctx.phase = 'result'; ctx.timer = 0.1; } }
+  // encerrar antes do fim: as bolas que faltam contam como erro
+  const parcial = ctx => { const n = Number.isFinite(ctx.total) ? ctx.total : Math.max(1, ctx.attempts); return { pct: Math.round(100 * ctx.hits / n), part: Math.max(ctx.ativas, ctx.hits) / n, feitas: ctx.attempts, total: n }; };
   function stop(ctx) {
     const g = ctx.g;
     if (ctx.def.cleanup) ctx.def.cleanup(ctx);
@@ -4918,7 +4945,7 @@ const DRILLS = (() => {
     g.state = 'idle';
   }
 
-  return { ESP_DRILL, CONFIG, INT, INT_CAR, CMD, D, ORDER, createSession, update, next, summary, stop, classify, attackTargets: G => attackTargets(G), geo };
+  return { ESP_DRILL, CONFIG, INT, INT_CAR, CMD, D, ORDER, guarda, retoma, parcial, createSession, update, next, summary, stop, classify, attackTargets: G => attackTargets(G), geo };
 })();
 
 </script>
@@ -5535,7 +5562,7 @@ const CAR = (() => {
   const ESPEC = [
     { id: 'paralela', est: 'atacante', n: 'Dono da paralela', tx: 'Cabeçada na paralela, saindo da ponta: 18% menos erro.' },
     { id: 'sharkdef', est: 'atacante', n: 'Shark de definição', tx: 'Shark com 15% menos erro e fôlego que volta 25% mais rápido.' },
-    { id: 'salvador', est: 'levantador', n: 'Salva-passe', tx: 'Levantamento depois de passe ruim ou correndo: 35% menos dificuldade.' },
+    { id: 'salvador', est: 'levantador', n: 'Salva-passe', tx: 'Levantamento depois de passe ruim ou correndo: a bola sai bem mais perto de onde você quis, até 45% menos erro. Não ajuda em bola fácil.' },
     { id: 'precisao', est: 'levantador', n: 'Levantador de precisão', tx: 'Levantamento bem preparado: bola cerca de 30% mais precisa para o atacante. Não ajuda em bola difícil.' },
     { id: 'paredao', est: 'defensor', n: 'Paredão', tx: 'Pancada forte: perde 20% menos controle e alcança 3% mais.' },
     { id: 'cobertura', est: 'defensor', n: 'Cobertura', tx: 'Arranca 8% mais rápido e perde 35% menos controle tocando em movimento.' },
@@ -5916,20 +5943,21 @@ const CAR = (() => {
   }
   // qual atributo físico a academia trabalha: o mais atrasado em relação ao limite
   const fisAcad = C => ['imp', 'forca', 'vel', 'res'].filter(k => C.eu.s[k] < limite(C, k)).sort((a, b) => C.eu.s[a] / limite(C, a) - C.eu.s[b] / limite(C, b))[0] || null;
-  function treina3(C, T, p) { // efeito do treino na regra nova (muta C)
+  function treina3(C, T, p, pt = 1) { // efeito do treino na regra nova (muta C)
     const x = C.eu.ev3, rep = repDe(C, T.id), tr = temEq(C, 'trein') ? EV3.trein : 1, q = (p == null ? 50 : p) / 100, o = { rep };
     x.ult = { k: chInt(C), l: ((x.ult && x.ult.k === chInt(C) && x.ult.l) || []).concat([T.id]) };
-    if (T.pf) { const P = x.pf, de = P.n; if (P.n < 5) { P.p = Math.round((P.p + (EV3.pfG[0] + EV3.pfG[1] * q) * rep * tr) * 100) / 100; if (P.p >= EV3.pf[P.n]) { P.p = Math.round((P.p - EV3.pf[P.n]) * 100) / 100; P.n++; if (P.n === 5) P.p = 0; } } o.pf = { de, para: P.n, falta: P.n >= 5 ? 100 : Math.floor(100 * P.p / EV3.pf[P.n]) }; return o; }
-    if (T.espT) { const id = x.esp.foco, de = x.esp.p[id] || 0, para = Math.min(100, Math.round((de + (EV3.esp[0] + EV3.esp[1] * q) * rep * tr) * 10) / 10); x.esp.p[id] = para; o.esp = { id, de, para, ok: para >= 100 };
+    if (T.pf) { const P = x.pf, de = P.n; if (P.n < 5) { P.p = Math.round((P.p + (EV3.pfG[0] * pt + EV3.pfG[1] * q) * rep * tr) * 100) / 100; if (P.p >= EV3.pf[P.n]) { P.p = Math.round((P.p - EV3.pf[P.n]) * 100) / 100; P.n++; if (P.n === 5) P.p = 0; } } o.pf = { de, para: P.n, falta: P.n >= 5 ? 100 : Math.floor(100 * P.p / EV3.pf[P.n]) }; return o; }
+    if (T.espT) { const id = x.esp.foco, de = x.esp.p[id] || 0, para = Math.min(100, Math.round((de + (EV3.esp[0] * pt + EV3.esp[1] * q) * rep * tr) * 10) / 10); x.esp.p[id] = para; o.esp = { id, de, para, ok: para >= 100 };
       if (o.esp.ok) { const velha = x.esp.ok; if (velha) { x.esp.tr = true; x.esp.p[velha] = 0; o.esp.velha = velha; } x.esp.ok = id; const Z = ESPEC.find(z => z.id === id); msg(C, TREINADOR, 'apito', `Especialização conquistada: ${Z.n} 🎯`, `${Z.tx} Você treinou para isso, ${C.eu.nome.split(' ')[0]}. Ela já vale nos próximos jogos da carreira.${velha ? ` ${ESPEC.find(z => z.id === velha).n} deixou de valer, e essa foi sua única troca.` : ''}`); } return o; }
     const k = T.drill ? T.attr : fisAcad(C); if (!k || travado(C, k)) return o;
     if (T.drill && p >= bonusPct(C)) { const l0 = limite(C, k); x.dom[k] = Math.round(((x.dom[k] || 0) + rep) * 100) / 100; if (limite(C, k) > l0) o.limite = limite(C, k); }
-    o.at = evolui3(C, k, (EV3.treino[0] + EV3.treino[1] * q) * rep * tr * (T.drill ? 1 : EV3.academia)); return o;
+    o.at = evolui3(C, k, (EV3.treino[0] * pt + EV3.treino[1] * q) * rep * tr * (T.drill ? 1 : EV3.academia)); return o;
   }
   // atuação na partida (só os toques do próprio jogador): des = { atributo: { n, q } } com q de 0 a 1 → nota de 0 a 10
   const notaDe = des => { let n = 0, t = 0; for (const x of Object.values(des || {})) { const w = Math.min(12, x.n); n += w; t += w * Math.max(0, Math.min(1, x.q)); } return n >= 3 ? Math.round(100 * t / n) / 10 : null; };
-  function xpJogo(C, { venceu, pontos, des }, mult = 1) { // XP de uma partida (muta C) → { xp, niveis, nota, exp }
-    const nt = novo3(C) ? notaDe(des) : null, base = xpPartida({ venceu, pontos }) + (nt == null ? 0 : EV3.jogo - XP.partida + Math.round(EV3.nota * nt / 10)), xp = Math.round(base * mult), niveis = ganharXP(C, xp); let exp = null;
+  const notaXP = des => { const nt = notaDe(des); if (nt != null) return nt; let s = 0; for (const x of Object.values(des || {})) s += x.n * Math.max(0, Math.min(1, x.q)); return 10 * s / 3; }; // v184: com menos de 3 toques, a atuação vale na proporção (antes caía na conta antiga e rendia mais que jogar mal)
+  function xpJogo(C, { venceu, pontos, des, part }, mult = 1) { // XP de uma partida (muta C) → { xp, niveis, nota, exp }
+    const nt = novo3(C) ? notaDe(des) : null, base = xpPartida({ venceu, pontos }) + (!novo3(C) || !des ? 0 : EV3.jogo - XP.partida + Math.round(EV3.nota * notaXP(des) / 10)), xp = Math.round(base * mult * part01(part)), niveis = ganharXP(C, xp); let exp = null;
     if (nt != null) exp = Object.entries(des).filter(([k, x]) => KEYS_PL.includes(k) && x.n >= 2 && !travado(C, k) && C.eu.s[k] < limite(C, k)).sort((a, b) => b[1].q * Math.min(8, b[1].n) - a[1].q * Math.min(8, a[1].n)).slice(0, 2).map(([k, x]) => evolui3(C, k, EV3.exp * x.q * mult)).filter(Boolean);
     return { xp, niveis, nota: nt, exp };
   }
@@ -5957,7 +5985,8 @@ const CAR = (() => {
   const treinoById = id => TREINOS.find(t => t.id === id) || null;
   const treinoLiberado = (C, t) => (t.novo && !novo3(C) ? false : t.espT ? espTreina(C) && !(C.eu.ev3.esp.foco === 'sharkdef' && travado(C, 'shark')) : t.pf && C.eu.ev3.pf.n >= 5 ? false : t.esc ? escAtivo(C) === t.esc : CATS.indexOf(C.cat) >= CATS.indexOf(t.desde) && (!t.shark || !travado(C, t.attr)));
   const XP_ACADEMIA = 10, BONUS_PCT = 80; // treino excelente (80%+) dá +1 grátis no atributo do exercício (respeitando o limite)
-  const xpTreino = pct => Math.round(4 + 10 * Math.max(0, Math.min(100, pct)) / 100);
+  const part01 = v => (v == null || !Number.isFinite(v) ? 1 : Math.max(0, Math.min(1, v)));
+  const xpTreino = (pct, pt = 1) => Math.round(4 * pt + 10 * Math.max(0, Math.min(100, pct)) / 100);
   const intensidade = cat => (['aprendiz', 'iniciante'].includes(cat) ? 'basico' : ['intermediario', 'amador'].includes(cat) ? 'inter' : 'avancado');
   const treinosRestantes = C => TREINOS_INTERVALO - ((C.treino && C.treino.usadas) || 0);
   function ganharXP(C, xp) { // muta C
@@ -5969,7 +5998,7 @@ const CAR = (() => {
     return niv;
   }
   // registra um treino concluído (muta C). Recusa se acabaram os treinos do intervalo.
-  function registrarTreino(C, { tipo, pct }) {
+  function registrarTreino(C, { tipo, pct, part }) { // part (v184): parte das bolas em que o jogador fez alguma coisa. Quem tenta e erra recebe a base inteira; quem fica parado, nada
     if (C.fim) return { ok: false, err: 'Carreira encerrada.' }; // revisão: atleta aposentado não treina
     const T = treinoById(tipo); if (!T) return { ok: false, err: 'Treino desconhecido.' };
     if (T.esc && !treinoLiberado(C, T)) return { ok: false, err: `${T.n} não está aberta agora.` };
@@ -5980,15 +6009,15 @@ const CAR = (() => {
     if (treinosRestantes(C) <= 0) return { ok: false, err: 'Os treinos deste intervalo acabaram. Agora é jogar a próxima etapa.' };
     if (condDe(C) < COND.min) return { ok: false, err: 'Você está exausto: descanse antes de treinar.' };
     const p = T.drill ? Math.max(0, Math.min(100, Math.round(pct || 0))) : null, pq = p == null || !novo3(C) || T.esc ? p : equiv3(C, T, p);
-    let xp = T.drill ? xpTreino(pq) : XP_ACADEMIA;
+    const pt = T.drill ? part01(part) : 1; let xp = T.drill ? xpTreino(pq, pt) : XP_ACADEMIA;
     let bonus = null, ev = null;
-    manutTreino(C, T, pq); if (novo3(C)) { if (!T.esc) ev = treina3(C, T, pq); }
+    manutTreino(C, T, pq, pt); if (novo3(C)) { if (!T.esc) ev = treina3(C, T, pq, pt); }
     else if (T.attr && p >= bonusPct(C) && !travado(C, T.attr) && C.eu.s[T.attr] < C.eu.pot[T.attr]) { C.eu.s[T.attr]++; bonus = T.attr; }
     xp = Math.round(xp * eqXP(C)); const niveis = ganharXP(C, xp); gastaCond(C, T.drill ? COND.drill : COND.academia);
     marcaDia(C, 'treino', tipo); C.treino = { int: (C.treino && C.treino.int) || 0, usadas: ((C.treino && C.treino.usadas) || 0) + 1 };
     let esc = null;
     if (T.esc) { // v116: aula da escola — soma no aprendizado; ao chegar a 100% o golpe é aprendido
-      const e = C.eu, t = T.esc, de = escPct(C, t), etDe = escEtapaIdx(C, t), g = escGanho(C, t, p);
+      const e = C.eu, t = T.esc, de = escPct(C, t), etDe = escEtapaIdx(C, t), g = Math.round(escGanho(C, t, p) * pt * 10) / 10;
       e.esc = { ...(e.esc || {}) }; e.esc[t] = Math.min(100, Math.round((de + g) * 10) / 10);
       esc = { tipo: t, de, para: e.esc[t], ganho: g, etapaDe: etDe, etapaPara: escEtapaIdx(C, t), concluiu: e.esc[t] >= 100 };
       if (esc.concluiu && t === 'shark') {
@@ -6000,7 +6029,7 @@ const CAR = (() => {
         msg(C, TREINADOR, 'apito', 'Bloqueio de shark aprendido! 🧱', `Escola completa! Agora você também bloqueia shark (Bloqueio ${e.s.blk}). Os dois evoluem com os treinos normais.`); }
     }
     C.hist = (C.hist || []).concat([{ t: 'treino', tipo, pct: p, xp, bonus, ano: C.ano }]).slice(-60);
-    return { ok: true, xp, bonus, niveis, esc, ev };
+    return { ok: true, xp, bonus, niveis, esc, ev, part: pt };
   }
   function descansar(C) { // gasta 1 ação da semana e recupera a condição
     if (C.fim) return { ok: false, err: 'Carreira encerrada.' };
@@ -6015,9 +6044,9 @@ const CAR = (() => {
     const par = C.par || escolherParceiro(S, C), g = C.mundo.filter(a => a.cat === C.cat && a.id !== par).sort((x, y) => (x.id < y.id ? -1 : 1)), r = rngOf(sementeTemp(C) + 31 * ((C.treino && C.treino.int) || 0) + 7 * ((C.treino && C.treino.usadas) || 0) + 5);
     const a = g.splice(Math.floor(r() * g.length), 1)[0], b = g.splice(Math.floor(r() * g.length), 1)[0]; return { par, ids: [a.id, b.id] };
   }
-  function registrarRacha(C, { venceu, pontos, rng, des }) { // jogo extra de praia: um pouco de XP, química com o parceiro e cansaço; gasta 1 ação
+  function registrarRacha(C, { venceu, pontos, rng, des, part, wo, jogado }) { // wo (v184): desistiu com o jogo começado → derrota, gasta a ação, sem XP e com o cansaço do que foi jogado // jogo extra de praia: um pouco de XP, química com o parceiro e cansaço; gasta 1 ação
     const p = podeRacha(C); if (!p.ok) return p;
-    const lesao = rolarLesao(C, { racha: true, rng }); const { xp, niveis, nota, exp } = xpJogo(C, { venceu, pontos, des }, COND.rachaXP * eqXP(C)); somaQuim(C, COND.rachaQuim); gastaCond(C, COND.racha); ganhaFama(C, venceu ? FAMA.racha : FAMA.rachaPerde); if (venceu) patSoma(C, 'rachas');
+    if (wo) venceu = false; const lesao = wo ? null : rolarLesao(C, { racha: true, rng }); const { xp, niveis, nota, exp } = wo ? { xp: 0, niveis: 0, nota: null, exp: null } : xpJogo(C, { venceu, pontos, des, part }, COND.rachaXP * eqXP(C)); if (!wo) somaQuim(C, COND.rachaQuim); gastaCond(C, wo ? Math.round(COND.racha * part01(jogado)) : COND.racha); ganhaFama(C, venceu ? FAMA.racha : FAMA.rachaPerde); if (venceu) patSoma(C, 'rachas');
     marcaDia(C, 'racha', venceu ? 'v' : 'd'); C.treino = { int: (C.treino && C.treino.int) || 0, usadas: ((C.treino && C.treino.usadas) || 0) + 1 };
     C.hist = (C.hist || []).concat([{ t: 'racha', venceu: !!venceu, xp, ano: C.ano }]).slice(-60); return { ok: true, xp, niveis, lesao, nota, exp };
   }
@@ -6054,7 +6083,7 @@ const CAR = (() => {
     // o declínio começa entre os 30 e os 32 anos, conforme o atleta e a trajetória
     base: { imp: [2.2, 0.45], vel: [2.0, 0.45], forca: [1.5, 0.36], res: [1.5, 0.35], shark: [1.3, 0.3], def: [1.0, 0.3] }, // perda no primeiro ano e quanto ela cresce a cada ano
     est: { atacante: 1.12, defensor: 1.06, completo: 1, levantador: 0.86 }, gen: [0.85, 0.3], // estilo (quem vive do salto sente mais) e individualidade
-    les: 0.04, lesMax: 0.2, prep: 0.75, man: 0.32, manN: 4, acad: 0.4, piso: 0.5, bom: 0.85, // lesões da carreira, preparador, manutenção (sessões por ano para o efeito cheio) e o mínimo da perda
+    les: 0.04, lesMax: 0.2, prep: 0.75, man: 0.32, manN: 4, acad: { forca: 0.6, imp: 0.45, res: 0.3, vel: 0.25 }, acadMax: 2, acadQ: 0.92, piso: 0.5, bom: 0.85, // lesões da carreira, preparador, manutenção (sessões por ano para o efeito cheio) e o mínimo da perda
     novo: 0.5, // depois que o declínio começa, cada ponto novo no físico rende metade em quadra
     exp: 0.8, expIni: 28, expMax: 5, min: 20, max: 40,
   };
@@ -6080,16 +6109,19 @@ const CAR = (() => {
   }
   const overEu = (C, s) => overall(sQuadra(C, s));
   const overJogo = (C, q) => overall(sQuadra(C, C.eu.s, q));
-  function manutTreino(C, T, p) { // treino físico segura parte da perda do ano (conta a partir dos 28)
-    if (C.eu.idade < IDD.expIni) return; const L = !T.drill ? IDD.fis.map(k => [k, IDD.acad]) : IDD.fis.includes(T.attr) ? [[T.attr, 0.5 + 0.5 * (p || 0) / 100]] : []; if (!L.length) return;
-    const x = C.eu.idd = { ...(C.eu.idd || {}) }; x.m = { ...(x.m || {}) }; for (const [k, n] of L) x.m[k] = Math.round((num0(x.m[k]) + n) * 100) / 100;
+  // treino físico segura parte da perda do ano (conta a partir dos 28). Cada exercício cuida só do próprio atributo; a academia cuida um pouco dos quatro (mais de força e impulsão),
+  // rende menos a cada sessão do ano e, sozinha, preenche no máximo metade de cada um: o resto vem da quadra (v184)
+  function manutTreino(C, T, p, pt = 1) {
+    if (C.eu.idade < IDD.expIni) return; const fis = !T.drill ? IDD.fis : IDD.fis.includes(T.attr) ? [T.attr] : []; if (!fis.length) return;
+    const x = C.eu.idd = { ...(C.eu.idd || {}) }; x.m = { ...(x.m || {}) }; if (!T.drill) { x.a = { ...(x.a || {}) }; x.an = num0(x.an) + 1; }
+    for (const k of fis) { let n = 0.5 * pt + 0.5 * (p || 0) / 100; if (!T.drill) { const de = num0(x.a[k]); n = Math.min(IDD.acad[k] * Math.pow(IDD.acadQ, x.an - 1), Math.max(0, IDD.acadMax - de)); x.a[k] = Math.round((de + n) * 100) / 100; } x.m[k] = Math.round((num0(x.m[k]) + n) * 100) / 100; }
   }
   function envelhecer(C) { // aniversário do jogador (muta C). Devolve quanto caiu em quadra; os atributos conquistados ficam
     const e = C.eu, antes = sQuadra(C); if (e.idd && !e.idd.q && manutMedia(C) >= IDD.bom) e.idd = { ...e.idd, bom: num0(e.idd.bom) + 1 }; const P = perfilEu(C); e.idade++; const perdas = {};
     if (e.idade >= P.ini) { const x = e.idd = { ...(e.idd || {}) }; if (!x.s0) x.s0 = Object.fromEntries(IDD.fis.map(k => [k, e.s[k]])); x.q = { ...(x.q || {}) };
       for (const k of IDD.cai) if (e.s[k] != null) x.q[k] = Math.round(Math.min(IDD.max, num0(x.q[k]) + perdaAno(k, e.idade, P, multEu(C, k))) * 100) / 100;
       const d = sQuadra(C); for (const k of IDD.cai) if (antes[k] > d[k]) perdas[k] = antes[k] - d[k]; }
-    if (e.idd) e.idd.m = {};
+    if (e.idd) { e.idd.m = {}; delete e.idd.a; delete e.idd.an; }
     return { idade: e.idade, perdas, podeAposentar: e.idade >= APOSENTA.opcional, aposentaObrigatorio: e.idade >= APOSENTA.obrigatoria };
   }
   function experiencia(C) { // fim de temporada a partir dos 28: leitura e as duas técnicas principais do estilo evoluem um pouco sozinhas
@@ -6185,7 +6217,7 @@ const CAR = (() => {
     return { ok: true, T };
   }
   // fim de uma partida da sua dupla: XP de jogo (vale também para derrota)
-  function registrarJogo(C, { venceu, pontos, adv, S, rng, des }) { const lesao = rolarLesao(C, { rng }); const { xp, niveis, nota, exp } = xpJogo(C, { venceu, pontos, des }); somaQuim(C, QUIM.jogo); gastaCond(C, COND.partida);
+  function registrarJogo(C, { venceu, pontos, adv, S, rng, des, part }) { const lesao = rolarLesao(C, { rng }); const { xp, niveis, nota, exp } = xpJogo(C, { venceu, pontos, des, part }); somaQuim(C, QUIM.jogo); gastaCond(C, COND.partida);
     ganhaFama(C, venceu ? FAMA.vit : FAMA.derrota); if (venceu) patSoma(C, 'vit'); const cf = registrarConfronto(S, C, adv, venceu); if (cf.bonus && Math.random() < 0.5) criaEntrevista(C, 'rival'); return { xp, niveis, confronto: cf, lesao, nota, exp }; }
   function somaQuim(C, n) { if (C.quim && C.quim.id === C.par) C.quim.v = Math.min(QUIM.max, C.quim.v + n); }
   const NOME_COL = { campeao: 'campeã', vice: 'vice', semi: 'semifinal', quartas: 'quartas de final' };
@@ -6660,9 +6692,9 @@ const CAR = (() => {
     // v68: desempate vitórias → saldo → pontos feitos; empate total fica com o adversário (antes favorecia você: o teste de economia mostrou Rei fácil demais)
     return Object.entries(T).map(([id, t]) => ({ id, ...t })).sort((a, b) => b.v - a.v || b.s - a.s || b.p - a.p || (a.id === 'eu' ? 1 : b.id === 'eu' ? -1 : 0));
   }
-  function registrarEvento(C, { venceu, pontos, ptsAdv, rng, des }) { // fim de uma partida do evento; muta C
+  function registrarEvento(C, { venceu, pontos, ptsAdv, rng, des, part }) { // fim de uma partida do evento; muta C
     const E = C.ev; if (!E) return { ok: false, err: 'Nenhum evento em andamento.' }; const K = EV[E.tipo];
-    const lesao = rolarLesao(C, { rng, mult: K.les }); const { xp, niveis, nota, exp } = xpJogo(C, { venceu, pontos, des }, K.xp); gastaCond(C, COND.partida); somaQuim(C, E.tipo === 'open' ? 2 : 0);
+    const lesao = rolarLesao(C, { rng, mult: K.les }); const { xp, niveis, nota, exp } = xpJogo(C, { venceu, pontos, des, part }, K.xp); gastaCond(C, COND.partida); somaQuim(C, E.tipo === 'open' ? 2 : 0);
     ganhaFama(C, venceu ? 1 : 0);
     E.res.push({ venceu: !!venceu, pts: pontos | 0, ptsAdv: ptsAdv | 0 }); E.fase++;
     let fim = false, col = null;
@@ -12741,7 +12773,7 @@ function sharkBtnSync() { // v89 (pedido do Luiz): o botão SHARK só aparece se
   const ok = !!(G && human && S.canShark(human.s) && (!G.cat || G.cat.shark));
   document.body.classList.toggle('noShark', !!G && !ok);
 }
-function doPress(btn) { if (!G || (session && session.demo)) return; /* J2.9: na demonstração os botões são do treinador */ if (AC && AC.state === 'suspended') AC.resume(); S.press(G, btn); }
+function doPress(btn) { if (!G || (session && session.demo)) return; if (JOGO && !session && (G.state === 'rally' || G.state === 'serving')) JOGO.f = 1; /* v184: participou do ponto */ /* J2.9: na demonstração os botões são do treinador */ if (AC && AC.state === 'suspended') AC.resume(); S.press(G, btn); }
 addEventListener('keydown', e => {
   if (e.repeat) return; keys[e.code] = true;
   if (!G || G.state === 'end') return;
@@ -12849,6 +12881,7 @@ function handleEvents() {
     if (e.type === 'blkNet') { triggerRefWhistle(1.15, 0); AUD.whistle('serve'); feed(`${e.who}: toque na rede no bloqueio`); }
     if (e.type === 'blkDenied' && e.human) { const t = { atleta: S.canShark(human.s) ? `${human.nome.split(' ')[0]} não tem nível de bloqueio de shark` : `${human.nome.split(' ')[0]} não sabe dar shark — não bloqueia shark`, semShark: 'Bloqueio só contra shark', longe: 'Longe da rede para bloquear', lado: 'Fora da linha do atacante', alcance: 'Bola fora de alcance', ocupado: '' }[e.reason]; if (t) feed(t); }
     if (e.type === 'point') { CROWD.cheer(1); // P4: o público vibra a cada ponto
+      if (JOGO) { JOGO.r = (JOGO.r || 0) + 1; JOGO.a = (JOGO.a || 0) + (JOGO.f ? 1 : 0); JOGO.f = JOGO.fm = 0; } // v184: pontos com participação sua
       const wSide = S.side(G, e.winner);
       triggerRefWhistle((e.ev && (e.ev.setEnd || e.ev.matchEnd)) ? 1.85 : 1.45, wSide > 0 ? 1 : -1);
       if (e.ev && e.ev.setEnd && G.setHist) G.setHist.push(e.ev.setScore.slice());
@@ -12864,6 +12897,7 @@ function handleEvents() {
     if (e.type === 'end' && G.tut) { aulaPartidaFim(e.winner); continue; } // J2.9: partida do tutorial não conta em estatística, moedas nem recordes
     if (e.type === 'end') { if (e.winner === 0 && G.circ && G.circ.car && PROFILE.car && !CELEB) { CELEB = { id: CAR.comemoracao(PROFILE.car), t: 0 }; const w = e.winner, G0 = G; setTimeout(() => { if (G === G0 && CELEB) showEnd(w); }, CELEB_MS); } else showEnd(e.winner); }
   }
+  if (G && G.and && evq.some(e => e.type === 'point')) andGuarda(0); // v184
   evq.length = 0;
 }
 
@@ -12890,7 +12924,7 @@ function startGame(ov) { // ov (Circuito): { ids, cat, sets, circ }
   { const E = G.circ && CIRC.ETAPAS[G.circ.e]; AMB.set(E ? E.hora : G.local ? G.local.amb : 'tarde'); BAN.draw(E ? (E.dobro ? `${E.nome} · ${E.praia}` : E.nome) : null); } // C5: horário e faixas da etapa
   matchCounted = false; lastMatchResult = null; mpKey = ''; refAnim.whistleT = 0; refAnim.prevState = '';
   human = G.players[0]; sharkBtnSync(); IV.on = false; IV.done = -1; IV.fim = 0; ivReset(); JOGO = [ivJZ(), ivJZ()]; jogoLast = jogoEu = jogoSq = null; $('ivBox').className = ''; document.body.classList.remove('ivOn');
-  MT = newTracker();
+  MT = newTracker(); G.and = ov && ov.and ? { ...ov.and, k: 0 } : null; if (ov && ov.ret) andRetoma(ov.ret); // v184: partida interrompida continua de onde parou
   const nm = (a, b) => innerWidth < 600 ? `${a.nome[0]}. / ${b.nome[0]}.` : `${a.nome.split(' ')[0]} / ${b.nome.split(' ')[0]}`;
   $('nA').textContent = nm(G.players[0], G.players[1]); $('nB').textContent = nm(G.players[2], G.players[3]);
   models.forEach(m => scene.remove(m.root));
@@ -12899,7 +12933,7 @@ function startGame(ov) { // ov (Circuito): { ids, cat, sets, circ }
   camState = CAM.create(); // enquadra a nova partida sem atravessar a arena
   warmUp(); HUDC.key = ''; serveShown = null; shkKey = ''; $('shkHud').classList.remove('on');
   $('menu').classList.remove('show'); $('endOv').classList.remove('show');
-  if (G.circ) { const E = CIRC.ETAPAS[G.circ.e]; toast(E.nome, `${G.circ.rodada || ''} · ${E.praia} · ${AMB.HORA[E.hora]} · ${G.cat.nome}`); } else toast('Bom jogo!', `${G.cat.nome} · ${G.rules.nomeFormato} · vai a 2 · quadra ${opts.court.replace('x', ' × ')} m`);
+  if (G.andTx) toast('Jogo retomado', G.andTx); else if (G.circ) { const E = CIRC.ETAPAS[G.circ.e]; toast(E.nome, `${G.circ.rodada || ''} · ${E.praia} · ${AMB.HORA[E.hora]} · ${G.cat.nome}`); } else toast('Bom jogo!', `${G.cat.nome} · ${G.rules.nomeFormato} · vai a 2 · quadra ${opts.court.replace('x', ' × ')} m`);
   $('catBadge').textContent = G.cat.nome.toUpperCase(); $('catBadge').style.color = G.cat.cor;
   last = performance.now(); acc = 0;
   startCountdown(); // v19: 3, 2, 1 antes de a partida começar
@@ -12908,6 +12942,7 @@ function startGame(ov) { // ov (Circuito): { ids, cat, sets, circ }
 /* v19 — contagem 3, 2, 1 no início da partida (a física só começa depois) */
 const CD = { t: 0, shown: '' };
 function startCountdown() {
+  if (G && G.andPt) { G.andPt = 0; S.pontoPerdido(G, 0); }
   if (navigator.webdriver && !window.__FTV_CD_TEST) return; CD.t = 3.4; CD.shown = '';
   // v22: entrada — as duplas já aparecem nos lugares do saque (a física avança só até o saque; o relógio do saque não corre)
   if (G && !session) { for (let i = 0; i < 600 && G.state === 'preServe'; i++) S.step(G); for (const p of G.players) { p._px = p.x; p._pz = p.z; } }
@@ -12922,6 +12957,7 @@ function ivReset() { IV.st = [ivZ(), ivZ()]; IV.last = null; }
 const ivJZ = () => ({ pts: 0, atkPts: 0, erros: 0, def: 0, at: { porrada: 0, pingo: 0, shark: 0 }, pt: { porrada: 0, pingo: 0, shark: 0 }, rec: 0, recBoa: 0, lev: 0, levBoa: 0, humPts: 0, humAtk: 0, humErr: 0, eu: {} });
 /* 3.3c — atuação do jogador por fundamento: { atributo: { n: toques, q: soma da qualidade } } */
 const euFez = (k, q) => { if (!JOGO || !human || !JOGO[human.team]) return; const E = JOGO[human.team].eu, x = E[k] || (E[k] = { n: 0, q: 0 }); x.n++; x.q += Math.max(0, Math.min(1, q)); };
+const euPart = () => (JOGO && JOGO.r ? Math.min(1, JOGO.a / JOGO.r / 0.5) : 1); // v184: 0 = parado o jogo todo; agir em metade dos pontos já vale tudo
 const euDes = () => { const o = {}; for (const [k, x] of Object.entries((JOGO && human && JOGO[human.team] || {}).eu || {})) o[k] = { n: x.n, q: x.q / x.n }; return o; };
 let JOGO = null, jogoLast = null, jogoEu = null, jogoSq = null;
 /* v166: além do total, guarda a estatística de cada set (JOGO.ps[set] = [time0, time1]) */
@@ -13154,7 +13190,12 @@ const SUBTABS = { secLoja: [['secLoja', 'Atletas'], ['secPers', 'Visual']], secP
 let tabAtual = 'home';
 /* v104 — Parte 2: Elenco, Treino, Tutorial e Partida cabem na tela: o conteúdo abaixo do cabeçalho vira páginas para o lado */
 const FIT_SECS = ['secElenco', 'secTrain', 'secTut', 'secPlay', 'secCfg', 'secStats', 'secCirc']; // v105: + Configurações, Estatísticas, Circuito
+function jogarLugar() { // v184: Partida deitada (celular e PC de tela baixa) → o botão Jogar vai para a linha do título; nas outras telas, embaixo
+  const s = $('secPlay'), b = s.querySelector('.playbar'), h = s.querySelector('.pbar'), alto = matchMedia('(orientation:landscape) and (max-height:900px)').matches;
+  if (alto && b.parentElement !== h) h.insertBefore(b, h.querySelector('.coins')); else if (!alto && b.parentElement === h) s.insertBefore(b, $('pickSheet'));
+}
 function secFit(sec) {
+  if (sec === 'secPlay') jogarLugar();
   document.querySelectorAll('.secFit').forEach(el => el.classList.remove('secFit'));
   if (!FIT_SECS.includes(sec)) return; const el = $(sec); if (!el) return;
   if (sec === 'secPlay' && matchMedia('(orientation:landscape)').matches) { const B0 = el.querySelector(':scope > .secB'); if (B0) { B0.classList.remove('pgOn'); const nv = el.querySelector(':scope > .phNav'); if (nv) nv.remove(); } return; } // deitado a Partida já cabe no layout dela
@@ -13188,7 +13229,7 @@ $('hStats').onclick = () => openMenu('secStats');
 { const iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); if (iOS || !('vibrate' in navigator)) { const v = $('optVib'); if (v) v.style.display = 'none'; } } // v108: no iPhone a vibração não existe pela web — a opção some (antes aparecia sem efeito)
 { const lb = $('mLab'); if (lb) { lb.classList.add('ib'); $('hStats').before(lb); } } // Laboratório (modo desenvolvedor) vai para a barra de cima
 tabsSync('home'); // menu inicial já com a barra de abas
-addEventListener('resize', () => { if ($('menu').classList.contains('show')) tabsSync(tabAtual); });
+addEventListener('resize', () => { jogarLugar(); if ($('menu').classList.contains('show')) tabsSync(tabAtual); });
 window.secFitAgain = () => { if ($('menu').classList.contains('show')) secFit(tabAtual); };
 (() => { // arrastar para o lado troca de aba (como no Tennis Clash)
   let x0 = null, y0 = 0, t0 = 0;
@@ -13268,11 +13309,11 @@ function circJogar() { // próximo jogo da sua dupla (abre a etapa se preciso)
   const T = JSON.parse(JSON.stringify(PROFILE.circ)); if (!T || T.fim) return false;
   if (!T.cur) CIRC.iniciarEtapa(S, T, circRng());
   const m = CIRC.proximoJogoMeu(T); circSave(T); if (!m) return false;
-  paused = false; startGame({ ids: [T.me, T.par, m.adv.a, m.adv.b], cat: T.cat, sets: m.sets, circ: { e: T.cur.e, rodada: m.rodada, adv: m.adv.id } }); return true;
+  paused = false; startGame({ ids: [T.me, T.par, m.adv.a, m.adv.b], cat: T.cat, sets: m.sets, circ: { e: T.cur.e, rodada: m.rodada, adv: m.adv.id }, ...andOv({ tipo: 'circ', id: andIdDe('circ') }) }); return true;
 }
 let circLast = null;
 function circEnd(venceu, wo) { // resultado entra na chave; os outros jogos da rodada são simulados (wo = desistência: derrota por W.O.)
-  if (G.circ && G.circ.car) return carEnd(venceu, wo);
+  if (G.and) andLimpa(G.and.tipo); if (G.circ && G.circ.car) return carEnd(venceu, wo);
   const T = JSON.parse(JSON.stringify(PROFILE.circ)); if (!T || !T.cur) return;
   const placar = wo ? S.placarWO(G.rules.formato) : G.setHist && G.setHist.length ? G.setHist : [G.rules.score.slice()];
   CIRC.registrarMeu(S, T, venceu, placar, circRng(), wo);
@@ -13282,6 +13323,7 @@ function circEnd(venceu, wo) { // resultado entra na chave; os outros jogos da r
 /* ---------- Carreira (K3): as partidas da temporada usam o mesmo motor do Circuito ---------- */
 function carSaveC(C2) { const P = JSON.parse(JSON.stringify(PROFILE)); P.car = C2; return commitProfile(P); }
 function carJogar() { // próximo jogo da sua dupla na temporada da carreira
+  if (andBarra('jogo')) return true;
   const C = JSON.parse(JSON.stringify(PROFILE.car)); if (!C) return false; const mund = !!C.mund; // K7: o Mundial é jogado antes da próxima temporada
   if (!mund && (!C.temp || C.temp.fim)) return false;
   if (C.ev) { toast(CAR.EV[C.ev.tipo].n, 'Termine primeiro o evento (app Treino).'); return false; } // Fase B
@@ -13290,23 +13332,25 @@ function carJogar() { // próximo jogo da sua dupla na temporada da carreira
   const T = mund ? C.mund : C.temp; S.setExtra(CAR.extras(C)); if (!T.cur) CIRC.iniciarEtapa(S, T, circRng());
   const m = CIRC.proximoJogoMeu(T); carSaveC(C); if (!m) return false;
   S.setExtra(CAR.extras(C)); paused = false;
-  startGame({ ids: ['eu', T.par, m.adv.a, m.adv.b], cat: T.cat, sets: m.sets, circ: { e: T.cur.e, rodada: mund ? `Mundial · ${m.rodada}` : m.rodada, adv: m.adv.id, car: true, mund } }); return true;
+  startGame({ ids: ['eu', T.par, m.adv.a, m.adv.b], cat: T.cat, sets: m.sets, circ: { e: T.cur.e, rodada: mund ? `Mundial · ${m.rodada}` : m.rodada, adv: m.adv.id, car: true, mund }, ...andOv({ tipo: 'jogo', id: andIdDe('jogo'), n: mund ? `Mundial · ${m.rodada}` : m.rodada }) }); return true;
 }
 function carRacha() { // jogo extra da semana: você e o parceiro contra 2 atletas da categoria (sem chave)
+  if (andBarra('racha')) return true;
   const C = JSON.parse(JSON.stringify(PROFILE.car)), p = CAR.podeRacha(C); if (!p.ok) { toast('Racha', p.err); return false; }
   const A = CAR.rachaAdversarios(S, C); if (!C.par) { CAR.trocarParceiro(C, A.par); carSaveC(C); } // o parceiro sugerido passa a ser o seu (a química já conta)
   S.setExtra(CAR.extras(C)); paused = false;
   const T = C.temp, e = T ? (T.cur ? T.cur.e : Math.min(T.etapa, CIRC.ETAPAS.length - 1)) : 0;
-  startGame({ ids: ['eu', A.par, A.ids[0], A.ids[1]], cat: C.cat, sets: 1, target: 10, circ: { e, rodada: 'Racha', adv: null, car: true, racha: true } }); return true;
+  startGame({ ids: ['eu', A.par, A.ids[0], A.ids[1]], cat: C.cat, sets: 1, target: 10, circ: { e, rodada: 'Racha', adv: null, car: true, racha: true }, ...andOv({ tipo: 'racha', id: andIdDe('racha'), n: 'Racha' }) }); return true;
 }
 function carEvento() { // Fase B: próxima partida do torneio aberto / Rei da Praia
+  if (andBarra('evento')) return true;
   const C = JSON.parse(JSON.stringify(PROFILE.car)), g = CAR.jogoEvento(C); if (!g) return false;
   S.setExtra(CAR.extras(C)); paused = false; const T = C.temp, e = T ? Math.min(T.etapa, CIRC.ETAPAS.length - 1) : 0;
-  startGame({ ids: g.ids, cat: C.cat, sets: g.formato === 'final' ? 2 : 1, target: g.alvo || 0, formato: g.formato || null, circ: { e, rodada: g.rodada, adv: null, car: true, ev: true } }); return true;
+  startGame({ ids: g.ids, cat: C.cat, sets: g.formato === 'final' ? 2 : 1, target: g.alvo || 0, formato: g.formato || null, circ: { e, rodada: g.rodada, adv: null, car: true, ev: true }, ...andOv({ tipo: 'evento', id: andIdDe('evento'), n: g.rodada }) }); return true;
 }
 function carEventoEnd(venceu, wo) {
   const C = JSON.parse(JSON.stringify(PROFILE.car)); if (!C.ev) return; const alvo = CAR.EV[C.ev.tipo].alvo;
-  const sc = wo ? [0, alvo] : CAR.placarEvento(C.ev.tipo, G.setHist && G.setHist.length ? G.setHist : [G.rules.score.slice()]), x = CAR.registrarEvento(C, { venceu: !!venceu && !wo, pontos: sc[0], ptsAdv: sc[1], des: wo ? null : euDes() });
+  const sc = wo ? [0, alvo] : CAR.placarEvento(C.ev.tipo, G.setHist && G.setHist.length ? G.setHist : [G.rules.score.slice()]), x = CAR.registrarEvento(C, { venceu: !!venceu && !wo, pontos: sc[0], ptsAdv: sc[1], des: wo ? null : euDes(), part: wo ? 0 : euPart() }); delete C.and;
   if (!x.ok) { circLast = { ev: true, erro: x.err, car: true }; return; }
   const P = JSON.parse(JSON.stringify(PROFILE)); let fc = 0;
   if (x.fim && x.premio && progAllowed()) { const g = PROG.grantOnce(P, `carEv:${C.seed}-${x.chave}`, x.premio, `Carreira · ${x.nome}: ${x.txt}`, Date.now()); fc = g ? g.valor : 0; }
@@ -13315,9 +13359,9 @@ function carEventoEnd(venceu, wo) {
   circLast = { ev: true, car: true, venceu: !!venceu && !wo, xp: x.xp, niveis: x.niveis, nivel: CAR.nivelMostra(C), nota: x.nota, exp: x.exp, lesao: x.lesao || null, fim: x.fim, res: x.fim ? { nome: x.nome, txt: x.txt, fc, fama: x.fama, tipo: x.tipo, col: x.col } : null, prox: C.ev ? CAR.jogoEvento(C).rodada : null };
 }
 function carRachaEnd(venceu, wo) {
-  if (wo) { circLast = { racha: true, wo: true, car: true }; return; } // desistiu: nada é contado e a ação não é gasta
+  const jog = JOGO ? JOGO.r || 0 : 0; if (wo && !jog) { circLast = { racha: true, wo: true, car: true }; if (PROFILE.car.and) { const C0 = JSON.parse(JSON.stringify(PROFILE.car)); delete C0.and; carSaveC(C0); } return; } // saiu antes do primeiro ponto: nada é contado. Depois disso (v184), vale como derrota e gasta a ação
   const C = JSON.parse(JSON.stringify(PROFILE.car)), placar = G.setHist && G.setHist.length ? G.setHist : [G.rules.score.slice()], pts = placar.reduce((x, p) => x + p[0], 0);
-  const x = CAR.registrarRacha(C, { venceu, pontos: pts, des: euDes() }); if (!x.ok) { circLast = { racha: true, erro: x.err, car: true }; return; }
+  delete C.and; const x = CAR.registrarRacha(C, { venceu, pontos: pts, des: euDes(), part: euPart(), wo, jogado: jog / 12 }); if (!x.ok) { circLast = { racha: true, erro: x.err, car: true }; return; }
   if (x.lesao) HIST.ev(C, 'lesao', { tipo: x.lesao.tipo }); // História
   circLast = { racha: true, lesao: x.lesao || null, venceu, xp: x.xp, niveis: x.niveis, nivel: CAR.nivelMostra(C), nota: x.nota, exp: x.exp, cond: C.cond, car: true }; carSaveC(C);
 }
@@ -13327,12 +13371,61 @@ function carEnd(venceu, wo) {
   const C = JSON.parse(JSON.stringify(PROFILE.car)), T = C && (G.circ.mund ? C.mund : C.temp); if (!T || !T.cur) return;
   const placar = wo ? S.placarWO(G.rules.formato) : G.setHist && G.setHist.length ? G.setHist : [G.rules.score.slice()];
   CIRC.registrarMeu(S, T, venceu, placar, circRng(), wo);
-  const pts = wo ? 0 : Math.round(placar.reduce((x, p) => x + p[0], 0) * (G.rules.econ || 1)), /* v163: pontos equivalentes ao set de 18 (economia igual) */ dAdv = CIRC.dupla(T, G.circ.adv), xr = wo ? { xp: 0, niveis: 0 } : CAR.registrarJogo(C, { S, venceu, pontos: pts, adv: dAdv ? [dAdv.a, dAdv.b] : [], des: euDes() });
+  const pts = wo ? 0 : Math.round(placar.reduce((x, p) => x + p[0], 0) * (G.rules.econ || 1)), /* v163: pontos equivalentes ao set de 18 (economia igual) */ dAdv = CIRC.dupla(T, G.circ.adv), xr = wo ? { xp: 0, niveis: 0 } : CAR.registrarJogo(C, { S, venceu, pontos: pts, adv: dAdv ? [dAdv.a, dAdv.b] : [], des: euDes(), part: euPart() }); delete C.and;
   const les = xr.lesao || null; if (les && les.fora && T.cur && !T.cur.fim) CAR.abandonarEtapa(S, C, circRng());
   if (les) HIST.ev(C, 'lesao', { tipo: les.tipo }); if (!wo || !venceu) HIST.ev(C, 'jogo', { venceu: !!venceu, wo: !!wo, mund: !!G.circ.mund, rival: !!(xr.confronto && xr.confronto.rival), novoRival: !!(xr.confronto && xr.confronto.novo) }); // História // Fase A: lesão que tira da etapa = W.O. no resto (decisão do Luiz)
   circLast = { lesao: les, venceu, rodada: G.circ.rodada, fimEtapa: T.cur.fim, col: CIRC.colocacao(T, 'eu'), xp: xr.xp, niveis: xr.niveis, nivel: CAR.nivelMostra(C), nota: xr.nota, exp: xr.exp, car: true, rival: xr.confronto && xr.confronto.rival, rivalBonus: xr.confronto && xr.confronto.bonus, rivalNovo: xr.confronto && xr.confronto.novo };
   carSaveC(C);
 }
+/* ---------- v184: jogo ou treino em andamento ----------
+   Uma tentativa começada não se perde nem se repete: fechar o app ou sair no meio deixa tudo guardado e, na volta, continua do mesmo placar (ou da mesma bola).
+   O detalhe fica no aparelho (chave ftv-and, uma por tipo) e, na carreira, também no save (car.and), que segura a ação do dia até terminar.
+   O ponto que estava em disputa volta do saque; a partir da 3ª interrupção no meio de um ponto do mesmo jogo, ele vai para o adversário (no treino, a bola conta como erro). */
+const AND_LIVRE = 2, andK = t => (TESTE.on ? 'ftv-teste-and-' : 'ftv-and-') + (t === 'circ' ? 'circ' : 'car');
+const andLimpa = t => { try { localStorage.removeItem(andK(t)); } catch (_) {} };
+function andIdDe(tipo, x) { // identifica a tentativa: a mesma ação do mesmo dia, ou o mesmo jogo da chave
+  if (tipo === 'circ') { const T = PROFILE.circ, m = T && T.cur && CIRC.proximoJogoMeu(T); return m ? `c:${T.seed}:${T.num}:${T.cur.e}:${m.rodada}` : ''; }
+  const C = PROFILE.car; if (!C || C.fim) return ''; const d = `${C.seed}:${C.ano}:${(C.treino && C.treino.int) || 0}:${(C.treino && C.treino.usadas) || 0}`;
+  if (tipo === 'treino') return `t:${d}:${x}`; if (tipo === 'racha') return `r:${d}`; if (tipo === 'evento') return C.ev ? `e:${C.seed}:${C.ev.ano}:${C.ev.int}:${C.ev.tipo}:${C.ev.fase}` : '';
+  const T = C.mund || C.temp, m = T && T.cur && CIRC.proximoJogoMeu(T); return m ? `j:${C.seed}:${C.ano}:${C.mund ? 'm' : T.cur.e}:${m.rodada}` : '';
+}
+function andPend() { // tentativa da carreira que ainda não terminou (a de outro dia ou de outro jogo não vale mais)
+  const C = PROFILE.car, a = C && C.and; if (!a || !a.id) return null; return a.id === (a.tipo === 'treino' ? andIdDe('treino', a.id.split(':').slice(5).join(':')) : andIdDe(a.tipo)) ? a : null;
+}
+function andAcha(q) { // o que está guardado desta tentativa: vale o do aparelho; sem ele (outro aparelho), o do save
+  if (!q.id) return null; let a = null; try { a = JSON.parse(localStorage.getItem(andK(q.tipo)) || 'null'); } catch (_) {} if (a && a.id === q.id && (a.g || a.s)) return a;
+  const c = q.tipo !== 'circ' && andPend(); return c && c.id === q.id && (c.g || c.s) ? c : null;
+}
+const andOv = q => { const r = andAcha(q); return { and: q, ...(r && r.g ? { ret: r } : {}) }; };
+function andFoto(cur) { // cur = 1: havia ponto (ou bola) em disputa
+  if (session && session.and) return { ...session.and, cur, s: DRILLS.guarda(session) }; if (!G || !G.and || session) return null;
+  return { ...G.and, cur, g: S.guarda(G), j: { t: [JOGO[0], JOGO[1]], x: Object.fromEntries(['ps', 'cur', 'placar', 'r', 'a'].filter(k => JOGO[k] !== undefined).map(k => [k, JOGO[k]])) }, mt: MT, sh: G.setHist };
+}
+function andGrava(a) { try { localStorage.setItem(andK(a.tipo), JSON.stringify(a)); } catch (_) {} }
+function andNoSave(a) { const C = JSON.parse(JSON.stringify(PROFILE.car)); C.and = JSON.parse(JSON.stringify(a)); carSaveC(C); }
+function andGuarda(cur) { const a = andFoto(cur); if (!a) return; andGrava(a); if (!cur && a.tipo !== 'circ' && PROFILE.car && !(PROFILE.car.and && PROFILE.car.and.id === a.id)) andNoSave(a); } // o save só é tocado uma vez, na primeira bola/ponto terminado
+let andU = '';
+function andFrame(dt) { // guarda ao começar cada ponto e a cada bola do treino
+  if (session) { if (!session.and) return; const k = `${session.and.id}|${session.attempts}|${session.phase === 'active'}`; if (k !== andU) { const ini = session.phase === 'active'; if (ini || session.attempts) andGuarda(ini ? 1 : 0); andU = k; } return; }
+  if (!G || appMode !== 'match') return; if (JOGO && !JOGO.f && (G.state === 'rally' ? Math.hypot(G.input.mx, G.input.my) > 0.3 : G.state === 'serving' && G.input.hold)) { JOGO.fm = (JOGO.fm || 0) + dt; if (JOGO.fm > 0.25) JOGO.f = 1; }
+  if (G.and && G.state === 'rally' && andU !== `${G.and.id}|${G.rallyN}`) { andU = `${G.and.id}|${G.rallyN}`; andGuarda(1); }
+}
+function andRetoma(a) { // recoloca o que estava guardado na partida ou no treino recém-criado
+  andU = ''; const k = (a.k || 0) + (a.cur ? 1 : 0), perde = a.cur && k > AND_LIVRE;
+  if (a.s) { session.and.k = k; const s = JSON.parse(JSON.stringify(a.s)); if (perde) { s.attempts++; s.streak = 0; } DRILLS.retoma(session, s); if (perde) toast('Treino retomado', 'Interrompido 3 vezes: a última bola contou como erro'); andGuarda(0); updDrillHud(); return; }
+  G.and.k = k; S.retoma(G, a.g); const J = JSON.parse(JSON.stringify(a.j)); JOGO = J.t; Object.assign(JOGO, J.x); JOGO.f = JOGO.fm = 0; MT = JSON.parse(JSON.stringify(a.mt)); G.setHist = JSON.parse(JSON.stringify(a.sh)); IV.st = [ivJZ(), ivJZ()];
+  G.andPt = perde ? 1 : 0; const sc = G.rules.score; G.andTx = perde ? 'Interrompido 3 vezes: o último ponto foi para o adversário' : `Placar ${sc[0]} × ${sc[1]}`; andGuarda(0);
+}
+function andSai() { const car = !G || !G.circ || G.circ.car, cur = session ? session.phase === 'active' : G.state === 'rally', a = andFoto(cur ? 1 : 0); if (a) { andGrava(a); if (a.tipo !== 'circ' && (a.s ? a.s.attempts : JOGO.r)) andNoSave(a); } matchCounted = true; exitToMenu(car ? 'secCar' : 'secCirc'); toast('Guardado', a && a.s ? 'Seu treino continua da mesma bola.' : 'Seu jogo continua com o mesmo placar.'); }
+function andEncerra() { const p = DRILLS.parcial(session); $('pauseOv').classList.remove('show'); showCard(`<h1>Encerrar o treino?</h1><p class="lead">Você fez <b>${p.feitas} de ${p.total}</b> bolas. As que faltam contam como erro, e a ação do dia é gasta.</p><p>Se precisa parar agora, use <b>Sair e continuar depois</b>.</p>`, [{ t: 'Encerrar treino', fn: () => { session.attempts = Math.max(session.attempts, p.total); carTrainSummary(); } }, { t: 'Voltar ao treino', ghost: true, fn: resumeGame }]); }
+const andTexto = a => `${a.n || 'Jogo'}${a.s ? ` · ${a.s.attempts} de ${(DRILLS.D[a.id.split(':').pop()] || {}).maxAttempts || DRILLS.CONFIG.sessionTotal} bolas` : a.g ? ` · ${a.g.r.sets[0] || a.g.r.sets[1] ? `sets ${a.g.r.sets.join(' × ')}, ` : ''}${a.g.r.score.join(' × ')}` : ''}`;
+const andAtual = () => { const a = andPend(); return a && (andAcha(a) || a); };
+function andContinua() { const a = andPend(); if (!a) return false; if (a.tipo === 'treino') carTreinar(a.tr); else if (a.tipo === 'racha') carRacha(); else if (a.tipo === 'evento') carEvento(); else carJogar(); return true; }
+function andBarra(tipo, tr) { // outra ação enquanto há uma em andamento: mostra o aviso e segura
+  const a = andAtual(); if (!a || (a.tipo === tipo && (tipo !== 'treino' || a.tr === tr))) return false;
+  showCard(`<p class="lead" style="margin:0">Você já começou</p><h1>${esc(andTexto(a))}</h1><p>Termine antes de escolher outra ação. Para desistir, continue e use a pausa.</p>`, [{ t: 'Continuar', fn: () => { $('cardOv').classList.remove('show'); andContinua(); } }, { t: 'Voltar', ghost: true, fn: () => { $('cardOv').classList.remove('show'); } }]); return true;
+}
+const andHtml = () => { const a = andAtual(); return a ? `<button class="go cPlay top" id="andGo" style="width:100%;margin-bottom:8px">Continuar: ${esc(andTexto(a))}</button>` : ''; };
 function circWO() { if (!G || !G.circ || G.state === 'end') return; const car = G.circ.car; circEnd(false, true); exitToMenu(car ? 'secCar' : 'secCirc'); }
 let paused = false;
 function tryLandscape() { try { if (IS_TOUCH0 && screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (_) {} } // onde o navegador permite (Android); no iPhone vale a tela de girar
@@ -14056,7 +14149,7 @@ function renderTrain() {
   $('trRoster').innerHTML = S.ROSTER.map(a => `<button class="chip ${a.id === trPick[0] ? 'sel' : a.id === trPick[1] ? 'par' : ''}" data-id="${a.id}">${esc(a.nome)} <small>${S.overall(a.s)}${S.canShark(a.s) ? ' · shark' : ''}${S.blockOk(a.s) ? ' · bloq ' + a.s.blk : ''}${PROG.isOwned(PROFILE, a.id) ? '' : ' · 🔒 experimentar'}</small></button>`).join('');
   const lockedTr = trPick.filter(id => !PROG.isOwned(PROFILE, id)).map(id => S.ROSTER.find(a => a.id === id).nome);
   $('trTrial').textContent = lockedTr.length ? `Experimentando ${lockedTr.join(' e ')}: vale só no treinamento, não desbloqueia o atleta.` : '';
-  for (const [id, k] of [['trInt', 'int'], ['trAuto', 'auto'], ['trAssist', 'assist']]) $(id).querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === trOpts[k]));
+  for (const [id, k] of [['trInt', 'int'], ['trAuto', 'auto']]) $(id).querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === trOpts[k]));
   const me = S.ROSTER.find(a => a.id === trPick[0]), pa = S.ROSTER.find(a => a.id === trPick[1]);
   $('trMe').textContent = `${me.nome.split(' ')[0]} · ${S.overall(me.s)}`; $('trPar').textContent = `${pa.nome.split(' ')[0]} · ${S.overall(pa.s)}`;
   const card = id => {
@@ -14070,7 +14163,7 @@ function renderTrain() {
   $('trList').innerHTML = TR_G.map(([t, sub, ids]) => `<div class="trg" style="--gc:${TR_COR[t] || '#19c2a0'}"><h3><i></i>${t}<small>${sub}</small></h3><div class="grid">${ids.split(' ').filter(id => DRILLS.D[id]).map(card).join('')}</div></div>`).join('');
 }
 $('trRoster').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; const id = b.dataset.id; if (id === trPick[0]) return; trPick = id === trPick[1] ? [id, trPick[0]] : [trPick[0], id]; renderTrain(); });
-for (const [id, k] of [['trInt', 'int'], ['trAuto', 'auto'], ['trAssist', 'assist']]) $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (k === 'assist') { setAssist(b.dataset.v); return; } trOpts[k] = b.dataset.v; sv('ftv-tropts', trOpts); renderTrain(); });
+for (const [id, k] of [['trInt', 'int'], ['trAuto', 'auto']]) $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; trOpts[k] = b.dataset.v; sv('ftv-tropts', trOpts); renderTrain(); });
 $('trList').addEventListener('click', e => { const b = e.target.closest('.ex'); if (b) startTraining(b.dataset.id); });
 
 function cmdText(d) { return d.cmd.map(k => `<div><b>${{ mover: 'Mover', toque: 'Toque', shark: 'Shark', pingo: 'Pingo', mirar: 'Mirar', saque: 'Saque', bloqueio: 'Bloqueio' }[k]}:</b> ${esc(isKb() ? DRILLS.CMD[k].kb : DRILLS.CMD[k].touch)}</div>`).join(''); }
@@ -14193,14 +14286,15 @@ function startCarTraining(tipo, drillId, intensity, ex) {
     const h = G.players[0]; h.s = { ...h.s, shark: Math.max(h.s.shark, 60), imp: Math.max(h.s.imp, 55), blk: ex.esc === 'blk' ? Math.max(h.s.blk || 0, S.BLK.min) : h.s.blk };
     h.shk = { n: S.shkCap(h.s), cap: S.shkCap(h.s), t: 0 }; sharkBtnSync();
   }
+  const and = { tipo: 'treino', tr: tipo, id: andIdDe('treino', tipo + ':' + drillId), n: d.nome }, ret = andAcha(and), comeca = () => { beginSession(drillId, { intensity, auto: true, car: true }); if (session) { session.and = { ...and, k: 0 }; if (ret) andRetoma(ret); } }, bt = ret && ret.s.attempts ? `Continuar (${ret.s.attempts} de ${DRILLS.D[drillId].maxAttempts || DRILLS.CONFIG.sessionTotal})` : 'Começar'; // v184
   drillInfo = { mode: 'treino', id: drillId, d, car: { tipo, intensity, esc: ex && ex.esc, exc: ex && ex.exc } };
   const I = DRILLS.INT[intensity];
   if (ex && ex.esc) { const E = CAR.ESC[ex.esc];
     showCard(`<p class="lead" style="margin:0">${E.ic} ${esc(E.nome)} · etapa ${ex.et.i + 1} de ${ex.et.de} · ${esc(I.nome)}</p><h1>${esc(ex.et.n)}</h1><p>${esc(ex.et.dica)}</p><div class="cmd">${cmdText(d)}</div><p><b>Valendo:</b> aprendizado ${ex.esc === 'shark' ? 'do shark' : 'do bloqueio'} (quanto mais acertos, mais sobe) e XP.</p>`,
-      [{ t: 'Começar', fn: () => beginSession(drillId, { intensity, auto: true, car: true }) }, { t: 'Voltar', ghost: true, fn: () => exitToMenu('secCar') }]);
+      [{ t: bt, fn: comeca }, { t: 'Voltar', ghost: true, fn: () => exitToMenu('secCar') }]);
     return; }
   showCard(`<p class="lead" style="margin:0">Treino da carreira · ${esc(I.nome)} · toque manual</p><h1>${esc(d.nome)}</h1><p>${esc(d.desc)}</p><div class="cmd">${cmdText(d)}</div><p><b>Valendo:</b> ${ex && ex.v3 ? `evolução e XP. ${ex.v3}.` : 'XP para o seu atleta. Com 80% ou mais de acerto, +1 grátis no atributo.'}</p>`,
-    [{ t: 'Começar', fn: () => beginSession(drillId, { intensity, auto: true, car: true }) }, { t: 'Voltar', ghost: true, fn: () => exitToMenu('secCar') }]);
+    [{ t: bt, fn: comeca }, { t: 'Voltar', ghost: true, fn: () => exitToMenu('secCar') }]);
 }
 // treinamento
 /* v168 — escolha do local (arena com miniatura real do jogo + horário). Mesma escolha na Partida e no Treino. */
@@ -14264,7 +14358,7 @@ function setAssist(v) {
   if (!['1', 'L', '0'].includes(v)) return;
   if (SO_MANUAL) v = '0'; // v165: migra configurações antigas (Assistido/Leve) para Manual
   opts.assist = v; if (typeof trOpts !== 'undefined') trOpts.assist = v;
-  document.querySelectorAll('.seg[data-k="assist"], #trAssist').forEach(sg => sg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.v === v)));
+  document.querySelectorAll('.seg[data-k="assist"]').forEach(sg => sg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.v === v)));
   try { const sv0 = JSON.parse(localStorage.getItem('ftv-opts') || '{}'); sv0.opts = { ...(sv0.opts || {}), assist: v }; localStorage.setItem('ftv-opts', JSON.stringify(sv0)); localStorage.setItem('ftv-tropts', JSON.stringify(trOpts)); } catch (e) {}
   const car = (drillInfo && drillInfo.car) || (G && G.carreira);
   if (G && G.opt && !car && (appMode === 'match' || appMode === 'treino')) { G.opt.assist = v !== '0'; G.opt.leve = v === 'L'; }
@@ -14273,16 +14367,15 @@ function openPause() {
   if (!G || $('cardOv').classList.contains('show')) return;
   paused = true; syncCamUI();
   const btn = [];
-  if (appMode === 'match' && G.circ) { $('pauseSub').textContent = `${G.circ.car ? 'Carreira' : 'Circuito'} · ${G.circ.rodada}`; btn.push(['Continuar', resumeGame], ['Desistir do jogo (W.O.)', () => { $('pauseOv').classList.remove('show'); showCard(`<h1>Desistir do jogo?</h1><p class="lead">${G.circ.racha ? 'No racha, sair no meio do jogo não conta nada (nem XP nem cansaço).' : `${G.circ.car ? 'Na Carreira' : 'No Circuito'}, sair no meio do jogo conta como <b>derrota por W.O.</b>: a dupla adversária avança na chave.`}</p><p>Para só dar uma parada, deixe o jogo pausado e toque em Continuar quando voltar.</p>`, [{ t: 'Sim, desistir (W.O.)', fn: circWO }, { t: 'Voltar ao jogo', ghost: true, fn: resumeGame }]); }]); } // C6: no Circuito não dá para sair e repetir o jogo
+  if (appMode === 'match' && G.circ) { $('pauseSub').textContent = `${G.circ.car ? 'Carreira' : 'Circuito'} · ${G.circ.rodada}`; btn.push(['Continuar', resumeGame], ...(G.and ? [['Sair e continuar depois', andSai]] : []), ['Desistir do jogo (W.O.)', () => { $('pauseOv').classList.remove('show'); showCard(`<h1>Desistir do jogo?</h1><p class="lead">${G.circ.racha ? (JOGO && JOGO.r ? 'O racha já começou: desistir conta como <b>derrota</b> e gasta a ação do dia, sem XP.' : 'Nenhum ponto foi jogado: sair agora não conta nada.') : `${G.circ.car ? 'Na Carreira' : 'No Circuito'}, sair no meio do jogo conta como <b>derrota por W.O.</b>: a dupla adversária avança na chave.`}</p><p>Se precisa parar agora, use <b>Sair e continuar depois</b>: o jogo volta com o mesmo placar.</p>`, [{ t: 'Sim, desistir (W.O.)', fn: circWO }, { t: 'Voltar ao jogo', ghost: true, fn: resumeGame }]); }]); } // C6: no Circuito não dá para sair e repetir o jogo
   else if (appMode === 'match') { $('pauseSub').textContent = 'Partida em andamento'; btn.push(['Continuar', resumeGame], ['Nova partida', () => { $('pauseOv').classList.remove('show'); openMenu('secPlay'); }], ['Menu principal', () => exitToMenu('home')]); }
   else if (appMode === 'tutorial') { $('pauseSub').textContent = `Tutorial · ${drillInfo.st.titulo}`; btn.push(['Continuar', resumeGame], ['Repetir lição', () => { $('pauseOv').classList.remove('show'); startTutorial(AU.i); }], ['Pular lição', () => { $('pauseOv').classList.remove('show'); aulaPular(); }], ['Sair do tutorial', () => exitToMenu('secTut')]); }
-  else if (drillInfo && drillInfo.car) { $('pauseSub').textContent = `Treino da carreira · ${drillInfo.d.nome}`; btn.push(['Continuar', resumeGame], ['Voltar à carreira', () => exitToMenu('secCar')]); } // v115: treino da carreira não leva para o menu do jogo
+  else if (drillInfo && drillInfo.car) { $('pauseSub').textContent = `Treino da carreira · ${drillInfo.d.nome}`; btn.push(['Continuar', resumeGame], ...(session && session.attempts ? [['Sair e continuar depois', andSai], ['Encerrar treino agora', andEncerra]] : [['Voltar à carreira', () => { andLimpa('treino'); exitToMenu('secCar'); }]])); } // v115: treino da carreira não leva para o menu do jogo
   else { $('pauseSub').textContent = `Treinamento · ${drillInfo.d.nome}`; btn.push(['Continuar', resumeGame], ['Repetir exercício', () => { $('pauseOv').classList.remove('show'); startTraining(drillInfo.id); }], ...(session && session.attempts ? [['Encerrar e ver resultado', () => { $('pauseOv').classList.remove('show'); trainSummary(); }]] : []), ['Outro exercício', () => exitToMenu('secTrain')], ['Menu principal', () => exitToMenu('home')]); }
   btn.push(['Como jogar', () => openHelp()]);
   btn.push([document.body.classList.contains('noCtl') ? 'Mostrar comandos na tela' : 'Ocultar comandos na tela', () => { const off = !document.body.classList.contains('noCtl'); document.body.classList.toggle('noCtl', off); sv('ftv-ctl', off ? 0 : 1); openPause(); }]);
   $('pauseBtns').innerHTML = btn.map((b, i) => `<button class="go ${i ? 'ghost' : ''}" data-i="${i}">${b[0]}</button>`).join('');
   $('pauseBtns').querySelectorAll('button').forEach(el => (el.onclick = btn[+el.dataset.i][1]));
-  $('pauseAssist').style.display = (drillInfo && drillInfo.car) || G.carreira || appMode === 'tutorial' ? 'none' : ''; // carreira é sempre manual; o tutorial define o toque de cada lição
   setAssist(opts.assist || '1');
   $('pauseOv').classList.add('show');
 }
@@ -14962,7 +15055,7 @@ function frame(now) {
     pfS('ind'); for (const e of evq) { indicatorEvent(e); ivStat(e); jogoStat(e); } pfE('ind');
     const animEv = ANIM.eventosPorAtleta(evq); // J1: mesmo mapeamento do motor compartilhado (jogo, testes e futuro online)
     pfS('hev'); handleEvents(); pfE('hev'); pfS('hud'); updHUD(); updServeUI(); pfE('hud'); pfE('ui'); pfS('markers'); updateMarkers(dt); pfE('markers');
-    if (session) drillFrame(dt); if (appMode === 'tutorial') aulaFrame(dt);
+    if (session) drillFrame(dt); if (appMode === 'tutorial') aulaFrame(dt); andFrame(sdt); // v184
     pfS('anim');
     // interpolação entre passos da física (120 Hz) para o desenho ficar liso em qualquer taxa de quadros — só visual
     const al = Math.min(1, acc / S.DT), ip = (a, c) => (a == null || Math.abs(c - a) > 1 ? c : a + (c - a) * al);
@@ -16229,6 +16322,7 @@ function carPhone() {
   if ($('carVisIr')) $('carVisIr').onclick = () => { const E = PROFILE.car.eu; carDraft = JSON.parse(JSON.stringify({ ...CAR.rascunho(), ...E })); carEdit = true; carStep = 1; carView = 'corpo'; renderCar(); };
   if ($('carFora')) $('carFora').onclick = carFicarFora;
   if ($('circPlay')) $('circPlay').onclick = carAcao;
+  if ($('andGo')) $('andGo').onclick = andContinua; // v184
   if ($('carHojeIr')) $('carHojeIr').onclick = () => { carApp = 'treino'; carPhone(); }; // v99
   if ($('tpFim')) $('tpFim').onclick = carFecharTemp;
   if ($('mdFim')) $('mdFim').onclick = carFecharMundial;
@@ -16292,7 +16386,7 @@ function carTreinoHtml(C) {
   const semana = `<button class="msgI" data-tr="descansar" ${r <= 0 ? 'disabled' : ''}><span class="av">😴</span><span><b>${rest ? 'Descansar' : 'Dia de folga'}</b><span>${rest ? `Recupera ${CAR.descansoVal(C)}% de condição` : 'Condição já está cheia: só descansa'} · gasta 1 ação</span></span></button><button class="msgI" data-tr="racha" ${r <= 0 || cd < CAR.COND.min || C.fim || CAR.fora(C) ? 'disabled' : ''}><span class="av">🏖️</span><span><b>Racha na praia</b><span>1 set curto (até 10 pontos) com seu parceiro contra 2 atletas da categoria · XP e química · gasta 1 ação</span></span></button>`;
   const cpr = CAR.compromisso(C), hj = cpr && cpr.tipo === 'acao' ? `<div class="cHoje"><div class="hd">📅 Hoje · ${CAR.diaSem(cpr.t)}, ${CAR.dataTxt(cpr.t)}</div><b>Dia de ação ${cpr.n} de ${cpr.de}: escolha uma ação abaixo</b></div>` : '';
   const evs = carEventosHtml(C), evAnd = evs.startsWith('<div class="ptsBox"'); // v110: evento em andamento fica no topo; o resto em páginas por grupo
-  return hj + cond + (evAnd ? evs : '') + `<div class="ptsBox">Treinos até a próxima etapa: <b>${r} de ${CAR.TREINOS_INTERVALO}</b><br><small>Intensidade ${esc(I.nome)} (pela sua categoria) · toque manual. Cada treino dá XP${CAR.temEq(C, 'trein') ? ' (+30% com o treinador particular)' : ''}${CAR.novo3(C) ? ' e desenvolve o próprio atributo. Repetir o mesmo treino antes da próxima etapa rende menos: varie. Treino excelente repetido aumenta o limite.' : `; com ${CAR.bonusPct(C)}% ou mais, +1 grátis no atributo. A maior parte do XP vem dos jogos.`}</small></div>
+  return andHtml() + hj + cond + (evAnd ? evs : '') + `<div class="ptsBox">Treinos até a próxima etapa: <b>${r} de ${CAR.TREINOS_INTERVALO}</b><br><small>Intensidade ${esc(I.nome)} (pela sua categoria) · toque manual. Cada treino dá XP${CAR.temEq(C, 'trein') ? ' (+30% com o treinador particular)' : ''}${CAR.novo3(C) ? ' e desenvolve o próprio atributo. Repetir o mesmo treino antes da próxima etapa rende menos: varie. Treino excelente repetido aumenta o limite.' : `; com ${CAR.bonusPct(C)}% ou mais, +1 grátis no atributo. A maior parte do XP vem dos jogos.`}</small></div>
     <div class="msgL">${semana}</div>${carEscolaHtml(C, r)}<div class="pgGrupo"><b class="pgT">🏐 Treinos</b><div class="msgL">${CAR.TREINOS.filter(t => !t.esc && CAR.treinoLiberado(C, t)).map(t => { const a = t.attr, lib = CAR.treinoLiberado(C, t), v = a ? `${C.eu.s[a]} / ${CAR.limite(C, a)}` : `+${CAR.XP_ACADEMIA} XP`; const tx3 = carTreino3(C, t); return `<button class="msgI" data-tr="${t.id}" ${r <= 0 || !lib ? 'disabled' : ''}><span class="av">${!lib ? '🔒' : t.drill ? '🏐' : '🏋️'}</span><span><b>${esc(t.n)}</b><span>${!lib ? `Liberado no ${esc(carCatNome(t.desde))}` : tx3 ? tx3 : a ? esc(CAR.ATTRS_UI.find(x => x.k === a).n) + ' ' + v : 'Treino físico sem minijogo · ' + v}</span></span></button>`; }).join('')}</div>${(() => { const bl = CAR.TREINOS.filter(t => !t.esc && !t.espT && !t.pf && (!t.novo || CAR.novo3(C)) && !CAR.treinoLiberado(C, t) && !(t.shark && CAR.CATS.indexOf(C.cat) >= CAR.CATS.indexOf('amador'))); if (!bl.length) return ''; const por = {}; bl.forEach(t => (por[t.desde] = por[t.desde] || []).push(t.n.split(' (')[0])); return `<p class="phS trBloq">🔒 Mais tarde: ${Object.entries(por).map(([c, L]) => `<b>${esc(carCatNome(c))}</b>: ${L.map(esc).join(', ')}`).join(' · ')}</p>`; })()}</div>${evAnd ? '' : evs}
     ${r <= 0 ? '<p class="phS">Os treinos deste intervalo acabaram. Eles voltam depois da próxima etapa.</p>' : ''}`;
 }
@@ -16302,8 +16396,9 @@ function carTreino3(C, t) {
   if (t.pf) return `${'★'.repeat(x.pf.n)}${'☆'.repeat(5 - x.pf.n)} · próxima estrela: ${Math.floor(100 * x.pf.p / CAR.EV3.pf[x.pf.n])}%${rd}`;
   if (t.espT) { const Z = CAR.ESPEC.find(z => z.id === x.esp.foco); return `${esc(Z.n)}: ${Math.floor(x.esp.p[Z.id] || 0)}%${ex}${rd}`; }
   const ma = C.eu.idade >= CAR.IDD.expIni && (!t.drill || CAR.IDD.fis.includes(t.attr)) ? ` · manutenção do ano: ${Math.round(100 * (t.drill ? CAR.manut(C, t.attr) : CAR.manutMedia(C)))}%` : ''; // 3.3e
-  const k = t.attr || CAR.fisAcad(C); if (!k) return 'Seu físico já está no limite: dá só XP' + ma; const L = CAR.limite(C, k), v = C.eu.s[k], n = esc(CAR.ATTRS_UI.find(a => a.k === k).n);
-  return `${n} ${v} / ${L} · ${v >= L ? 'no limite' : `próximo +1: ${Math.min(99, Math.round(100 * (x.b[k] || 0) / CAR.custoDe(C, k, v)))}%`}${ex}${rd}${ma}`;
+  const mx = !t.drill && ma && CAR.IDD.fis.every(k => (((C.eu.idd || {}).a || {})[k] || 0) >= CAR.IDD.acadMax) ? ' · a academia já deu a parte dela neste ano: complete com os treinos físicos' : ''; // v184
+  const k = t.attr || CAR.fisAcad(C); if (!k) return 'Seu físico já está no limite: dá só XP' + ma + mx; const L = CAR.limite(C, k), v = C.eu.s[k], n = esc(CAR.ATTRS_UI.find(a => a.k === k).n);
+  return `${n} ${v} / ${L} · ${v >= L ? 'no limite' : `próximo +1: ${Math.min(99, Math.round(100 * (x.b[k] || 0) / CAR.custoDe(C, k, v)))}%`}${ex}${rd}${ma}${mx}`;
 }
 function carEv3Html(C, r) { // resultado do treino
   const o = r.ev; if (!o) return ''; const nm = k => esc(CAR.ATTRS_UI.find(a => a.k === k).n), bar = p => `<span class="tr"><i class="vl" style="width:${p}%"></i></span>`; let h = '';
@@ -16324,12 +16419,12 @@ function carEscolaHtml(C, r) {
     <p class="phS escTx">${t === 'shark' ? 'Enquanto não aprender, nada de shark nos jogos. Quanto mais você acerta, mais o aprendizado sobe; impulsão e força ajudam. Gasta 1 ação, como um treino.' : 'Última parte da escola: aprender a parar o shark do adversário. Gasta 1 ação, como um treino.'}${dis && r > 0 ? ' · Descanse antes: condição baixa.' : ''}</p></div></div>`;
 }
 function carTreinar(tipo) {
-  const C = PROFILE.car; if (!C) return;
+  const C = PROFILE.car; if (!C) return; if (tipo !== 'evdesist' && andBarra(tipo === 'evjogar' ? 'evento' : tipo === 'racha' ? 'racha' : 'treino', tipo)) return; // v184: uma tentativa começada vem primeiro
   if (tipo === 'descansar') { const C2 = JSON.parse(JSON.stringify(C)), r = CAR.descansar(C2); if (!r.ok) { toast('Descanso', r.err); return; } carSave(P => { P.car = C2; }); toast('Descansou', `Condição ${r.de}% → ${r.para}%`); carPhone(); return; }
   if (tipo === 'racha') { carRacha(); return; }
   if (tipo === 'open' || tipo === 'rei') { carInscrever(tipo); return; }
   if (tipo === 'evjogar') { carEvento(); return; }
-  if (tipo === 'evdesist') { if (!carEvDes) { carEvDes = true; carPhone(); return; } carEvDes = false; const C2 = JSON.parse(JSON.stringify(PROFILE.car)), r = CAR.desistirEvento(C2); if (!r.ok) { toast('Evento', r.err); return; } const P = JSON.parse(JSON.stringify(PROFILE)); let fc = 0; if (r.premio && progAllowed()) { const g = PROG.grantOnce(P, `carEv:${C2.seed}-${r.chave}`, r.premio, `Carreira · ${r.nome}: ${r.txt}`, Date.now()); fc = g ? g.valor : 0; } P.car = C2; commitProfile(P); toast(r.nome, `Você saiu: ${r.txt}${fc ? ` · +${fc} FC` : ''}`); carPhone(); return; }
+  if (tipo === 'evdesist') { if (!carEvDes) { carEvDes = true; carPhone(); return; } carEvDes = false; const C2 = JSON.parse(JSON.stringify(PROFILE.car)), r = CAR.desistirEvento(C2); if (!r.ok) { toast('Evento', r.err); return; } delete C2.and; andLimpa('evento'); const P = JSON.parse(JSON.stringify(PROFILE)); let fc = 0; if (r.premio && progAllowed()) { const g = PROG.grantOnce(P, `carEv:${C2.seed}-${r.chave}`, r.premio, `Carreira · ${r.nome}: ${r.txt}`, Date.now()); fc = g ? g.valor : 0; } P.car = C2; commitProfile(P); toast(r.nome, `Você saiu: ${r.txt}${fc ? ` · +${fc} FC` : ''}`); carPhone(); return; }
   if (tipo.startsWith('clin:')) { carClinica(tipo.slice(5)); return; }
   const T = CAR.treinoById(tipo); if (!T) return;
   if (CAR.treinosRestantes(C) <= 0) { toast('Sem treinos', 'Os treinos deste intervalo acabaram.'); return; }
@@ -16339,14 +16434,14 @@ function carTreinar(tipo) {
   startCarTraining(tipo, T.espT ? DRILLS.ESP_DRILL[C.eu.ev3.esp.foco] : T.drill, CAR.intensidade(C.cat), CAR.novo3(C) ? { v3: `${CAR.excDe(C, T)}% ou mais conta como treino excelente`, exc: CAR.excDe(C, T) } : undefined);
 }
 function carTrainSummary() {
-  const s = DRILLS.summary(session), car = drillInfo.car; endSession();
+  const s = DRILLS.summary(session), car = drillInfo.car; andLimpa('treino'); endSession();
   let html = '', ok = false;
   if (PROFILE.car && progAllowed()) {
-    const C2 = JSON.parse(JSON.stringify(PROFILE.car)), PTS0 = C2.eu.pts, r = CAR.registrarTreino(C2, { tipo: car.tipo, pct: s.pct });
+    const C2 = JSON.parse(JSON.stringify(PROFILE.car)), PTS0 = C2.eu.pts, r = CAR.registrarTreino(C2, { tipo: car.tipo, pct: s.pct, part: s.part }); delete C2.and;
     if (r.ok) { if (r.esc && r.esc.concluiu) HIST.ev(C2, 'escola', { fase: r.esc.tipo }); carSave(P => { P.car = C2; }); ok = true;
       const ex = r.esc, EN = ex && CAR.ESC[ex.tipo];
       html = ex ? `<div class="escRes"><b>${EN.ic} ${esc(EN.nome)}: ${Math.floor(ex.de)}% → ${Math.floor(ex.para)}%</b><span class="tr"><i class="vl" style="width:${ex.para}%;background:linear-gradient(90deg,#ffb000,#ffd23f)"></i></span>${ex.concluiu ? `<p class="lead">${ex.tipo === 'shark' ? '🦈 <b>Shark aprendido!</b> Ele já aparece nas partidas da carreira.' : '🧱 <b>Bloqueio de shark aprendido!</b> Escola completa.'}</p>` : ex.etapaPara > ex.etapaDe ? `<p class="lead">Etapa concluída! Próxima: <b>${esc(EN.etapas[ex.etapaPara].n)}</b></p>` : `<p class="note">${s.pct >= 70 ? 'Bom treino: o aprendizado subiu bem.' : s.pct >= 40 ? 'Treino razoável. Acertando mais, o aprendizado sobe mais rápido.' : 'Treino difícil: rendeu pouco. Faz parte, continua.'}</p>`}</div>` : '';
-      if (r.ev) html = carEv3Html(C2, r); html += `<p class="lead">+${r.xp} XP${r.niveis ? ` · <b>subiu para o nível ${CAR.nivelMostra(C2)}</b> (+${C2.eu.pts - PTS0} pontos para distribuir)` : ''}</p>${r.ev || r.esc && CAR.novo3(C2) ? '' : r.bonus ? `<p class="lead">Treino excelente: <b>+1 em ${esc(CAR.ATTRS.find(a => a.k === r.bonus).n)}</b></p>` : `<p class="note">Com ${CAR.bonusPct(C2)}% ou mais você ganha +1 grátis no atributo.</p>`}<p class="note">Treinos restantes até a próxima etapa: ${CAR.treinosRestantes(C2)}</p>`; }
+      if (r.ev) html = carEv3Html(C2, r); html += `<p class="lead">+${r.xp} XP${r.niveis ? ` · <b>subiu para o nível ${CAR.nivelMostra(C2)}</b> (+${C2.eu.pts - PTS0} pontos para distribuir)` : ''}</p>${r.part < 0.5 ? '<p class="note">Só rendem as bolas em que você se mexe ou tenta o toque. Errar não tem problema.</p>' : ''}${r.ev || r.esc && CAR.novo3(C2) ? '' : r.bonus ? `<p class="lead">Treino excelente: <b>+1 em ${esc(CAR.ATTRS.find(a => a.k === r.bonus).n)}</b></p>` : `<p class="note">Com ${CAR.bonusPct(C2)}% ou mais você ganha +1 grátis no atributo.</p>`}<p class="note">Treinos restantes até a próxima etapa: ${CAR.treinosRestantes(C2)}</p>`; }
     else html = `<p class="lead">${esc(r.err)}</p>`;
   }
   showCard(`<p class="lead" style="margin:0">Treino da carreira · ${esc(s.nome)} · ${esc(s.intensidade)}</p><h1>${s.pct >= (car.exc || (PROFILE.car ? CAR.bonusPct(PROFILE.car) : CAR.BONUS_PCT)) ? 'Treino excelente!' : 'Treino concluído'}</h1><span class="cls">${esc(s.classe)}</span>${car.exc ? `<p class="lead" style="margin:6px 0"><b>${s.acertos} de ${s.tentativas}</b> acertos · <b>${s.pct}%</b></p>` : `<table><tr><td>Tentativas</td><td>${s.tentativas}</td></tr><tr><td>Acertos</td><td>${s.acertos}</td></tr><tr><td>Aproveitamento</td><td>${s.pct}%</td></tr></table>`}${html}`,
@@ -16435,7 +16530,7 @@ function carAgendaHtml(C) {
   if (CAR.precisaViajar(C) && !pend) body = carViagemHtml(C) + body.replace(/<button class="go cPlay" id="circPlay">Começar a etapa<\/button>/, '<p class="phS">Escolha a viagem acima para começar a etapa.</p>');
   if (tab === 'hoje') { const cpr = CAR.compromisso(C); // v103: aba Hoje = o que fazer agora
     const cdH = CAR.condDe(C);
-    body = hoje + `<div class="xpb" style="margin:4px 0 8px"><span>Condição</span><span class="tr"><i class="vl" style="width:${cdH}%;background:${cdH < 30 ? '#ff6b57' : cdH < 70 ? '#ffd23f' : '#5ef0c8'}"></i></span><span>${cdH}%</span></div>` + `<div class="ptsBox">Dupla: <b>${esc(dNome(T, 'eu'))}</b> · química <b>${CAR.quimDe(C)}/${CAR.QUIM.max}</b>${CAR.quimBonus(C) ? ` (+${CAR.quimBonus(C)} levantamento e leitura)` : ''}</div>`;
+    body = andHtml() + hoje + `<div class="xpb" style="margin:4px 0 8px"><span>Condição</span><span class="tr"><i class="vl" style="width:${cdH}%;background:${cdH < 30 ? '#ff6b57' : cdH < 70 ? '#ffd23f' : '#5ef0c8'}"></i></span><span>${cdH}%</span></div>` + `<div class="ptsBox">Dupla: <b>${esc(dNome(T, 'eu'))}</b> · química <b>${CAR.quimDe(C)}/${CAR.QUIM.max}</b>${CAR.quimBonus(C) ? ` (+${CAR.quimBonus(C)} levantamento e leitura)` : ''}</div>`;
     if (cpr && cpr.tipo === 'acao') body += `<b class="phT">Próximos dias</b>` + `<div class="proxMini">${carProxDiasHtml(C)}</div>`; // v103: preenche o Hoje com o que vem pela frente
     if (cpr && cpr.tipo === 'etapa' && !T.fim) { const bt = (circChaveHtml(T).match(/<button class="go cPlay[^"]*" id="circPlay">[\s\S]*?<\/button>/) || [''])[0];
       body += CAR.precisaViajar(C) ? carViagemHtml(C) : bt + `<button class="go ghost" data-ct="chave" style="width:100%;margin-top:6px;font-size:16px">Ver a chave</button>`; }
@@ -17035,13 +17130,13 @@ function tcSai() { // volta ao perfil verdadeiro, igual ao que estava
 function tcGrava(c) { try { localStorage.setItem(TC_CFG, JSON.stringify(c)); } catch (_) {} }
 function tcCria(zera) { // cria ou reinicia o cenário
   const r = (tcEntra(), tcCarreira(TC)); if (!r.ok) { tcMsg = r.err; tcTela(); return false; } if (appMode !== 'menu') { if (G) G.circ = null; exitToMenu('secCar'); }
-  const P = zera ? tcPerfilNovo() : tcCl(PROFILE); P.car = r.C; TESTE.corpo = TC.corpo; tcGrava(TC); if (!commitProfile(P)) return false; tcTroca(); S.setExtra(CAR.extras(PROFILE.car)); return true;
+  const P = zera ? tcPerfilNovo() : tcCl(PROFILE); P.car = r.C; TESTE.corpo = TC.corpo; tcGrava(TC); andLimpa('jogo'); andLimpa('circ'); if (!commitProfile(P)) return false; tcTroca(); S.setExtra(CAR.extras(PROFILE.car)); return true;
 }
 function tcAbre(app) { tcFecha(); carDraft = null; carCn = null; carApp = app || null; carAppArg = null; carTab = 'hoje'; if (app && PROFILE.car) tcLimpaCenas(); if (appMode !== 'menu') exitToMenu('secCar'); else openMenu('secCar'); }
 function tcMuda(f) { const C = tcCl(PROFILE.car); f(C); const P = tcCl(PROFILE); P.car = C; return commitProfile(P); }
 function tcLimpaCenas() { tcMuda(C => { let g = 0; while (HIST.pendentes(C) && g++ < 30) if (!HIST.pular(C)) break; }); }
 function tcLibera(C) { // acesso imediato: temporada aberta e ações disponíveis, sem mudar idade, categoria ou atributos
-  if (C.ev) CAR.desistirEvento(C); if (C.mund) CAR.recusarMundial(C); if (C.temp && C.temp.cur && C.temp.cur.fim) CAR.fecharEtapa(C); if (!C.temp || C.temp.fim) { C.temp = null; C.cal = null; C.treino = { int: ((C.treino && C.treino.int) || 0) + 1, usadas: 0 }; CAR.abrirTemporada(S, C); }
+  delete C.and; andLimpa('jogo'); if (C.ev) CAR.desistirEvento(C); if (C.mund) CAR.recusarMundial(C); if (C.temp && C.temp.cur && C.temp.cur.fim) CAR.fecharEtapa(C); if (!C.temp || C.temp.fim) { C.temp = null; C.cal = null; C.treino = { int: ((C.treino && C.treino.int) || 0) + 1, usadas: 0 }; CAR.abrirTemporada(S, C); }
 }
 function tcTreinos() { tcMuda(C => { tcLibera(C); if (CAR.treinosRestantes(C) <= 0) { C.treino = { int: C.treino.int + 1, usadas: 0 }; C.cal = null; } if (CAR.condDe(C) < CAR.COND.min) C.cond = 60; }); }
 function tcPartida() {

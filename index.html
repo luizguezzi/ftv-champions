@@ -904,7 +904,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none">
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v184</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v185</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -1579,7 +1579,11 @@ const SIM = (() => {
   const side = (g, t) => g.teams[t].side;
   const partner = (g, p) => g.players.find(q => q.team === p.team && q !== p);
   const teamOnSide = (g, s) => (g.teams[0].side === s ? 0 : 1);
-  const emit = (g, e) => g.events.push(e);
+  // v185 — o rali não tem limite de tempo nem de toques: só as regras decidem o ponto. A única proteção é contra defeito do motor: bola com posição inválida
+  // ou TRAVA.ar segundos seguidos sem nenhum toque de atleta (uma bola de verdade cai muito antes disso). Nesse caso o ponto é repetido.
+  const TRAVA = { ar: 15 };
+  const travou = g => !Number.isFinite(g.ball.x + g.ball.y + g.ball.z + g.ball.vx + g.ball.vy + g.ball.vz) || g.t - g.toqueT > TRAVA.ar;
+  const emit = (g, e) => { if (e.type === 'touch') g.toqueT = g.t; g.events.push(e); };
 
   function assignSides(g) {
     for (const t of [0, 1]) {
@@ -1656,7 +1660,7 @@ const SIM = (() => {
     }
     b.vx = v.x; b.vy = v.y; b.vz = v.z; b.spin = power * 10;
     p.anim = 'saque'; p.animT = 0; p.cool = 0.4;
-    g.state = 'rally'; g.rallyT = 0; refreshPred(g);
+    g.state = 'rally'; g.rallyT = 0; g.toqueT = g.t; refreshPred(g);
     { /* recepção lê o saque desde o contato (antes só reagia quando a bola cruzava a rede) */
       const rt = 1 - p.team, P_ = prof(g, g.players.find(q => q.team === rt) || p);
       g.recv[rt] = chooseReceiver(g, rt, 0); g.recvEarly = true; g.serveInfo = { team: p.team, power, aimZ, depth, sq: s.saque };
@@ -2986,7 +2990,7 @@ const SIM = (() => {
     }
     if (g.state !== 'rally') return;
     g.rallyT += dt;
-    if (g.rallyT > 40) { g.state = 'point'; g.timer = 1; g.pending = { sideChange: false }; emit(g, { type: 'msg', text: 'Bola repetida' }); return; }
+    if (travou(g)) { g.state = 'point'; g.timer = 1; g.pending = { sideChange: false }; g.travas = (g.travas || 0) + 1; Object.assign(g.ball, { x: 0, y: R, z: 0, vx: 0, vy: 0, vz: 0 }); emit(g, { type: 'msg', text: 'Bola repetida' }); return; }
 
     const b = g.ball, px = b.x, b0 = { x: b.x, y: b.y, z: b.z };
     stepBall(b, dt);
@@ -3188,7 +3192,7 @@ const SIM = (() => {
     let T = sp.apex ? timeForApex(sp.from.y, sp.apex, sp.to.y) : Math.max(0.3, Math.hypot(sp.to.x - sp.from.x, sp.to.z - sp.from.z) / sp.speed), v;
     for (let i = 0; i < 12; i++) { v = solveLaunch(b, sp.to, T); if (!cross || netClearance(b, v) > 0.12) break; T *= 1.1; }
     b.vx = v.x; b.vy = v.y; b.vz = v.z;
-    g.state = 'rally'; g.rallyT = 0; g.lastAttack = null; g.recvEarly = true;
+    g.state = 'rally'; g.rallyT = 0; g.toqueT = g.t; g.lastAttack = null; g.recvEarly = true;
     g.touch = { team: sp.touch.team, count: sp.touch.count, last: null }; g.lastTeam = sp.touch.team;
     g.recv = [null, null]; if (sp.recv) g.recv[sp.recv.team] = sp.recv;
     for (const p of g.players) { if (!p.blk) p.cool = 0; p.react = 0; }
@@ -3200,7 +3204,7 @@ const SIM = (() => {
     g.rules.serveTeam = p.team; g.rules.serverSlot = p.slot; setupServe(g);
   }
 
-  return { guarda, retoma, pontoPerdido, SALVA, HF, PF, pfEstrelas, pernaDoToque, P2, CIRC_ATH, CIRC_DUPLAS, athById, setExtra, EXTRA, E5, SHK, shkCap, MOVE_H, TOQ, TOQ_H, LEVE, E3, ATQ, COL, aimPreview, atkMode, createGame, step, press, ROSTER, CFG, canShark, overall, Rules, FIS, REDE, PONTUACAO, formatoDe, placarWO, mulberry, partOf, PARTE, cabecaAgora, alcanceParte, regiaoDinamica, touchQuality, contextoBola, planoFundamento, limPeito, orienta, aplicaCone, CONE, ORI, IMPULSAO, atributosDaCategoria, attackBall, SETX, CABK, FOLGA_TEC, CMD_SALTO, SALTOS, IA, origemAtributos, CORPO, ALT_REF, ALT_PARAM_MAX, fatorAltura, alturaParam, escDe, alturaM, predict, R, DT,
+  return { TRAVA, guarda, retoma, pontoPerdido, SALVA, HF, PF, pfEstrelas, pernaDoToque, P2, CIRC_ATH, CIRC_DUPLAS, athById, setExtra, EXTRA, E5, SHK, shkCap, MOVE_H, TOQ, TOQ_H, LEVE, E3, ATQ, COL, aimPreview, atkMode, createGame, step, press, ROSTER, CFG, canShark, overall, Rules, FIS, REDE, PONTUACAO, formatoDe, placarWO, mulberry, partOf, PARTE, cabecaAgora, alcanceParte, regiaoDinamica, touchQuality, contextoBola, planoFundamento, limPeito, orienta, aplicaCone, CONE, ORI, IMPULSAO, atributosDaCategoria, attackBall, SETX, CABK, FOLGA_TEC, CMD_SALTO, SALTOS, IA, origemAtributos, CORPO, ALT_REF, ALT_PARAM_MAX, fatorAltura, alturaParam, escDe, alturaM, predict, R, DT,
     RC, HFC, resDe, fisicoCarreira, ESPECIAIS, difLev, SERVE_KICK, trainingInit, park, placeAt, launch, trainingServe, BLK, blockOk, blockAvail, blockInfo, blkLeg, blkLegAt, blkFootTop, blkParams, _t: { startBlock, sharkThreat, chooseIntent, escFat, chanceShark, ESC_SHK }, assignSides, ladoZ, TAT, TAT_KEYS, tatZero, formSpots, assignRoles, oppOrigin, ROLE_NAME, blkCoverSpot, mkForm, setOptions, setSpot, zonesFor, originOf, classifyLanding, consClass, blkPeakT, blkZero, BLK_KEYS, sharkContactEst, CATEGORIES, PARTNER_AI, catById, sharkOk, side: (g, t) => side(g, t), hitH: (p, t) => hitH(p, t), assistInfo, WIN, stepBall };
 })();
 

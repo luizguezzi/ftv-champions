@@ -1021,6 +1021,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
       <div class="opt"><label>Teste automático de fluidez <small style="opacity:.7">(1 min, sem jogar: os 4 atletas jogam sozinhos; deixe o celular deitado e não grave a tela)</small></label><button class="go ghost" id="fluGo" style="font-size:15px;min-height:40px">Começar o teste de fluidez</button></div>
       <div class="opt"><label>Teste automático de nitidez <small style="opacity:.7">(1,5 min, sem jogar: os 4 atletas jogam sozinhos; deixe o celular deitado)</small></label><button class="go ghost" id="nitGo" style="font-size:15px;min-height:40px">Começar o teste de nitidez</button></div>
       <div class="opt"><label>Teste completo de desempenho <small style="opacity:.7">(~5 min, sem jogar: passa pelas 6 arenas de dia e à noite na resolução normal (1,75×), compara com 2× e 1,5× e mede o aquecimento; deixe o celular deitado, na tomada se puder, e não toque)</small></label><button class="go" id="m1Go" style="font-size:15px;min-height:44px">Começar o teste completo</button></div>
+      <div class="opt"><label>Teste comparativo do motor <small style="opacity:.7">(4 min e meio, sem jogar: mede no aparelho a v188 com e sem cada otimização e as escalas de resolução; celular deitado, sem tocar)</small></label><button class="go ghost" id="cmpGo" style="font-size:15px;min-height:44px">Começar o teste comparativo</button></div>
       <div class="opt"><label>Teste prolongado de 30 minutos <small style="opacity:.7">(sem jogar, celular na tomada: alterna as 6 arenas de dia e à noite na resolução normal e mostra se o FPS cai com o aquecimento; celular deitado, sem tocar)</small></label><button class="go ghost" id="m10Go" style="font-size:15px;min-height:44px">Começar o teste de 30 minutos</button></div>
       <div class="opt"><label>Laboratório de movimentos</label><button class="go ghost" id="devLab" style="font-size:15px;min-height:40px">Abrir o laboratório</button></div>
       <div class="opt"><label>FuteCoins de teste</label><button class="go ghost" id="devCoins" style="font-size:15px;min-height:40px">+1.000 FuteCoins</button></div>
@@ -1031,7 +1032,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <div class="cfgB"><button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none"></div></div>
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v187</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v188</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -8361,7 +8362,7 @@ const IS_TOUCH0 = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in wi
 /* antisserrilhado (MSAA) ligado também no celular: bordas lisas; nas GPUs de celular (renderização em blocos) custa pouco.
    Só fica desligado em placa de vídeo por software (swiftshader/llvmpipe), onde o MSAA é muito caro. */
 const AA_SW = (() => { try { const c = document.createElement('canvas').getContext('webgl'), ex = c && c.getExtension('WEBGL_debug_renderer_info'), sw = !!(ex && /swiftshader|llvmpipe|software/i.test(String(c.getParameter(ex.UNMASKED_RENDERER_WEBGL)))); const lc = c && c.getExtension('WEBGL_lose_context'); if (lc) lc.loseContext(); return sw; } catch (e) { return false; } })();
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: !AA_SW, powerPreference: 'high-performance' });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !AA_SW, powerPreference: 'high-performance', stencil: !IS_PHONE /* v188: o jogo não usa estêncil; no celular a placa deixa de reservar essa memória junto com o MSAA */ });
 const IS_SW_GL = (() => { try { const gl = renderer.getContext(), ex = gl && gl.getExtension('WEBGL_debug_renderer_info'); return !!(ex && /swiftshader|llvmpipe|software/i.test(String(gl.getParameter(ex.UNMASKED_RENDERER_WEBGL)))); } catch (_) { return false; } })();
 const GFX = { level: null, cap: 2, pr: 1, lowT: 0, highT: 0, prMin: 1 };
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, IS_SW_GL ? 1 : 2));
@@ -8372,6 +8373,10 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure
    tirando o aspecto esbranquiçado sem estourar os claros. Se o trecho do three mudar, nada é trocado. */
 { const ck = THREE.ShaderChunk.tonemapping_pars_fragment, re = /color = ACESOutputMat \* color;\s*return saturate\( color \);/;
   if (re.test(ck)) THREE.ShaderChunk.tonemapping_pars_fragment = ck.replace(re, 'color = saturate( ACESOutputMat * color ); float lG = dot( color, vec3( 0.2126, 0.7152, 0.0722 ) ); color = max( mix( vec3( lG ), color, 1.13 ), 0.0 ); color = 0.18 * pow( color / 0.18 + 1e-5, vec3( 1.07 ) ); return saturate( color );'); }
+/* v188: no celular só os atletas têm reflexo do ambiente. Nos outros materiais o three ainda calculava esse reflexo e uma sonda de luz que não existe no jogo: contas multiplicadas por zero em cada pixel. Aqui elas saem; o resultado é o mesmo */
+if (IS_PHONE && !window.__OTM_OFF) { const C = THREE.ShaderChunk, a = '#if defined( RE_IndirectSpecular )\n\tRE_IndirectSpecular(', b = '\tirradiance += getLightProbeIrradiance( lightProbe, geometry );\n';
+  if (C.lights_fragment_end.includes(a)) C.lights_fragment_end = C.lights_fragment_end.replace(a, '#if defined( RE_IndirectSpecular ) && ( defined( USE_ENVMAP ) || defined( CLEARCOAT ) )\n\tRE_IndirectSpecular(');
+  if (C.lights_fragment_begin.includes(b)) C.lights_fragment_begin = C.lights_fragment_begin.replace(b, ''); }
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 420);
 scene.fog = new THREE.Fog(0xcce2ef, 88, 240); /* v142: névoa começa mais longe (menos véu branco na arena) */
@@ -8481,7 +8486,7 @@ const CONTATO = (() => {
   }
   const esc = () => L.forEach(P => P && (P.a.visible = P.b.visible = false));
   const wp = new THREE.Vector3();
-  return { poe, esc, frame(players, models, ball, ref) {
+  return { poe, esc, lista: L, frame(players, models, ball, ref) {
     players.forEach((p, i) => { const r_ = models[i] && models[i].root.position; if (r_) poe(i, r_.x, 0, r_.z, 0.36, p.jy || 0); });
     if (ball) poe(6, ball.position.x, 0, ball.position.z, 0.13, Math.max(0, ball.position.y - 0.11));
     if (ref && ref.root && ref.root.parent) { ref.root.getWorldPosition(wp); poe(7, wp.x, wp.y - 0.04, wp.z, 0.3, 0); }
@@ -8794,8 +8799,8 @@ const SAND_CORTE = (() => { if (!IS_PHONE && !window.__SAND_CORTE) return null; 
 /* v155 (M3): dunas de praia só nas arenas de praia; no clube, ginásio e estádio a areia fora da quadra fica quase plana (a quadra não muda) */
 function sandRelevo(f) { const g = sand.geometry, R_ = g.userData.relevo; if (!R_ || R_.f === f) return; R_.f = f; const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) p.setY(i, R_.fora[i] ? R_.Y0[i] * f : R_.Y0[i]); p.needsUpdate = true; g.computeVertexNormals(); g.computeBoundingSphere(); }
-function sandCorte(on) { if (!SAND_CORTE) return; sand.geometry.setDrawRange(0, on ? SAND_CORTE.n : Infinity); }
-function sandRay(ray) { const d = sand.geometry.drawRange.count; sand.geometry.setDrawRange(0, Infinity); const h = ray.intersectObject(sand, false)[0]; sand.geometry.setDrawRange(0, d); return h; }
+function sandCorte(on) { if (!SAND_CORTE) return; OTM_CHAO.pro = !!on; if (OTM_CHAO.areia) return otmChao(); /* v188 */ sand.geometry.setDrawRange(0, on ? SAND_CORTE.n : Infinity); }
+function sandRay(ray) { const r = sand.geometry.drawRange, a = r.start, d = r.count; sand.geometry.setDrawRange(0, Infinity); const h = ray.intersectObject(sand, false)[0]; sand.geometry.setDrawRange(a, d); return h; }
 
 // mar estilo Caribe: água cristalina azul-turquesa luminosa → esmeralda → safira profunda, ondas 3D suaves em movimento e espuma rendada na arrebentação
 const sea = (() => {
@@ -10220,11 +10225,12 @@ function instCullReg(im, mats, raio, filtro) { if (!TORC_CULL) return; /* v154: 
   im.geometry.computeBoundingSphere(); const bs = im.geometry.boundingSphere; INST_CULL.push({ im, mats: mats.map(m => m.clone()), raio, filtro, esf: mats.map(M => bs.clone().applyMatrix4(M)) }); }
 function instCull() {
   if (!INST_CULL.length || typeof camera === 'undefined' || !camera) return; camera.updateMatrixWorld(); _tfm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); _tfr.setFromProjectionMatrix(_tfm);
-  for (let k = INST_CULL.length - 1; k >= 0; k--) { const C = INST_CULL[k]; if (!C.im.parent) { INST_CULL.splice(k, 1); continue; } let c = 0;
+  for (let k = INST_CULL.length - 1; k >= 0; k--) { const C = INST_CULL[k]; if (!C.im.parent) { INST_CULL.splice(k, 1); continue; } let c = 0, sig = '';
     const L = C.lod && C.lod.on() ? C.lod : null; let c2 = 0;
     C.mats.forEach((M, i) => { if (C.filtro && !C.filtro(i)) return; if (C.esf) _icS.copy(C.esf[i]); else { _icS.center.setFromMatrixPosition(M); _icS.center.y += C.raio * 0.4; _icS.radius = C.raio * Math.max(1, M.getMaxScaleOnAxis() * (C.esc || 0)); } if (!window.__SEM_CULL && !_tfr.intersectsSphere(_icS)) return;
-      if (L && _icV.setFromMatrixPosition(M).distanceTo(camera.position) > L.d) L.im.setMatrixAt(c2++, M); else C.im.setMatrixAt(c++, M); });
-    C.im.count = c; C.im.instanceMatrix.needsUpdate = true; if (C.lod) { C.lod.im.count = c2; C.lod.im.instanceMatrix.needsUpdate = true; } }
+      if (L && _icV.setFromMatrixPosition(M).distanceTo(camera.position) > L.d) { L.im.setMatrixAt(c2++, M); sig += 'L' + i; } else { C.im.setMatrixAt(c++, M); sig += ',' + i; } });
+    C.im.count = c; if (C.lod) C.lod.im.count = c2; if (OTM.on && OTM.f.envio && C.sig === sig) continue; C.sig = sig; /* v188 */
+    C.im.instanceMatrix.needsUpdate = true; if (C.lod) C.lod.im.instanceMatrix.needsUpdate = true; }
 } const _tfr = new THREE.Frustum(), _tfm = new THREE.Matrix4(), _tsp = new THREE.Sphere(new THREE.Vector3(), 1.3);
 function torcLodPro(on) { /* v153: na pro, a torcida média (≥15 m da câmera) usa a malha simplificada */ for (const G_ of TORC.grupos || []) { const ix = G_.medio && G_.medio.userData.ix; if (ix && G_.medio.geometry.index !== ix[on ? 1 : 0]) G_.medio.geometry.setIndex(ix[on ? 1 : 0]); } }
 function torcReparte(forca) {
@@ -10232,6 +10238,7 @@ function torcReparte(forca) {
   const cx = sdc * 13.5, f = TORC.f, v = new THREE.Vector3(); TORC.qd = TORC.qd || 0;
   const cull = TORC_CULL && typeof camera !== 'undefined' && camera && !TORC.semCull; if (cull) { camera.updateMatrixWorld(); _tfm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); _tfr.setFromProjectionMatrix(_tfm); }
   for (const G_ of TORC.grupos) {
+    if (OTM.on && OTM.f.envio) { otmReparte(G_, f, cull, lodPro, cx, v); continue; }
     const P = G_.P, n = G_.lista.length, lim = Math.max(1, Math.round(n * f)), alvo = [G_.perto, G_.medio, G_.longe || G_.medio], cont = [0, 0, 0];
     for (let j = 0; j < lim; j++) {
       v.setFromMatrixPosition(P.mats[j]); if (!TORC.q4 && v.z < -9.5) continue; if (cull) { _tsp.center.set(v.x, v.y + 0.6, v.z); if (!_tfr.intersectsSphere(_tsp)) continue; } const d = Math.hypot(v.x - cx, v.z), q = d < TORC_DIST.perto ? 0 : d < (lodPro ? TORC_MEIO_PRO : TORC_DIST.meio) ? 1 : 2, im = alvo[q], c = (q === 2 && !G_.longe) ? cont[1]++ : cont[q]++;
@@ -10242,8 +10249,127 @@ function torcReparte(forca) {
     G_.perto.count = cont[0]; G_.medio.count = G_.longe ? cont[1] : cont[1] + cont[2]; if (G_.longe) G_.longe.count = cont[2];
     for (const im of [G_.perto, G_.medio, G_.longe]) { if (!im) continue; im.instanceMatrix.needsUpdate = true; for (const nm of ['aSeed', 'aWave', 'aStyle', 'aCam', 'aBer', 'aPele', 'aCab']) im.geometry.attributes[nm].needsUpdate = true; }
   }
-  for (const im of TORC.empe || []) im.count = Math.max(1, Math.round(im.userData.max * f));
+  for (const im of TORC.empe || []) otmEmpe(im, Math.max(1, Math.round(im.userData.max * f)), cull);
 }
+
+/* ===== v188 — OTIMIZAÇÃO DO MOTOR GRÁFICO (só no celular, nível leve; o PC continua igual) =====
+   Regra: a imagem não muda. Só deixa de enviar à placa o que está fora da câmera ou repetido. Cada grupo liga e desliga sozinho (OTM.f) para o teste comparativo:
+   atl    corpos, cabelos e acessórios fora da câmera (inclusive cinegrafistas e árbitro)
+   torc   torcedores em pé fora da câmera
+   chao   faixas de areia e de mar fora da câmera; na profissional o mar fica escondido pelo pátio e não é enviado
+   veg    coqueiros e morros fora da câmera e a versão de folha que não está em uso
+   junta  peças paradas da quadra, das câmeras de TV e sombras de contato agrupadas em poucas chamadas
+   envio  listas da torcida e das arquibancadas reenviadas só quando a seleção muda */
+const OTM_NOMES = { atl: 'atletas e equipe fora da câmera', torc: 'torcida em pé fora da câmera', chao: 'areia e mar fora da câmera', veg: 'coqueiros e morros fora da câmera', junta: 'peças agrupadas', envio: 'envio só do que mudou' };
+const OTM = { on: (IS_PHONE || !!window.__OTM) && !window.__OTM_OFF, f: { atl: 1, torc: 1, chao: 1, veg: 1, junta: 1, envio: 1 }, juntas: [], fr: new THREE.Frustum(), m: new THREE.Matrix4(), esc: [] };
+const otmLiga = k => OTM.on && !!OTM.f[k] && GFX.level === 'leve';
+const igualLista = (a, b, n) => { if (!a || a.n !== n) return false; for (let i = 0; i < n; i++) if (a[i] !== b[i]) return false; return true; };
+const _otmSel = [new Int32Array(4096), new Int32Array(4096), new Int32Array(4096)], _otmE = new THREE.Sphere(new THREE.Vector3(), 1), _otmB = new THREE.Box3();
+const OTM_ATR = [['aSeed', 'aS', 1], ['aWave', 'aWv', 1], ['aStyle', 'aSt', 1], ['aCam', 'cC', 3], ['aBer', 'cB', 3], ['aPele', 'cP', 3], ['aCab', 'cH', 3]];
+function otmReparte(G_, f, cull, lodPro, cx, v) { /* mesma escolha da torcReparte (quem aparece e em qual malha); reenvia só a malha cuja lista mudou, e só a parte usada */
+  const P = G_.P, lim = Math.max(1, Math.round(G_.lista.length * f)), cont = [0, 0, 0], meio = lodPro ? TORC_MEIO_PRO : TORC_DIST.meio;
+  for (let j = 0; j < lim; j++) {
+    v.setFromMatrixPosition(P.mats[j]); if (!TORC.q4 && v.z < -9.5) continue; if (cull) { _tsp.center.set(v.x, v.y + 0.6, v.z); if (!_tfr.intersectsSphere(_tsp)) continue; }
+    const d = Math.hypot(v.x - cx, v.z), q = d < TORC_DIST.perto ? 0 : (d < meio || !G_.longe) ? 1 : 2; _otmSel[q][cont[q]++] = j; }
+  [G_.perto, G_.medio, G_.longe].forEach((im, q) => { if (!im) return; const n = cont[q], S_ = _otmSel[q]; im.count = n; if (igualLista(im.userData.sel, S_, n)) return;
+    const a = im.userData.sel = S_.slice(0, n); a.n = n; if (!n) return; const A = im.geometry.attributes, M = im.instanceMatrix;
+    for (let c = 0; c < n; c++) P.mats[S_[c]].toArray(M.array, c * 16); M.updateRange.count = n * 16; M.needsUpdate = true;
+    for (const [nm, k, sz] of OTM_ATR) { const D = A[nm].array, O = P[k]; for (let c = 0; c < n; c++) { const j = S_[c]; for (let e = 0; e < sz; e++) D[c * sz + e] = O[j * sz + e]; } A[nm].updateRange.count = n * sz; A[nm].needsUpdate = true; } });
+}
+function otmEmpe(im, lim, cull) { const U = im.userData, liga = cull && otmLiga('torc');
+  if (!U.orig) { if (!liga) { im.count = lim; return; } U.orig = { M: im.instanceMatrix.array.slice(), A: OTM_ATR.map(([nm]) => im.geometry.attributes[nm].array.slice()) }; }
+  const S_ = _otmSel[0], O = U.orig; let n = 0;
+  for (let j = 0; j < lim; j++) { if (liga) { _otmE.center.set(O.M[j * 16 + 12], O.M[j * 16 + 13] + 0.9, O.M[j * 16 + 14]); _otmE.radius = 1.7; if (!_tfr.intersectsSphere(_otmE)) continue; } S_[n++] = j; }
+  im.count = n; if (igualLista(U.sel, S_, n)) return; const a = U.sel = S_.slice(0, n); a.n = n; if (!n) return; const M = im.instanceMatrix;
+  for (let c = 0; c < n; c++) for (let e = 0; e < 16; e++) M.array[c * 16 + e] = O.M[S_[c] * 16 + e]; M.needsUpdate = true;
+  OTM_ATR.forEach(([nm, , sz], k) => { const D = im.geometry.attributes[nm]; for (let c = 0; c < n; c++) for (let e = 0; e < sz; e++) D.array[c * sz + e] = O.A[k][S_[c] * sz + e]; D.needsUpdate = true; });
+}
+/* chão e mar: triângulos em ordem de x, em faixas; o trecho visível é contínuo (drawRange), sem chamada a mais nem envio */
+function otmFaixas(ix, pos, W, alt, zs) { /* ix: índices já ordenados; W: matriz do objeto; alt: [y mínimo, y máximo] */
+  const nT = ix.length / 3, K = 40, cx = new Float32Array(nT), v = new THREE.Vector3(), ord = new Uint32Array(nT);
+  for (let t = 0; t < nT; t++) { ord[t] = t; cx[t] = (pos.getX(ix[t * 3]) + pos.getX(ix[t * 3 + 1]) + pos.getX(ix[t * 3 + 2])) / 3; }
+  const L = Array.from(ord).sort((a, b) => cx[a] - cx[b] || a - b), out = new ix.constructor(ix.length), F = [];
+  L.forEach((t, i) => { out[i * 3] = ix[t * 3]; out[i * 3 + 1] = ix[t * 3 + 1]; out[i * 3 + 2] = ix[t * 3 + 2]; });
+  for (let k = 0; k < K; k++) { const a = Math.floor(nT * k / K), b = Math.floor(nT * (k + 1) / K), bb = new THREE.Box3(); for (let i = a * 3; i < b * 3; i++) bb.expandByPoint(v.fromBufferAttribute(pos, out[i]).applyMatrix4(W)); bb.min.y += alt[0]; bb.max.y += alt[1]; F.push({ a: a * 3, b: b * 3, bb }); }
+  return { ix: new THREE.BufferAttribute(out, 1), F };
+}
+function otmRecorta(g, R, liga) { let a = Infinity, b = 0; if (!liga) { a = 0; b = R.ix.count; } else for (const f of R.F) if (OTM.fr.intersectsBox(f.bb)) { if (f.a < a) a = f.a; if (f.b > b) b = f.b; } if (a === Infinity) a = b = 0; g.setDrawRange(a, b - a); }
+const OTM_CHAO = { areia: null, areiaPro: null, mar: null, pro: false };
+function otmChaoMonta() { if (OTM_CHAO.areia || !OTM.on || !SAND_CORTE) return; const g = sand.geometry, ix = g.index.array, I = new THREE.Matrix4();
+  OTM_CHAO.areia = otmFaixas(ix, g.attributes.position, I, [-1.6, 1.6]); OTM_CHAO.areiaPro = otmFaixas(ix.slice(0, SAND_CORTE.n), g.attributes.position, I, [-1.6, 1.6]);
+  sea.updateMatrixWorld(true); OTM_CHAO.mar = otmFaixas(sea.geometry.index.array, sea.geometry.attributes.position, sea.matrixWorld, [-1.2, 1.2]); sea.geometry.setIndex(OTM_CHAO.mar.ix); }
+function otmChao() { if (!OTM_CHAO.areia) otmChaoMonta(); if (!OTM_CHAO.areia) return; const liga = otmLiga('chao'), R = OTM_CHAO.pro ? OTM_CHAO.areiaPro : OTM_CHAO.areia;
+  if (sand.geometry.index !== R.ix) sand.geometry.setIndex(R.ix); otmRecorta(sand.geometry, R, liga); otmRecorta(sea.geometry, OTM_CHAO.mar, liga); if (liga && OTM_CHAO.pro) sea.geometry.setDrawRange(0, 0); }
+/* vegetação e morros: um trecho de índices por árvore (e por versão da folha) ou por morro; a lista é refeita só quando o conjunto visível muda */
+function otmTrechos(m, chave, folga) { const g = m.geometry; if (!g.index) { const a = new Uint16Array(g.attributes.position.count); for (let i = 0; i < a.length; i++) a[i] = i; g.setIndex(new THREE.BufferAttribute(a, 1)); }
+  const ix = g.index.array, p = g.attributes.position, T = [], v = new THREE.Vector3(); let u = null;
+  for (let i = 0; i < ix.length; i += 3) { const k = chave(ix[i], i); if (!u || u.k !== k) { u = { k, a: i, b: i, bb: new THREE.Box3() }; T.push(u); } u.b = i + 3; for (let e = 0; e < 3; e++) u.bb.expandByPoint(v.fromBufferAttribute(p, ix[i + e])); }
+  T.forEach(t => { t.bb.expandByScalar(folga); }); return { m, T, ori: ix.slice(), sel: '', tudo: ix.length }; }
+let OTM_VEG = null;
+function otmVeg() {
+  if (!OTM_VEG) { if (!COQ.meshes || !COQ.meshes.tronco) return; const M = COQ.meshes, tr = M.tronco.geometry.attributes.aTree, fr = M.folha.geometry.attributes.aTree, fl = M.folha.geometry.attributes.aLod, kr = M.coco.geometry.attributes.aTree;
+    OTM_VEG = [otmTrechos(M.tronco, i => tr.getX(i) * 2, 1.2), otmTrechos(M.coco, i => kr.getX(i) * 2, 1.2), Object.assign(otmTrechos(M.folha, i => fr.getX(i) * 2 + fl.getX(i), 1.6), { lod: true })];
+    const mo = scene.children.find(o => o.userData && o.userData.a6 === 'morros'); if (mo) { const n = mo.geometry.attributes.position.count / 7; OTM_VEG.push(otmTrechos(mo, i => Math.floor(i / n), 1)); } }
+  const liga = otmLiga('veg');
+  for (const V of OTM_VEG) { if (!V.m.visible) continue; let s = ''; if (liga) for (let i = 0; i < V.T.length; i++) { const t = V.T[i]; if (V.lod && (t.k & 1) !== COQ.u.uLod.value[t.k >> 1]) continue; if (OTM.fr.intersectsBox(t.bb)) s += i + ','; } else s = '*';
+    if (s === V.sel) continue; V.sel = s; const at = V.m.geometry.index; let n = 0; if (!liga) { at.array.set(V.ori); n = V.tudo; } else for (const i of s.split(',')) if (i !== '') { const t = V.T[+i]; at.array.set(V.ori.subarray(t.a, t.b), n); n += t.b - t.a; }
+    if (n) { at.updateRange.count = n; at.needsUpdate = true; } V.m.geometry.setDrawRange(0, n); }
+}
+/* peças paradas: uma malha por material com textura e uma só para todas as de cor lisa (cor, rugosidade, metal e brilho próprio vão por vértice: mesma conta de luz) */
+const otmMatLiso = (() => { let m = null; return () => m || (m = (() => { const x = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1 });
+  x.onBeforeCompile = sh => { sh.vertexShader = 'attribute vec2 aRM; attribute vec3 aEm; varying vec2 vRM; varying vec3 vEm;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vRM = aRM; vEm = aEm;');
+    sh.fragmentShader = 'varying vec2 vRM; varying vec3 vEm;\n' + sh.fragmentShader.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = vRM.x;').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor = vRM.y;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vEm;'); };
+  x.customProgramCacheKey = () => 'otmLiso'; x.userData.otm = true; return x; })()); })();
+function otmJunta(raiz, fora) { if (!OTM.on) return; raiz.updateMatrixWorld(true); const inv = raiz.matrixWorld.clone().invert(), lisos = [], porMat = new Map();
+  const anda = o => { if (fora && fora(o)) return; if (o.isMesh && !o.isSkinnedMesh && !o.isInstancedMesh && !o.children.length && !Array.isArray(o.material) && o.visible) { const m = o.material;
+      if (m.type === 'MeshStandardMaterial' && !m.transparent && !m.alphaTest && m.side === THREE.FrontSide && !m.envMap && !m.vertexColors && !m.flatShading && o.matrixWorld.determinant() > 0) {
+        if (!m.map && !m.normalMap && !m.emissiveMap && !m.roughnessMap && !m.metalnessMap && !m.aoMap && !m.bumpMap && !m.polygonOffset) lisos.push(o); else (porMat.get(m) || porMat.set(m, []).get(m)).push(o); } }
+    o.children.forEach(anda); };
+  anda(raiz); const feito = [], monta = (L, mat, liso) => { const P = [], N = [], U = [], C = [], R = [], E = [], M = new THREE.Matrix4(), nm = new THREE.Matrix3(), v = new THREE.Vector3();
+    for (const o of L) { const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry, A = g.attributes, m = o.material; M.multiplyMatrices(inv, o.matrixWorld); nm.getNormalMatrix(M); const dr = o.geometry.drawRange, n = Math.min(A.position.count, dr.count);
+      for (let i = 0; i < n; i++) { v.fromBufferAttribute(A.position, i).applyMatrix4(M); P.push(v.x, v.y, v.z); v.fromBufferAttribute(A.normal, i).applyMatrix3(nm).normalize(); N.push(v.x, v.y, v.z);
+        if (liso) { C.push(m.color.r, m.color.g, m.color.b); R.push(m.roughness, m.metalness); E.push(m.emissive.r * m.emissiveIntensity, m.emissive.g * m.emissiveIntensity, m.emissive.b * m.emissiveIntensity); } else U.push(A.uv.getX(i), A.uv.getY(i)); } if (g !== o.geometry) g.dispose(); }
+    const g = new THREE.BufferGeometry(), at = (k, a, n) => g.setAttribute(k, new THREE.Float32BufferAttribute(a, n)); at('position', P, 3); at('normal', N, 3); if (liso) { at('color', C, 3); at('aRM', R, 2); at('aEm', E, 3); } else at('uv', U, 2);
+    for (const o of L) o.matrixAutoUpdate = false; const r = new THREE.Mesh(g, mat); r.userData.otm = true; r.matrixAutoUpdate = false; r.visible = false; raiz.add(r); feito.push(r); };
+  const fontes = []; if (lisos.length > 1) { monta(lisos, otmMatLiso(), true); fontes.push(...lisos); } porMat.forEach((L, m) => { if (L.length > 1) { monta(L, m, false); fontes.push(...L); } });
+  if (feito.length) OTM.juntas.push({ raiz, feito, fontes, on: false }); }
+function otmJuntas() { const liga = otmLiga('junta');
+  for (let k = OTM.juntas.length - 1; k >= 0; k--) { const J = OTM.juntas[k]; if (!J.raiz.parent) { OTM.juntas.splice(k, 1); continue; }
+    let q = liga; if (q) for (const o of J.fontes) { let p = o; while (p && p !== J.raiz) { if (!p.visible) { q = false; break; } p = p.parent; } if (!q) break; } /* alguém escondeu uma peça (laboratório, foto): volta às originais */
+    if (q !== J.on) { J.on = q; for (const o of J.fontes) o.layers.mask = q ? 0 : 1; for (const o of J.feito) o.visible = q; } } }
+/* sombras de contato: as 16 manchas numa chamada (mesma textura, cor, posição e força) */
+let OTM_SOM = null;
+function otmSombras() { const L = CONTATO.lista, liga = otmLiga('junta'); if (!OTM_SOM) { if (!liga || !L.length) return; const a = L.find(Boolean).a, g = a.geometry.clone(), op = new THREE.InstancedBufferAttribute(new Float32Array(24), 1); g.setAttribute('aOp', op);
+    const m = a.material.clone(); m.opacity = 1; m.onBeforeCompile = sh => { sh.vertexShader = 'attribute float aOp; varying float vOp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vOp = aOp;'); sh.fragmentShader = 'varying float vOp;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.a *= vOp;'); }; m.customProgramCacheKey = () => 'otmSombra';
+    const im = new THREE.InstancedMesh(g, m, 24); im.renderOrder = 1; im.frustumCulled = false; im.count = 0; scene.add(im); OTM_SOM = { im, op }; }
+  const { im, op } = OTM_SOM; let n = 0; for (const P of L) if (P) for (const o of [P.a, P.b]) { o.layers.mask = liga ? 0 : 1; if (liga && o.visible) { o.updateMatrix(); im.setMatrixAt(n, o.matrix); op.array[n++] = o.material.opacity; } }
+  im.count = n; im.visible = n > 0; if (n) { im.instanceMatrix.needsUpdate = true; op.needsUpdate = true; } }
+/* atletas, árbitro e cinegrafistas: cada corpo tem uma esfera folgada em volta do quadril; cabelo, barba e boné usam a esfera da própria peça na cabeça */
+function otmAtletas() { OTM.esc.length = 0; if (!otmLiga('atl')) return; for (const m of NA.usos) { const at = m.naAt; if (!at || !at.sc.visible || !m.root.visible) continue; const h = at.B && at.B.Hips; if (!h) continue;
+    _otmE.center.setFromMatrixPosition(h.matrixWorld); _otmE.radius = 1.5; if (!OTM.fr.intersectsSphere(_otmE)) { at.sc.visible = false; OTM.esc.push(at.sc); continue; }
+    if (at.B.Head) for (const o of at.B.Head.children) if (o.isMesh && !o.isSkinnedMesh && o.visible && o.geometry) { const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); _otmE.copy(g.boundingSphere).applyMatrix4(o.matrixWorld); _otmE.radius = _otmE.radius * 1.1 + 0.02; if (!OTM.fr.intersectsSphere(_otmE)) { o.visible = false; OTM.esc.push(o); } } } }
+const _otmCp = new THREE.Vector3(1e9, 0, 0), _otmCq = new THREE.Quaternion(); /* corte ou giro rápido da câmera: refaz a seleção no mesmo quadro (a rotina normal é a cada 6 quadros) */
+function otmAntes() { if (!OTM.on) return; otmEnv(); camera.updateMatrixWorld(); if (TORC.ok && (_otmCp.distanceTo(camera.position) > 0.4 || _otmCq.angleTo(camera.quaternion) > 0.05)) { _otmCp.copy(camera.position); _otmCq.copy(camera.quaternion); torcReparte(true); instCull(); } OTM.m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); OTM.fr.setFromProjectionMatrix(OTM.m); otmChao(); otmVeg(); otmJuntas(); otmSombras(); otmAtletas(); }
+/* v188 — travada na troca de arena: os programas da placa (shaders) eram apagados ao sair de cada arena e compilados de novo na volta, e os da 1ª visita compilavam todos num quadro só.
+   Agora um programa pronto fica guardado (poucos KB cada) e os que só existem em arenas ainda não visitadas são preparados um por vez no menu. Nenhuma arena extra fica na memória. */
+const OTM_PROG = { vistos: new Set(), n: 0, links: 0 }; { const gl = renderer.getContext(), o = gl.linkProgram; gl.linkProgram = function (p) { OTM_PROG.links++; return o.call(gl, p); }; }
+function otmGuarda() { const P = renderer.info.programs; if (!P || P.length === OTM_PROG.n) return; OTM_PROG.n = P.length; for (const p of P) if (!OTM_PROG.vistos.has(p) && OTM_PROG.vistos.size < 200) { OTM_PROG.vistos.add(p); p.usedTimes++; } }
+function otmPrepara() { if (!OTM.on) return; const tx = e => { const t = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1, THREE.RGBAFormat); t.encoding = e; t.needsUpdate = true; return t; }, tS = tx(THREE.sRGBEncoding), tL = tx(THREE.LinearEncoding), S_ = o => new THREE.MeshStandardMaterial({ map: tS, ...o }), B_ = o => new THREE.MeshBasicMaterial({ map: tS, toneMapped: false, ...o });
+  const g = new THREE.PlaneGeometry(0.01, 0.01), M = m => () => new THREE.Mesh(g, m), I = m => () => new THREE.InstancedMesh(g, m, 1);
+  const L = [I(S_({})), M(S_({ transparent: true, alphaTest: 0.3, side: THREE.DoubleSide })), M(S_({ side: THREE.BackSide })), M(S_({ side: THREE.DoubleSide })), M(B_({ map: tL, transparent: true, side: THREE.DoubleSide })), M(B_({})), () => new THREE.Points(g, new THREE.PointsMaterial({ sizeAttenuation: false, fog: false, toneMapped: false, transparent: true }))];
+  const mini = new THREE.Scene(); mini.fog = scene.fog; for (const l of [hemi, sun, rimLight]) { const c = l.clone(); c.castShadow = false; mini.add(c); }
+  const passo = () => { if (GFX.level !== 'leve' || (G && G.state !== 'end' && !paused && !$('menu').classList.contains('show')) || ARENA_CARGA.n) return setTimeout(passo, 1500); const f = L.shift(); if (!f) { tS.dispose(); tL.dispose(); g.dispose(); return; }
+    try { const o = f(); mini.add(o); renderer.compile(mini, camera); otmGuarda(); mini.remove(o); o.material.dispose(); if (o.isInstancedMesh) o.dispose(); } catch (e) {} setTimeout(passo, 350); };
+  setTimeout(passo, 7000); }
+/* o reflexo do ambiente era posto nos atletas até 30 quadros DEPOIS de aparecerem: a placa compilava cada material duas vezes, a segunda com todos juntos e a partida já rolando. Agora entra antes do 1º desenho */
+function otmEnv() { if (!ENV_SO_ATLETAS || !window.__ENVTEX) return; for (const m of NA.usos) { const at = m.naAt; if (!at) continue; const h = at.B && at.B.Head, k = (at.cab ? at.cab.id : 0) + '|' + (h ? h.children.length : 0) + '|' + (at.casca ? at.casca.id : 0); if (at.envK === k) continue; at.envK = k; let r = m.root; if (!r.userData.atleta) continue;
+    r.traverse(o => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const mt of ms) if ((mt.isMeshStandardMaterial || mt.isMeshPhysicalMaterial) && mt.envMap !== window.__ENVTEX) { mt.envMap = window.__ENVTEX; mt.needsUpdate = true; } }); } }
+/* texturas de um modelo recém-carregado vão para a placa uma por vez, antes de ele aparecer (antes: todas no mesmo quadro) */
+function otmTexturas(ms) { if (!OTM.on) return Promise.resolve(); const L = []; for (const m of ms) for (const k of ['map', 'normalMap', 'roughnessMap']) { const t = m.material[k]; if (t && !L.includes(t)) { if (k === 'map') t.anisotropy = IS_PHONE ? 2 : 8; /* o filtro vale na hora do envio */ L.push(t); } }
+  return L.reduce((p, t) => p.then(() => new Promise(ok => setTimeout(() => { try { renderer.initTexture(t); } catch (e) {} ok(); }, 24))), Promise.resolve()); }
+function otmDepois() { if (OTM.on) otmGuarda(); for (const o of OTM.esc) o.visible = true; OTM.esc.length = 0; }
+function otmPoe(F) { Object.assign(OTM.f, F); for (const G_ of TORC.grupos || []) for (const im of [G_.perto, G_.medio, G_.longe]) if (im) im.userData.sel = null; for (const im of TORC.empe || []) im.userData.sel = null; for (const C of INST_CULL) C.sig = null; instCull(); torcReparte(true); }
+OTM.poe = otmPoe; window.FTV_OTM = OTM;
 
 /* ---------- C5: horário de cada etapa + pôr do sol dinâmico real sobre o oceano das Maldivas ---------- */
 let AMB_PEDIDO = 'tarde';
@@ -10827,7 +10953,7 @@ function buildCourt(L, W) {
     }
     grp.add(refG);
   }
-  scene.add(grp);
+  scene.add(grp); otmJunta(grp, o => !!courtRef && o === courtRef.root);
 }
 
 /* ---------- Atletas PBR Realistas com Malha Contínua SkinnedMesh (anatomia esculpida, rosto 512px, 5 dedos, uniforme com número e dobras reais; 100% mesmos pivôs para ANIM e FK) ---------- */
@@ -13720,7 +13846,7 @@ const ARENA = (() => {
       .then(() => new Promise((ok, err) => new THREE.GLTFLoader().parse(naB64(n), '', ok, err))).then(gl => { gl.scene.updateMatrixWorld(true); const ms = []; gl.scene.traverse(o => { if (o.isMesh) ms.push(o); });
         const bb = new THREE.Box3(); ms.forEach(m => { m.geometry.applyMatrix4(m.matrixWorld); m.geometry.computeBoundingBox(); bb.union(m.geometry.boundingBox); });
         const sz = bb.getSize(new THREE.Vector3()), k = 1 / sz.y; ms.forEach(m => { m.geometry.translate(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2); m.geometry.scale(k, k, k); });
-        ms.forEach(m => { GLBGEO.add(m.geometry); for (const t of [m.material.map, m.material.normalMap, m.material.roughnessMap]) if (t) GLBTEX.add(t); }); return { ms, prop: [sz.x * k, 1, sz.z * k] }; }); })());
+        ms.forEach(m => { GLBGEO.add(m.geometry); for (const t of [m.material.map, m.material.normalMap, m.material.roughnessMap]) if (t) GLBTEX.add(t); }); return otmTexturas(ms).then(() => ({ ms, prop: [sz.x * k, 1, sz.z * k] })); }); })());
   /* lista: [x, y, z, rotY, altura] */
   const instancia = (nome, lista, grp, mat) => (ARENA_CARGA.n++, carrega(nome)).then(({ ms }) => { const M = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0);
     ms.forEach(m => { const mt = m.material.clone(); mt.side = THREE.DoubleSide; mt.envMapIntensity = 0.6; if (mt.map) mt.map.anisotropy = IS_PHONE ? 2 : 8; if (mat) mat(mt);
@@ -14022,7 +14148,7 @@ window.FTV.fotoCena = (o = {}) => {
     const c0 = { p: camera.position.clone(), q: camera.quaternion.clone(), fov: camera.fov, asp: camera.aspect }, sz = renderer.getSize(new THREE.Vector2()), pr = renderer.getPixelRatio();
     camera.position.set(...V[0]); camera.lookAt(new THREE.Vector3(...V[1])); camera.fov = V[2]; if (camera.view) camera.view.enabled = false; camera.aspect = W / H; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
     if (typeof instCull === 'function' && INST_CULL.length) instCull(); if (TORC.ok) torcReparte(true);
-    renderer.setPixelRatio(1); renderer.setSize(W, H, false); renderer.render(scene, camera); let url = '';
+    renderer.setPixelRatio(1); renderer.setSize(W, H, false); otmAntes(); renderer.render(scene, camera); otmDepois(); let url = '';
     try { url = renderer.domElement.toDataURL('image/jpeg', 0.86); } catch (e) {}
     renderer.setPixelRatio(pr); renderer.setSize(sz.x, sz.y, false); camera.position.copy(c0.p); camera.quaternion.copy(c0.q); camera.fov = c0.fov; camera.aspect = c0.asp; camQuadro();
     if (o.palco) { if (q4) A3Quarto(true); sandRelevo(rel); }
@@ -14492,7 +14618,7 @@ function endSession() {
   for (const m of targetMeshes) scene.remove(m); targetMeshes = [];
   $('nextBall').style.display = 'none'; $('dhHint').textContent = '';
 }
-function exitToMenu(sec) {
+function exitToMenu(sec) { if (DIAG.cmp && DIAG.on) { DIAG.on = DIAG.cmp = DIAG.m10 = false; DIAG.flu = false; DIAG.k = 1; wakeSolta(); diagBadge(''); OTM.poe(otmTudo(1)); GFX.pr = GFX.cap; renderer.setPixelRatio(GFX.pr); resize(); } /* v188: sair no meio do comparativo devolve tudo ao normal */
   if (typeof carShirt !== 'undefined') carShirt = null; try { TELAO.ocioso(); } catch (_) {}
   AUD.amb(false); SLOW.t = 0;
   if (appMode === 'match' && G && G.state !== 'end') recordMatch(true); // abandono: contador separado
@@ -14923,7 +15049,7 @@ function diagFrame(dt) {
     if (DIAG.perda) { if (mot) DIAG.perda[mot] = (DIAG.perda[mot] || 0) + w; else if (DIAG.t <= 1.5 || DIAG.fases[DIAG.fase].conta === false) DIAG.perda['troca de fase (1,5 s descartados)'] = (DIAG.perda['troca de fase (1,5 s descartados)'] || 0) + w; else DIAG.perda._med = (DIAG.perda._med || 0) + w; }
     if (mot) return; }
   const F = DIAG.fases[DIAG.fase], D = DIAG.dados[DIAG.fase], ms = Math.min(1000, DIAG.raw || dt * 1000); DIAG.t += ms / 1000; // tempo real do quadro (sem o limite de 0,1 s da física)
-  if (DIAG.flu === 3 && M1.trava) { if (ms > 100) M1.trava.n100++; if (ms > 250) M1.trava.n250++; if (ms > M1.trava.max) M1.trava.max = ms; if (DIAG.t <= 1.5) D.trans = Math.max(D.trans || 0, ms); } /* v157 (M5): travadas longas e pior quadro na troca de arena */
+  if (DIAG.flu === 3 && M1.trava) { if (ms > 100) M1.trava.n100++; if (ms > 250) M1.trava.n250++; { const np = OTM_PROG.links, nt = renderer.info.memory.textures; if (ms > 100) (M1.trava.L = M1.trava.L || []).push({ ms: Math.round(ms), f: F.n, t: DIAG.t, p: np - (M1.trava.np || np), tx: nt - (M1.trava.nt || nt) }); M1.trava.np = np; M1.trava.nt = nt; } if (ms > M1.trava.max) M1.trava.max = ms; if (DIAG.t <= 1.5) D.trans = Math.max(D.trans || 0, ms); } /* v157 (M5): travadas longas e pior quadro na troca de arena */
   if (F.conta !== false && DIAG.t > 1.5) { // os primeiros 1,5 s de cada fase são descartados (troca de configuração)
     D.dts.push(ms); D.n++; if (DIAG.js0) D.js += performance.now() - DIAG.js0;
     const c = PROF && PROF.cur; if (c) for (const k of ['sim', 'anim', 'hev', 'hud', 'markers', 'cam', 'render']) if (c[k] != null) D.cpu[k] = (D.cpu[k] || 0) + c[k];
@@ -15066,6 +15192,7 @@ function m1Esconde(id, on) { /* v151: liga/desliga uma parte da cena (fases de i
   if (id === 'arena') { const g = scene.getObjectByName('arena_' + ARENA.atual); if (g) g.visible = on; }
 }
 function m1Aplica(F) {
+  if (DIAG.cmp) { DIAG.k = F.k || 1; OTM.poe(Object.assign(otmTudo(1), F.otm || {})); }
   if (M1.sem2) { m1Esconde(M1.sem2, true); M1.sem2 = null; }
   const t0 = performance.now(), novo = !M1.carga[F.arena];
   ARENA.set(F.arena); AMB.set(F.hora); if (DIAG.m10) CROWD.fama(1); /* v157 (M5): fama máxima (Ídolo) e arquibancadas cheias em todas as arenas — pior caso */
@@ -15082,7 +15209,7 @@ function m1Mem() {
 }
 /* J1.4: a versão dos relatórios vem do rodapé do jogo (#verTag, a mesma que aparece nas Configurações) — nunca fica desatualizada */
 function verJogo() { try { const m = (document.getElementById('verTag') || {}).textContent.match(/v\d+[a-z0-9.]*/i); return m ? m[0] : 'versão ?'; } catch (_) { return 'versão ?'; } }
-function m1FimFase(D) { const F = DIAG.fases[DIAG.fase]; if (F.g === 'arena') M1.mem[F.id] = m1Mem(); if (DIAG.m10) (M1.serie || (M1.serie = [])).push({ t: Math.round((performance.now() - M1.t0) / 60000), ...m1Mem() }); /* v157 (M5): memória ao longo dos 30 min */ D.pr = renderer.getPixelRatio(); D.px = renderer.domElement.width + '×' + renderer.domElement.height; }
+function m1FimFase(D) { const F = DIAG.fases[DIAG.fase]; if (F.g === 'arena') M1.mem[F.id] = m1Mem(); if (DIAG.m10) (M1.serie || (M1.serie = [])).push({ t: Math.round((performance.now() - M1.t0) / 60000), ...m1Mem() }); /* v157 (M5): memória ao longo dos 30 min */ D.cond = [renderer.domElement.width, renderer.domElement.height, GFX.level, TORC.f, TORC.q4, ARENA.atual].join('|'); /* v188: condições da fase, para só comparar iguais */ D.pr = renderer.getPixelRatio(); D.px = renderer.domElement.width + '×' + renderer.domElement.height; }
 const M10_FASES = (() => { const A = ['praia', 'urbana', 'clube', 'resort', 'ginasio', 'pro'], F = [{ id: 'aquece', n: 'Aquecimento', dur: 6, conta: false, pr: 1.75, arena: 'praia', hora: 'tarde' }];
   for (let i = 0; i < 60; i++) { const a = A[i % 6], h = Math.floor(i / 6) % 2 ? 'noite' : 'tarde'; /* v157 (M5): antes (i % 2) cada arena só aparecia de dia OU de noite; agora as 6 passam de dia e de noite, 5 vezes cada */ /* v150: 30 min (meta do Luiz: 60 FPS após 20–30 min) */ F.push({ id: `q${i + 1}`, n: `${i * 30}–${i * 30 + 30} s · ${a} · ${h === 'tarde' ? 'dia' : 'noite'} · 1,75×`, dur: 30, pr: 1.75, arena: a, hora: h, g: 'calor' }); }
   return F; })();
@@ -15092,8 +15219,32 @@ function wakeLiga() { WAKE.quer = true; try { if (navigator.wakeLock && !WAKE.l)
 function wakeSolta() { WAKE.quer = false; try { if (WAKE.l) WAKE.l.release(); } catch (_) {} WAKE.l = null; }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && WAKE.quer) wakeLiga();
   if (DIAG.on && DIAG.perda) { if (document.hidden) DIAG.oc0 = performance.now(); else if (DIAG.oc0) { const k = 'tela apagada ou app em 2º plano'; DIAG.perda[k] = (DIAG.perda[k] || 0) + performance.now() - DIAG.oc0; DIAG.oc0 = 0; DIAG.w0 = 0; } } });
+/* ===== v188 — TESTE COMPARATIVO DO MOTOR (~4 min, sem jogar): no próprio aparelho, sem e com as otimizações, na ordem A B B A para o calor afetar os dois lados igual.
+   Cada quadro é desenhado 2 vezes (k = 2): assim o custo aparece mesmo quando o jogo já está no teto de 60 FPS. No fim, cada grupo é desligado sozinho e as escalas de resolução são só MEDIDAS (nada fica ligado). ===== */
+const otmTudo = v => Object.fromEntries(Object.keys(OTM.f).map(k => [k, v]));
+const CMP_FASES = (() => { const F = [{ id: 'aquece', n: 'Aquecimento', dur: 8, conta: false, pr: 1.75, arena: 'resort', hora: 'noite', k: 2 }], A = 'Sem as otimizações', B_ = 'Com as otimizações';
+  for (const [a, h] of [['resort', 'noite'], ['pro', 'noite'], ['urbana', 'tarde']]) ['a', 'b', 'b', 'a'].forEach((q, i) => F.push({ id: `${a}_${q}${i}`, n: `${a} · ${h === 'noite' ? 'noite' : 'dia'} · ${q === 'a' ? A : B_}`, dur: 8, pr: 1.75, arena: a, hora: h, k: 2, q, g: 'cmp', otm: q === 'a' ? otmTudo(0) : null }));
+  const R = { arena: 'resort', hora: 'noite', k: 2 }; F.push({ ...R, id: 'g0', n: 'resort · noite · tudo ligado', dur: 9, pr: 1.75, g: 'grupo', q: 'base' });
+  for (const k of Object.keys(OTM.f)) F.push({ ...R, id: 'g_' + k, n: `resort · noite · sem ${OTM_NOMES[k]}`, dur: 7, pr: 1.75, g: 'grupo', q: k, otm: { [k]: 0 } });
+  F.push({ ...R, id: 'g1', n: 'resort · noite · tudo ligado (de novo)', dur: 9, pr: 1.75, g: 'grupo', q: 'base' });
+  for (const e of [1, 0.97, 0.95, 0.93, 1]) F.push({ id: 'e' + e, n: `pro · noite · escala ${Math.round(e * 100)}%`, dur: 8, pr: 1.75 * e, arena: 'pro', hora: 'noite', k: 2, g: 'esc', q: e });
+  for (const [a, h] of [['resort', 'noite'], ['pro', 'noite']]) F.push({ id: 'n_' + a, n: `${a} · ${h} · jogo normal (1 desenho)`, dur: 12, pr: 1.75, arena: a, hora: h, k: 1, g: 'real' });
+  return F; })();
+function cmpStart() { DIAG.cmp = true; DIAG.m10 = true; m1Start(CMP_FASES); }
+function cmpFim() { wakeSolta(); const D_ = DIAG.dados, F_ = DIAG.fases; DIAG.on = false; DIAG.flu = false; DIAG.m10 = false; DIAG.k = 1; OTM.poe(otmTudo(1)); diagBadge(''); diagAplica({ id: 'normal' }); DIAG.cmp = false; PROF = window.__FTV_PROF ? { frames: [], cur: null, t0: 0 } : null;
+  const R = F_.map((f, i) => ({ f, s: diagStats(D_[i]), d: D_[i] })).filter(x => x.f.conta !== false && x.s), f1 = x => x.toFixed(1).replace('.', ','), f2 = x => x.toFixed(2).replace('.', ','), med = a => a.reduce((x, y) => x + y, 0) / Math.max(1, a.length), um = x => x.s.med / (x.f.k || 1);
+  const conc = []; for (const a of ['resort', 'pro', 'urbana']) { const X = R.filter(x => x.f.g === 'cmp' && x.f.arena === a), A = X.filter(x => x.f.q === 'a'), B_ = X.filter(x => x.f.q === 'b'); if (!A.length || !B_.length) continue; const ma = med(A.map(um)), mb = med(B_.map(um));
+    conc.push(`${a} ${X[0].f.hora === 'noite' ? 'noite' : 'dia'}: ${f2(ma)} → ${f2(mb)} ms por desenho (${ma >= mb ? '−' : '+'}${f1(Math.abs(1 - mb / ma) * 100)}%) · draw calls ${Math.round(med(A.map(x => x.s.calls)))} → ${Math.round(med(B_.map(x => x.s.calls)))} · triângulos ${Math.round(med(A.map(x => x.s.tris)) / 1000)} → ${Math.round(med(B_.map(x => x.s.tris)) / 1000)} mil · variação entre as repetições: ${f2(Math.max(Math.abs(um(A[0]) - um(A[A.length - 1])), Math.abs(um(B_[0]) - um(B_[B_.length - 1]))))} ms`); }
+  const gb = R.filter(x => x.f.g === 'grupo' && x.f.q === 'base'), b0 = med(gb.map(um)); if (gb.length) conc.push('Ganho de cada grupo (resort à noite, ms por desenho): ' + R.filter(x => x.f.g === 'grupo' && x.f.q !== 'base').map(x => `${OTM_NOMES[x.f.q]} ${f2(um(x) - b0)}`).join(' · ') + ` · incerteza: ${f2(gb.length > 1 ? Math.abs(um(gb[0]) - um(gb[1])) : 0)}`);
+  const es = R.filter(x => x.f.g === 'esc'), e1 = med(es.filter(x => x.f.q === 1).map(um)); if (es.length) conc.push('Escalas na pro à noite (só medição): 100% ' + f2(e1) + ' ms' + es.filter(x => x.f.q !== 1).map(x => ` · ${Math.round(x.f.q * 100)}% ${f2(um(x))} ms (${x.d.px})`).join(''));
+  const re = R.filter(x => x.f.g === 'real'); if (re.length) conc.push('Jogo normal: ' + re.map(x => `${x.f.arena} ${f1(x.s.fps)} FPS, 1% pior ${f1(1000 / x.s.p99)}, p95 ${f1(x.s.p95)} ms, código ${f1(x.d.js / Math.max(1, x.d.n))} ms`).join(' · '));
+  const txt = [`FTV — TESTE COMPARATIVO DO MOTOR (${verJogo()}) ` + new Date().toLocaleString('pt-BR'), `Tela ${screen.width}×${screen.height} · dpr ${window.devicePixelRatio}`, ...conc, 'Fase | ms por quadro | ms por desenho | p95 | resolução | triângulos | draw calls', ...R.map(x => `${x.f.n} | ${f2(x.s.med)} | ${f2(um(x))} | ${f1(x.s.p95)} | ${x.d.px || ''} | ${Math.round(x.s.tris / 1000)}k | ${Math.round(x.s.calls)}`)].join('\n');
+  try { localStorage.setItem('ftv-cmp', txt); } catch (_) {}
+  showCard(`<h1 style="font-size:22px;margin:0 0 6px">Teste comparativo pronto</h1><div style="max-height:52vh;overflow:auto">${conc.map(c => `<p class="note" style="margin:0 0 8px">${esc(c)}</p>`).join('')}</div><p class="lead" style="margin:8px 0 0;font-size:15px">Toque em <b>Copiar relatório</b> e cole na conversa com o Claude.</p>`,
+    [{ t: 'Copiar relatório', fn: () => { try { navigator.clipboard.writeText(txt); toast('Teste comparativo', 'Relatório copiado'); } catch (_) {} exitToMenu(); } }, { t: 'Voltar ao menu', ghost: true, fn: () => exitToMenu() }]); }
+window.FTV.cmpStart = () => cmpStart();
 function m10Start() { DIAG.m10 = true; m1Start(M10_FASES); }
-function m1Start(fases) { wakeLiga();
+function m1Start(fases) { wakeLiga(); if (fases !== CMP_FASES) DIAG.cmp = false;
   if (!fases) DIAG.m10 = false;
   DIAG.nit = false; DIAG.flu = 3; DIAG.fases = window.__M1_RAPIDO ? (fases || M1_FASES).map(f => ({ ...f, dur: Math.max(2, f.dur * window.__M1_RAPIDO) })) : (fases || M1_FASES); DIAG.k = 1; M1.carga = {}; M1.mem = {}; M1.serie = []; M1.trocas = []; M1.resp = []; M1.trava = { n100: 0, n250: 0, max: 0 }; M1.t0 = performance.now(); m5Sonda(); DIAG.perda = {}; DIAG.w0 = 0;
   tryLandscape(); paused = false;
@@ -15104,20 +15255,33 @@ function m1Start(fases) { wakeLiga();
 function m5Sonda() { if (M1.sondaOn) return; M1.sondaOn = true; const ch = new MessageChannel(); let t0 = 0;
   ch.port1.onmessage = () => requestAnimationFrame(() => { if (DIAG.on && DIAG.flu === 3 && M1.resp && !document.hidden) M1.resp.push(performance.now() - t0); });
   const tick = () => { if (!(DIAG.on && DIAG.flu === 3)) { M1.sondaOn = false; return; } t0 = performance.now(); ch.port2.postMessage(0); setTimeout(tick, 250); }; setTimeout(tick, 250); }
-function m1Fim() { wakeSolta();
+/* v188: aquecimento medido só entre passagens iguais (mesma arena, horário, resolução, nível gráfico e público). A 1ª e a 5ª passagem de cada par são comparadas; diferença entre arenas não entra na conta */
+function m10Calor(cal) { const f1 = x => x.toFixed(1).replace('.', ','), G_ = {}, med = a => a.reduce((x, y) => x + y, 0) / a.length;
+  cal.forEach(x => { (G_[`${x.f.arena} ${x.f.hora === 'noite' ? 'noite' : 'dia'}`] = G_[`${x.f.arena} ${x.f.hora === 'noite' ? 'noite' : 'dia'}`] || []).push(x); });
+  const L = [], P = [], fora = []; for (const [k, v] of Object.entries(G_)) { if (v.length < 2) continue; const a = v[0], b = v[v.length - 1]; if (a.d.cond !== b.d.cond) { fora.push(k); continue; } P.push({ k, a: a.s, b: b.s, d: b.s.med - a.s.med }); }
+  if (!P.length) return ['Aquecimento: sem passagens equivalentes para comparar.'];
+  const dm = med(P.map(p => p.d)), pior = P.filter(p => p.d > 0.1).length, fa = med(P.map(p => p.a.fps)), fb = med(P.map(p => p.b.fps)), perda = (1 - fb / fa) * 100;
+  const n = Math.max(...Object.values(G_).map(v => v.length)), vt = []; for (let i = 0; i < n; i++) { const v = Object.values(G_).map(q => q[i]).filter(Boolean); if (v.length === Object.keys(G_).length) vt.push(med(v.map(x => x.s.fps))); }
+  const md = Object.entries(G_).map(([k, v]) => [k, med(v.map(x => x.s.fps))]).sort((a, b) => b[1] - a[1]);
+  L.push(`Aquecimento (1ª × última passagem nas mesmas condições, ${P.length} pares): ${f1(fa)} → ${f1(fb)} FPS (${perda >= 0 ? 'perda de ' : 'ganho de '}${f1(Math.abs(perda))}%); quadro ${dm >= 0 ? '+' : '−'}${f1(Math.abs(dm))} ms; ficou mais lento em ${pior} de ${P.length} pares. ` + (dm >= 0.4 && pior >= P.length * 0.75 ? 'Leitura: perda progressiva provável (aquecimento ou uso prolongado).' : dm >= 0.4 ? 'Leitura: queda concentrada em algumas arenas; não dá para chamar de aquecimento.' : 'Leitura: sem perda progressiva mensurável.'));
+  L.push('Por par: ' + P.map(p => `${p.k} ${f1(p.a.fps)} → ${f1(p.b.fps)}`).join(' · ') + (fora.length ? ` · fora da conta (configuração mudou): ${fora.join(', ')}` : ''));
+  if (vt.length > 1) L.push(`Média de cada volta completa pelas arenas: ${vt.map(f1).join(' → ')} FPS.`);
+  L.push(`Complexidade (diferença natural, não é aquecimento): da arena mais leve (${md[0][0]}, ${f1(md[0][1])}) à mais pesada (${md[md.length - 1][0]}, ${f1(md[md.length - 1][1])}): ${f1(md[0][1] - md[md.length - 1][1])} FPS.`);
+  return L; }
+function m1Fim() { if (DIAG.cmp) return cmpFim(); wakeSolta();
   DIAG.on = false; DIAG.flu = false; diagBadge(''); diagAplica({ id: 'normal' }); PROF = window.__FTV_PROF ? { frames: [], cur: null, t0: 0 } : null;
   const R = DIAG.fases.map((f, i) => ({ f, s: diagStats(DIAG.dados[i]), d: DIAG.dados[i] })).filter(x => x.f.conta !== false && x.s);
   const f1 = x => (x == null ? '-' : x.toFixed(1)), fp = x => Math.round(x);
-  const linha = x => `${x.f.n} | ${fp(x.s.fps)} | ${fp(1000 / x.s.p99)} | ${fp(1000 / x.s.max)} | ${f1(x.s.med)} | ${f1(x.s.p95)} | ${f1(x.s.eng)}% | ${x.s.eng2} | ${x.d.px || ''} | ${Math.round(x.s.tris / 1000)}k | ${Math.round(x.s.calls)} | ${f1(x.d.js / Math.max(1, x.d.n))}`;
+  const linha = x => `${x.f.n} | ${f1(x.s.fps)} | ${fp(1000 / x.s.p99)} | ${fp(1000 / x.s.max)} | ${f1(x.s.med)} | ${f1(x.s.p95)} | ${f1(x.s.eng)}% | ${x.s.eng2} | ${x.d.px || ''} | ${Math.round(x.s.tris / 1000)}k | ${Math.round(x.s.calls)} | ${f1(x.d.js / Math.max(1, x.d.n))}`;
   const nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || null;
   const ar = R.filter(x => x.f.g === 'arena'), cal = R.filter(x => x.f.g === 'calor');
   const pior = ar.slice().sort((a, b) => a.s.fps - b.s.fps)[0], melhor = ar.slice().sort((a, b) => b.s.fps - a.s.fps)[0];
   const conc = [];
   if (ar.length) conc.push(`Média nas 6 arenas a 1,75×: ${fp(ar.reduce((a, x) => a + x.s.fps, 0) / ar.length)} FPS. Pior: ${pior.f.n} (${fp(pior.s.fps)} FPS, 1% mais lento ${fp(1000 / pior.s.p99)} FPS). Melhor: ${melhor.f.n} (${fp(melhor.s.fps)}).`);
-  if (cal.length >= 2) { const a = cal[0], b = cal[cal.length - 1]; conc.push(`Aquecimento (${DIAG.m10 ? '30 min alternando as arenas' : '3 min na praia'} a 1,75×): ${fp(a.s.fps)} FPS no início → ${fp(b.s.fps)} FPS no fim (${f1((1 - b.s.fps / a.s.fps) * 100)}% de perda).`); }
+  if (DIAG.m10) conc.push(...m10Calor(cal)); else if (cal.length >= 2) { const a = cal[0], b = cal[cal.length - 1]; conc.push(`Aquecimento (${DIAG.m10 ? '30 min alternando as arenas' : '3 min na praia'} a 1,75×): ${fp(a.s.fps)} FPS no início → ${fp(b.s.fps)} FPS no fim (${f1((1 - b.s.fps / a.s.fps) * 100)}% de perda).`); }
   if (DIAG.m10 && cal.length) { const G = {}; cal.forEach(x => { const k = `${x.f.arena} ${x.f.hora === 'noite' ? 'noite' : 'dia'}`; (G[k] = G[k] || []).push(x.s.fps); }); /* v157 (M5): média de cada arena de dia e de noite nas 5 passagens */
-    conc.push('Por arena (média das passagens): ' + Object.entries(G).map(([k, v]) => `${k} ${fp(v.reduce((p, q) => p + q, 0) / v.length)}`).join(' · '));
-    const ab = cal.filter(x => x.s.fps < 58); conc.push(ab.length ? `Fases abaixo de 58 FPS: ${ab.length} de ${cal.length} (pior: ${ab.sort((p, q) => p.s.fps - q.s.fps)[0].f.n}).` : `Todas as ${cal.length} fases ficaram em 58 FPS ou mais.`); }
+    conc.push('Por arena (média das passagens): ' + Object.entries(G).map(([k, v]) => `${k} ${f1(v.reduce((p, q) => p + q, 0) / v.length)}`).join(' · '));
+    const ab = cal.filter(x => x.s.fps < 58); const ar58 = ab.filter(x => Math.round(x.s.fps) >= 58).length; /* v188 */ conc.push(ab.length ? `Fases abaixo de 58 FPS: ${ab.length} de ${cal.length} (pior: ${ab.sort((p, q) => p.s.fps - q.s.fps)[0].f.n}). A contagem usa o valor exato, sem arredondar: ${ar58} dessas fases ficaram entre 57,5 e 57,99 e apareceriam como "58" sem a casa decimal.` : `Todas as ${cal.length} fases ficaram em 58 FPS ou mais.`); }
   const iso = R.filter(x => x.f.g === 'iso'), ib = iso.find(x => x.f.id === 'iso_base');
   if (ib) conc.push('Custo de cada parte (pro de dia, 1,75×, ms a menos sem ela): ' + iso.filter(x => x !== ib).map(x => ({ n: x.f.n.split('· sem ')[1], c: ib.s.med - x.s.med })).sort((a, b) => b.c - a.c).map(x => `${x.n} ${f1(x.c)}`).join(' · '));
   const r = id => R.find(x => x.f.id === id), dia = r('praia_tarde'); if (dia && r('r2_praia') && r('r1.5_praia') && true) conc.push(`Resolução na praia de dia: 2× ${fp(r('r2_praia').s.fps)} · 1,75× ${fp(dia.s.fps)} · 1,5× ${fp(r('r1.5_praia').s.fps)} FPS.`);
@@ -15127,7 +15291,7 @@ function m1Fim() { wakeSolta();
     'Carregamento das arenas (1ª vez): ' + Object.entries(M1.carga).map(([a, c]) => `${a} monta ${fp(c.montar)} ms, modelos prontos em ${c.total == null ? '?' : fp(c.total)} ms`).join(' · '),
     ...(DIAG.m10 ? (() => { const L = [], f1 = x => x.toFixed(1), P = (a, q) => { const b = a.slice().sort((x, y) => x - y); return b.length ? b[Math.min(b.length - 1, Math.floor(q * b.length))] : 0; };
       L.push('Lotação: fama máxima (Ídolo) e arquibancadas cheias em todas as arenas, inclusive 4 lados no ginásio e na pro (pior caso).');
-      const tv = M1.trava || {}; L.push(`Travadas: ${tv.n100 || 0} quadros > 100 ms · ${tv.n250 || 0} quadros > 250 ms · pior quadro ${Math.round(tv.max || 0)} ms`);
+      const tv = M1.trava || {}; L.push(`Travadas: ${tv.n100 || 0} quadros > 100 ms · ${tv.n250 || 0} quadros > 250 ms · pior quadro ${Math.round(tv.max || 0)} ms`); if (tv.L && tv.L.length) L.push('Detalhe das travadas: ' + tv.L.slice().sort((a, b) => b.ms - a.ms).slice(0, 6).map(x => `${x.ms} ms em ${x.f}, ${x.t.toFixed(1)} s após a troca (${x.p} shaders e ${x.tx} texturas novos)`).join(' · '));
       const tr = DIAG.dados.map(d => d.trans).filter(x => x), tc = M1.trocas || []; if (tc.length) L.push(`Trocas de arena (${tc.length}): montagem média ${f1(tc.reduce((a, b) => a + b, 0) / tc.length)} ms, pior ${Math.round(Math.max(...tc))} ms · pior quadro logo após a troca: média ${tr.length ? Math.round(tr.reduce((a, b) => a + b, 0) / tr.length) : '-'} ms, pior ${tr.length ? Math.round(Math.max(...tr)) : '-'} ms`);
       const rp = M1.resp || []; if (rp.length) L.push(`Resposta dos controles (estimativa, ${rp.length} medições): mediana ${f1(P(rp, 0.5))} ms · 95% até ${f1(P(rp, 0.95))} ms · pior ${Math.round(Math.max(...rp))} ms (meta: até ~17 ms a 60 FPS)`);
       const se = M1.serie || []; if (se.length >= 2) { const a = se[0], b = se[se.length - 1], m = se[Math.floor(se.length / 2)]; L.push(`Memória ao longo do teste (min ${a.t} → ${m.t} → ${b.t}): texturas ${a.tex} → ${m.tex} → ${b.tex} MB · nº texturas ${a.ntex} → ${m.ntex} → ${b.ntex} · nº geometrias ${a.ngeo} → ${m.ngeo} → ${b.ngeo} · heap JS ${a.heap == null ? 'não informado pelo Safari' : `${a.heap} → ${m.heap} → ${b.heap} MB`}`); }
@@ -15273,7 +15437,7 @@ function frame(now) {
   if (!LAB.on) updBallArrow(); pfE('cam');
   if (sand.material === sandMatLeve) sandLeveSync();
   if (NA.usos.size) naSyncTodos(); // v124/v125: atletas novos copiam a pose final do quadro
-  pfS('render'); renderer.render(scene, camera); if (DIAG.on && DIAG.k > 1) for (let i = 1; i < DIAG.k; i++) renderer.render(scene, camera); pfE('render');
+  pfS('render'); otmAntes(); renderer.render(scene, camera); if (DIAG.on && DIAG.k > 1) for (let i = 1; i < DIAG.k; i++) renderer.render(scene, camera); otmDepois(); pfE('render');
   m23Env(); if (DIAG.on) diagFrame(dt);
 }
 /* ===== MISSÃO 08B — menu, Meu Elenco, Loja, Personalização, Estatísticas, Configurações e salvamento =====
@@ -17240,6 +17404,7 @@ function cnFim() {
 if ($('diagGo')) $('diagGo').onclick = () => { window.FTV.diagArmar(); toast('Diagnóstico armado', 'Comece uma partida e jogue normalmente por 1 minuto. O gráfico muda de propósito por alguns segundos.'); };
 if ($('nitGo')) $('nitGo').onclick = () => window.FTV.nitStart();
 if ($('m1Go')) $('m1Go').onclick = () => window.FTV.m1Start(); /* v147: teste completo M1 */
+if ($('cmpGo')) $('cmpGo').onclick = () => window.FTV.cmpStart(); /* v188 */
 if ($('m10Go')) $('m10Go').onclick = () => window.FTV.m10Start(); /* v148: teste prolongado de 10 min */
 if ($('fluGo')) $('fluGo').onclick = () => window.FTV.fluStart();
 if ($('flu2Go')) $('flu2Go').onclick = () => window.FTV.flu2Start();
@@ -17441,7 +17606,7 @@ function initBroadcastCrew() {
       bar.position.set(sx, -0.08, -0.34); camPivot.add(bar);
     }
     stG.add(camPivot);
-    scene.add(stG);
+    scene.add(stG); otmJunta(camPivot); otmJunta(stG, o => o === camPivot); /* v188 */
 
     // cinegrafista SkinnedMesh PBR completo atrás da câmera (com fone headset de comunicação + microfone boom!)
     const op = makeAthlete(cfg.shirt, cfg.acc, 0, cfg.look, { modelo: 'camiseta', bermuda: cfg.shorts, accCor: cfg.accCor, acc: cfg.visAcc });
@@ -17530,6 +17695,7 @@ buildCourt(8, 4);
 initBroadcastCrew();
 try { a3Carrega(); } catch (e) { console.warn('A3', e); } /* v137: arquibancada e tendas Meshy */
 try { torcCarrega(); } catch (e) { console.warn('A4', e); try { CROWD._antiga(); } catch (_) {} } /* v138: torcida Meshy */
+otmPrepara();
 syncCamUI(); syncVisUI();
 requestAnimationFrame(frame);
 }

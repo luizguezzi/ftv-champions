@@ -189,6 +189,9 @@ button:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
 /* ===== MISSÃO 07A: MOBILE ===== */
 #rotGate{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#10202b;color:#fff;text-align:center;padding:24px;font-family:Barlow,sans-serif}
 #rotGate.show{display:flex}
+#card .diaT{display:grid;grid-template-columns:1fr 1fr;gap:5px 18px;text-align:left;font-size:13px;line-height:1.25;margin:8px 0}#card .diaT div:nth-child(3){grid-column:1/-1}#card .diaT span{opacity:.7;margin-right:6px}#card .diaE{font-size:12px;margin:4px 0;overflow-wrap:anywhere}#card:has(.diaT) h1{margin:2px 0}#card:has(.diaT)>p{margin:2px 0;font-size:14px;line-height:1.3}#card:has(.diaT) .stack-btn{flex-direction:row;display:flex;gap:8px;margin-top:8px!important}#card:has(.diaT) .stack-btn .go{flex:1;font-size:15px;min-height:44px;padding:6px 8px;margin:0}
+#ctxGate{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#10202b;color:#fff;text-align:center;padding:24px;font-family:Barlow,sans-serif}
+#ctxGate.show{display:flex}#ctxGate b{font:800 30px 'Barlow Condensed',sans-serif}#ctxGate span{opacity:.85;font-size:15px;line-height:1.4;max-width:440px}
 #rotGate b{font:800 30px 'Barlow Condensed',sans-serif}#rotGate span{opacity:.85;font-size:15px;line-height:1.4}
 #rotGate .ph{width:46px;height:80px;border:4px solid #fff;border-radius:10px;animation:rot 1.8s ease-in-out infinite}
 @keyframes rot{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(90deg)}}
@@ -738,6 +741,7 @@ body.carModo #card .stack-btn:not(:has(button:nth-child(3))){background:var(--ca
    3) se mesmo assim vier curta (data-curta, render.js), a sobra fica da cor da barra e o recuo de baixo passa a ser ela */
 @media (orientation:portrait){
 html.vidro{--sT:calc(env(safe-area-inset-top,0px) + 40px)}
+html,body{overscroll-behavior:none}/* v189: puxar a tela para baixo no navegador não recarrega a página */
 html.ico{height:auto;min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)));overflow:visible;overscroll-behavior:none;background:#10202b}
 html.ico body{height:auto;overflow:visible;overscroll-behavior:none;background:none}
 html.ico:has(body.tabsOn:not(.carModo)){background:#05121c}html.ico:has(#boot:not(.out)){background:#d9b273}
@@ -895,6 +899,43 @@ body.tabsOn #home .hduo img{height:var(--h)!important;margin:0 0 0 calc(var(--h)
 #boot .bVer{position:absolute;left:0;right:0;bottom:max(14px,var(--sB));text-align:center;font:600 12px system-ui;color:#7a5a32;opacity:.75}
 @media (orientation:landscape) and (max-height:520px){#boot .bLogo{top:6vh}#boot .bChao{top:71%}#boot .bRede{height:48px}#boot .bTx{margin-top:12px;font-size:15px}}
 </style>
+<script>
+/* ===== v189 — REGISTRO DE SESSÕES (diário leve): descobrir por que o jogo voltou para a tela de carregamento =====
+   Roda antes do jogo e separado dele, para sobreviver a um erro do próprio jogo. Só guarda números e estados no aparelho (nada sai dele).
+   ftv-vivo = batida da sessão atual (a cada 5 s na partida, 15 s fora dela e na hora em eventos); ftv-diario = as últimas 12 sessões encerradas.
+   Ao abrir, a última batida da sessão anterior diz como ela terminou:
+   queda = sumiu com o jogo na tela, sem aviso nenhum · fundo = sumiu enquanto estava em segundo plano · recarga = a página avisou que ia sair estando na tela · saida = saiu depois de ir para segundo plano */
+window.DIARIO = (() => {
+  const KV = 'ftv-vivo', KD = 'ftv-diario', MAX = 12, le = (k, v) => { try { return JSON.parse(localStorage.getItem(k)) || v; } catch (_) { return v; } }, poe = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (_) { return false; } };
+  const ag = () => Date.now(), D = { ant: null, S: null, foto: null };
+  const nav = (() => { try { return performance.getEntriesByType('navigation')[0].type; } catch (_) { return '?'; } })();
+  let aba = ''; try { aba = sessionStorage.getItem('ftv-aba') || ''; if (!aba) sessionStorage.setItem('ftv-aba', 'n' + ag().toString(36)); } catch (_) {}
+  const fecha = v => v.sai && v.vis ? 'recarga' : v.sai ? 'saida' : v.vis ? 'queda' : 'fundo';
+  { const v = le(KV, null); if (v && v.i) { v.fim = v.ctxRec ? 'imagem' : fecha(v); v.volta = Math.round((ag() - v.u) / 1000); v.mesma = !!aba && v.aba === aba; const L = le(KD, []); L.push(v); poe(KD, L.slice(-MAX)); D.ant = v; try { localStorage.removeItem(KV); } catch (_) {} } }
+  try { aba = sessionStorage.getItem('ftv-aba') || ''; } catch (_) {}
+  const S = D.S = { i: ag(), u: ag(), aba, v: '', nav, desc: !!document.wasDiscarded, ico: navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches) ? 1 : 0, ap: navigator.userAgent.replace(/^Mozilla\/5\.0 /, '').slice(0, 130), tela: '', vis: document.hidden ? 0 : 1, sai: 0, e: null, ev: [], trav: 0, travM: 0, ctx: 0, max: {} };
+  const ev = (n, x) => { S.ev.push([Math.round((ag() - S.i) / 1000), n, ...(x ? [String(x).slice(0, 160)] : [])]); if (S.ev.length > 24) S.ev.splice(4, 1); };
+  const bate = () => { S.u = ag(); try { S.tela = `${innerWidth}×${innerHeight}`; const f = D.foto && D.foto(); if (f) { S.e = f; for (const k of ['tex', 'geo', 'prog', 'heap']) if (f[k]) S.max[k] = Math.max(S.max[k] || 0, f[k]); } } catch (_) {} poe(KV, S); };
+  D.ev = (n, x) => { ev(n, x); bate(); }; D.bate = bate; D.lista = () => le(KD, []); D.limpa = () => { try { localStorage.removeItem(KD); } catch (_) {} };
+  let ne = 0; addEventListener('error', e => { if (ne++ < 8 && (e.message || (e.target && e.target.src && e.target.src !== location.href))) D.ev('erro', e.message ? `${e.message} @${e.lineno || 0}:${e.colno || 0}` : `não carregou: ${e.target.src}`.slice(0, 120)); }, true); addEventListener('unhandledrejection', e => { if (ne++ < 8) D.ev('promessa', (e.reason && e.reason.message) || e.reason); });
+  document.addEventListener('visibilitychange', () => { if (S.sai) return; /* ao recarregar, o navegador avisa a saída e só depois esconde a página */ S.vis = document.hidden ? 0 : 1; D.ev(S.vis ? 'voltou para a tela' : 'foi para segundo plano'); });
+  addEventListener('pagehide', e => { S.sai = 1; D.ev('página saindo', e.persisted ? 'guardada na memória' : ''); }); addEventListener('pageshow', e => { if (e.persisted) { S.sai = 0; S.vis = document.hidden ? 0 : 1; D.ev('página voltou da memória'); } });
+  let t0 = performance.now(), n = 0; setInterval(() => { // 1 vez por segundo: percebe travada (o relógio atrasa) e bate no ritmo certo
+    const t = performance.now(), g = t - t0 - 1000; t0 = t; if (g > 1000 && !document.hidden && t > 20000 && !D._f) { S.trav++; S.travM = Math.max(S.travM, Math.round(g)); if (S.trav <= 6) ev('travou', `${Math.round(g)} ms`); } D._f = document.hidden;
+    if (++n % (D.jogo ? 5 : 15) === 0 && !document.hidden) bate(); }, 1000);
+  document.addEventListener('DOMContentLoaded', () => { try { S.v = document.getElementById('verTag').textContent.replace(/^.*· /, ''); } catch (_) {} bate(); });
+  /* a volta depois de uma queda não conta como interrupção do jogador (vale uma vez, só para o jogo que estava aberto) */
+  D.semCulpa = id => { const a = D.ant; if (!a || a._u || (a.fim !== 'queda' && a.fim !== 'imagem') || !a.e || a.e.and !== id) return false; a._u = 1; return true; };
+  /* por que o jogo foi interrompido: só o que dá para saber; o resto fica registrado como incerto */
+  D.causa = id => { const a = D.ant; if (!a || !a.e || a.e.and !== id) return 'causa não registrada'; return { queda: 'página sumiu sem avisar (falha externa provável, não confirmada)', imagem: 'imagem 3D cortada', fundo: 'incerto: fechado em segundo plano, pelo jogador ou pelo aparelho', recarga: 'incerto: recarregado ou fechado, pelo jogador ou pelo navegador', saida: 'incerto: fechado depois de ir para segundo plano' }[a.fim] || 'incerto'; };
+  D.FIM = { queda: ['Caiu com o jogo na tela', 'A página sumiu sem avisar enquanto estava aberta. Falha externa provável, como o aparelho encerrar a página por falta de memória, mas não confirmada.'], fundo: ['Encerrado em segundo plano', 'O jogo não estava na tela (outro app, tela apagada) quando a página fechou. Não dá para saber se foi o jogador ou o aparelho.'], recarga: ['Página recarregada ou fechada', 'A página avisou que ia sair estando na tela: recarregar, voltar ou fechar a aba. Não dá para saber se foi o jogador ou o navegador.'], saida: ['Saída normal', 'O jogo foi para segundo plano e depois a página foi fechada.'], imagem: ['Recarregado pelo aviso de imagem', 'O aparelho cortou a imagem 3D e o jogador escolheu recarregar.'] };
+  const hora = x => { const d = new Date(x), z = q => String(q).padStart(2, '0'); return `${z(d.getDate())}/${z(d.getMonth() + 1)} ${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())}`; }, dur = s => s < 90 ? `${s} s` : s < 5400 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(1)} h`;
+  D.linhas = v => { const e = v.e || {}; return [['Versão', `${v.v || '?'} · ${v.ico ? 'pelo ícone' : 'no navegador'} · ${v.tela}`], ['Começou', `${hora(v.i)} · durou ${dur(Math.round((v.u - v.i) / 1000))}`], ['Onde estava', `${e.onde || '?'}${e.arena ? ` · ${e.arena}` : ''}${e.placar ? ` · ${e.placar}` : ''}`], ['Voltou depois de', `${dur(v.volta || 0)}${v.mesma ? ' · na mesma aba' : ''}`], ['Último FPS', e.fps ? `${e.fps} · pior quadro ${e.pior} ms` : '—'], ['Placa', e.tex ? `${e.tex} texturas · ${e.geo} peças · ${e.prog} programas · ${e.res}` : '—'], ['Travadas', v.trav ? `${v.trav} (maior ${v.travM} ms)` : 'nenhuma'], ['Imagem 3D cortada', v.ctx ? `${v.ctx} vez(es)` : 'não'], ['Erros', String((v.ev || []).filter(x => x[1] === 'erro' || x[1] === 'promessa').length)]]; };
+  D.texto = () => [`FTV Champions · registro de sessões · ${S.v}`, S.ap, ...D.lista().reverse().map((v, i) => [`\n#${i + 1} ${(D.FIM[v.fim] || [v.fim])[0]}`, ...D.linhas(v).map(l => `${l[0]}: ${l[1]}`), `navegação ${v.nav}${v.desc ? ' · aba descartada' : ''} · máx ${JSON.stringify(v.max)}`, ...(v.ap !== S.ap ? [v.ap] : []), ...(v.ev || []).map(x => `  ${x[0]} s ${x[1]}${x[2] ? `: ${x[2]}` : ''}`)].join('\n'))].join('\n');
+  return D;
+})();
+
+</script>
 <div id="boot" aria-label="Carregando FTV Champions"><div class="bSol"></div><div class="bMar"><i style="top:30%;width:22%"></i><i style="top:58%;width:13%"></i></div><div class="bAreia"></div>
 <div class="bLogo"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#fff8e6" stroke="#10202b" stroke-width="2.5"/><path d="M20 2c-5 6-6 12-3 18s3 12-2 18M3 15c7 2 13 1 17-3s10-6 17-4M4 27c6-3 12-3 17 1s11 4 16 1" fill="none" stroke="#ff6a2a" stroke-width="2.4" stroke-linecap="round"/></svg><div class="t"><b>FTV</b><em>CHAMPIONS</em></div></div>
 <div class="bChao"><div class="bRede"><span class="pau" style="left:-2px"></span><span class="pau" style="right:-2px"></span><div class="fio"><div class="enche"></div></div><div class="bBola"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#fff8e6" stroke="#10202b" stroke-width="2.5"/><path d="M20 2c-5 6-6 12-3 18s3 12-2 18M3 15c7 2 13 1 17-3s10-6 17-4M4 27c6-3 12-3 17 1s11 4 16 1" fill="none" stroke="#ff6a2a" stroke-width="2.4" stroke-linecap="round"/></svg></div></div><div class="bTx">Carregando FTV Champions…</div></div>
@@ -919,6 +960,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
 <div id="shkHud"><div class="hd"><b id="shkLbl">FÔLEGO SHARK</b><span id="shkNum"></span></div><div class="bar"><i id="shkFill"></i><span id="shkTicks"></span></div></div><div id="btns"><button id="bS">SHARK<small>ataque com o pé</small></button><button id="bT">TOQUE<small>receber · levantar<br>cabecear · sacar</small></button><button id="bP">PINGO<small>bola curta</small></button></div><button id="bB" aria-label="Bloqueio de shark">BLOQUEIO<small>pé contra o shark</small></button>
 <div id="joyHint">arraste aqui: mover · mirar</div><div id="ctl"><span id="ctlKeys"><kbd>WASD</kbd>/setas mover e mirar · <kbd>J</kbd>/<kbd>Espaço</kbd> toque · <kbd>K</kbd> shark · <kbd>L</kbd> pingo · <kbd>B</kbd> bloqueio · <kbd>C</kbd> câmera · <kbd>Esc</kbd> pausa</span><span id="ctlCtx"></span></div>
 <div id="fade" style="position:fixed;inset:0;background:#10202b;opacity:0;pointer-events:none;z-index:9"></div>
+<div id="ctxGate" role="alert"><b>Imagem interrompida</b><span id="ctxTx">O aparelho cortou a imagem 3D. O jogo está pausado e deve voltar sozinho em instantes.</span><button class="go" id="ctxRec" style="display:none">Recarregar o jogo</button></div>
 <div id="rotGate"><div class="ph"></div><b>Gire o aparelho</b><span>O jogo funciona com o celular deitado.<br>A partida fica pausada até você girar.</span></div>
 <div id="ballArrow"></div>
 <div id="ivBox"><div id="ivSet"></div><div id="ivBanco"><div id="ivFala"></div><div id="ivStats"></div><button id="ivGo">Continuar ▶</button></div><div id="ivBlack"></div></div><div id="cdown" aria-live="assertive"></div>
@@ -1013,9 +1055,9 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <div id="devBox" style="display:none">
     <h2>Modo desenvolvedor</h2>
     <p class="note">Só aparece para quem ligou o modo (7 toques na versão, no fim desta tela).</p>
-    <button class="go" id="devTeste" style="width:100%;font-size:17px;min-height:48px;margin:4px 0 8px">Testes da carreira</button>
     <div class="opts">
       <div class="opt"><label>Mostrar FPS</label><div class="seg" data-k="fps"><button data-v="0" class="on">Não</button><button data-v="1">Sim</button></div></div>
+      <div class="opt"><label>Registro de sessões <small style="opacity:.7">(como o jogo foi fechado das últimas vezes: mostra se caiu, recarregou ou saiu normalmente)</small></label><button class="go ghost" id="diaGo" style="font-size:15px;min-height:44px">Ver registro</button></div>
       <div class="opt"><label>Diagnóstico de desempenho <small style="opacity:.7">(mede 1 minuto da próxima partida e mostra um relatório)</small></label><button class="go ghost" id="diagGo" style="font-size:15px;min-height:40px">Medir na próxima partida</button></div>
       <div class="opt"><label>Teste de fluidez LONGO <small style="opacity:.7">(3 min, sem jogar: esquenta o celular e depois mede o que pesa; bateria acima de 30%, sem gravar a tela)</small></label><button class="go ghost" id="flu2Go" style="font-size:15px;min-height:40px">Começar o teste longo</button></div>
       <div class="opt"><label>Teste automático de fluidez <small style="opacity:.7">(1 min, sem jogar: os 4 atletas jogam sozinhos; deixe o celular deitado e não grave a tela)</small></label><button class="go ghost" id="fluGo" style="font-size:15px;min-height:40px">Começar o teste de fluidez</button></div>
@@ -1032,7 +1074,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <div class="cfgB"><button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none"></div></div>
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v188</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v190</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -7547,8 +7589,18 @@ const NAKIT = (() => {
     // morphs (deslocamentos em metros, espaço de repouso) — pesos suaves para não criar quinas
     const alvo = {}; for (const k of MORPHS) alvo[k] = new Float32Array(n * 3);
     const armY = P.arm.y, ombroX = Math.abs(P.arm.x), quadY = P.hips.y, cintaY = P.hips.y + (P.sp2.y - P.hips.y) * 0.45;
+    /* v190 · a pele abria em rachaduras com o corpo no extremo: na emenda da textura o mesmo ponto da pele existe em 2 ou mais vértices, e em duas bases cada cópia tem uma normal própria (malha facetada).
+       O corpo cresce na direção da normal, então as cópias se separavam. Agora todas as cópias viradas para o mesmo lado crescem na mesma direção (média delas). A normal da luz, a textura e os pesos do esqueleto não mudam. */
+    const dir = new Float32Array(nor.count * 3); for (let i = 0; i < n; i++) { dir[i * 3] = nor.getX(i); dir[i * 3 + 1] = nor.getY(i); dir[i * 3 + 2] = nor.getZ(i); }
+    { const J = new Map(), no = Int32Array.from({ length: n }, (_, i) => i), q = v => Math.round(v * 1e5); let sep = 0, tot = 0; for (let i = 0; i < n; i++) { const k = `${q(pos.getX(i))},${q(pos.getY(i))},${q(pos.getZ(i))}`, l = J.get(k); if (l) l.push(i); else J.set(k, [i]); }
+      const lado = (a, b) => nor.getX(a) * nor.getX(b) + nor.getY(a) * nor.getY(b) + nor.getZ(a) * nor.getZ(b);
+      for (const l of J.values()) { if (l.length < 2) continue; const x0 = Math.abs(pos.getX(l[0])), y0 = pos.getY(l[0]), pano = x0 < Math.abs(P.arm.x) + 0.06 && y0 > P.leg.y + 0.03 && y0 < hy; /* na roupa, o lado de fora e o de dentro do tecido ocupam o mesmo ponto e continuam separados */ const G = []; for (const i of l) { const T = G.filter(h => !pano || h.some(j => lado(i, j) > -0.5)); const novo = [i].concat(...T); for (const h of T) G.splice(G.indexOf(h), 1); G.push(novo); }
+        for (const h of G) { const s = [0, 0, 0]; for (const i of h) { s[0] += nor.getX(i); s[1] += nor.getY(i); s[2] += nor.getZ(i); } const m = Math.hypot(...s) || 1; for (const i of h) for (let e = 0; e < 3; e++) dir[i * 3 + e] = s[e] / m; if (h.length > 1) { sep += h.some(i => lado(i, h[0]) < 0.999) ? 1 : 0; tot++; } for (const i of h) no[i] = h[0]; } }
+      /* nas duas bases facetadas a direção pula de um triângulo para o outro: duas médias com os vizinhos deixam o crescimento liso, como nas outras três (que não passam por aqui) */
+      if (sep > tot * 0.2 && geo.index) { const ix = geo.index.array; for (let v = 0; v < 2; v++) { const S = Float32Array.from(dir); for (let f = 0; f < ix.length; f += 3) for (let a = 0; a < 3; a++) { const p = no[ix[f + a]], r = ix[f + (a + 1) % 3], t = ix[f + (a + 2) % 3]; for (let e = 0; e < 3; e++) S[p * 3 + e] += (dir[r * 3 + e] + dir[t * 3 + e]) * 0.5; }
+          for (let i = 0; i < n; i++) { const p = no[i] * 3, m = Math.hypot(S[p], S[p + 1], S[p + 2]) || 1; for (let e = 0; e < 3; e++) dir[i * 3 + e] = S[p + e] / m; } } } }
     for (let i = 0; i < n; i++) {
-      const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), nx = nor.getX(i), ny = nor.getY(i), nz = nor.getZ(i), ax = Math.abs(x);
+      const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), nx = dir[i * 3], ny = dir[i * 3 + 1], nz = dir[i * 3 + 2], ax = Math.abs(x);
       const cab = sm(hy - 0.01, hy + 0.03, y);                       // 1 na cabeça
       const v = (y - hy) / hh, u = (x - F.cx) / (hw || 0.08), fr = sm(F.zF - 0.09, F.zF - 0.02, z); // frente do rosto
       // corpo
@@ -7907,7 +7959,7 @@ vec4 kBarbaZ(vec3 P, float cx, float zF, vec4 R, float E, vec3 EA, float Qz, out
     poeBarba(at, temB ? BB.peca : null); casca(at, temB ? 0 : (BB.esp || 0)); /* sem a peça carregada: casca por código */
     const nc = p.numCor != null ? '#' + new THREE.Color(p.numCor).getHexString() : '#ffffff';
     const est = ESTILOS[p.corte] || {}, temP = !(p.acc && p.acc.bone) && est.peca && at.base.cabelos && at.base.cabelos[est.peca] ? est.peca : null; /* boné: a peça de cabelo sai (fica o corte rente por baixo) */
-    poeCabelo(at, temP); corCabelo(at); acessorios(at, p.acc, p.accCor);
+    poeCabelo(at, temP); corCabelo(at); acessorios(at, p.acc, p.accCor); munhCorpo(at);
     U.uModo.value = temP ? 0 : (est.modo || 0); U.uFade.value = (temP || !est.peca) ? (est.fade || 0) : 0; // sem a peça: fica o corte da base
     const pc = temP && at.base.cabelos[temP], cr = at.base.F.cr || CRANIO_Y, liga = temP || est.modo || est.fade; /* linha do cabelo por geometria só nos cortes escolhidos; "corte da base" fica como veio */
     if (liga) U.uLin.value.set(pc ? pc.linha - 0.003 : 0.058 * cr / CRANIO_Y, -0.012, -0.07, 1); else U.uLin.value.set(0, 0, 0, 0);
@@ -8148,10 +8200,15 @@ vec4 kBarbaZ(vec3 P, float cx, float zF, vec4 R, float E, vec3 EA, float Qz, out
     for (let it = 0; it < 2; it++) for (let a = 0; a < N; a++) if (!R[a]) R[a] = Math.max(R[(a + 1) % N], R[(a + N - 1) % N]);
     const S = new Float32Array(N); for (let a = 0; a < N; a++) S[a] = Math.max(R[a], (R[(a + 1) % N] + R[(a + N - 1) % N] + R[a]) / 3); return S;
   }
+  /* v189 · até onde vai a pele, da linha do centro da cabeça para fora, na altura y e direção (dx, dz): a malha do celular tem poucos vértices, e medir só neles deixava a pele furar o acessório */
+  function peleAte(base, y, cx, cz, dx, dz) { const G = base.geo, p = G.attributes.position, ix = G.index ? G.index.array : null;
+    if (!base._cabT) { const T = base._cabT = [], n = (ix ? ix.length : p.count) / 3, y0 = base.F.eyeY - 0.03, y1 = base.F.eyeY + 0.1; for (let t = 0; t < n; t++) { const f = [0, 1, 2].map(q => ix ? ix[t * 3 + q] : t * 3 + q), ys = f.map(i => p.getY(i)); if (Math.max(...ys) > y0 && Math.min(...ys) < y1 && Math.abs(p.getX(f[0]) - base.F.cx) < 0.2) T.push(f.map(i => new THREE.Vector3().fromBufferAttribute(p, i))); } }
+    const r = new THREE.Ray(new THREE.Vector3(cx, y, cz), new THREE.Vector3(dx, 0, dz).normalize()), h = new THREE.Vector3(); let m = 0; for (const t of base._cabT) if (r.intersectTriangle(t[0], t[1], t[2], false, h)) { const d = h.distanceTo(r.origin); if (d < 0.16 && d > m) m = d; } return m; }
   function geoFaixa(base, pecaGeo) {
     const F = base.F, cz = base.P.head.z, N = 64, yF = F.eyeY + 0.05, yT = F.eyeY + 0.035, H = 0.026, pos = [], idx = [];
     const yA = a => { const c = Math.cos(a / N * Math.PI * 2); return yT + (yF - yT) * (c + 1) / 2; };
     const R = raioCabeca(base, pecaGeo, F.eyeY + 0.01, F.eyeY + 0.08);
+    { const P0 = Array.from({ length: N }, (_, a) => { const g2 = a / N * Math.PI * 2; return Math.max(...[-0.5, 0, 0.5].map(k => peleAte(base, yA(a) + H * k, F.cx, cz, Math.sin(g2), Math.cos(g2)))); }); for (let a = 0; a < N; a++) R[a] = Math.max(R[a], P0[a] - 0.0015, (P0[(a + 1) % N] + P0[(a + N - 1) % N]) / 2 - 0.0015); } // v189: a testa não aparece por cima da faixa
     for (let a = 0; a <= N; a++) { const ang = a / N * Math.PI * 2, s = Math.sin(ang), c = Math.cos(ang), r = R[a % N] + 0.0035, y = yA(a);
       for (const [dy, dr] of [[-H / 2, 0], [H / 2, 0], [H / 2, 0.003], [-H / 2, 0.003]]) pos.push(F.cx + s * (r + dr), y + dy, cz + c * (r + dr)); }
     for (let a = 0; a < N; a++) for (let q = 0; q < 4; q++) { const i0 = a * 4 + q, i1 = a * 4 + (q + 1) % 4, j0 = i0 + 4, j1 = i1 + 4; idx.push(i0, j0, i1, i1, j0, j1); }
@@ -8214,17 +8271,36 @@ vec4 kBarbaZ(vec3 P, float cx, float zF, vec4 R, float E, vec3 EA, float Qz, out
     const push = (g, x, yy, zz, ry) => { g.rotateY(ry || 0); g.translate(x, yy, zz); L.push(g); };
     for (const s of [-1, 1]) {
       const aro = new THREE.TorusGeometry(0.023, 0.0028, 6, 24); aro.scale(1.3, 0.78, 1); push(aro, F.cx + s * ex, y, z, s * 0.18);
-      const len = Math.max(0.05, (z - (F.earZ + 0.01))), haste = new THREE.BoxGeometry(0.0035, 0.004, len); push(haste, F.cx + s * (ex + 0.03), y + 0.004, z - len / 2 - 0.004, 0);
+/* v189: a haste contorna a têmpora até a orelha (antes era reta e entrava na pele na metade do caminho) */
+      const x0 = ex + 0.03, z0 = z - 0.004, z1 = F.earZ + 0.004, yh = y + 0.004, K = 8, P3 = []; for (let k = 0; k <= K; k++) { const zz = z0 + (z1 - z0) * k / K, sk = Math.max(...[-0.004, 0, 0.004].map(d => peleAte(base, yh + d, F.cx, zz, s, 0))); P3.push([zz, Math.max(k === 0 ? x0 : 0, sk ? sk + 0.0024 : x0)]); }
+      for (let k = 1; k < K; k++) P3[k][1] = Math.max(P3[k][1], (P3[k - 1][1] + P3[k + 1][1]) / 2, k < 3 ? x0 : 0);
+      for (let k = 0; k < K; k++) { const [za, xa] = P3[k], [zb, xb] = P3[k + 1], d = Math.hypot(zb - za, xb - xa); push(new THREE.BoxGeometry(0.003, 0.004, d + 0.0015), F.cx + s * (xa + xb) / 2, yh, (za + zb) / 2, Math.atan2(s * (xb - xa), zb - za)); }
     }
     const ponte = new THREE.CylinderGeometry(0.0024, 0.0024, ex * 2 - 0.05, 6); ponte.rotateZ(Math.PI / 2); push(ponte, F.cx, y + 0.006, z + 0.002, 0);
     return L; }
   function geoLentes(base) { const F = base.F, L = []; for (const s of [-1, 1]) { const g = new THREE.CircleGeometry(0.023, 22); g.scale(1.3, 0.78, 1); g.rotateY(s * 0.18); g.translate(F.cx + s * F.eyeX, F.eyeY + 0.002, F.eyeZ + 0.0105); L.push(g); } return L; }
-  function geoMunh(base, lado) {
-    const P = base.P, mao = lado === 'L' ? P.hand : P.rhand, cot = lado === 'L' ? P.fore : P.rfore, ax = new THREE.Vector3().subVectors(cot, mao).normalize(), c = mao.clone().addScaledVector(ax, 0.045);
-    const p = base.geo.attributes.position, v = new THREE.Vector3(); let r = 0;
-    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).sub(c); const t = v.dot(ax); if (Math.abs(t) > 0.02) continue; const d = v.addScaledVector(ax, -t).length(); if (d < 0.06 && d > r) r = d; }
-    const g = new THREE.CylinderGeometry(r + 0.005, r + 0.005, 0.05, 20, 1, true); const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), ax); g.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(q)); g.translate(c.x, c.y, c.z);
-    const g2 = new THREE.CylinderGeometry(r + 0.001, r + 0.001, 0.05, 20, 1, true); g2.scale(-1, 1, 1); g2.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(q)); g2.translate(c.x, c.y, c.z); return [g, g2];
+  /* v189 · munhequeira moldada no braço: o pano nasce na superfície da pele daquele corpo (base + músculo + peso) e usa os pesos do esqueleto do próprio punho,
+     então acompanha grossura, dobra e giro do braço. Antes era um tubo de raio fixo, medido no corpo neutro e preso só ao antebraço. */
+  const MUNH = { ini: 0.03, fim: 0.078, folga: 0.0014, pano: 0.0036, N: 32 };
+  function geoMunhs(base, mus, peso) {
+    const G0 = base.geo, p = G0.attributes.position, sI = G0.attributes.skinIndex, sW = G0.attributes.skinWeight, ix = G0.index ? G0.index.array : null, nT = (ix ? ix.length : p.count) / 3, MA = G0.morphAttributes.position, N = MUNH.N, V3 = THREE.Vector3;
+    const pos = [], si = [], sw = [], idx = [], h = new V3(), bc = new V3(), v = new V3(), ray = new THREE.Ray(), pele = i => { const q = new V3().fromBufferAttribute(p, i); [mus, peso].forEach((k, m) => { if (k) { q.x += MA[m].getX(i) * k; q.y += MA[m].getY(i) * k; q.z += MA[m].getZ(i) * k; } }); return q; };
+    for (const lado of ['L', 'R']) {
+      const mao = lado === 'L' ? base.P.hand : base.P.rhand, cot = lado === 'L' ? base.P.fore : base.P.rfore, ax = new V3().subVectors(cot, mao).normalize(), e1 = new V3(0, 0, 1).addScaledVector(ax, -ax.z).normalize(), e2 = new V3().crossVectors(ax, e1), dir = k => new V3().copy(e1).multiplyScalar(Math.cos(k / N * Math.PI * 2)).addScaledVector(e2, Math.sin(k / N * Math.PI * 2));
+      const C = new Map(), pt = i => C.get(i) || C.set(i, pele(i)).get(i), T = [];
+      for (let t = 0; t < nT; t++) { const f = [0, 1, 2].map(q => ix ? ix[t * 3 + q] : t * 3 + q); let d0 = 9, d1 = -9, r0 = 9; for (const i of f) { v.fromBufferAttribute(p, i).sub(mao); const d = v.dot(ax); d0 = Math.min(d0, d); d1 = Math.max(d1, d); r0 = Math.min(r0, v.addScaledVector(ax, -d).length()); } if (d1 > MUNH.ini - 0.01 && d0 < MUNH.fim + 0.01 && r0 < 0.09) T.push(f); }
+      const bate = (O, D) => { ray.set(O, D); let m = null, md = -1; for (const f of T) { if (!ray.intersectTriangle(pt(f[0]), pt(f[1]), pt(f[2]), false, h)) continue; const d = h.distanceTo(O); if (d > md && d < 0.1) { md = d; THREE.Triangle.getBarycoord(h, pt(f[0]), pt(f[1]), pt(f[2]), bc); m = { r: d, f, w: [bc.x, bc.y, bc.z] }; } } return m; };
+      const F = [0, 0.02, 0.09, 0.3, 0.5, 0.7, 0.91, 0.98, 1], esp = [0, 0.7, 1, 1, 1, 1, 1, 0.7, 0], nR = F.length, ini = pos.length / 3, dist = r => MUNH.ini + (MUNH.fim - MUNH.ini) * F[r], O0 = mao.clone().addScaledVector(ax, (MUNH.ini + MUNH.fim) / 2);
+      for (let it = 0; it < 3; it++) { const c = new V3(); let n = 0; for (let k = 0; k < N; k++) { const D = dir(k), m = bate(O0, D); if (m) { c.addScaledVector(D, m.r); n++; } } if (n > N * 0.6) O0.addScaledVector(c, 1 / n); } // centro do punho medido pela própria pele
+      const meio = (MUNH.ini + MUNH.fim) / 2, H = F.map((_, r) => { const O = O0.clone().addScaledVector(ax, dist(r) - meio); return { O, L: Array.from({ length: N }, (_, k) => bate(O, dir(k))) }; });
+      const R = H.map(({ L }) => { const ok = L.filter(Boolean); if (!ok.length) return null; const md = ok.reduce((s, q) => s + q.r, 0) / ok.length, l = L.map((q, k) => { if (q) return q.r; let a = 0, b = 0; for (let e = 1; e < N && !(a && b); e++) { a = a || (L[(k + e) % N] || {}).r; b = b || (L[(k - e + N) % N] || {}).r; } return ((a || md) + (b || md)) / 2; }); return l.map((x, k) => Math.max(x, (l[(k + 1) % N] + l[(k + N - 1) % N]) / 2, (l[(k + 2) % N] + l[(k + N - 2) % N]) / 2)); }); if (R.some(x => !x)) return null;
+      /* nenhum ponto da pele fica por fora do pano: cada vértice do braço empurra os quatro pontos do pano em volta dele */
+      const vs = new Set(T.flat()); for (let it = 0; it < 2; it++) for (const i of vs) { v.copy(pt(i)).sub(O0); const d = v.dot(ax) + meio; if (d < MUNH.ini - 0.002 || d > MUNH.fim + 0.002) continue; v.addScaledVector(ax, meio - d); const rr = v.length(); if (rr > 0.1) continue; const kf = ((Math.atan2(v.dot(e2), v.dot(e1)) / (Math.PI * 2) + 1) % 1) * N, k0 = Math.floor(kf) % N, k1 = (k0 + 1) % N; let a = 0; while (a < nR - 2 && dist(a + 1) < d) a++; const t = Math.max(0, Math.min(1, (d - dist(a)) / (dist(a + 1) - dist(a)))), u = kf - Math.floor(kf), at = (R[a][k0] * (1 - u) + R[a][k1] * u) * (1 - t) + (R[a + 1][k0] * (1 - u) + R[a + 1][k1] * u) * t; if (rr > at) for (const [r, k] of [[a, k0], [a, k1], [a + 1, k0], [a + 1, k1]]) R[r][k] += rr - at; }
+      H.forEach(({ O, L }, r) => { const W = new Map(); for (const q of L) if (q) q.f.forEach((i, t) => { for (const gi of ['getX', 'getY', 'getZ', 'getW']) { const w = sW[gi](i) * q.w[t]; if (w > 0) W.set(sI[gi](i), (W.get(sI[gi](i)) || 0) + w); } });
+        const o = [...W].sort((x, y) => y[1] - x[1]).slice(0, 4), st = o.reduce((x, y) => x + y[1], 0) || 1; for (let k = 0; k < N; k++) { v.copy(O).addScaledVector(dir(k), R[r][k] + MUNH.folga + MUNH.pano * esp[r]); pos.push(v.x, v.y, v.z); for (let t = 0; t < 4; t++) { si.push(o[t] ? o[t][0] : 0); sw.push(o[t] ? o[t][1] / st : 0); } } });
+      for (let r = 0; r < nR - 1; r++) for (let k = 0; k < N; k++) { const i0 = ini + r * N + k, i1 = ini + r * N + (k + 1) % N, j0 = i0 + N, j1 = i1 + N; idx.push(i0, i1, j0, i1, j1, j0); }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4)); return g;
   }
   const juntaGeos = L => { let n = 0, ni = 0; for (const g of L) { n += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; }
     const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), idx = []; let o = 0;
@@ -8234,16 +8310,18 @@ vec4 kBarbaZ(vec3 P, float cx, float zF, vec4 R, float E, vec3 EA, float Qz, out
   function acessorios(at, acc, cor) {
     acc = acc || {}; const base = at.base, peca = at.cab ? at.cab.userData.nome : '', key = JSON.stringify([acc, cor, peca]);
     if (at._accK === key) return; at._accK = key;
-    for (const o of at.accs || []) { o.parent && o.parent.remove(o); o.material.dispose(); } at.accs = [];
+    for (const o of at.accs || []) { o.parent && o.parent.remove(o); o.material.dispose(); } at.accs = []; at.munh = null;
     const C = base.accG = base.accG || {}, poeH = (g, mat) => { const m = new THREE.Mesh(g, mat); base.headRel.decompose(m.position, m.quaternion, m.scale); m.castShadow = true; m.frustumCulled = false; at.B.Head.add(m); at.accs.push(m); };
     const corP = cor != null ? cor : 0xf4f4f4;
     if (acc.bone) { if (base.boneG) { const mb = matPano(corP); mb.side = THREE.DoubleSide; mb.roughness = 0.8; poeH(base.boneG, mb); } else poeH(C.bone = C.bone || geoBone(base), matPano(corP)); }
     else if (acc.faixa) { const pg = at.cab && base.cabelos[peca] ? base.cabelos[peca].geo : null, kk = 'faixa:' + peca; poeH(C[kk] = C[kk] || geoFaixa(base, pg), matPano(corP)); }
     if (acc.oculos) { poeH(C.ocF = C.ocF || juntaGeos(geoOculos(base)), new THREE.MeshStandardMaterial({ color: 0x161b22, roughness: 0.35, metalness: 0.3 }));
       poeH(C.ocL = C.ocL || juntaGeos(geoLentes(base)), new THREE.MeshStandardMaterial({ color: 0x0b1420, roughness: 0.08, metalness: 0.6, envMapIntensity: 1.2 })); }
-    if (acc.munh) for (const s of ['L', 'R']) { const bn = at.B[s === 'L' ? 'LeftForeArm' : 'RightForeArm'], rl = base.relFA[s]; if (!bn || !rl) continue;
-      const g = C['m' + s] = C['m' + s] || juntaGeos(geoMunh(base, s)), m = new THREE.Mesh(g, matPano(corP)); rl.decompose(m.position, m.quaternion, m.scale); m.frustumCulled = false; bn.add(m); at.accs.push(m); }
+    if (acc.munh) { const mt = matPano(corP); mt.skinning = true; const m = new THREE.SkinnedMesh(new THREE.BufferGeometry(), mt), B0 = at.mesh; m.bind(B0.skeleton, B0.bindMatrix); m.castShadow = true; m.frustumCulled = false; m.position.copy(B0.position); m.quaternion.copy(B0.quaternion); m.scale.copy(B0.scale); B0.parent.add(m); at.accs.push(m); at.munh = m; munhCorpo(at); }
   }
+  function munhCorpo(at) { /* pano do tamanho do corpo atual; corpos iguais usam a mesma peça */
+    if (!at.munh) return; const q = x => Math.round((x || 0) * 20) / 20, I = at.mesh.morphTargetInfluences, m = q(I[0]), p = q(I[1]), C = at.base.munhG = at.base.munhG || {}, k = m + '|' + p; if (at.munh.userData.k === k) return; at.munh.userData.k = k;
+    const g = k in C ? C[k] : (C[k] = geoMunhs(at.base, m, p)); at.munh.visible = !!g; if (g) at.munh.geometry = g; }
   function corCabelo(at) { corBarba(at); if (!at.cab) return; const c = new THREE.Color(at.p.cabelo != null ? at.p.cabelo : 0x2b1a10); c.convertSRGBToLinear(); at.cab.material.color.copy(c); }
   // cortes com peça 3D (id = estilo de cabelo da carreira). Ajuste conferido nas fotos de perto (frente, lado, costas).
   // v129: os 19 estilos da carreira → peça 3D (se carregada) e/ou corte por código (modo: 1 raspado, 2 careca; fade: altura do degradê)
@@ -8344,7 +8422,6 @@ try { const sv = JSON.parse(localStorage.getItem('ftv-opts') || 'null'); if (sv)
 /* MISSÃO 08B — perfil do jogador (saldo, elenco, aparência, estatísticas, conquistas). Fonte única: PROFILE.
    Salvo neste aparelho (localStorage) e, para quem está logado com permissão, também na conta Claude (db do artefato). */
 const ld0 = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
-const TESTE = { on: false, real: null, corpo: true }; // central temporária de testes (teste.js): com ela ligada, nada é gravado no perfil verdadeiro nem na conta
 let PROFILE = (() => {
   const raw = ld0('ftv-perfil');
   const leg = raw ? null : { catStats: ld0('ftv-catstats'), records: ld0('ftv-rec'), tut: ld0('ftv-tut'), blk: ld0('ftv-blkstats'), pick: (ld0('ftv-opts') || {}).pick };
@@ -13174,14 +13251,14 @@ function startGame(ov) { // ov (Circuito): { ids, cat, sets, circ }
   try { localStorage.setItem('ftv-opts', JSON.stringify({ opts, pick })); } catch (e) {}
   const rest = S.ROSTER.map(a => a.id).filter(id => !pick.includes(id)).sort(() => Math.random() - 0.5); // adversários: qualquer atleta, inclusive os da loja
   G = S.createGame({ ids: ov && ov.ids ? ov.ids : [pick[0], pick[1], rest[0], rest[1]], human: ov && ov.demo ? -1 : 0, assist: SO_MANUAL || (ov && ov.circ && ov.circ.car) ? false : opts.assist !== '0', leve: SO_MANUAL ? false : (ov && ov.circ && ov.circ.car ? false : opts.assist === 'L'), /* v96: carreira SEMPRE manual (antes usava o toque das Configurações, que vem como Assistido) */ setsToWin: ov ? ov.sets : +opts.mode, setTarget: ov && ov.target ? ov.target : 0, formato: ov && ov.formato ? ov.formato : null, /* v163: pontuação oficial (sim.js PONTUACAO) */ court: opts.court, cat: ov ? ov.cat : opts.cat, carreira: !!(ov && ov.circ && ov.circ.car), /* 3.3b: regras de atributos só na carreira */ marc: opts.marc || 'auto' });
-  G.circ = ov && ov.circ ? ov.circ : null; { const cr = G.circ && G.circ.car && PROFILE.car; carShirt = cr ? PROFILE.car.eu.cor : null; for (const t of [0, 1]) document.documentElement.style.setProperty(t ? '--b' : '--a', cr ? '#' + teamColor(t).toString(16).padStart(6, '0') : ''); if (cr) G.players[0].esp = carEspec(PROFILE.car); if (cr && carCorpoOn()) CAR.aplicaCorpo(G, carKitDe); if (cr) CAR.aplicaIdade(S, G, PROFILE.car, carQTeste(PROFILE.car)); } /* v177: camisa do atleta também na partida; protótipo do corpo só na carreira */ G.setHist = []; G.demo = !!(ov && ov.demo); // demo: os 4 atletas no automático (teste de nitidez)
-  G.local = G.circ || G.demo || window.__FTV_ARENA ? null : LOCAL.resolve({ arena: opts.arena, hora: opts.hora }); // v168: arena e horário escolhidos (Rápida/Oficial); carreira e circuito seguem a etapa
+  G.circ = ov && ov.circ ? ov.circ : null; { const cr = G.circ && G.circ.car && PROFILE.car; carShirt = cr ? PROFILE.car.eu.cor : null; for (const t of [0, 1]) document.documentElement.style.setProperty(t ? '--b' : '--a', cr ? '#' + teamColor(t).toString(16).padStart(6, '0') : ''); if (cr) G.players[0].esp = carEspec(PROFILE.car); if (cr && carCorpoOn()) CAR.aplicaCorpo(G, carKitDe); if (cr) CAR.aplicaIdade(S, G, PROFILE.car); } /* v177: camisa do atleta também na partida; protótipo do corpo só na carreira */ G.setHist = []; G.demo = !!(ov && ov.demo); // demo: os 4 atletas no automático (teste de nitidez)
+  G.local = G.circ || G.demo || window.__FTV_ARENA ? null : ov && ov.local ? ov.local : LOCAL.resolve({ arena: opts.arena, hora: opts.hora }); // v168: arena e horário escolhidos (Rápida/Oficial); carreira e circuito seguem a etapa
   { const E0 = G.circ && CIRC.ETAPAS[G.circ.e], tipo = ARENA.set(E0 && E0.tipo ? E0.tipo : G.local ? G.local.arena : (window.__FTV_ARENA || 'praia')); /* v141 (A8): arena da etapa; capacidade dela limita a lotação */
     CROWD.fama((G.circ && G.circ.car && PROFILE.car ? CAR.famaFator(PROFILE.car) : 1) * ARENA.cap(tipo)); setTimeout(m2Nitidez, 4000); }
   { const E = G.circ && CIRC.ETAPAS[G.circ.e]; AMB.set(E ? E.hora : G.local ? G.local.amb : 'tarde'); BAN.draw(E ? (E.dobro ? `${E.nome} · ${E.praia}` : E.nome) : null); } // C5: horário e faixas da etapa
   matchCounted = false; lastMatchResult = null; mpKey = ''; refAnim.whistleT = 0; refAnim.prevState = '';
   human = G.players[0]; sharkBtnSync(); IV.on = false; IV.done = -1; IV.fim = 0; ivReset(); JOGO = [ivJZ(), ivJZ()]; jogoLast = jogoEu = jogoSq = null; $('ivBox').className = ''; document.body.classList.remove('ivOn');
-  MT = newTracker(); G.and = ov && ov.and ? { ...ov.and, k: 0 } : null; if (ov && ov.ret) andRetoma(ov.ret); // v184: partida interrompida continua de onde parou
+  MT = newTracker(); G.and = ov && ov.and ? { ...ov.and, k: 0 } : !ov ? { tipo: 'avu', id: `a:${MT.id}`, n: +opts.mode > 1 ? 'Oficial' : 'Rápida', k: 0, cfg: { ids: G.players.map(p => p.r.id), cat: G.cat.id, sets: +opts.mode, mode: opts.mode, court: opts.court, marc: opts.marc || 'auto', local: G.local } } : null; if (ov && ov.ret) andRetoma(ov.ret); // v184: partida interrompida continua de onde parou
   const nm = (a, b) => innerWidth < 600 ? `${a.nome[0]}. / ${b.nome[0]}.` : `${a.nome.split(' ')[0]} / ${b.nome.split(' ')[0]}`;
   $('nA').textContent = nm(G.players[0], G.players[1]); $('nB').textContent = nm(G.players[2], G.players[3]);
   models.forEach(m => scene.remove(m.root));
@@ -13473,7 +13550,7 @@ function secFit(sec) {
   addEventListener('resize', conf); addEventListener('orientationchange', conf); addEventListener('pageshow', conf); if (window.visualViewport) visualViewport.addEventListener('resize', conf); }
 function menuAltura() { // altura que sobra de verdade para a página (v181: a menor entre a janela e a área visível, sem contar o teclado)
   const m = $('menu'), z = parseFloat(getComputedStyle(m).zoom) || 1, v = window.visualViewport, a = document.activeElement, tec = a && /INPUT|TEXTAREA|SELECT/.test(a.tagName);
-  const h = v && !tec && Math.abs(v.scale - 1) < 0.02 ? Math.min(window.innerHeight, v.height) : window.innerHeight; m.style.setProperty('--mH', ((h - (TESTE.on ? 24 : 0)) / z) + 'px'); /* na carreira de teste, sobra a faixa de aviso */
+  const h = v && !tec && Math.abs(v.scale - 1) < 0.02 ? Math.min(window.innerHeight, v.height) : window.innerHeight; m.style.setProperty('--mH', (h / z) + 'px');
 }
 function tabsSync(sec) {
   menuAltura(); // altura real com o zoom do menu (PC)
@@ -13521,6 +13598,7 @@ function renderCats() {
 }
 $('cats').addEventListener('click', e => { const b = e.target.closest('.cat'); if (!b) return; opts.cat = b.dataset.id; try { localStorage.setItem('ftv-opts', JSON.stringify({ opts, pick })); } catch (x) {} renderCats(); });
 function recordMatch(abandoned) {
+  if (G && G.and && G.and.tipo === 'avu') andLimpa('avu'); // v190: terminou ou foi abandonada: não há mais o que retomar (o prêmio é um só por partida, pelo código dela)
   if (!G || appMode !== 'match' || matchCounted || !G.cat || G.demo) return; // demo do teste não conta partida nem dá moedas
   const r = G.rules, played = r.score[0] + r.score[1] + r.sets[0] + r.sets[1];
   if (abandoned && !played) return;
@@ -13642,7 +13720,7 @@ function carEnd(venceu, wo) {
    Uma tentativa começada não se perde nem se repete: fechar o app ou sair no meio deixa tudo guardado e, na volta, continua do mesmo placar (ou da mesma bola).
    O detalhe fica no aparelho (chave ftv-and, uma por tipo) e, na carreira, também no save (car.and), que segura a ação do dia até terminar.
    O ponto que estava em disputa volta do saque; a partir da 3ª interrupção no meio de um ponto do mesmo jogo, ele vai para o adversário (no treino, a bola conta como erro). */
-const AND_LIVRE = 2, andK = t => (TESTE.on ? 'ftv-teste-and-' : 'ftv-and-') + (t === 'circ' ? 'circ' : 'car');
+const AND_LIVRE = 2, andK = t => 'ftv-and-' + (t === 'circ' || t === 'avu' ? t : 'car');
 const andLimpa = t => { try { localStorage.removeItem(andK(t)); } catch (_) {} };
 function andIdDe(tipo, x) { // identifica a tentativa: a mesma ação do mesmo dia, ou o mesmo jogo da chave
   if (tipo === 'circ') { const T = PROFILE.circ, m = T && T.cur && CIRC.proximoJogoMeu(T); return m ? `c:${T.seed}:${T.num}:${T.cur.e}:${m.rodada}` : ''; }
@@ -13664,7 +13742,7 @@ function andFoto(cur) { // cur = 1: havia ponto (ou bola) em disputa
 }
 function andGrava(a) { try { localStorage.setItem(andK(a.tipo), JSON.stringify(a)); } catch (_) {} }
 function andNoSave(a) { const C = JSON.parse(JSON.stringify(PROFILE.car)); C.and = JSON.parse(JSON.stringify(a)); carSaveC(C); }
-function andGuarda(cur) { const a = andFoto(cur); if (!a) return; andGrava(a); if (!cur && a.tipo !== 'circ' && PROFILE.car && !(PROFILE.car.and && PROFILE.car.and.id === a.id)) andNoSave(a); } // o save só é tocado uma vez, na primeira bola/ponto terminado
+function andGuarda(cur) { const a = andFoto(cur); if (!a) return; andGrava(a); if (!cur && a.tipo !== 'circ' && a.tipo !== 'avu' && PROFILE.car && !(PROFILE.car.and && PROFILE.car.and.id === a.id)) andNoSave(a); } // o save só é tocado uma vez, na primeira bola/ponto terminado
 let andU = '';
 function andFrame(dt) { // guarda ao começar cada ponto e a cada bola do treino
   if (session) { if (!session.and) return; const k = `${session.and.id}|${session.attempts}|${session.phase === 'active'}`; if (k !== andU) { const ini = session.phase === 'active'; if (ini || session.attempts) andGuarda(ini ? 1 : 0); andU = k; } return; }
@@ -13672,9 +13750,9 @@ function andFrame(dt) { // guarda ao começar cada ponto e a cada bola do treino
   if (G.and && G.state === 'rally' && andU !== `${G.and.id}|${G.rallyN}`) { andU = `${G.and.id}|${G.rallyN}`; andGuarda(1); }
 }
 function andRetoma(a) { // recoloca o que estava guardado na partida ou no treino recém-criado
-  andU = ''; const k = (a.k || 0) + (a.cur ? 1 : 0), perde = a.cur && k > AND_LIVRE;
-  if (a.s) { session.and.k = k; const s = JSON.parse(JSON.stringify(a.s)); if (perde) { s.attempts++; s.streak = 0; } DRILLS.retoma(session, s); if (perde) toast('Treino retomado', 'Interrompido 3 vezes: a última bola contou como erro'); andGuarda(0); updDrillHud(); return; }
-  G.and.k = k; S.retoma(G, a.g); const J = JSON.parse(JSON.stringify(a.j)); JOGO = J.t; Object.assign(JOGO, J.x); JOGO.f = JOGO.fm = 0; MT = JSON.parse(JSON.stringify(a.mt)); G.setHist = JSON.parse(JSON.stringify(a.sh)); IV.st = [ivJZ(), ivJZ()];
+  andU = ''; const causa = DIARIO.causa(a.id), semCulpa = !!a.cur && (a.sc || 0) < 6 && DIARIO.semCulpa(a.id), sc0 = (a.sc || 0) + (semCulpa ? 1 : 0), /* v190: no máximo 6 vezes no mesmo jogo, para não virar atalho */ /* v189: se foi o aparelho que derrubou a página com o jogo na tela, não conta como interrupção */ k = (a.k || 0) + (a.cur && !semCulpa ? 1 : 0), perde = a.cur && !semCulpa && k > AND_LIVRE; DIARIO.ev('retomado', `${a.n || a.tipo} · ${causa}${a.cur ? semCulpa ? ' · não contou' : ` · interrupção ${k}` : ''}`);
+  if (a.s) { session.and.k = k; session.and.sc = sc0; const s = JSON.parse(JSON.stringify(a.s)); if (perde) { s.attempts++; s.streak = 0; } DRILLS.retoma(session, s); if (perde) toast('Treino retomado', 'Interrompido 3 vezes: a última bola contou como erro'); andGuarda(0); updDrillHud(); return; }
+  G.and.k = k; G.and.sc = sc0; S.retoma(G, a.g); const J = JSON.parse(JSON.stringify(a.j)); JOGO = J.t; Object.assign(JOGO, J.x); JOGO.f = JOGO.fm = 0; MT = JSON.parse(JSON.stringify(a.mt)); G.setHist = JSON.parse(JSON.stringify(a.sh)); IV.st = [ivJZ(), ivJZ()];
   G.andPt = perde ? 1 : 0; const sc = G.rules.score; G.andTx = perde ? 'Interrompido 3 vezes: o último ponto foi para o adversário' : `Placar ${sc[0]} × ${sc[1]}`; andGuarda(0);
 }
 function andSai() { const car = !G || !G.circ || G.circ.car, cur = session ? session.phase === 'active' : G.state === 'rally', a = andFoto(cur ? 1 : 0); if (a) { andGrava(a); if (a.tipo !== 'circ' && (a.s ? a.s.attempts : JOGO.r)) andNoSave(a); } matchCounted = true; exitToMenu(car ? 'secCar' : 'secCirc'); toast('Guardado', a && a.s ? 'Seu treino continua da mesma bola.' : 'Seu jogo continua com o mesmo placar.'); }
@@ -13691,7 +13769,12 @@ function circWO() { if (!G || !G.circ || G.state === 'end') return; const car = 
 let paused = false;
 function tryLandscape() { try { if (IS_TOUCH0 && screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (_) {} } // onde o navegador permite (Android); no iPhone vale a tela de girar
 $('ivGo').onclick = () => ivEnd(); // v98
-$('go').onclick = () => { tryLandscape(); paused = false; startGame(); };
+/* v190 — partida avulsa interrompida: ao voltar, o jogador escolhe continuar do mesmo placar ou encerrar (conta como abandono, igual a sair pelo menu) */
+function avuPend() { try { const a = JSON.parse(localStorage.getItem(andK('avu')) || 'null'); if (!a || !a.id || !a.g || !a.j || !a.mt || !a.cfg || !Array.isArray(a.cfg.ids) || a.cfg.ids.length !== 4 || !a.cfg.ids.every(i => S.ROSTER.some(x => x.id === i)) || !S.catById(a.cfg.cat)) return null; const R = PROFILE.rewards || {}, i = a.id.slice(2); if (R['match:' + i] || R['ab:' + i]) { andLimpa('avu'); return null; } return a; } catch (_) { return null; } }
+function avuRetoma(a) { const c = a.cfg; for (const k of ['mode', 'court', 'marc']) { opts[k] = c[k]; document.querySelectorAll(`.seg[data-k="${k}"] button`).forEach(x => x.classList.toggle('on', x.dataset.v === String(c[k]))); } opts.cat = c.cat; paused = false; startGame({ ids: c.ids, cat: c.cat, sets: c.sets, local: c.local, and: { tipo: 'avu', id: a.id, n: a.n, cfg: c }, ret: a }); }
+function avuOferta() { const a = avuPend(); if (!a || (G && appMode === 'match')) return false; const n = a.cfg.ids.map(i => S.ROSTER.find(x => x.id === i).nome.split(' ')[0]);
+  showCard(`<p class="lead" style="margin:0">Partida interrompida</p><h1>${esc(andTexto(a))}</h1><p>${esc(n[0])} e ${esc(n[1])} contra ${esc(n[2])} e ${esc(n[3])} · ${esc(S.catById(a.cfg.cat).nome)}${a.cfg.local ? ` · ${esc(LOCAL.texto(a.cfg.local))}` : ''}</p><p>O ponto que estava em disputa volta do saque. Encerrar conta como partida abandonada.</p>`, [{ t: 'Continuar', fn: () => { tryLandscape(); const b = avuPend(); if (b) avuRetoma(b); else paused = false; } }, { t: 'Encerrar', ghost: true, fn: () => { const b = avuPend(); if (b) { avuRetoma(b); exitToMenu('home'); } else paused = false; } }]); return true; }
+$('go').onclick = () => { if (avuOferta()) return; tryLandscape(); paused = false; startGame(); };
 $('again').onclick = () => { paused = false; if (G && G.circ) { $('endOv').classList.remove('show'); exitToMenu(G.circ.car ? 'secCar' : 'secCirc'); } else startGame(); };
 $('toMenu').onclick = () => { $('endOv').classList.remove('show'); exitToMenu(); };
 $('menuBtn').onclick = () => openPause();
@@ -14449,7 +14532,7 @@ function showCard(html, buttons) {
 }
 function buildDrillGame(ids, assist, court, leve) {
   endSession();
-  G = S.createGame({ ids, human: 0, assist, leve: !!leve, setsToWin: 1, court }); if (carShirt != null && ids[0] === 'eu' && carCorpoOn()) CAR.aplicaCorpo(G, carKitDe); if (carShirt != null && ids[0] === 'eu' && PROFILE.car) CAR.aplicaIdade(S, G, PROFILE.car, carQTeste(PROFILE.car));
+  G = S.createGame({ ids, human: 0, assist, leve: !!leve, setsToWin: 1, court }); if (carShirt != null && ids[0] === 'eu' && carCorpoOn()) CAR.aplicaCorpo(G, carKitDe); if (carShirt != null && ids[0] === 'eu' && PROFILE.car) CAR.aplicaIdade(S, G, PROFILE.car);
   human = G.players[0]; sharkBtnSync();
   models.forEach(m => scene.remove(m.root));
   models = G.players.map((p, i) => { const m = makeAthlete(teamColor(p.team), p.r.cor, 0, ATH_LOOK[p.r.id] || p.r.look, teamVis(p)); escFis(m, p.esc); scene.add(m.root); return m; }); athPhysSync(); naModelos(models, G.players);
@@ -14654,6 +14737,15 @@ function openPause() {
   setAssist(opts.assist || '1');
   $('pauseOv').classList.add('show');
 }
+/* ---------- v189: o aparelho cortou a imagem 3D (contexto WebGL perdido): pausa com aviso; quando volta, a partida fica na pausa; se não volta em 8 s, o jogador pode recarregar ---------- */
+const CTX = { fora: false, t: 0 };
+{ const cv = renderer.domElement;
+  cv.addEventListener('webglcontextlost', () => { CTX.fora = true; DIARIO.S.ctx++; DIARIO.ev('imagem 3D cortada'); $('ctxRec').style.display = 'none'; $('ctxTx').textContent = 'O aparelho cortou a imagem 3D. O jogo está pausado e deve voltar sozinho em instantes.'; $('ctxGate').classList.add('show'); clearTimeout(CTX.t); CTX.t = setTimeout(() => { if (CTX.fora) { DIARIO.ev('imagem 3D não voltou em 8 s'); $('ctxTx').textContent = `A imagem ainda não voltou. Você pode esperar ou recarregar o jogo.${(session && session.and) || (G && G.and) ? ' O placar está guardado e continua do mesmo ponto.' : ''}`; $('ctxRec').style.display = ''; } }, 8000); });
+  cv.addEventListener('webglcontextrestored', () => { clearTimeout(CTX.t); CTX.fora = false; last = performance.now(); $('ctxGate').classList.remove('show'); DIARIO.ev('imagem 3D voltou'); if (G && G.state !== 'end' && !paused && appMode !== 'menu') openPause(); });
+  $('ctxRec').onclick = () => { try { const cur = session ? session.phase === 'active' : G && G.state === 'rally'; andGuarda(cur ? 1 : 0); } catch (_) {} DIARIO.S.ctxRec = 1; DIARIO.bate(); location.reload(); }; }
+/* o que o registro de sessões guarda a cada batida (só leitura) */
+DIARIO.foto = () => { const mp = appMode === 'match' && G, i = renderer.info, r = G && G.rules, L = G && G.local, q = session && session.and || (G && G.and); DIARIO.jogo = !!G && appMode !== 'menu';
+  return { onde: (mp ? (G.circ ? (G.circ.racha ? 'Racha' : G.circ.ev ? 'Evento' : G.circ.car ? 'Carreira' : 'Circuito') : G.demo ? 'Demonstração' : 'Partida avulsa') : appMode === 'menu' ? 'Menus' : appMode === 'tutorial' ? 'Tutorial' : 'Treino') + (paused && G ? ' (pausado)' : ''), arena: G ? (L && L.arena) || ARENA.atual || '' : '', placar: mp ? `sets ${r.sets.join('×')}, ${r.score.join('×')}, ${G.state}` : session ? `bola ${session.attempts}` : '', fps: Math.round(fpsAvg), pior: Math.round(fpsWorst), tex: i.memory.textures, geo: i.memory.geometries, prog: i.programs ? i.programs.length : 0, res: `${renderer.domElement.width}×${renderer.domElement.height} ${GFX.level} (${opts.gfx || 'auto'})`, heap: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : 0, and: q ? q.id : '' }; };
 function resumeGame() { $('pauseOv').classList.remove('show'); paused = false; last = performance.now(); }
 $('nextBall').onclick = () => { if (session) DRILLS.next(session); };
 
@@ -15346,7 +15438,7 @@ function frame(now) {
   // celular em pé: o jogo fica suspenso (nada é simulado nem desenhado) até o aparelho ser deitado
   const portrait = IS_TOUCH0 && innerHeight > innerWidth && !!G && !document.querySelector('.ov.show'); // menus funcionam em pé; a quadra só deitada
   if (rotGate.classList.contains('show') !== portrait) rotGate.classList.toggle('show', portrait);
-  if (portrait) { acc = 0; return; }
+  if (portrait || CTX.fora) { acc = 0; return; } // v189: sem imagem 3D o jogo espera
   if (opts.fps === '1') { fpsShowT -= dt; if (fpsShowT <= 0) { fpsShowT = 0.5; fpsEl.textContent = `${Math.round(fpsAvg)} FPS · ${(1000 / Math.max(1, fpsAvg)).toFixed(1)} ms · pior ${Math.round(fpsWorst)} ms · res ${GFX.pr.toFixed(2)}× · ${GFX.level}${renderer.getContextAttributes().antialias ? ' · AA' : ''}${GFX.noGain && fpsAvg < 33 && fpsAvg > 27 ? ' · limite de 30 do aparelho? (Pouca Energia)' : ''}`; fpsWorst = 0; } if (fpsEl.style.display !== 'block') fpsEl.style.display = 'block'; } else if (fpsEl.style.display !== 'none') fpsEl.style.display = 'none';
   // com menu ou cartão aberto por cima, a quadra quase não aparece: desenha raramente (economiza bateria)
   if (document.querySelector('.ov.show')) { if (ovFrame++ % 15) return; } else ovFrame = 0;
@@ -15449,7 +15541,7 @@ function progAllowed() { // simulações automatizadas (navegador controlado por
   return !(navigator.webdriver && !window.__FTV_PROG_TEST);
 }
 function syncRefs() { catStats = PROFILE.stats.porCat; blkStats = PROFILE.stats.blk; tutState = PROFILE.tut; records = PROFILE.treino.rec; }
-function writeLocal(P) { localStorage.setItem(TESTE.on ? 'ftv-teste-perfil' : 'ftv-perfil', JSON.stringify(P)); }
+function writeLocal(P) { localStorage.setItem('ftv-perfil', JSON.stringify(P)); }
 // troca o perfil SÓ depois de gravar: compra interrompida não desconta moeda nem entrega atleta
 function commitProfile(P) {
   P.rev = (PROFILE.rev || 0) + 1; P.atualizado = Date.now();
@@ -15458,7 +15550,7 @@ function commitProfile(P) {
 }
 function saveProfile(P) { if (P !== PROFILE) return commitProfile(P); return commitProfile(JSON.parse(JSON.stringify(P))); }
 function setSel(pk) { if (PROFILE.sel.me === pk[0] && PROFILE.sel.par === pk[1]) return; const P = JSON.parse(JSON.stringify(PROFILE)); P.sel = { me: pk[0], par: pk[1] }; commitProfile(P); }
-function queueRemote() { if (!STORE.remote || TESTE.on) return; STORE.fila = PROFILE; if (!STORE.gravando) flushRemote(); }
+function queueRemote() { if (!STORE.remote) return; STORE.fila = PROFILE; if (!STORE.gravando) flushRemote(); }
 async function flushRemote() {
   STORE.gravando = true;
   while (STORE.fila) {
@@ -15477,13 +15569,11 @@ async function connectAccount() {
     const ref = db.doc('data/users/' + uid + '/ftv-perfil');
     const snap = await ref.get();
     STORE.remote = ref; STORE.uid = uid;
-    const LOCAL_P = TESTE.on ? TESTE.real : PROFILE; // a conta só conversa com o perfil verdadeiro
     const rp = snap.exists ? (snap.data() || {}).perfil : null;
-    if (rp && !PROG.validate(rp).length && (rp.rev || 0) > (LOCAL_P.rev || 0) && TESTE.on) { TESTE.real = PROG.migrate(rp); try { localStorage.setItem('ftv-perfil', JSON.stringify(TESTE.real)); } catch (_) {} STORE.estado = 'conta'; }
-    else if (rp && !PROG.validate(rp).length && (rp.rev || 0) > (PROFILE.rev || 0) && !TESTE.on) { // a conta tem progresso mais novo: usa o da conta
+    if (rp && !PROG.validate(rp).length && (rp.rev || 0) > (PROFILE.rev || 0)) { // a conta tem progresso mais novo: usa o da conta
       PROFILE = PROG.migrate(rp); try { writeLocal(PROFILE); } catch (_) {} syncRefs(); pick = [PROFILE.sel.me, PROFILE.sel.par]; STORE.estado = 'conta';
       if ($('menu').classList.contains('show')) openMenu(curSec);
-    } else { STORE.fila = LOCAL_P; await flushRemote(); }
+    } else { STORE.fila = PROFILE; await flushRemote(); }
     updSaveState(); updCoins(); if ($('login').classList.contains('show')) showLogin(); renderHomeDupla();
   } catch (e) { STORE.remote = null; STORE.estado = 'aparelho'; updSaveState(); }
 }
@@ -15491,8 +15581,8 @@ async function connectAccount() {
 const carAltM = a => (S.ALT_REF * S.CORPO * S.fatorAltura(a)).toFixed(2).replace('.', ',') + ' m';
 const carMetros = a => S.ALT_REF * S.CORPO * S.fatorAltura(a), carAltDe = met => Math.max(-1, Math.min(S.ALT_PARAM_MAX, (met / (S.ALT_REF * S.CORPO) - 1) / 0.04)); // metros ↔ controle do corpo
 /* Equilíbrio físico (3.3d). Fica fora do save (preferência deste aparelho). v183: LIGADO por padrão na carreira; chave nova para valer para todos. */
-const carCorpoOn = () => { try { return TESTE.on ? TESTE.corpo : localStorage.getItem('ftv-corpo') !== '0'; } catch (_) { return true; } };
-const carCorpoSet = v => { if (TESTE.on) { TESTE.corpo = !!v; return; } try { localStorage.setItem('ftv-corpo', v ? '1' : '0'); } catch (_) {} };
+const carCorpoOn = () => { try { return localStorage.getItem('ftv-corpo') !== '0'; } catch (_) { return true; } };
+const carCorpoSet = v => { try { localStorage.setItem('ftv-corpo', v ? '1' : '0'); } catch (_) {} };
 const sinal = (v, u = '') => `${v > 0 ? '+' : v < 0 ? '−' : ''}${String(Math.abs(v)).replace('.', ',')}${u}`;
 function updSaveState() {
   const t = STORE.estado === 'conta' ? 'Progresso salvo na sua conta Claude' : 'Progresso salvo neste aparelho';
@@ -15813,7 +15903,7 @@ function tutConvite(titulo, seguir) { // J2.9: um convite só; aceitar ou pular 
     [{ t: 'Aprender a jogar', fn: () => { ok(); startTutorial(AULA.proxima(tutState.done)); } }, { t: 'Pular', ghost: true, fn: () => { ok(); paused = true; if (seguir) seguir(); else toast('Tudo bem', 'O tutorial fica no menu'); } }]);
 }
 function inicioCheck(primeira) { if (!precisaInicio()) return false; tutConvite(primeira ? `Bem-vindo, ${esc(PROFILE.nome)}!` : 'Vamos começar?'); return true; }
-$('lEnter').onclick = () => { $('login').classList.remove('show'); lgStop(); openMenu('home'); inicioCheck(false); };
+$('lEnter').onclick = () => { $('login').classList.remove('show'); lgStop(); openMenu('home'); if (!inicioCheck(false)) avuOferta(); };
 $('lImport').onclick = () => $('cfgFile').click();
 function offerTutorial() { // antes da primeira partida, uma vez
   if (AUTOMATED || PROFILE.prefs.tutOferecido || AULA.feitas(tutState.done)) return false;
@@ -16646,7 +16736,6 @@ function carPhone() {
   B.querySelectorAll('[data-foco]').forEach(b => (b.onclick = () => { const C2 = JSON.parse(JSON.stringify(PROFILE.car)); if (!CAR.focoEsp(C2, b.dataset.foco)) return; carSave(P => { P.car = C2; }); carPhone(); }));
   if ($('v3Ja')) $('v3Ja').onclick = () => { const C2 = JSON.parse(JSON.stringify(PROFILE.car)); try { localStorage.setItem(V3_COPIA, JSON.stringify(PROFILE.car)); } catch (_) { toast('Prévia', 'Sem espaço para guardar a cópia de segurança.'); return; } if (!CAR.antecipar3(C2)) return; carPlano = {}; carSave(P => { P.car = C2; }); toast('Regras novas ligadas', 'Guardei uma cópia da carreira de antes. Dá para voltar aqui no Perfil.'); carPhone(); };
   if ($('v3Volta')) $('v3Volta').onclick = () => { if (!v3Volta1) { v3Volta1 = true; $('v3Volta').textContent = 'Toque de novo: o que você jogou depois se perde'; return; } v3Volta1 = false; const D = v3Copia(PROFILE.car); if (!D || !CAR.valida(S, D)) { toast('Prévia', 'A cópia não está disponível.'); return; } carPlano = {}; carSave(P => { P.car = D; }); try { localStorage.removeItem(V3_COPIA); } catch (_) {} toast('Carreira de antes do teste', 'Voltou como estava.'); carPhone(); };
-  if ($('carIdT')) $('carIdT').onclick = () => { try { const n = carIdadeProx(PROFILE.car); if (n) localStorage.setItem('ftv-proto-idade', n); else localStorage.removeItem('ftv-proto-idade'); } catch (_) {} carPhone(); };
   { const pt = $('carProto'); if (pt) pt.onclick = () => { carCorpoSet(!carCorpoOn()); carPhone(); }; }
   B.querySelectorAll('[data-tr]').forEach(b => (b.onclick = () => carTreinar(b.dataset.tr)));
   B.querySelectorAll('[data-rk]').forEach(b => (b.onclick = () => { carAppArg = b.dataset.rk; carPhone(); }));
@@ -16700,16 +16789,13 @@ function carRegras3Html(C) { // carreira antiga: aviso das regras novas; na pré
   return V3_PREVIA() && v3Copia(C) ? '<button class="go ghost" id="v3Volta" style="width:100%;margin:4px 0 8px;font-size:16px">Prévia: voltar à carreira de antes do teste</button>' : '';
 }
 /* 3.3e — idade: fase, rendimento físico em quadra e manutenção do ano */
-const carIdadeTeste = C => { if (!V3_PREVIA()) return 0; try { const n = +localStorage.getItem('ftv-proto-idade'); return n > C.eu.idade && n <= 36 ? n : 0; } catch (_) { return 0; } }; // só na prévia; nunca vai para o save
-const carQTeste = C => { const n = carIdadeTeste(C); return n ? CAR.projeta(C, n) : null; };
-const carIdadeProx = C => { const L = [0, 30, 33, 36].filter(n => !n || n > C.eu.idade), i = L.indexOf(carIdadeTeste(C)); return L[(i + 1) % L.length]; };
 function carIdadeHtml(C) {
-  const e = C.eu, x = e.idd || {}, t = carIdadeTeste(C), q = t ? CAR.projeta(C, t) : x.q, a = CAR.sQuadra(C, e.s, q), n = k => esc(CAR.ATTRS_UI.find(z => z.k === k).n), FI = CAR.IDD.fis;
+  const e = C.eu, x = e.idd || {}, q = x.q, a = CAR.sQuadra(C, e.s, q), n = k => esc(CAR.ATTRS_UI.find(z => z.k === k).n), FI = CAR.IDD.fis;
   const fase = x.q ? 'Veterano' : e.idade < 23 ? 'Formação' : e.idade < 27 ? 'Crescimento' : 'Auge';
   const L = CAR.IDD.cai.filter(k => !CAR.travado(C, k) && Math.round(a[k]) < e.s[k]).map(k => `<div class="modL"><span>${n(k)}</span><b class="menos">${e.s[k]} → ${Math.round(a[k])}</b><small>${k === 'shark' ? 'explosão' : k === 'def' ? 'reflexo' : 'físico'}</small></div>`).join('');
   const man = e.idade >= CAR.IDD.expIni && !C.fim ? `<small class="modT"><b>Manutenção física deste ano</b></small>${FI.map(k => `<div class="xpb"><span>${n(k)}</span><span class="tr"><i class="vl" style="width:${Math.round(CAR.manut(C, k) * 100)}%"></i></span><span>${Math.round(CAR.manut(C, k) * 100)}%</span></div>`).join('')}<small class="modT">Treinos de Impulsão, Força, Movimentação e Resistência e a Academia enchem as barras. Cheias, seguram cerca de um terço da queda do ano${x.q ? '' : ' e adiam o começo dela'}.</small>` : '';
   const txt = x.q ? 'Seus atributos conquistados não diminuem. O que muda é quanto o corpo entrega em quadra. Pontos novos no físico passam a render metade; técnica e leitura rendem inteiras e seguem subindo com a experiência.' : 'O físico começa a render menos a partir dos 30 a 32 anos, conforme o estilo, a Resistência, as lesões e a manutenção física. Técnica e leitura não caem.';
-  return `<div class="ptsBox"><b>Idade e rendimento</b> <span class="modS ${x.q ? '' : 'on'}">${e.idade} anos · ${fase}</span>${t ? `<small class="modT"><b>Prévia:</b> simulando ${t} anos em quadra · Over ${CAR.overJogo(C, q)}</small>` : ''}${L}<small class="modT">${txt}</small></div>${man || V3_PREVIA() ? `<div class="ptsBox">${man}${V3_PREVIA() && !C.fim ? `<button class="go ghost" id="carIdT" style="width:100%;margin:6px 0 0;font-size:16px">Prévia: jogar como se tivesse ${carIdadeProx(C) || e.idade} anos${carIdadeProx(C) ? '' : ' (idade real)'}</button>` : ''}</div>` : ''}`;
+  return `<div class="ptsBox"><b>Idade e rendimento</b> <span class="modS ${x.q ? '' : 'on'}">${e.idade} anos · ${fase}</span>${L}<small class="modT">${txt}</small></div>${man ? `<div class="ptsBox">${man}</div>` : ''}`;
 }
 function carPerfilHtml(C) {
   const e = C.eu, plan = carPlano, cp = CAR.custoPlano(C, plan), gasto = cp.ok ? cp.total : 0, sim = { ...e.s }; for (const [k, n] of Object.entries(plan)) sim[k] += n;
@@ -17402,6 +17488,12 @@ function cnFim() {
 }
 
 if ($('diagGo')) $('diagGo').onclick = () => { window.FTV.diagArmar(); toast('Diagnóstico armado', 'Comece uma partida e jogue normalmente por 1 minuto. O gráfico muda de propósito por alguns segundos.'); };
+/* v189: registro de sessões — uma sessão por página */
+function diaTela(i = 0) { const L = DIARIO.lista().reverse(), v = L[i]; if (!v) return showCard('<h1>Registro de sessões</h1><p class="lead">Ainda não há sessões anteriores guardadas neste aparelho.</p>', [{ t: 'Fechar', fn: () => {} }]);
+  const f = DIARIO.FIM[v.fim] || [v.fim, ''], er = (v.ev || []).filter(x => x[1] === 'erro' || x[1] === 'promessa').pop();
+  showCard(`<p class="lead" id="diaP" style="margin:0">Sessão ${i + 1} de ${L.length}${i ? '' : ' · a mais recente'}</p><h1>${esc(f[0])}</h1><p>${esc(f[1])}</p><div class="diaT">${DIARIO.linhas(v).map(l => `<div><span>${esc(l[0])}</span><b>${esc(l[1])}</b></div>`).join('')}</div>${er ? `<p class="diaE">Último erro: ${esc(er[2] || '')}</p>` : ''}`,
+    [{ t: 'Copiar tudo', fn: () => { try { navigator.clipboard.writeText(DIARIO.texto()); toast('Registro de sessões', 'Copiado'); } catch (_) {} } }, ...(i + 1 < L.length ? [{ t: 'Sessão anterior', ghost: true, fn: () => diaTela(i + 1) }] : []), ...(i ? [{ t: 'Sessão seguinte', ghost: true, fn: () => diaTela(i - 1) }] : []), { t: 'Fechar', ghost: true, fn: () => {} }]); }
+if ($('diaGo')) $('diaGo').onclick = () => diaTela();
 if ($('nitGo')) $('nitGo').onclick = () => window.FTV.nitStart();
 if ($('m1Go')) $('m1Go').onclick = () => window.FTV.m1Start(); /* v147: teste completo M1 */
 if ($('cmpGo')) $('cmpGo').onclick = () => window.FTV.cmpStart(); /* v188 */
@@ -17433,102 +17525,6 @@ if ($('devCoins')) $('devCoins').onclick = () => {
 };
 devApply();
 window.FTV.dev = () => ({ on: DEV.on });
-
-/* ===== CENTRAL TEMPORÁRIA "TESTES DA CAREIRA" (v183, 23/12/2026) — só no modo desenvolvedor; será removida depois da avaliação do Luiz =====
-   A carreira de teste vive em outro perfil (chave 'ftv-teste-perfil'): FuteCoins, XP, pontos, conquistas e histórico próprios. Enquanto TESTE.on, o perfil verdadeiro
-   fica guardado em TESTE.real, sem nenhuma gravação (meta.js: writeLocal, queueRemote, connectAccount). Motor, regras e telas são os da carreira.
-   Para remover: apagar este arquivo e a linha dele no build.js/meta.js, o botão #devTeste do shell.html e as referências a TESTE no meta.js. */
-const TC_BASE = {"atacante":[[19,13,1,[49,55,62],[53,53,67,34,53,57,54,66,57,67,53,30,50]],[21,24,2,[62,66,68],[63,63,77,34,63,67,63,77,67,77,63,30,59]],[24,33,3,[67,70,72],[68,68,81,39,68,72,69,81,72,81,68,31,63]],[26,42,3,[74,75,76],[71,71,84,76,71,75,71,83,74,83,70,54,66]],[27,48,4,[75,78,80],[72,72,86,84,72,78,72,85,78,85,72,65,69]],[28,58,4,[79,82,84],[76,76,90,89,75,82,76,90,83,90,75,70,75]]],"levantador":[[19,13,1,[49,55,61],[66,65,57,22,65,57,57,52,52,52,66,20,47]],[21,24,2,[61,65,68],[75,75,67,22,75,66,66,62,62,62,75,20,57]],[24,32,3,[66,69,71],[80,80,71,25,80,71,71,67,67,67,80,20,62]],[26,40,3,[74,75,76],[82,82,74,68,82,73,74,70,70,70,82,52,65]],[26,45,3,[75,76,78],[85,84,76,71,84,76,76,71,70,71,84,61,67]],[28,57,4,[79,82,85],[89,89,81,75,89,81,82,76,76,76,89,67,75]]],"defensor":[[19,13,1,[49,55,61],[66,57,53,22,56,52,66,57,66,52,66,20,48]],[21,24,2,[61,65,68],[75,66,62,22,66,62,76,66,75,62,75,20,58]],[24,33,3,[67,69,72],[80,71,68,28,71,68,81,71,80,68,80,21,62]],[26,41,3,[74,75,76],[83,74,70,68,74,70,83,73,82,70,82,55,65]],[26,46,3,[75,77,79],[85,76,72,71,76,71,85,76,84,71,85,61,68]],[28,57,4,[80,83,85],[89,82,76,75,81,75,89,83,90,76,89,67,75]]],"completo":[[20,13,2,[48,54,59],[58,57,58,22,57,57,57,57,57,57,57,20,52]],[22,25,3,[58,63,66],[66,67,67,22,66,66,67,66,66,67,66,20,62]],[24,34,3,[65,67,68],[71,71,72,24,71,71,72,71,71,71,71,20,67]],[26,42,3,[72,72,75],[74,74,75,69,74,74,74,74,73,74,74,53,69]],[26,47,4,[73,76,80],[76,77,77,76,76,76,77,77,77,77,76,65,72]],[29,58,4,[77,81,83],[80,80,81,80,80,80,80,82,82,82,80,69,78]]]}; // atletas típicos por estilo e categoria: [idade, nível, pé não dominante, Over baixo/médio/alto, atributos]. Medido em 48 carreiras completas simuladas com a regra real
-const TC_K = ['rec', 'lev', 'cab', 'shark', 'toque', 'saque', 'def', 'imp', 'vel', 'forca', 'leit', 'blk', 'res'], TC_CFG = 'ftv-teste-cfg', TC_PERFIL = 'ftv-teste-perfil';
-const tcCl = x => JSON.parse(JSON.stringify(x)), tcLe = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (_) { return null; } };
-let TC = null, tcMsg = '';
-function tcAuto(c) { // Over, nível, idade e atributos típicos da categoria e do estilo
-  const ci = CAR.CATS.indexOf(c.cat), [id, nv, pf, ov, at] = TC_BASE[c.estilo][ci], pot = CAR.potencial(c.estilo), d = ov[c.faixa] - ov[1]; c.idade = id; c.nivel = nv; c.pf = pf; c.s = {};
-  TC_K.forEach((k, i) => { c.s[k] = Math.max(15, Math.min(pot[k], at[i] + (ci < 3 && CAR.TRAVADOS.includes(k) ? 0 : d))); }); if (ci >= 3) c.s.shark = Math.max(60, c.s.shark); if (ci < 3) c.esp = ''; else if (!CAR.especDe(c.estilo).some(z => z.id === c.esp)) c.esp = ''; return c;
-}
-const tcPadrao = () => tcAuto({ cat: 'amador', estilo: 'atacante', faixa: 1, alt: 190, peso: 0, mus: 0, cond: 100, pts: 0, esp: '', corpo: true });
-const tcMundos = {};
-function tcMundo(ano) { // mundo da carreira no ano certo: temporadas de verdade, com as mesmas regras (uma carreira descartável)
-  if (tcMundos[ano]) return tcCl(tcMundos[ano]); const D = CAR.rascunho(); D.nome = 'Atleta Teste'; const C = CAR.nova(S, D, 4242).car, r = CIRC.rngOf(4243);
-  for (let y = 1; y < ano; y++) { if (C.mund) CAR.recusarMundial(C); CAR.abrirTemporada(S, C); const T = C.temp; let g = 0; while (!T.fim && g++ < 8) { S.setExtra(CAR.extras(C)); CIRC.iniciarEtapa(S, T, r); let j = 0; while (T.cur && !T.cur.fim && j++ < 5) { if (CIRC.proximoJogoMeu(T)) CIRC.registrarMeu(S, T, r() < 0.5, [[12, 8]], r); else CIRC.avancar(S, T, r); } CAR.fecharEtapa(C); } C.eu.idade = 20; CAR.fecharTemporada(S, C); }
-  tcMundos[ano] = { mundo: tcCl(C.mundo), cat: C.cat }; return tcCl(tcMundos[ano]);
-}
-function tcCarreira(c) { // monta a carreira de teste a partir da configuração
-  const real = TESTE.real && TESTE.real.car, D = CAR.rascunho(), ci = CAR.CATS.indexOf(c.cat); D.nome = 'Atleta Teste'; D.apelido = 'Teste'; D.estilo = c.estilo;
-  if (real && CAR.lookOk(real.eu.look)) D.look = tcCl(real.eu.look); // só a aparência, copiada
-  D.look.kit = CAR.kitLimpo({ ...(D.look.kit || {}), altura: carAltDe(c.alt / 100), peso: c.peso / 100, musculo: c.mus / 100 }); const n = CAR.nova(S, D, 4242); if (!n.ok) return { ok: false, err: n.err[0] };
-  const C = n.car, e = C.eu, M = tcMundo(c.idade - 17); C.ano = c.idade - 17; C.mundo = M.mundo; let x = CAR.CATS.indexOf(M.cat); // a vaga do seu atleta vai para a categoria escolhida: sobe ou desce um vizinho por vez
-  const ov = a => CAR.overall(CAR.statsDe(S, a)); while (x !== ci) { const p = x < ci ? 1 : -1, L = C.mundo.filter(a => a.cat === CAR.CATS[x + p]).sort((a, b) => ov(a) - ov(b)); (p > 0 ? L[0] : L[L.length - 1]).cat = CAR.CATS[x]; x += p; }
-  C.cat = c.cat; C.par = null; C.msgs = C.msgs.filter(m => !m.conviteDe && m.id !== 'm3'); C.fama = [0, 30, 80, 180, 300, 450][ci]; C.seguidores = 12 + C.fama * 9; CAR.leg(C).melhorCat = ci; C.cond = c.cond;
-  for (const k of TC_K) e.s[k] = Math.max(0, Math.min(e.pot[k], Math.round(c.s[k]))); e.nivel = Math.min(CAR.NIVEL_MAX, c.nivel); e.xp = 0; e.pts = c.pts; e.ev3.ant = 0; e.ev3.pf = { n: c.pf, p: 0 }; e.sharkLib = ci >= 3; if (ci >= 3 && e.s.shark < 60) e.s.shark = 60;
-  if (c.esp && ci >= 3) e.ev3.esp = { foco: c.esp, p: { [c.esp]: 100 }, ok: c.esp };
-  e.idade = Math.min(c.idade, 28); const q = CAR.projeta(C, c.idade, 0.5), s0 = Object.fromEntries(CAR.IDD.fis.map(k => [k, e.s[k]])); e.idade = c.idade; if (Object.values(q).some(v => v > 0)) e.idd = { q: Object.fromEntries(Object.entries(q).map(([k, v]) => [k, Math.round(v * 100) / 100])), s0, m: {} };
-  CAR.abrirTemporada(S, C); return CAR.valida(S, C) ? { ok: true, C } : { ok: false, err: 'Esta combinação não gerou uma carreira válida.' };
-}
-function tcPerfilNovo() { const r = TESTE.real, P = PROG.migrate(null, null, Date.now()); P.nome = r.nome; P.prefs = { ...P.prefs, ...tcCl(r.prefs || {}), carTour: true }; P.visual = tcCl(r.visual); PROG.grantOnce(P, 'teste-inicio', 5000, 'Carreira de teste: saldo inicial', Date.now()); return P; }
-function tcEntra() { // guarda o perfil verdadeiro e passa a usar o de teste
-  if (TESTE.on) return; TESTE.real = PROFILE; TESTE.pick = pick.slice(); let P = null; try { const raw = tcLe(TC_PERFIL); if (raw && !PROG.validate(raw).length) P = PROG.migrate(raw); } catch (_) {}
-  TESTE.on = true; PROFILE = P || tcPerfilNovo(); tcTroca();
-}
-function tcTroca() { syncRefs(); carDraft = null; carEdit = false; carApp = null; carAppArg = null; carDel = false; carPlano = {}; carCn = null; carTab = 'hoje'; carShirt = null; carPvStop(); updCoins(); updSaveState(); tcFaixa(); }
-function tcSai() { // volta ao perfil verdadeiro, igual ao que estava
-  if (!TESTE.on) return; tcFecha(); if (appMode !== 'menu') { if (G) G.circ = null; exitToMenu(); } TESTE.on = false; PROFILE = TESTE.real; TESTE.real = null; pick = TESTE.pick || [PROFILE.sel.me, PROFILE.sel.par]; tcTroca(); S.setExtra(PROFILE.car ? CAR.extras(PROFILE.car) : []); carModo = false; document.body.classList.remove('carModo'); openMenu('home'); mtoast('Carreira normal', 'Você voltou para o seu progresso de verdade.');
-}
-function tcGrava(c) { try { localStorage.setItem(TC_CFG, JSON.stringify(c)); } catch (_) {} }
-function tcCria(zera) { // cria ou reinicia o cenário
-  const r = (tcEntra(), tcCarreira(TC)); if (!r.ok) { tcMsg = r.err; tcTela(); return false; } if (appMode !== 'menu') { if (G) G.circ = null; exitToMenu('secCar'); }
-  const P = zera ? tcPerfilNovo() : tcCl(PROFILE); P.car = r.C; TESTE.corpo = TC.corpo; tcGrava(TC); andLimpa('jogo'); andLimpa('circ'); if (!commitProfile(P)) return false; tcTroca(); S.setExtra(CAR.extras(PROFILE.car)); return true;
-}
-function tcAbre(app) { tcFecha(); carDraft = null; carCn = null; carApp = app || null; carAppArg = null; carTab = 'hoje'; if (app && PROFILE.car) tcLimpaCenas(); if (appMode !== 'menu') exitToMenu('secCar'); else openMenu('secCar'); }
-function tcMuda(f) { const C = tcCl(PROFILE.car); f(C); const P = tcCl(PROFILE); P.car = C; return commitProfile(P); }
-function tcLimpaCenas() { tcMuda(C => { let g = 0; while (HIST.pendentes(C) && g++ < 30) if (!HIST.pular(C)) break; }); }
-function tcLibera(C) { // acesso imediato: temporada aberta e ações disponíveis, sem mudar idade, categoria ou atributos
-  delete C.and; andLimpa('jogo'); if (C.ev) CAR.desistirEvento(C); if (C.mund) CAR.recusarMundial(C); if (C.temp && C.temp.cur && C.temp.cur.fim) CAR.fecharEtapa(C); if (!C.temp || C.temp.fim) { C.temp = null; C.cal = null; C.treino = { int: ((C.treino && C.treino.int) || 0) + 1, usadas: 0 }; CAR.abrirTemporada(S, C); }
-}
-function tcTreinos() { tcMuda(C => { tcLibera(C); if (CAR.treinosRestantes(C) <= 0) { C.treino = { int: C.treino.int + 1, usadas: 0 }; C.cal = null; } if (CAR.condDe(C) < CAR.COND.min) C.cond = 60; }); }
-function tcPartida() {
-  tcMuda(C => { tcLibera(C); C.les = null; if (!C.temp.cur) { const c0 = CAR.condDe(C); C.treino.usadas = CAR.TREINOS_INTERVALO; if (CAR.precisaViajar(C)) CAR.viajar(C, 'eco', 1e9); C.cond = c0; } let g = 0; while (HIST.pendentes(C) && g++ < 30) if (!HIST.pular(C)) break; });
-  tcAbre('agenda'); if (!carJogar()) { tcMuda(C => { tcLibera(C); }); toast('Etapa encerrada', 'Toque em Partida de novo para a próxima.'); }
-}
-/* ---------- tela ---------- */
-const TC_CSS = `#tcOv{position:fixed;inset:0;z-index:9000;background:#0a1016;color:#eef3f6;overflow-y:auto;-webkit-overflow-scrolling:touch;display:none;font-size:16px;padding:calc(10px + var(--sT)) calc(14px + var(--sR)) calc(26px + var(--sB)) calc(14px + var(--sL))}
-#tcOv.on{display:block}#tcOv .w{max-width:900px;margin:0 auto}#tcOv h2{font-size:21px;margin:0}#tcOv h3{font-size:16px;margin:18px 0 6px;color:#5ef0c8}#tcOv .top{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-#tcOv button{min-height:44px;border-radius:10px;border:1px solid #3a4854;background:#18232c;color:#eef3f6;font:600 15px system-ui,sans-serif;padding:6px 12px}#tcOv button.on{background:#5ef0c8;color:#06231c;border-color:#5ef0c8}#tcOv button.p{background:#ffd23f;color:#2a2000;border-color:#ffd23f}
-#tcOv .r{display:flex;flex-wrap:wrap;gap:8px}#tcOv .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 22px}#tcOv .s{display:grid;grid-template-columns:112px 1fr 64px;gap:8px;align-items:center;min-height:44px}#tcOv .s b{text-align:right}#tcOv input[type=range]{width:100%;min-height:36px;accent-color:#5ef0c8}
-#tcOv p{margin:6px 0;color:#b9c6cf;font-size:14px;line-height:1.4}#tcOv .er{color:#ffb3a6}#tcOv table{border-collapse:collapse;font-size:14px;margin:6px 0}#tcOv td,#tcOv th{padding:4px 12px 4px 0;text-align:right}#tcOv td:first-child,#tcOv th:first-child{text-align:left}
-#tcFx{position:fixed;z-index:8000;left:50%;transform:translateX(-50%);bottom:calc(2px + var(--sB));display:none;background:#ffd23f;color:#2a2000;border:0;border-radius:9px;font:700 12px system-ui,sans-serif;padding:5px 12px;min-height:26px;white-space:nowrap}
-#tcFx.on{display:block}body.tcJogo #tcFx{pointer-events:none;opacity:.75;font-size:10px;min-height:0;padding:2px 8px;bottom:0}`;
-{ const st = document.createElement('style'); st.textContent = TC_CSS; document.head.appendChild(st); const o = document.createElement('div'); o.id = 'tcOv'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Testes da carreira'); document.body.appendChild(o); const f = document.createElement('button'); f.id = 'tcFx'; f.textContent = 'CARREIRA DE TESTE · abrir central'; f.onclick = () => tcTela(); document.body.appendChild(f);
-  setInterval(() => { if (TESTE.on) document.body.classList.toggle('tcJogo', !$('menu').classList.contains('show')); }, 400); }
-function tcFaixa() { menuAltura(); $('tcFx').classList.toggle('on', TESTE.on); document.body.classList.toggle('tcTeste', TESTE.on); if (!TESTE.on) document.body.classList.remove('tcJogo'); }
-function tcFecha() { $('tcOv').classList.remove('on'); }
-function tcCompara(c) { // o mesmo atleta, com os mesmos atributos conquistados, aos 29, 33 e 35 anos
-  const L = [29, 33, 35].map(id => { const r = tcCarreira({ ...c, idade: id }); return r.ok ? { id, s: CAR.sQuadra(r.C), o: CAR.overEu(r.C) } : null; }).filter(Boolean), n = k => esc(CAR.ATTRS_UI.find(a => a.k === k).n), ci = CAR.CATS.indexOf(c.cat);
-  return `<table><tr><th>Em quadra</th>${L.map(x => `<th>${x.id} anos</th>`).join('')}</tr><tr><td>Over</td>${L.map(x => `<td>${x.o}</td>`).join('')}</tr>${CAR.IDD.cai.filter(k => k !== 'shark' || ci >= 3).map(k => `<tr><td>${n(k)}</td>${L.map(x => `<td>${Math.round(x.s[k])}</td>`).join('')}</tr>`).join('')}</table>`;
-}
-let tcComp = false;
-function tcTela() {
-  if (!TC) { const g = tcLe(TC_CFG); TC = g && g.s && TC_BASE[g.estilo] && CAR.CATS.includes(g.cat) ? g : tcPadrao(); } if (!TESTE.on) tcLeReal(); const c = TC, ci = CAR.CATS.indexOf(c.cat), O = $('tcOv'), y = O.scrollTop, pot = CAR.potencial(c.estilo), tem = TESTE.on && !!PROFILE.car, kg = Math.round(CAR.pesoKg(c.alt / 100, { peso: c.peso / 100, musculo: c.mus / 100 }));
-  const sl = (k, n, v, a, b, st, tx) => `<label class="s"><span>${n}</span><input type="range" data-r="${k}" min="${a}" max="${b}" step="${st}" value="${v}" aria-label="${n}"><b data-v="${k}">${tx}</b></label>`, bt = (k, L, v) => `<div class="r">${L.map(([id, n]) => `<button data-b="${k}" data-x="${id}" class="${String(id) === String(v) ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>`;
-  O.innerHTML = `<div class="w"><div class="top"><h2>Testes da carreira</h2><button id="tcX">Fechar</button></div>
-    <p>${tem ? `Você está na <b>carreira de teste</b>: ${esc(carCatNome(PROFILE.car.cat))}, ${PROFILE.car.eu.idade} anos, Over ${CAR.overEu(PROFILE.car)}, ${PROFILE.coins} FC de teste.` : 'Save separado: nada daqui muda sua carreira, suas FuteCoins ou suas conquistas.'} Central temporária.</p>${tcMsg ? `<p class="er">${esc(tcMsg)}</p>` : ''}
-    ${tem ? `<h3>Ir direto para</h3><div class="r"><button class="p" data-go="partida">Partida</button><button class="p" data-go="racha">Racha</button><button class="p" data-go="treino">Treinos</button><button class="p" data-go="academia">Academia</button><button class="p" data-go="perfil">Perfil</button>${CAR_APPS.filter(a => !['perfil', 'treino'].includes(a.id)).map(a => `<button data-go="app:${a.id}">${esc(a.n)}</button>`).join('')}</div><div class="r" style="margin-top:12px"><button data-go="cond">Condição 100%</button><button data-go="zera">Reiniciar cenário</button><button data-go="sai">Voltar à carreira normal</button></div>` : ''}
-    <h3>Mesmo atleta em três idades</h3><p>Usa os atributos abaixo e muda só a idade. Manutenção física pela metade.</p><div class="r">${[29, 33, 35].map(n => `<button data-id="${n}" class="${tem && PROFILE.car.eu.idade === n ? 'on' : ''}">Criar aos ${n} anos</button>`).join('')}<button id="tcCp">${tcComp ? 'Esconder comparação' : 'Comparar'}</button></div>${tcComp ? tcCompara(c) : ''}
-    <h3>Categoria</h3>${bt('cat', CAR.CATS.map(x => [x, carCatNome(x)]), c.cat)}<h3>Estilo</h3>${bt('estilo', CAR.ESTILOS.map(x => [x.id, x.nome]), c.estilo)}<h3>Nível do atleta na categoria</h3>${bt('faixa', [[0, 'Abaixo da média'], [1, 'Típico'], [2, 'Acima da média']], c.faixa)}<p>Atributos, idade e nível se ajustam sozinhos, com base em carreiras completas simuladas. Depois você muda o que quiser.</p>
-    <h3>Atleta</h3><div class="g">${sl('idade', 'Idade', c.idade, 18, 35, 1, c.idade)}${sl('alt', 'Altura', c.alt, 182, 195, 1, (c.alt / 100).toFixed(2).replace('.', ',') + ' m')}${sl('peso', 'Peso', c.peso, -100, 100, 10, kg + ' kg')}${sl('mus', 'Musculatura', c.mus, -100, 100, 10, c.mus)}${sl('pf', 'Pé ruim', c.pf, 1, 5, 1, c.pf + ' ★')}${sl('cond', 'Condição', c.cond, 20, 100, 5, c.cond + '%')}${sl('pts', 'Pontos livres', c.pts, 0, 300, 5, c.pts)}</div>
-    <h3>Especialização</h3>${ci < 3 ? '<p>Só a partir do Amador, como na carreira.</p>' : bt('esp', [['', 'Nenhuma'], ...CAR.especDe(c.estilo).map(z => [z.id, z.n])], c.esp)}<h3>Equilíbrio físico</h3>${bt('corpo', [['1', 'Ligado'], ['0', 'Desligado']], c.corpo ? '1' : '0')}
-    <h3>Atributos · Over <span id="tcO">${CAR.overall(c.s)}</span></h3>${ci < 3 ? '<p>Shark e Bloqueio ficam travados até o Amador, como na carreira.</p>' : ''}<div class="g">${CAR.ATTRS_UI.map(a => ci < 3 && CAR.TRAVADOS.includes(a.k) ? '' : sl('s.' + a.k, a.n, c.s[a.k], a.k === 'shark' ? 60 : 15, pot[a.k], 1, c.s[a.k])).join('')}</div>
-    <div class="r" style="margin-top:18px"><button class="p" id="tcOk" style="flex:1;min-height:52px;font-size:17px">${tem ? 'Aplicar e recriar a carreira de teste' : 'Criar carreira de teste'}</button></div></div>`;
-  O.classList.add('on'); O.scrollTop = y; tcMsg = ''; const cria = (z, app) => { if (tcCria(z)) { tcTela(); O.scrollTop = 0; mtoast('Carreira de teste pronta', `${carCatNome(TC.cat)}, ${TC.idade} anos`); } };
-  $('tcX').onclick = tcFecha; $('tcOk').onclick = () => cria(false); $('tcCp').onclick = () => { tcComp = !tcComp; tcTela(); };
-  O.querySelectorAll('[data-id]').forEach(b => (b.onclick = () => { TC.idade = +b.dataset.id; cria(false); }));
-  O.querySelectorAll('[data-b]').forEach(b => (b.onclick = () => { const k = b.dataset.b, x = b.dataset.x; TC[k] = k === 'faixa' ? +x : k === 'corpo' ? x === '1' : x; if (k === 'cat' || k === 'estilo' || k === 'faixa') tcAuto(TC); if (k === 'corpo' && TESTE.on) TESTE.corpo = TC.corpo; tcGrava(TC); tcTela(); }));
-  O.querySelectorAll('[data-r]').forEach(i => { i.oninput = () => { const k = i.dataset.r, v = +i.value, t = O.querySelector(`[data-v="${k}"]`); if (k.startsWith('s.')) { TC.s[k.slice(2)] = v; $('tcO').textContent = CAR.overall(TC.s); t.textContent = v; } else { TC[k] = v; t.textContent = k === 'alt' ? (v / 100).toFixed(2).replace('.', ',') + ' m' : k === 'cond' ? v + '%' : k === 'pf' ? v + ' ★' : k === 'peso' ? '' : v; } if (['alt', 'peso', 'mus'].includes(k)) O.querySelector('[data-v="peso"]').textContent = Math.round(CAR.pesoKg(TC.alt / 100, { peso: TC.peso / 100, musculo: TC.mus / 100 })) + ' kg'; }; i.onchange = () => tcGrava(TC); });
-  O.querySelectorAll('[data-go]').forEach(b => (b.onclick = () => { const g = b.dataset.go; if (g === 'sai') return tcSai(); if (g === 'zera') return cria(true); if (g === 'cond') { tcMuda(C => { C.cond = 100; C.les = null; }); mtoast('Condição 100%', 'Só na carreira de teste'); return tcTela(); } if (g === 'partida') return tcPartida(); if (g === 'treino') { tcTreinos(); return tcAbre('treino'); } if (g === 'academia') { tcTreinos(); tcAbre('treino'); return carTreinar('academia'); } if (g === 'racha') { tcTreinos(); tcMuda(C => { C.les = null; }); tcAbre('treino'); return carRacha(); } tcAbre(g === 'perfil' ? 'perfil' : g.slice(4)); }));
-}
-function tcLeReal() { TESTE.real = null; } // fora do modo de teste não há perfil guardado
-if ($('devTeste')) $('devTeste').onclick = () => tcTela();
-window.FTV.teste = () => ({ on: TESTE.on });
 
 /* ---------- 2 Câmeras Broadcast de TV com 2 Cinegrafistas SkinnedMesh PBR operando pan/tilt/foco ao vivo ---------- */
 function initBroadcastCrew() {

@@ -1074,7 +1074,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <div class="cfgB"><button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none"></div></div>
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v190</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v191</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -6207,13 +6207,13 @@ const CAR = (() => {
   }
   function descansar(C) { // gasta 1 ação da semana e recupera a condição
     if (C.fim) return { ok: false, err: 'Carreira encerrada.' };
-    if (treinosRestantes(C) <= 0) return { ok: false, err: 'As ações da semana acabaram. Agora é jogar a próxima etapa.' };
+    if (treinosRestantes(C) <= 0) return { ok: false, err: 'As ações deste intervalo acabaram. Agora é jogar a próxima etapa.' };
     // v99: com o calendário, descansar vale sempre (com a condição cheia vira um dia de folga) — o dia de ação nunca trava
     const antes = condDe(C); marcaDia(C, antes >= COND.max ? 'folga' : 'descanso'); C.cond = Math.min(COND.max, antes + descansoVal(C));
     C.treino = { int: (C.treino && C.treino.int) || 0, usadas: ((C.treino && C.treino.usadas) || 0) + 1 };
     C.hist = (C.hist || []).concat([{ t: 'descanso', ano: C.ano }]).slice(-60); return { ok: true, de: antes, para: C.cond };
   }
-  function podeRacha(C) { if (C.fim) return { ok: false, err: 'Carreira encerrada.' }; if (treinosRestantes(C) <= 0) return { ok: false, err: 'As ações da semana acabaram. Agora é jogar a próxima etapa.' }; if (condDe(C) < COND.min) return { ok: false, err: 'Você está exausto: descanse antes de jogar um racha.' }; if (fora(C)) return { ok: false, err: 'Lesionado: nada de racha até se recuperar.' }; if (C.ev) return { ok: false, err: 'Termine primeiro o evento da semana.' }; return { ok: true }; }
+  function podeRacha(C) { if (C.fim) return { ok: false, err: 'Carreira encerrada.' }; if (treinosRestantes(C) <= 0) return { ok: false, err: 'As ações deste intervalo acabaram. Agora é jogar a próxima etapa.' }; if (condDe(C) < COND.min) return { ok: false, err: 'Você está exausto: descanse antes de jogar um racha.' }; if (fora(C)) return { ok: false, err: 'Lesionado: nada de racha até se recuperar.' }; if (C.ev) return { ok: false, err: 'Termine primeiro o evento em andamento.' }; return { ok: true }; }
   function rachaAdversarios(S, C) { // 2 atletas da sua categoria que não são o parceiro (sorteio estável por ano/ação)
     const par = C.par || escolherParceiro(S, C), g = C.mundo.filter(a => a.cat === C.cat && a.id !== par).sort((x, y) => (x.id < y.id ? -1 : 1)), r = rngOf(sementeTemp(C) + 31 * ((C.treino && C.treino.int) || 0) + 7 * ((C.treino && C.treino.usadas) || 0) + 5);
     const a = g.splice(Math.floor(r() * g.length), 1)[0], b = g.splice(Math.floor(r() * g.length), 1)[0]; return { par, ids: [a.id, b.id] };
@@ -6502,7 +6502,7 @@ const CAR = (() => {
     if (patRes) msg(C, patRes.nome, 'doc', patRes.ok ? 'Meta cumprida!' : 'Meta não cumprida', patRes.ok ? `Parabéns! Você cumpriu a meta (${patRes.meta}). O prêmio já está a caminho${patRes.primeira ? ' e liberamos a bermuda da nossa marca no seu visual' : ''}.` : `Dessa vez a meta (${patRes.meta}) não saiu. Quem sabe na próxima temporada.`);
     if (saiu && parAntes) msg(C, parAntes.nome, 'msg', 'Vou procurar outra dupla', `Os resultados deste ano não vieram e eu preciso de um novo desafio. Valeu pela parceria, ${C.eu.nome.split(' ')[0]}! Escolha um novo parceiro na Agenda.`);
     else if (aposentou) msg(C, parAntes.nome, 'msg', 'Me aposentei', `Pendurei as chuteiras depois dessa temporada. Foi um prazer jogar com você! Escolha um novo parceiro na Agenda.`);
-    if (escolaShark) msg(C, TREINADOR, 'apito', 'Agora é a hora do shark 🦈', `Parabéns por chegar no Amador, ${e.nome.split(' ')[0]}! Seu jogo amadureceu e você já pode aprender o shark. No app Treino abriu a Escola do Shark: são 4 etapas, uma por treino, e o aprendizado vai enchendo conforme você acerta. Não é de um dia pro outro: leva algumas semanas. Depois vem o bloqueio de shark.`);
+    if (escolaShark) msg(C, TREINADOR, 'apito', 'Agora é a hora do shark 🦈', `Parabéns por chegar no Amador, ${e.nome.split(' ')[0]}! Seu jogo amadureceu e você já pode aprender o shark. No app Treino abriu a Escola do Shark: são 4 etapas, uma por treino, e o aprendizado vai enchendo conforme você acerta. Não é de um dia pro outro: leva algumas etapas. Depois vem o bloqueio de shark.`);
     if (Object.keys(perdas).length) msg(C, TREINADOR, 'apito', 'O corpo sente o tempo', `Aos ${e.idade} anos, seu rendimento físico caiu um pouco (${Object.entries(perdas).map(([k, n]) => `${ATTRS_UI.find(a => a.k === k).n} −${n}`).join(', ')}). Seus atributos conquistados continuam os mesmos. Treino físico segura parte dessa queda, e a técnica segue evoluindo.`);
     if (resumo.aposentaObrigatorio) { C.fim = { ano: resumo.ano, motivo: 'idade' }; msg(C, DIRETOR, 'doc', 'Fim de carreira', `Aos ${e.idade} anos, você se aposenta dos torneios. Foi uma grande carreira!`); }
     if (!C.fim && catAntes === 'profissional' && pos <= 2) { C.mund = criaMundial(S, C); resumo.mundial = true; msg(C, MUND.nome, 'trofeu', 'Convite para o Mundial!', `Sua dupla terminou em ${pos}º no Profissional e foi convidada para o ${MUND.nome}, em ${MUND.sede}: 8 duplas, as melhores do mundo. Jogue pela Agenda antes de começar a próxima temporada.`); }
@@ -6646,7 +6646,7 @@ const CAR = (() => {
   const EQ_PRECO = { aprendiz: 60, iniciante: 80, intermediario: 110, amador: 160, qualify: 200, profissional: 260 }; // por profissional, temporada inteira
   const EQUIPE = [
     { id: 'fisio', n: 'Fisioterapeuta', ic: '🩺', ef: 'Lesões 40% menos frequentes; a lesão grave dura 1 etapa a menos' },
-    { id: 'trein', n: 'Treinador particular', ic: '📋', ef: 'XP de treinos e rachas +30%; o bônus de +1 vem a partir de 70%' },
+    { id: 'trein', n: 'Treinador particular', ic: '📋', ef: 'XP de treinos e rachas +30%; cada treino desenvolve 15% mais o atributo e fica mais fácil fazer um treino excelente (80% vira 70%)' },
     { id: 'nutri', n: 'Nutricionista', ic: '🥗', ef: 'Descanso recupera +15%, cada etapa +10% e lesões 20% menos frequentes' },
     { id: 'prep', n: 'Preparador físico', ic: '💪', ef: 'Jogos e treinos gastam 25% menos condição; no declínio da idade, o físico cai 25% menos' },
   ];
@@ -6687,7 +6687,7 @@ const CAR = (() => {
   function viajar(C, tipo, saldo) { // muta C (condição); devolve o custo
     const V0 = VIAGENS.find(v => v.id === tipo); if (!V0) return { ok: false, err: 'Opção de viagem desconhecida.' };
     if (!precisaViajar(C)) return { ok: false, err: 'Não há viagem a escolher agora.' };
-    if (C.ev) return { ok: false, err: 'Termine primeiro o evento da semana.' };
+    if (C.ev) return { ok: false, err: 'Termine primeiro o evento em andamento.' };
     const custo = precoViagem(C, tipo); if (custo > sem(saldo)) return { ok: false, err: `Saldo insuficiente: a opção ${V0.n} custa ${custo} FC.`, custo };
     const antes = condDe(C); C.cond = clampN(antes + V0.cond, 0, COND.max);
     C.via = { ano: C.ano, e: C.temp.etapa, tipo }; gas(C).viagem += custo;
@@ -6819,13 +6819,13 @@ const CAR = (() => {
     if (!C.temp || C.temp.fim) return { ok: false, err: 'Os eventos acontecem durante a temporada.' };
     if (!entreEtapas(C)) return { ok: false, err: 'Só entre as etapas.' };
     if (C.ev) return { ok: false, err: `Termine primeiro o ${EV[C.ev.tipo].n}.` };
-    if (treinosRestantes(C) <= 0) return { ok: false, err: 'As ações da semana acabaram.' };
+    if (treinosRestantes(C) <= 0) return { ok: false, err: 'As ações deste intervalo acabaram.' };
     if (k !== 'clin' && condDe(C) < COND.min) return { ok: false, err: 'Você está exausto: descanse antes.' };
     if (k !== 'clin' && fora(C)) return { ok: false, err: 'Lesionado: sem torneio até se recuperar.' };
-    if (k === 'open' && C.openInt && C.openInt.ano === C.ano && intAtual(C) - C.openInt.int < EV.open.cada) return { ok: false, err: intAtual(C) === C.openInt.int ? 'O próximo torneio aberto é daqui a 2 semanas.' : 'O próximo torneio aberto é na semana que vem.' }; // v69: a cada 2 semanas (decisão do Luiz)
+    if (k === 'open' && C.openInt && C.openInt.ano === C.ano && intAtual(C) - C.openInt.int < EV.open.cada) return { ok: false, err: intAtual(C) === C.openInt.int ? 'O próximo torneio aberto é só depois das próximas 2 etapas.' : 'O próximo torneio aberto é depois da próxima etapa.' }; // v69: a cada 2 semanas (decisão do Luiz)
     if (k === 'rei' && C.temp.etapa < EV.rei.desde) return { ok: false, err: `O Rei da Praia abre depois da ${EV.rei.desde}ª etapa.` };
     if (k === 'rei' && C.reiAno === C.ano) return { ok: false, err: 'O Rei da Praia é uma vez por temporada.' };
-    if (k === 'clin' && C.clin && C.clin.ano === C.ano && C.clin.int === intAtual(C)) return { ok: false, err: 'Uma clínica por semana.' };
+    if (k === 'clin' && C.clin && C.clin.ano === C.ano && C.clin.int === intAtual(C)) return { ok: false, err: 'Uma clínica antes de cada etapa.' };
     return { ok: true };
   }
   const gastaAcao = (C, tipo) => { marcaDia(C, tipo || 'evento'); C.treino = { int: intAtual(C), usadas: ((C.treino && C.treino.usadas) || 0) + 1 }; };
@@ -6946,7 +6946,7 @@ const CAR = (() => {
     const E = JSON.parse(JSON.stringify(estDe(C)));
     if (k === 'casa') { const nx = CASAS[E.casa + 1]; if (!nx) return { ok: false, err: 'Você já tem a melhor casa.' }; if (nx.p > sem(saldo)) return { ok: false, err: `Saldo insuficiente: ${nx.n} custa ${nx.p} FC.`, custo: nx.p };
       E.casa++; C.est = E; C.hist = (C.hist || []).concat([{ t: 'casa', n: E.casa, ano: C.ano }]).slice(-60);
-      if (E.casa === 4) msg(C, 'Imobiliária Maré Alta', 'doc', 'Chaves da casa na praia!', 'Parabéns: a casa na praia é sua. Pé na areia de manhã cedo.');
+      if (E.casa === 4) msg(C, 'Imobiliária Pé na Areia', 'doc', 'Chaves da casa na praia!', 'Parabéns: a casa na praia é sua. Pé na areia de manhã cedo.');
       return { ok: true, custo: nx.p, nome: nx.n, casa: E.casa }; }
     const I = itemLoja(k); if (!I) return { ok: false, err: 'Item desconhecido.' };
     if (E.itens.includes(I.k)) return { ok: false, err: 'Você já tem esse item.' };
@@ -6999,9 +6999,23 @@ const HIST = (() => {
   const prim = C => (C.eu.apelido || C.eu.nome.split(' ')[0]);
   // cada cena: id, ev (evento que dispara), se(C, d) condição, chave (repetição), falas (lista ou função) e escolhas
   // fala = [quem, texto]; quem: trein | imp | fam | fisio | par | riv | eu
-  const E = (t, ef, r) => ({ t, ef: ef || {}, r: r || [] }); // escolha compacta (v128)
+  const E = (t, ef, r, se) => ({ t, ef: ef || {}, r: r || [], ...(se ? { se } : {}) }); // escolha compacta (v128)
   // v128: sorteio fixo (mesma carreira, mesmo momento = mesma resposta) para as cenas de ciclo não aparecerem em toda etapa
   const vez = (C, k, pct) => { let h = 2166136261; for (const c of String((C.eu && C.eu.nome) || '') + k) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h >>> 0) % 100) < pct; };
+  /* ---------- 3.4a (v191): contexto do acontecimento ----------
+     Tudo que a fala afirma vem de X, a "foto" tirada quando a cena é gerada (fica na fila e no save). O calendário pode andar depois que o texto não muda.
+     Convenções das cenas: vse = condição de cada versão; tel = personagem que fala de longe; `se` numa versão ou resposta = só aparece quando é verdade.
+     Fato desconhecido (save antigo, teste) nunca é afirmado: a condição falha e entra outra fala. */
+  const NUM = ['zero', 'uma', 'duas', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez'];
+  const maiu = t => t[0].toUpperCase() + t.slice(1);
+  const noLocal = l => (/^(Praia|Prainha|Arena|Beira)/.test(l) ? 'na ' : /^(Clube|Ginásio|Resort|Porto|Gonzaga)/.test(l) ? 'no ' : 'em ') + l;
+  const conhece = (C, q) => !!(st(C).con || {})[q];
+  const ja = (C, c, n) => ((st(C).cl || {})[c] || 0) >= n; // quantas vezes a dupla já parou nessa fase (contando agora)
+  const pes = (C, id) => ((st(C).pes || {})[id] || null);
+  const parDe = (C, k, n) => { const p = pes(C, C.par); return !!p && (p[k] || 0) >= n; }; // o que foi vivido com o parceiro ATUAL
+  const ultimaDe = (C, L) => (st(C).flags || []).filter(f => L.includes(f)).pop() || null; // atitude mais recente
+  const saiuTxt = X => (X.ex && X.ex.pq === 'saiu' ? ' E tem mais: o {ex} pediu pra sair da dupla.' : ''); // o rebaixamento tem prioridade; a saída entra na mesma conversa, sem cena a mais
+  const pro = X => X.cat === 'profissional';
   const CENAS = [
     /* ---------- H2: o primeiro ano ---------- */
     { id: 'boas_vindas', lugar: 'praia', ev: 'criada', se: () => true,
@@ -7020,20 +7034,20 @@ const HIST = (() => {
         { t: 'Admitir: tô nervoso pra caramba.', ef: { rel: { trein: 2 } }, r: [['trein', 'Quem fala do medo já venceu metade dele. Tô do seu lado da quadra.']] },
         { t: 'Nervoso nada. Vou atropelar.', ef: { conf: 2, fama: 1 }, r: [['trein', 'Confiança é bom. Só não confunde com pressa, hein.']] }] },
     { id: 'prim_vitoria', lugar: 'arena', ev: 'jogo', se: (C, d) => d.venceu && !d.mund && (st(C).jv || 0) <= 1,
-      falas: [['par', 'É NOSSA! Primeira vitória, {eu}!'], ['par', 'Você viu aquela bola no último ponto? Achei que não ia chegar.']],
+      falas: [['par', 'É NOSSA! Primeira vitória, {eu}!'], ['par', 'Você viu aquele último ponto? Meu coração quase saiu pela boca.']],
       esc: [{ t: 'Foi tudo nosso. Bora pra próxima!', ef: { quim: 3 }, r: [['par', 'Isso aí! Dupla é dupla.']] },
         { t: 'Valeu, mas ainda erramos demais.', ef: { conf: 1, rel: { trein: 1 } }, r: [['trein', 'Ouvi isso daqui. Comemora hoje, corrige amanhã.']] }] },
     { id: 'prim_derrota', lugar: 'noite', ev: 'jogo', se: (C, d) => !d.venceu && !d.wo && !d.mund && (st(C).jd || 0) <= 1,
       falas: [['trein', 'Senta aqui, {eu}. Perder dói. A primeira dói mais.'], ['trein', 'Agora me diz com sinceridade: o que aconteceu ali?']],
       esc: [{ t: 'A culpa foi minha. Errei bolas fáceis.', ef: { quim: 2, rel: { trein: 1, par: 1 } }, r: [['trein', 'Assumir é o primeiro treino. O {par} ouviu e gostou.']] },
         { t: 'O {par} errou muito hoje.', ef: { quim: -4, conf: 1, rel: { par: -2, trein: -2 }, flag: 'culpou_par' }, r: [['par', '...sério isso? Beleza. Anotado.']] },
-        { t: 'Vou treinar dobrado essa semana.', ef: { conf: 1, rel: { trein: 1 } }, r: [['trein', 'Dobrado não. Certo. Treino certo é melhor que treino muito.']] }] },
+        { t: 'Vou treinar dobrado a partir de amanhã.', ef: { conf: 1, rel: { trein: 1 } }, r: [['trein', 'Dobrado não. Certo. Treino certo é melhor que treino muito.']] }] },
     { id: 'imprensa_1', lugar: 'zona', ev: 'etapa', se: C => C.ano === 1,
-      falas: [['imp', 'Marcão Rocha, Rede Praia! {eu}, uma palavrinha? Tem gente comentando da sua dupla aqui na {praia}.'], ['imp', 'Como tá sendo esse começo de vocês no circuito?']],
+      falas: [['imp', 'Marcão Rocha, Rede Praia! {eu}, uma palavrinha? Tem gente comentando da sua dupla aqui {noLocal}.'], ['imp', 'Como tá sendo esse começo de vocês no circuito?']],
       esc: [{ t: 'Muito aprendizado. Ainda tô começando.', ef: { fama: 1, rel: { imp: 1 }, flag: 'imp:humilde' }, r: [['imp', 'Humildade, gostei. O público gosta disso.']] },
         { t: 'Podem anotar meu nome: vou chegar lá em cima.', ef: { fama: 3, conf: 1, rel: { imp: 1 }, flag: 'imp:marrento' }, r: [['imp', 'Vou cobrar, hein! Manchete garantida.']] },
         { t: 'Sem entrevista hoje, desculpa.', ef: { rel: { imp: -2 }, flag: 'imp:recusou' }, r: [['imp', 'Tudo bem... fica pra próxima.']] }] },
-    { id: 'familia_1', lugar: 'restaurante', ev: 'etapa', se: (C, d) => C.ano === 1 && d.e >= 1,
+    { id: 'familia_1', lugar: 'hotel', tel: 'fam', ev: 'etapa', se: (C, d) => C.ano === 1 && d.e >= 1,
       falas: [['fam', 'Alô, filho? É o pai. A rua inteira viu o resultado na internet!'], ['fam', 'Sua mãe mandou dizer pra você comer direito. E eu mandei dizer que tô orgulhoso.'], ['fam', 'Tá tudo bem aí? Tá dormindo bem?']],
       esc: [{ t: 'Tô bem, pai. Saudade de casa.', ef: { conf: 1, rel: { fam: 2 } }, r: [['fam', 'A casa tá aqui te esperando. Agora vai lá e joga solto.']] },
         { t: 'Tô cansado, pai. É mais difícil do que eu pensava.', ef: { rel: { fam: 2, trein: 1 } }, r: [['fam', 'Difícil é sinal de que vale a pena. Liga pro seu treinador, ele vai te ajudar.']] },
@@ -7049,10 +7063,10 @@ const HIST = (() => {
         { t: 'Atacar mais e arriscar.', ef: { conf: 2 }, r: [['trein', 'Arriscar com critério. Bola certa, hora certa.']] },
         { t: 'Mais entrosamento com o {par}.', ef: { quim: 4, rel: { par: 1 }, flag: 'foco:dupla' }, r: [['par', 'Bora! Racha amanhã cedo?']] }] },
     { id: 'fim_temp_1', lugar: 'por', ev: 'fimTemporada', se: (C, d) => d.ano === 1,
-      falas: (C, d) => [['trein', `Primeira temporada fechada: ${d.pos}º lugar.`], d.subiu ? ['trein', `E vocês SUBIRAM! Ano que vem é ${NOME_CAT[d.cat]}. Eu sabia, {eu}.`] : ['trein', 'Não subiu dessa vez, mas olha o quanto você evoluiu desde o primeiro treino.'],
-        tem(C, 'meta:subir') ? ['trein', d.subiu ? 'No primeiro dia você me disse que ia subir no primeiro ano. Palavra cumprida.' : 'Você queria subir no primeiro ano, lembra? Não deu. Mas promessa adiada não é promessa quebrada.'] : tem(C, 'meta:calma') ? ['trein', 'Você disse que queria evoluir com calma. Evoluiu. Eu vi cada treino.'] : ['trein', 'Campeão do mundo, você disse no primeiro dia. O caminho começou.'], ['trein', 'Férias de uma semana. Depois, tudo de novo. Topa?']],
+      falas: (C, d, X) => [['trein', `Primeira temporada fechada: ${d.pos}º lugar.`], d.subiu ? ['trein', `E vocês SUBIRAM! Ano que vem é ${NOME_CAT[d.cat]}. Eu sabia, {eu}.`] : ['trein', 'Não subiu dessa vez, mas olha o quanto você evoluiu desde o primeiro treino.'],
+        tem(C, 'meta:subir') ? ['trein', d.subiu ? 'No primeiro dia você me disse que ia subir no primeiro ano. Palavra cumprida.' : 'Você queria subir no primeiro ano, lembra? Não deu. Mas promessa adiada não é promessa quebrada.'] : tem(C, 'meta:calma') ? ['trein', 'Você disse que queria evoluir com calma. Evoluiu. Eu vi cada treino.'] : tem(C, 'meta:mundo') ? ['trein', 'Campeão do mundo, você disse no primeiro dia. O caminho começou.'] : ['trein', 'O caminho começou. E eu gosto de como você anda nele.'], ['trein', saiuTxt(X).trim() + (saiuTxt(X) ? ' ' : '') + 'Férias de uma semana. Depois, tudo de novo. Topa?']],
       esc: [{ t: 'Uma semana? Eu volto em três dias.', ef: { conf: 1, rel: { trein: 1 } }, r: [['trein', 'Volta em sete. Descanso também é treino.']] },
-        { t: 'Vou pra casa ver minha família.', ef: { rel: { fam: 2 } }, r: [['fam', 'Filho! A cidade inteira quer te ver.']] }] },
+        { t: 'Vou pra casa ver minha família.', ef: { rel: { fam: 2 } }, r: [['fam', '(no telefone) Filho! A cidade inteira quer te ver.']] }] },
     /* ---------- H3: arcos da carreira ---------- */
     /* v117 — arcos por categoria (Parte 1): Iniciante e Intermediário */
     { id: 'ini_patrocinio', lugar: 'escritorio', ev: 'temporada', se: C => C.cat === 'iniciante',
@@ -7071,23 +7085,26 @@ const HIST = (() => {
         { t: 'Ataque o tempo todo: pressão desde o saque.', ef: { quim: 2, conf: 1, flag: 'dupla:ataque' }, r: [['par', 'Bola alta e pancada! Tô dentro.']] },
         { t: 'Variar sempre: ninguém lê a gente.', ef: { quim: 3, rel: { trein: 1 }, flag: 'dupla:variar' }, r: [['trein', 'O mais difícil de fazer, e o mais difícil de marcar.']] }] },
     { id: 'int_proposta', lugar: 'noite', ev: 'etapa', se: (C, d) => C.cat === 'intermediario' && (d.col === 'campeao' || d.col === 'vice' || (d.pos && d.pos <= 3)),
-      falas: [['bira', 'Ô {eu}, licença. Prof. Bira, da equipe Maré Alta. Acompanho você faz tempo.'], ['bira', 'Lá a gente tem academia, fisioterapeuta, viagem paga. Seu treinador é bom... mas eu te levo mais longe e mais rápido.'], ['bira', 'Pensa com carinho. Meu telefone tá aí.']],
+      falas: [['bira', 'Ô {eu}, licença. Aqui é o Prof. Bira, da equipe Maré Alta. Acompanho você faz tempo.'], ['bira', 'Lá a gente tem academia, fisioterapeuta, viagem paga. Seu treinador é bom... mas eu te levo mais longe e mais rápido.'], ['bira', 'Pensa com carinho. Meu telefone tá aí.']],
       esc: [{ t: 'Obrigado, mas eu fico com o Prof. Silvano.', ef: { rel: { trein: 3 }, flag: 'int:fiel' }, r: [['trein', '(depois) Fiquei sabendo da conversa. Obrigado pela confiança, {eu}. Não vou esquecer.']] },
         { t: 'Vou pensar com calma.', ef: { conf: 1, flag: 'int:pensou' }, r: [['bira', 'É isso. Quem pensa, escolhe melhor.']] },
         { t: 'Me conta mais sobre essa estrutura...', ef: { fama: 1, rel: { trein: -2 }, flag: 'int:tentado' }, r: [['trein', '(depois) Vi você conversando com o Bira. Tudo bem, a carreira é sua... só não esquece quem te trouxe até aqui.']] }] },
-    { id: 'ama_favorito', lugar: 'vestiario', ev: 'etapa', se: (C, d) => C.cat === 'amador' && d.pos === 1,
+    { id: 'ama_favorito', jogou: true, lugar: 'vestiario', ev: 'etapa', se: (C, d) => C.cat === 'amador' && d.pos === 1,
       falas: [['trein', 'Fecha a porta, {eu}. Viu o ranking? Vocês estão em primeiro.'], ['trein', 'Até ontem vocês eram a surpresa. A partir de agora vocês são o alvo. Todo mundo vai jogar a vida contra vocês.'], ['par', 'Eu senti isso hoje. Os caras comemoravam cada ponto contra a gente como se fosse final.']],
       esc: [{ t: 'Que venham. Pressão é privilégio.', ef: { conf: 2, fama: 1 }, r: [['trein', 'Frase de campeão. Agora tem que sustentar na areia.']] },
         { t: 'Vamos continuar humildes, jogo a jogo.', ef: { rel: { trein: 2 }, quim: 2 }, r: [['trein', 'É assim que se fica em primeiro.']] },
         { t: 'Confesso: dá um frio na barriga.', ef: { rel: { trein: 1, par: 2 } }, r: [['par', 'Em mim também. A gente segura junto.']] }] },
     /* v118 — Parte 2: Qualify, Profissional e viagem */
     { id: 'aero_viagem', lugar: 'aeroporto', ev: 'viagem', se: C => ['intermediario', 'amador', 'qualify', 'profissional'].includes(C.cat),
-      falas: [['par', 'Primeira vez que a gente pega avião pra jogar, {eu}! Próxima parada: {etapa}.'], ['trein', 'Viagem longa cansa. Dorme no voo e bebe água, que a areia de lá é diferente.']],
-      esc: [{ t: 'Vou dormir o voo inteiro.', ef: { rel: { trein: 1 } }, r: [['trein', 'Isso. Corpo descansado joga melhor.']] },
-        { t: 'Bora estudar os adversários no caminho.', ef: { conf: 1, quim: 2 }, r: [['par', 'Boa! Abre aí os vídeos que eu vejo junto.']] },
+      lugarDe: X => (X.via === 'conforto' ? 'aeroporto' : 'hotel'),
+      falas: (C, d, X) => (X.via === 'conforto' ? [['par', st(C).voo === 0 ? 'Primeira vez que a gente pega avião pra jogar, {eu}! Próxima parada: {etapa}.' : 'Avião dessa vez, {eu}! Que luxo. Próxima parada: {etapa}.'], ['trein', 'Viagem longa cansa. Dorme no voo e bebe água, que a areia de lá é diferente.']]
+        : [['par', 'Chegamos, {eu}! Minhas costas ainda estão no ônibus. {etapa}, aí vamos nós.'], ['trein', 'Viagem longa cansa. Dorme cedo e bebe água, que a areia daqui é diferente.']]),
+      esc: [{ t: 'Vou dormir o voo inteiro.', se: (C, d, X) => X.via === 'conforto', ef: { rel: { trein: 1 } }, r: [['trein', 'Isso. Corpo descansado joga melhor.']] },
+        { t: 'Vou direto pra cama.', se: (C, d, X) => X.via !== 'conforto', ef: { rel: { trein: 1 } }, r: [['trein', 'Isso. Corpo descansado joga melhor.']] },
+        { t: 'Bora estudar os adversários antes.', ef: { conf: 1, quim: 2 }, r: [['par', 'Boa! Abre aí os vídeos que eu vejo junto.']] },
         { t: 'Vou postar uma foto pra galera.', ef: { fama: 2 }, r: [['par', 'Me marca, hein!']] }] },
     { id: 'qua_pressao', lugar: 'ct', ev: 'temporada', se: C => C.cat === 'qualify',
-      falas: [['trein', 'Qualify, {eu}. Daqui só dois sobem pro Profissional.'], ['trein', 'Aqui o patrocinador cobra, a torcida cobra, e o pior: você mesmo vai se cobrar.'], ['par', 'Eu senti o peso só de olhar a lista de duplas.']],
+      falas: [['trein', 'Qualify, {eu}. Daqui só duas duplas sobem pro Profissional.'], ['trein', 'Aqui o patrocinador cobra, a torcida cobra, e o pior: você mesmo vai se cobrar.'], ['par', 'Eu senti o peso só de olhar a lista de duplas.']],
       esc: [{ t: 'Pressão é o preço de chegar perto do topo.', ef: { conf: 2 }, r: [['trein', 'Isso. Usa a pressão como combustível.']] },
         { t: 'Um jogo de cada vez. Sem olhar a tabela.', ef: { rel: { trein: 2 }, quim: 2 }, r: [['trein', 'Melhor conselho que eu poderia te dar. E você deu sozinho.']] },
         { t: 'Confesso: tô com medo de não dar conta.', ef: { rel: { trein: 1, par: 2 } }, r: [['par', 'A gente não precisa dar conta sozinho. Dupla serve pra isso.']] }] },
@@ -7102,7 +7119,7 @@ const HIST = (() => {
         { t: 'Se me chamarem, eu tô pronto.', ef: { fama: 3, conf: 1 }, r: [['imp', 'Recado dado! Vai ser manchete amanhã.']] },
         { t: 'Hoje só quero comemorar com o {par}.', ef: { quim: 3, fama: 1 }, r: [['par', 'Bora! Açaí por minha conta.']] }] },
     { id: 'pro_bira', lugar: 'aeroporto', ev: 'temporada', se: C => C.cat === 'profissional' && tem(C, 'int:tentado') && visto(C, 'pro_estreia'), // depois da estreia no Profissional
-      falas: [['bira', 'Olha quem chegou no Profissional! Lembra de mim, {eu}? Prof. Bira.'], ['bira', 'Lá no Intermediário você ficou curioso com a minha proposta. A oferta continua de pé... agora maior.'], ['trein', '(chegando) Bira. Quanto tempo.']],
+      falas: [['bira', 'Olha quem chegou no Profissional! Lembra de mim, {eu}? Prof. Bira.'], ['bira', 'Teve um dia em que você ficou curioso com a minha proposta. A oferta continua de pé... agora maior.'], ['trein', '(chegando) Bira. Quanto tempo.']],
       esc: [{ t: 'Obrigado, Bira. Meu lugar é com o Prof. Silvano.', ef: { rel: { trein: 3 }, flag: 'pro:fiel' }, r: [['trein', 'Desde o Aprendiz. Até o fim.']] },
         { t: 'Hoje eu sei o que quero: fico onde estou.', ef: { conf: 1, rel: { trein: 2 } }, r: [['bira', 'Respeito. Quem sabe numa próxima vida.']] },
         { t: 'Não fecho porta nenhuma.', ef: { fama: 1, rel: { trein: -2 } }, r: [['trein', '(depois) Tudo bem. Só lembra que o atalho às vezes é o caminho mais longo.']] }] },
@@ -7127,11 +7144,12 @@ const HIST = (() => {
         { t: 'Isso é só o começo.', ef: { fama: 3, conf: 1 }, r: [['imp', 'Confiança lá em cima! O povo gosta.']] },
         { t: 'O mérito é da dupla. Valeu, {par}!', ef: { quim: 4, fama: 1, rel: { par: 2 } }, r: [['par', 'Tamo junto, irmão!']] }] },
     { id: 'desceu', lugar: 'noite', ev: 'fimTemporada', chave: (C, d) => 'desceu:' + d.ano, se: (C, d) => d.desceu,
-      var: [[['trein', 'Caímos de novo, {eu}. Dói mais na segunda vez, eu sei.'], ['trein', 'Mas olha: da outra vez você voltou. O caminho você já conhece.']], [['par', 'Rebaixados... desculpa, {eu}. Eu também falhei.'], ['trein', 'Ninguém aqui vai apontar dedo. Amanhã cedo a gente recomeça.']]],
-      falas: [['trein', 'Rebaixados. Não vou fingir que tá tudo bem, {eu}.'], ['trein', 'Mas eu já vi muito atleta cair e voltar mais forte. A pergunta é: você quer voltar?']],
+      vse: [null, (C, d, X) => X.voltou, null],
+      var: [(C, d, X) => [['trein', 'Caímos de novo, {eu}. Dói mais quando já se conhece o caminho, eu sei.'], ['trein', 'Mas olha: da outra vez você voltou.' + saiuTxt(X)]], [['par', 'Rebaixados... desculpa, {eu}. Eu também falhei.'], ['trein', 'Ninguém aqui vai apontar dedo. Amanhã cedo a gente recomeça.']]],
+      falas: (C, d, X) => [['trein', 'Rebaixados. Não vou fingir que tá tudo bem, {eu}.' + saiuTxt(X)], ['trein', 'Mas eu já vi muito atleta cair e voltar mais forte. A pergunta é: você quer voltar?']],
       esc: [{ t: 'Quero. E vou voltar no primeiro ano.', ef: { conf: 2, rel: { trein: 1 } }, r: [['trein', 'Então amanhã às seis. Sem desculpa.']] },
         { t: 'Preciso entender o que deu errado.', ef: { conf: 1, rel: { trein: 2 } }, r: [['trein', 'Vamos ver os jogos juntos. A resposta tá lá.']] }] },
-    { id: 'lesao', lugar: 'consultorio', ev: 'lesao', chave: (C, d) => 'lesao:' + C.ano + ':' + (C.lesN || 0), se: (C, d) => d.tipo === 'moderada' || d.tipo === 'grave',
+    { id: 'lesao', lugar: 'consultorio', ev: 'lesao', vse: [null, C => (C.lesN || 0) >= 2, null], chave: (C, d) => 'lesao:' + C.ano + ':' + (C.lesN || 0), se: (C, d) => d.tipo === 'moderada' || d.tipo === 'grave',
       var: [(C, d) => [['fisio', `De novo aqui, {eu}? Lesão ${d.tipo || 'moderada'}.`], ['fisio', 'O corpo tá pedindo atenção. Alongamento e sono não são opcionais.'], ['trein', 'Usa esse tempo pra ver jogo, estudar adversário. Cabeça também treina.']], (C, d) => [['fisio', `Tá vendo esse inchaço? Lesão ${d.tipo || 'moderada'}.`], ['fisio', 'Se fizer tudo certinho, você volta melhor do que estava.'], ['trein', 'E aí, como você quer encarar essa parada?']]],
       falas: (C, d) => [['fisio', `Lesão ${d.tipo || 'moderada'}, {eu}. ${d.tipo === 'grave' ? 'Vai ter que ter paciência.' : 'Nada que a gente não resolva.'}`], ['fisio', 'O corpo é seu instrumento de trabalho. Se voltar antes da hora, piora.'], ['trein', 'O que você vai fazer com esse tempo fora?']],
       esc: [{ t: 'Seguir a recuperação à risca.', ef: { rel: { trein: 1 } }, r: [['fisio', 'É assim que se volta forte.']] },
@@ -7140,18 +7158,18 @@ const HIST = (() => {
     { id: 'prim_titulo', lugar: 'arena', ev: 'etapa', se: (C, d) => d.col === 'campeao' && (!C.leg || C.leg.titulos <= 1), // v123: só no 1º título de verdade
       falas: [['par', 'CAMPEÕES! {eu}, a gente é campeão de etapa!'], ['imp', 'Rede Praia! Primeiro título da dupla! O que passa na cabeça agora?']],
       esc: [{ t: 'Dedico pra minha família lá em {cidade}.', ef: { fama: 2, rel: { fam: 2 } }, r: [['fam', '(no telefone, mais tarde) Chorei igual criança, filho.']] },
-        { t: 'Esse troféu é do {par} também.', ef: { quim: 5, fama: 1, rel: { par: 2 } }, r: [['par', 'Para que eu vou chorar aqui na frente da câmera...']] },
+        { t: 'Esse troféu é do {par} também.', ef: { quim: 5, fama: 1, rel: { par: 2 } }, r: [['par', 'Para, que eu vou chorar aqui na frente da câmera...']] },
         { t: 'Quero o próximo. E o outro.', ef: { fama: 3, conf: 1 }, r: [['imp', 'Fome de título! Vem coisa grande aí.']] }] },
     { id: 'final_perdida', lugar: 'noite', ev: 'etapa', se: (C, d) => d.col === 'vice' && (!C.leg || C.leg.finais - C.leg.titulos >= 2), // v123: a fala diz "de novo uma final"
-      falas: [['par', 'Bateu na trave... de novo uma final, e nada.'], ['trein', 'Vice não é derrota, é sinal de que vocês estão perto. Muito perto.']],
+      falas: C => [['par', parDe(C, 'vice', 2) ? 'Bateu na trave... de novo uma final, e nada.' : 'Bateu na trave, {eu}... chegamos na final, e nada.'], ['trein', 'Vice não é derrota, é sinal de que vocês estão perto. Muito perto.']],
       esc: [{ t: 'Na próxima final a gente fecha.', ef: { conf: 1, quim: 2 }, r: [['par', 'Promessa. Na próxima é nossa.']] },
         { t: 'Faltou cabeça no fim.', ef: { rel: { trein: 1 } }, r: [['trein', 'Faltou. E dá pra treinar isso. Ponto decisivo começa no treino.']] }] },
     { id: 'rival_vitoria', lugar: 'arena', ev: 'jogo', se: (C, d) => d.rival && d.venceu && C.rival && C.rival.v === 1,
-      falas: C => tem(C, 'riv:provoca') || tem(C, 'riv:guerra') ? [['riv', 'Sorte. Pura sorte.'], ['riv', 'Aproveita que hoje a câmera tá em você, {eu}.']] : tem(C, 'riv:respeito') ? [['riv', 'Jogão, {eu}.'], ['riv', 'Lembra quando você me deu os parabéns? Hoje eu devolvo: mereceu.']] : [['riv', '...'], ['riv', 'Tá bom, {eu}. Hoje foi seu.']],
+      falas: C => ['riv:provoca', 'riv:guerra'].includes(ultimaDe(C, ['riv:provoca', 'riv:guerra', 'riv:respeito'])) ? [['riv', 'Sorte. Pura sorte.'], ['riv', 'Aproveita que hoje a câmera tá em você, {eu}.']] : tem(C, 'riv:respeito') ? [['riv', 'Jogão, {eu}.'], ['riv', 'Você me respeitou quando eu precisava. Hoje eu devolvo: mereceu.']] : [['riv', '...'], ['riv', 'Tá bom, {eu}. Hoje foi seu.']],
       esc: [{ t: '"Falei que a gente conversava na quadra."', ef: { fama: 2, conf: 1, rel: { riv: -1 } }, r: [['riv', 'Aproveita. Vai ter volta.']] },
         { t: 'Estender a mão: "Jogo duro. Respeito."', ef: { fama: 1, rel: { riv: 2 } }, r: [['riv', '...respeito também.']] }] },
     { id: 'parceiro_sai', lugar: 'cidade', ev: 'fimTemporada', chave: (C, d) => 'parsai:' + d.ano, se: (C, d) => d.parceiroStatus === 'saiu',
-      var: [(C, d) => [['trein', `Mais um que vai embora, {eu}: o ${d.parceiroAntes || 'seu parceiro'} saiu da dupla.`], ['trein', 'Talvez valha pensar no que a gente pode fazer diferente com o próximo.']], (C, d) => [['par', `(mensagem do ${d.parceiroAntes || 'ex-parceiro'}) Valeu por tudo, {eu}. Preciso de outro caminho.`], ['trein', 'Respeita a decisão dele. Agora é escolher bem o próximo.']]],
+      var: [(C, d) => [['trein', `Mais um que vai embora, {eu}: o ${d.parceiroAntes || 'seu parceiro'} saiu da dupla.`], ['trein', 'Talvez valha pensar no que a gente pode fazer diferente com o próximo.']], (C, d) => [['ex', '(mensagem) Valeu por tudo, {eu}. Preciso de outro caminho.'], ['trein', 'Respeita a decisão dele. Agora é escolher bem o próximo.']]],
       falas: (C, d) => [['trein', `O ${d.parceiroAntes || 'seu parceiro'} pediu pra sair da dupla. Quer tentar outro caminho.`], ['trein', 'Isso faz parte. Dupla é casamento: às vezes não dá certo.']],
       esc: [{ t: 'Desejar boa sorte a ele.', ef: { fama: 1, rel: { trein: 1 } }, r: [['trein', 'Classe. No circuito todo mundo se encontra de novo.']] },
         { t: 'Ficar chateado. Eu dei tudo pela dupla.', ef: { conf: 1 }, r: [['trein', 'Usa isso como gasolina. Escolhe bem o próximo parceiro na Agenda.']] }] },
@@ -7164,7 +7182,7 @@ const HIST = (() => {
       esc: [{ t: 'Guardar. Tem viagem e equipe pra pagar.', ef: { rel: { trein: 1 } }, r: [['trein', 'Cabeça de atleta profissional.']] },
         { t: 'Churrasco pra galera hoje!', ef: { quim: 3, fama: 1 }, r: [['par', 'ISSO! Tô levando a caixa de som.']] }] },
     { id: 'veterano', lugar: 'ct', ev: 'temporada', se: C => C.eu.idade >= 31,
-      falas: [['trein', '{eu}, senta aqui. A gente precisa falar do seu corpo.'], ['trein', 'Depois dos 32 a explosão começa a cair. Não é castigo, é natureza.'], ['trein', 'O jeito de jogar tem que mudar: mais leitura, menos pulo desnecessário.']],
+      falas: [['trein', '{eu}, senta aqui. A gente precisa falar do seu corpo.'], ['trein', 'Entre os 30 e os 32 a explosão começa a cair. Pra uns antes, pra outros depois. Não é castigo, é natureza.'], ['trein', 'O jeito de jogar tem que mudar: mais leitura, menos pulo desnecessário.']],
       esc: [{ t: 'Vou jogar com a cabeça agora.', ef: { conf: 1, rel: { trein: 1 }, flag: 'vet:cabeca' }, r: [['trein', 'Os grandes jogam assim. Veterano que lê o jogo é perigoso.']] },
         { t: 'Meu corpo ainda aguenta. Vou provar.', ef: { conf: 2 }, r: [['trein', 'Então cuida dele. Preparador físico e descanso.']] }] },
     { id: 'pro_estreia', lugar: 'zona', ev: 'temporada', se: C => C.cat === 'profissional',
@@ -7184,7 +7202,7 @@ const HIST = (() => {
       esc: [{ t: 'O quarto de hóspedes é seu, pai.', ef: { rel: { fam: 3 }, unflag: 'fam:distante' }, r: [['fam', 'Vou levar a vara de pescar!']] },
         { t: 'Agora dá pra treinar todo dia na areia.', ef: { conf: 1 }, r: [['fam', 'Esse é meu filho.']] }] },
     { id: 'aposentadoria', lugar: 'por', ev: 'aposentadoria', se: () => true,
-      falas: (C, d) => [['trein', 'Então é isso, {eu}. Último jogo.'], tem(C, 'meta:mundo') ? ['trein', C.leg && C.leg.mundTit ? 'Você disse que ia ser campeão do mundo. E foi.' : 'Você sonhou com o título mundial. Não veio, mas você foi mais longe que quase todo mundo.'] : ['trein', 'Lembra do primeiro treino? Seis da manhã, areia gelada.'], ['trein', `Tu chegou no Aprendiz sem ninguém te conhecer. Sai daqui com ${C.leg && C.leg.titulos ? C.leg.titulos + ' título' + (C.leg.titulos > 1 ? 's' : '') + ' de etapa' : 'o respeito de todo mundo'}.`], ['fam', 'Filho... obrigado por me deixar sonhar junto.']],
+      falas: (C, d) => [['trein', 'Então é isso, {eu}. Último jogo.'], tem(C, 'meta:mundo') ? ['trein', C.leg && C.leg.mundTit ? 'Você disse que ia ser campeão do mundo. E foi.' : 'Você sonhou com o título mundial. Não veio, mas você foi mais longe que quase todo mundo.'] : ['trein', 'Lembra do primeiro treino? Seis da manhã, areia gelada.'], ['trein', `Você chegou no Aprendiz sem ninguém te conhecer. Sai daqui com ${C.leg && C.leg.titulos ? C.leg.titulos + ' título' + (C.leg.titulos > 1 ? 's' : '') + ' de etapa' : 'o respeito de todo mundo'}.`], ['fam', 'Filho... obrigado por me deixar sonhar junto.']],
       esc: [{ t: 'Obrigado, professor. Por tudo.', ef: { rel: { trein: 3 } }, r: [['trein', 'O prazer foi meu. Agora vai ensinar a molecada.']] },
         { t: 'Eu volto como treinador.', ef: { fama: 2 }, r: [['trein', 'Aí sim! Vai precisar de um assistente velho e chato?']] }] },
 
@@ -7202,7 +7220,7 @@ const HIST = (() => {
       falas: [['imp', 'Oi, {eu}. Da última vez você não quis falar comigo...'], ['imp', 'Sem pressão: hoje tem dois minutinhos?']],
       esc: [{ t: 'Tenho. Desculpa por aquele dia.', ef: { fama: 2, rel: { imp: 3 }, unflag: 'imp:recusou' }, r: [['imp', 'Tudo certo! Todo mundo tem dia ruim.']] },
         { t: 'Hoje também não.', ef: { rel: { imp: -2, trein: -1 }, flag: 'imp:fechado' }, r: [['imp', 'Entendi. A imprensa vai lembrar disso.']] }] },
-    { id: 'par_tensao', lugar: 'praia', ev: 'semana', chave: C => 'partensao:' + C.ano, se: C => !!C.par && (tem(C, 'culpou_par') || r(C, 'par') <= -2) && !tem(C, 'par:paz'),
+    { id: 'par_tensao', lugar: 'praia', ev: 'semana', chave: C => 'partensao:' + C.ano, se: C => !!C.par && (tem(C, 'culpou_par') || r(C, 'par') <= -2) && !tem(C, 'par:paz'), vse: [C => tem(C, 'culpou_par'), C => parDe(C, 'ten', 1), null],
       var: [[['par', 'Ô {eu}, de novo aquele clima estranho entre a gente.'], ['par', 'Eu prefiro falar do que ficar remoendo. Tá tudo bem mesmo?']], [['trein', 'Vocês dois mal se olharam no treino hoje.'], ['par', 'É verdade, {eu}. A gente precisa acertar isso.']]],
       falas: [['par', '{eu}, precisamos conversar.'], ['par', 'Desde aquele dia que você me culpou, o clima não é o mesmo. Dentro da quadra eu sinto.']],
       esc: [{ t: 'Você tem razão. Me desculpa, de verdade.', ef: { quim: 6, rel: { par: 3 }, flag: 'par:paz', unflag: 'culpou_par' }, r: [['par', 'Valeu, irmão. Era só isso que eu precisava ouvir.']] },
@@ -7222,16 +7240,16 @@ const HIST = (() => {
       falas: [['fam', 'Surpresa! Peguei o ônibus de madrugada, filho. Vim te ver jogar!'], ['fam', 'Trouxe até a bandeira que eu fiz com o seu nome.']],
       esc: [{ t: 'Pai! Hoje eu jogo por você.', ef: { conf: 2, rel: { fam: 1 } }, r: [['fam', 'Joga por você. Eu só vou gritar mais alto que todo mundo.']] },
         { t: 'Que bom que você veio. Fica na primeira fileira.', ef: { conf: 1, fama: 1 }, r: [['fam', 'Já guardei lugar!']] }] },
-    { id: 'fam_magoado', lugar: 'casa', ev: 'semana', se: C => tem(C, 'fam:distante') && C.ano >= 2,
+    { id: 'fam_magoado', lugar: 'hotel', tel: 'fam', ev: 'semana', se: C => tem(C, 'fam:distante') && C.ano >= 2,
       falas: [['fam', 'Oi, filho. É o pai... faz tempo que você não liga.'], ['fam', 'Sua mãe pergunta de você todo dia. Eu digo que você tá ocupado.']],
       esc: [{ t: 'Desculpa, pai. Vou ligar toda semana.', ef: { rel: { fam: 4 }, unflag: 'fam:distante' }, r: [['fam', 'É só o que a gente quer. Te amo, filho.']] },
         { t: 'A carreira tá puxada, pai. Depois eu compenso.', ef: { conf: 1, rel: { fam: -1 } }, r: [['fam', 'Tá bom... cuida de você.']] }] },
     { id: 'riv_guerra', lugar: 'cidade', ev: 'semana', se: C => tem(C, 'riv:provoca') && !!C.rival,
-      falas: [['riv', '(nas redes) "Tem gente que ganha uma etapa e acha que é profissional. #semnome"'], ['par', '{eu}, o {rival} tá falando de você na internet. Todo mundo viu.']],
+      falas: (C, d, X) => [['par', '{eu}, o {rival} tá falando de você na internet. Todo mundo viu.'], ['par', `Olha isso: "Tem gente que ganha ${X.tit ? 'uma etapa' : 'um jogo'} e acha que é ${pro(X) ? 'dono da praia' : 'profissional'}. #semnome"`]],
       esc: [{ t: 'Responder à altura.', ef: { fama: 3, rel: { riv: -2 }, flag: 'riv:guerra' }, r: [['par', 'Eita! Agora o próximo jogo contra eles vai pegar fogo.']] },
         { t: 'Ignorar e responder na quadra.', ef: { conf: 2, rel: { trein: 1 } }, r: [['trein', 'Silêncio também é resposta. A mais irritante.']] }] },
     { id: 'riv_amizade', lugar: 'praia', ev: 'semana', se: C => tem(C, 'riv:respeito') && r(C, 'riv') >= 2 && !!C.rival,
-      falas: [['riv', 'E aí, {eu}. Sei que a gente se enfrenta direto, mas...'], ['riv', 'Topa um treino junto amanhã cedo? Quem treina com o melhor fica melhor.']],
+      falas: [['riv', 'E aí, {eu}. Sei que a gente é rival, mas...'], ['riv', 'Topa um treino junto amanhã cedo? Quem treina com o melhor fica melhor.']],
       esc: [{ t: 'Topo. Seis da manhã.', ef: { conf: 2, rel: { riv: 2 }, flag: 'riv:amigo' }, r: [['riv', 'Fechado. E na quadra continua valendo tudo, hein.']] },
         { t: 'Melhor não misturar as coisas.', ef: { conf: 1 }, r: [['riv', 'Justo. Respeito.']] }] },
     { id: 'fa_crianca', lugar: 'arena', ev: 'semana', se: C => CARX.famaNivel(C) >= 1,
@@ -7242,15 +7260,15 @@ const HIST = (() => {
       falas: [['imp', 'Ô {eu}, recado de uma marca de protetor solar: querem você num comercial.'], ['imp', 'Detalhe: o roteiro tem você dançando na areia de sunga.']],
       esc: [{ t: 'Aceito! Vai viralizar.', ef: { fama: 4, conf: -1, flag: 'comercial' }, r: [['par', 'Eu vou assistir mil vezes. Mil.']] },
         { t: 'Passo. Quero ser lembrado pelo jogo.', ef: { conf: 1, rel: { trein: 1 } }, r: [['trein', 'Resposta de atleta.']] }] },
-    { id: 'crise', lugar: 'hotel', ev: 'semana', chave: C => 'crise:' + Math.floor(C.ano / 3), se: C => (st(C).seq || 0) <= -3,
-      var: [[['trein', 'Fase ruim de novo, {eu}. Já passamos por isso, lembra?'], ['trein', 'Da outra vez você saiu dela. O que funcionou daquela vez?']], [['par', 'Não tá entrando nada, {eu}... três seguidas.'], ['trein', 'Respira. Derrota em sequência é cansaço, cabeça ou detalhe. Qual é o nosso?']]],
-      falas: [['trein', 'Três derrotas seguidas, {eu}.'], ['trein', 'Não vou te passar a mão na cabeça. Mas também não vou deixar você afundar.'], ['trein', 'O que você acha que tá faltando?']],
+    { id: 'crise', lugar: 'hotel', ev: 'semana', chave: C => 'crise:' + Math.floor(C.ano / 3), se: C => (st(C).seq || 0) <= -3, vse: [null, C => st(C).cri != null && (st(C).jv || 0) > st(C).cri, null],
+      var: [[['trein', 'Fase ruim de novo, {eu}. Já passamos por isso, lembra?'], ['trein', 'Da outra vez você saiu dela. O que funcionou daquela vez?']], [['par', 'Não tá entrando nada, {eu}... {seq} seguidas.'], ['trein', 'Respira. Derrota em sequência é cansaço, cabeça ou detalhe. Qual é o nosso?']]],
+      falas: [['trein', '{Seq} derrotas seguidas, {eu}.'], ['trein', 'Não vou te passar a mão na cabeça. Mas também não vou deixar você afundar.'], ['trein', 'O que você acha que tá faltando?']],
       esc: [{ t: 'Cabeça. Tô jogando com medo de errar.', ef: { conf: 2, rel: { trein: 1 } }, r: [['trein', 'Então vamos treinar o erro. Errar e seguir.']] },
         { t: 'Entrosamento com o {par}.', ef: { quim: 5 }, r: [['par', 'Bora resolver isso juntos.']] },
         { t: 'Não sei, professor.', ef: { rel: { trein: 1 } }, r: [['trein', '"Não sei" é honesto. A gente descobre junto.']] }] },
-    { id: 'embalado', lugar: 'arena', ev: 'semana', chave: C => 'embalado:' + Math.floor(C.ano / 3), se: C => (st(C).seq || 0) >= 4,
-      var: [[['imp', 'Rede Praia! Quatro seguidas da dupla do {eu}! Tá voando, hein?'], ['trein', 'Aproveita, mas não se ilude: na areia a fase muda rápido.']], [['par', 'Mais uma sequência, {eu}! Tá virando costume!'], ['trein', 'Costume bom. Só não deixa virar preguiça.']]],
-      falas: [['par', '{eu}, quatro vitórias seguidas! A gente tá voando!'], ['trein', 'Cuidado com o salto alto. É assim que se perde para quem não deveria.']],
+    { id: 'embalado', lugar: 'arena', ev: 'semana', chave: C => 'embalado:' + Math.floor(C.ano / 3), se: C => (st(C).seq || 0) >= 4, vse: [null, null, C => parDe(C, 'emb', 1)],
+      var: [[['imp', 'Rede Praia! {Seq} seguidas da dupla do {eu}! Tá voando, hein?'], ['trein', 'Aproveita, mas não se ilude: na areia a fase muda rápido.']], [['par', 'Mais uma sequência, {eu}! Tá virando costume!'], ['trein', 'Costume bom. Só não deixa virar preguiça.']]],
+      falas: [['par', '{eu}, {seq} vitórias seguidas! A gente tá voando!'], ['trein', 'Cuidado com o salto alto. É assim que se perde para quem não deveria.']],
       esc: [{ t: 'Pé no chão. Um jogo de cada vez.', ef: { conf: 1, rel: { trein: 1 } }, r: [['trein', 'Isso.']] },
         { t: 'Ninguém para a gente!', ef: { conf: 2, fama: 1 }, r: [['par', 'NINGUÉM!']] }] },
     { id: 'dupla_firme', lugar: 'por', ev: 'semana', se: C => tem(C, 'foco:dupla') && C.quim && C.quim.v >= 40,
@@ -7262,89 +7280,89 @@ const HIST = (() => {
       var: [
         { f: [['par', 'Mais um troféu, {eu}! Já perdi a conta... mentira, é o {titulos}º. Eu conto todos!'], ['par', 'Cada um tem uma história. Esse aqui foi no braço.']],
           esc: [E('Esse foi o mais suado de todos.', { quim: 2 }, [['par', 'Os suados são os que a gente lembra pra sempre.']]), E('Já tô pensando no próximo.', { conf: 1 }, [['par', 'Calma! Deixa eu levantar a taça primeiro, pô.']])] },
-        { f: [['didi', 'Ô campeão! Seu Didi aqui, do quiosque! Botei a final no telão e a praia parou, {eu}!'], ['didi', 'Tinha gente subindo na mesa. Quebraram duas cadeiras, mas tá perdoado.']],
-          esc: [E('Manda a conta das cadeiras pra mim, Didi!', { fama: 1, rel: { fam: 1 } }, [['didi', 'Que conta o quê! Hoje é água de coco por conta da casa.']]), E('Leva o troféu pro quiosque essa semana.', { fama: 2 }, [['didi', 'Vai ficar do lado da foto do Pelé. Lugar de honra!']])] },
-        { f: [['trein', 'Campeão de novo na {praia}, {eu}. Bonito. Agora presta atenção numa coisa.'], ['trein', 'Os outros vão estudar teu jogo a semana inteira. Quem ganha muito vira alvo.']],
+        { f: C => [['didi', (conhece(C, 'didi') ? 'Ô campeão!' : 'Ô campeão! Seu Didi aqui, do quiosque!') + ' Botei a final no telão e a praia parou, {eu}!'], ['didi', 'Tinha gente subindo na mesa. Quebraram duas cadeiras, mas tá perdoado.']],
+          esc: [E('Manda a conta das cadeiras pra mim, Didi!', { fama: 1, rel: { fam: 1 } }, [['didi', 'Que conta o quê! Hoje é água de coco por conta da casa.']]), E('Vou levar o troféu pro quiosque.', { fama: 2 }, [['didi', 'Vai ficar do lado da foto do Pelé. Lugar de honra!']])] },
+        { f: [['trein', 'Campeão de novo, agora {noLocal}, {eu}. Bonito. Agora presta atenção numa coisa.'], ['trein', 'Os outros vão estudar seu jogo lance por lance. Quem ganha muito vira alvo.']],
           esc: [E('Então a gente muda antes deles.', { conf: 1, rel: { trein: 1 } }, [['trein', 'Isso. Campeão que não se reinventa vira vídeo de análise.']]), E('Deixa estudar. Ninguém para a gente.', { conf: 1 }, [['trein', 'Gosto da confiança. Mas eu vou estudar eles também, tá?']])] },
-        { f: [['fam', 'Filho! A gente viu tudo pela internet. Sua mãe chorou no último ponto.'], ['fam', 'Eu não chorei, não. Entrou areia no olho. Lá em {cidade}. Pela tela.']],
-          esc: [E('Sei, pai... areia pela tela.', { rel: { fam: 2 } }, [['fam', 'Ha! Não conta pra ninguém. Tô muito orgulhoso de você.']]), E('Esse título é de vocês dois.', { rel: { fam: 2 }, conf: 1 }, [['fam', 'Ô, filho... para que agora quem chora sou eu mesmo.']])] },
+        { tel: 'fam', f: [['fam', 'Filho! A gente viu tudo pela internet. Sua mãe chorou no último ponto.'], ['fam', 'Eu não chorei, não. Entrou areia no olho. Lá em {cidade}. Pela tela.']],
+          esc: [E('Sei, pai... areia pela tela.', { rel: { fam: 2 } }, [['fam', 'Ha! Não conta pra ninguém. Tô muito orgulhoso de você.']]), E('Esse título é de vocês dois.', { rel: { fam: 2 }, conf: 1 }, [['fam', 'Ô, filho... para, que agora quem chora sou eu mesmo.']])] },
         { f: [['imp', 'Marcão Rocha, Rede Praia! {eu}, {titulos} títulos na carreira. Já dá pra falar em dinastia?'], ['imp', 'O público quer saber: qual o segredo da dupla?']],
           esc: [E('O segredo é o {par}. Sem ele não tem nada.', { quim: 3, fama: 1 }, [['par', 'Para, que eu fico sem graça na TV...']]), E('Treino. Muito treino, todo dia às seis.', { rel: { trein: 1 }, fama: 1 }, [['trein', 'Isso, fala pro Brasil inteiro que eu sou chato!']]), E('Dinastia? Tô só começando.', { fama: 2, conf: 1 }, [['imp', 'Anotado! Vai pra manchete, hein.']])] },
-        { f: [['tor', '{eu}! Sou o Zeca, lembra? A gente jogava bola na rua lá em {cidade}!'], ['tor', 'Vim de ônibus só pra ver a final. Doze horas! Valeu cada minuto.']],
+        { f: C => [['tor', conhece(C, 'tor') ? 'CAMPEÃO, {eu}! Quem diria, a gente que jogava bola na rua lá em {cidade}!' : '{eu}! Sou o Zeca, lembra? A gente jogava bola na rua lá em {cidade}!'], ['tor', 'Vim de ônibus só pra ver a final. Doze horas! Valeu cada minuto.']],
           esc: [E('Zeca! Fica pro churrasco da equipe hoje.', { rel: { fam: 1 }, conf: 1 }, [['tor', 'Sério?! Vou contar pra rua inteira que comi com o campeão!']]), E('Toma, fica com a minha camisa.', { fama: 1 }, [['tor', 'Vou emoldurar. Minha mãe vai achar que eu tô mentindo.']])] },
-        { f: [['emp', 'Parabéns pelo título, {eu}! Aqui é o Léo. Tenho três marcas querendo falar com você.'], ['emp', 'Mas aviso logo: dinheiro rápido costuma cobrar caro depois.']],
+        { f: C => [['emp', conhece(C, 'emp') ? 'Parabéns pelo título, {eu}! Tenho três marcas querendo falar com você.' : 'Parabéns pelo título, {eu}! Aqui é o Léo. Tenho três marcas querendo falar com você.'], ['emp', 'Mas aviso logo: dinheiro rápido costuma cobrar caro depois.']],
           esc: [E('Só marca que combina comigo. Sem pressa.', { rel: { trein: 1 }, conf: 1 }, [['emp', 'Resposta de atleta de carreira longa. Vamos com calma, então.']]), E('Pode marcar as reuniões.', { fama: 2 }, [['emp', 'Ótimo. Só não falta treino por causa de foto, combinado?']])] },
         { f: [['par', '{eu}... posso falar uma coisa sem você rir?'], ['par', 'Quando eu era moleque, sonhava com um dia assim. Hoje eu tô vivendo o sonho com você.']],
           esc: [E('Eu também, {par}. Ainda tem muito sonho pela frente.', { quim: 4, rel: { par: 2 } }, [['par', 'Então bora sonhar alto, parceiro.']]), E('Ri sim, mas de felicidade!', { quim: 2, rel: { par: 1 } }, [['par', 'Ha! Tá perdoado. Hoje tudo é perdoado.']])] },
-        { f: [['trein', 'Título, {eu}. Sabe o que eu mais gostei? Do jeito que vocês reagiram depois de perder o primeiro set.'], ['trein', 'Campeão de verdade não é quem nunca cai. É quem levanta rápido.']],
-          esc: [E('Aprendi isso com você, professor.', { rel: { trein: 2 } }, [['trein', 'Para que eu fico emocionado e perco a moral.']]), E('A gente nem pensou em perder.', { conf: 1 }, [['trein', 'Essa cabeça vale mais que qualquer saque.']])] },
+        { f: (C, d, X) => (X.p1 ? [['trein', 'Título, {eu}. Sabe o que eu mais gostei? Do jeito que vocês reagiram depois de perder o primeiro set.'], ['trein', 'Campeão de verdade não é quem nunca cai. É quem levanta rápido.']] : [['trein', 'Título, {eu}. Sabe o que eu mais gostei? Da cabeça de vocês na final.'], ['trein', 'Campeão de verdade não é quem joga bonito. É quem joga certo na hora que importa.']]),
+          esc: [E('Aprendi isso com você, professor.', { rel: { trein: 2 } }, [['trein', 'Para, que eu fico emocionado e perco a moral.']]), E('A gente nem pensou em perder.', { conf: 1 }, [['trein', 'Essa cabeça vale mais que qualquer saque.']])] },
         { f: [['fisio', 'Parabéns, campeão. Agora deita aqui que eu vou ver esse ombro.'], ['fisio', 'Título não cura tendão, {eu}. Gelo, vinte minutos.']],
           esc: [E('Pode mandar o gelo, doutor.', { conf: 1 }, [['fisio', 'Esse é o campeão que eu gosto: o obediente.']]), E('Só depois da foto com a taça!', { fama: 1 }, [['fisio', 'Uma foto. Uma! Depois gelo.']])] },
       ] },
-    { id: 'cic_vice', lugar: 'noite', ev: 'etapa', emb: true, chave: (C, d) => 'cicvice:' + C.ano + ':' + d.e, se: (C, d) => d.col === 'vice' && vez(C, 'v' + C.ano + d.e, 60),
+    { id: 'cic_vice', jogou: true, lugar: 'noite', ev: 'etapa', emb: true, chave: (C, d) => 'cicvice:' + C.ano + ':' + d.e, se: (C, d) => d.col === 'vice' && vez(C, 'v' + C.ano + d.e, 60),
       var: [
         { f: [['par', 'Chegamos na final, {eu}. Não deu, mas chegamos.'], ['par', 'Tô com raiva, mas é raiva boa. Daquelas que fazem treinar mais.']],
           esc: [E('Guarda essa raiva pra próxima final.', { conf: 1, quim: 1 }, [['par', 'Guardada. Com juros.']]), E('Final perdida ensina mais que título.', { rel: { trein: 1 } }, [['trein', 'Ouvi isso. Esse é meu atleta.']])] },
-        { f: [['trein', 'Segundo lugar na {praia}. Sabe quantas duplas queriam estar onde você chegou hoje?'], ['trein', 'Trinta. Agora me diz: onde a final escapou?']],
-          esc: [E('No saque. Errei na hora errada.', { rel: { trein: 1 }, conf: 1 }, [['trein', 'Então semana que vem é saque sob pressão. Com torcida gritando, se precisar.']]), E('Eles foram melhores. Simples.', { rel: { trein: 1 } }, [['trein', 'Às vezes é isso mesmo. Reconhecer também é crescer.']])] },
-        { f: [['riv', 'E aí, {eu}? Final bonita... pra mim.'], ['riv', 'Relaxa, vice também ganha medalha. De prata, mas ganha.']],
+        { f: [['trein', 'Segundo lugar {noLocal}. Sabe quantas duplas queriam estar onde você chegou hoje?'], ['trein', 'As seis que ficaram pelo caminho. Agora me diz: onde a final escapou?']],
+          esc: [E('No saque. Errei na hora errada.', { rel: { trein: 1 }, conf: 1 }, [['trein', 'Então o próximo treino é saque sob pressão. Com torcida gritando, se precisar.']]), E('Eles foram melhores. Simples.', { rel: { trein: 1 } }, [['trein', 'Às vezes é isso mesmo. Reconhecer também é crescer.']])] },
+        { se: (C, d, X) => X.rc === 'campeao', f: [['riv', 'E aí, {eu}? Final bonita... pra mim.'], ['riv', 'Relaxa, vice também ganha medalha. De prata, mas ganha.']],
           esc: [E('Aproveita, que a próxima é minha.', { conf: 1, flag: 'riv:provoca' }, [['riv', 'Vou estar esperando. Com a taça na mão.']]), E('Parabéns. Jogaram muito.', { rel: { riv: 1 } }, [['riv', '...valeu. Vocês também. Não espalha que eu disse isso.']])] },
-        { f: [['didi', 'Vice-campeão, {eu}! Lá no quiosque a gente comemorou igual título, viu?'], ['didi', 'O pessoal diz que vice é o primeiro dos perdedores. Eu digo que é o segundo melhor da praia inteira.']],
+        { f: [['didi', 'Vice-campeão, {eu}! Aqui no quiosque a gente comemorou igual título, viu?'], ['didi', 'O pessoal diz que vice é o primeiro dos perdedores. Eu digo que é o segundo melhor da praia inteira.']],
           esc: [E('Gostei da sua matemática, Didi.', { conf: 1 }, [['didi', 'Matemática de quem vende coco há trinta anos. Nunca falha.']]), E('Na próxima eu trago a taça pro quiosque.', { fama: 1 }, [['didi', 'Vou guardar o espaço do lado do caixa!']])] },
-        { f: [['fam', 'Filho, segundo lugar! Sabe o que eu fazia com a sua idade? Carregava saco de cimento.'], ['fam', 'Você tá lá na TV. Pra mim já é campeão.']],
+        { tel: 'fam', f: [['fam', 'Filho, segundo lugar! Sabe o que eu fazia com a sua idade? Carregava saco de cimento.'], ['fam', 'Você tá lá na TV. Pra mim já é campeão.']],
           esc: [E('Valeu, pai. Precisava ouvir isso.', { rel: { fam: 2 }, conf: 1 }, [['fam', 'E vai ouvir sempre que precisar.']]), E('Mas eu queria o título, pai.', { rel: { fam: 1 } }, [['fam', 'Eu sei. Por isso que você vai ganhar.']])] },
         { f: [['imp', 'Rede Praia aqui com o vice-campeão da etapa. {eu}, o que faltou?'], ['imp', 'Muita gente achou que vocês eram favoritos.']],
           esc: [E('Faltou detalhe. Volto mais forte.', { fama: 1, rel: { imp: 1 } }, [['imp', 'Frase de quem vai voltar. Anotado.']]), E('Favorito não ganha jogo. Quem ganha joga melhor.', { rel: { imp: 1 }, conf: 1 }, [['imp', 'Sincero. O público gosta disso.']])] },
         { f: [['tor', '{eu}, o fã-clube inteiro chorou no último ponto. Até o Seu Didi.'], ['tor', 'Mas a gente já tá fazendo faixa nova pra próxima final.']],
-          esc: [E('Diz pro pessoal que a próxima é nossa.', { fama: 1, conf: 1 }, [['tor', 'Vou escrever isso na faixa! Com letra grande.']]), E('Valeu por estarem sempre lá, Zeca.', { rel: { fam: 1 } }, [['tor', 'Sempre! Doze horas de ônibus, lembra?']])] },
+          esc: [E('Diz pro pessoal que a próxima é nossa.', { fama: 1, conf: 1 }, [['tor', 'Vou escrever isso na faixa! Com letra grande.']]), E('Valeu por estarem sempre lá, Zeca.', { rel: { fam: 1 } }, [['tor', 'Sempre! Nem que seja com doze horas de ônibus.']])] },
         { f: [['emp', '{eu}, final perdida, mas a audiência foi recorde. Duas marcas ligaram durante o jogo.'], ['emp', 'Perder bonito também vende. Mas eu sei que você odeia ouvir isso.']],
           esc: [E('Odeio mesmo. Mas obrigado.', { conf: 1 }, [['emp', 'Eu sei. Por isso que você vai ganhar a próxima.']]), E('Hoje não quero falar de marca.', { rel: { trein: 1 } }, [['emp', 'Justo. Amanhã a gente conversa.']])] },
-        { f: [['par', 'Eu errei o último saque, {eu}. Vou ver esse saque a noite inteira na minha cabeça.'], ['par', 'Desculpa mesmo.']],
+        { f: [['par', 'Fico pensando no meu saque, {eu}. Vou ver essa final a noite inteira na minha cabeça.'], ['par', 'Desculpa mesmo.']],
           esc: [E('Sem você a gente nem chegava na final.', { quim: 4, rel: { par: 2 } }, [['par', '...valeu. De verdade.']]), E('Amanhã a gente treina cem saques juntos.', { quim: 2, conf: 1 }, [['par', 'Cem? Faz duzentos. Eu mereço.']])] },
-        { f: [['bira', 'Prof. Bira aqui. Final bonita, {eu}. Vocês perderam no detalhe tático, não no físico.'], ['bira', 'Teu parceiro ficou parado na diagonal o jogo todo.']],
+        { f: C => [['bira', (conhece(C, 'bira') ? '' : 'Prof. Bira, da equipe Maré Alta. ') + 'Final bonita, {eu}. Vocês perderam no detalhe tático, não no físico.'], ['bira', 'Achei teu parceiro preso demais na diagonal.']],
           esc: [E('Vou conversar com ele sobre isso.', { quim: 1, conf: 1 }, [['bira', 'Conversa. Dupla que ajusta junto vai longe.']]), E('Isso é assunto nosso, professor.', { rel: { trein: 1 } }, [['bira', 'Tá certo. Mas a dica tá dada.']])] },
       ] },
-    { id: 'cic_semi', lugar: 'praia', ev: 'etapa', emb: true, chave: (C, d) => 'cicsemi:' + C.ano + ':' + d.e, se: (C, d) => d.col === 'semi' && C.ano >= 2 && vez(C, 's' + C.ano + d.e, 40),
+    { id: 'cic_semi', jogou: true, lugar: 'praia', ev: 'etapa', emb: true, chave: (C, d) => 'cicsemi:' + C.ano + ':' + d.e, se: (C, d) => d.col === 'semi' && C.ano >= 2 && vez(C, 's' + C.ano + d.e, 40),
       var: [
-        { f: [['trein', 'Semifinal, {eu}. Bate na porta e não entra. Isso tá virando hábito?'], ['trein', 'Não é cobrança. É pergunta mesmo.']],
+        { f: C => (ja(C, 'semi', 3) ? [['trein', 'Semifinal, {eu}. Bate na porta e não entra. Isso tá virando hábito?'], ['trein', 'Não é cobrança. É pergunta mesmo.']] : [['trein', 'Semifinal, {eu}. Bateu na porta e não entrou.'], ['trein', 'O que faltou? Não é cobrança. É pergunta mesmo.']]),
           esc: [E('Falta pegada no fim do jogo.', { conf: 1, rel: { trein: 1 } }, [['trein', 'Então vamos treinar fim de jogo: 11 a 11, todo dia.']]), E('Falta sorte. Só isso.', {}, [['trein', 'Sorte é quando o preparo encontra a chance. Prepara mais.']])] },
-        { f: [['par', 'Semi de novo, {eu}. Tô cansado de ver a final da arquibancada.'], ['par', 'Bora mudar alguma coisa? Eu topo qualquer ideia.']],
+        { f: C => [['par', parDe(C, 'semi', 2) ? 'Semi de novo, {eu}. Tô cansado de ver a final da arquibancada.' : 'Semi, {eu}. Ver a final da arquibancada é ruim demais.'], ['par', 'Bora mudar alguma coisa? Eu topo qualquer ideia.']],
           esc: [E('Bora trocar os lados da quadra uns jogos.', { quim: 2 }, [['par', 'Ideia doida. Gostei. Vamos testar no treino.']]), E('Mais sinais e menos improviso.', { quim: 3, flag: 'par:sinais' }, [['par', 'Fechado. Dupla que conversa chega na final.']])] },
-        { f: [['tor', 'Ô {eu}! Zeca aqui de novo. Vi a semi inteira, foi por pouco!'], ['tor', 'Lá na rua em {cidade} o pessoal já conhece teu nome, sabia? Até a dona Neide.']],
+        { f: C => [['tor', conhece(C, 'tor') ? 'Ô {eu}! Zeca aqui de novo. Vi a semi inteira, gritei até ficar rouco!' : 'Ô {eu}! Sou o Zeca, da rua lá de {cidade}! Vi a semi inteira, gritei até ficar rouco!'], ['tor', 'Lá na rua o pessoal já conhece teu nome, sabia? Até a dona Neide.']],
           esc: [E('Manda um abraço pra dona Neide!', { rel: { fam: 1 } }, [['tor', 'Ela vai fazer bolo pra você na próxima visita. Já avisei.']]), E('Próxima etapa eu chego na final, Zeca.', { conf: 1 }, [['tor', 'Vou de ônibus de novo. Doze horas. Por você, faço!']])] },
-        { f: [['fisio', 'Três jogos em dois dias, {eu}. Teu joelho tá pedindo arrego.'], ['fisio', 'Semi é ótimo resultado. Mas se não cuidar, não tem próxima.']],
+        { f: [['fisio', 'Dois jogos puxados, {eu}. Teu joelho tá pedindo arrego.'], ['fisio', 'Semi é ótimo resultado. Mas se não cuidar, não tem próxima.']],
           esc: [E('Vou fazer o gelo e a fisioterapia direitinho.', { conf: 1, rel: { trein: 1 } }, [['fisio', 'Isso! Atleta que se cuida joga dez anos a mais.']]), E('Tá tranquilo, doutor. Eu aguento.', { conf: 1 }, [['fisio', 'Todo mundo aguenta. Até o dia que não aguenta.']])] },
-        { f: [['emp', '{eu}, semifinal conta ponto com patrocinador, viu? Não é só título que vende.'], ['emp', 'Uma marca de protetor solar gostou da tua garra no terceiro set.']],
+        { f: [['emp', '{eu}, semifinal conta ponto com patrocinador, viu? Não é só título que vende.'], ['emp', 'Uma marca de protetor solar gostou da tua garra.']],
           esc: [E('Protetor solar combina com praia. Pode ser.', { fama: 1 }, [['emp', 'Vou marcar. Prometo que é só uma foto.']]), E('Agora o foco é a próxima etapa.', { conf: 1 }, [['emp', 'Entendido. Eu seguro eles por mais um tempo.']])] },
-        { f: [['bira', 'Prof. Bira aqui. Te vi na semi, {eu}. Bom jogo... mas você ainda joga só pra um lado.'], ['bira', 'Se eu percebi, os outros técnicos também perceberam.']],
+        { f: C => [['bira', (conhece(C, 'bira') ? '' : 'Prof. Bira, da equipe Maré Alta. ') + 'Te vi na semi, {eu}. Bom jogo... mas você ainda joga só pra um lado.'], ['bira', 'Se eu percebi, os outros técnicos também perceberam.']],
           esc: [E('Valeu pela dica, professor.', { rel: { trein: -1 }, conf: 1 }, [['bira', 'De nada. Dica de graça, porque eu gosto de jogo bonito.']]), E('Meu treinador já tá cuidando disso.', { rel: { trein: 1 } }, [['bira', 'O Silvano é bom. Fala pra ele que eu mandei lembranças.']])] },
         { f: [['didi', 'Semifinal, {eu}! No quiosque a gente apostou que você chegava na final.'], ['didi', 'Perdi uma caixa de coco. Mas não tô bravo, não. Muito.']],
           esc: [E('Na próxima eu te devolvo essa caixa.', { conf: 1 }, [['didi', 'Com juros! Duas caixas.']]), E('Para de apostar em mim, Didi!', { rel: { fam: 1 } }, [['didi', 'Nunca! Um dia eu fico rico com você.']])] },
-        { f: [['fam', 'Filho, semifinal é muito! Lá na minha época ninguém da família passava da primeira rodada de nada.'], ['fam', 'Nem de bingo.']],
+        { tel: 'fam', f: [['fam', 'Filho, semifinal é muito! Lá na minha época ninguém da família passava da primeira rodada de nada.'], ['fam', 'Nem de bingo.']],
           esc: [E('Ha! Então eu já sou o campeão da família.', { rel: { fam: 2 }, conf: 1 }, [['fam', 'Disparado! O troféu da estante é seu.']]), E('Mas eu quero a final, pai.', { conf: 1 }, [['fam', 'E vai ter. Eu sinto.']])] },
-        { f: [['imp', 'Rede Praia! {eu} para na semifinal mais uma vez. O que tá faltando pra decidir?'], ['imp', 'Tem gente dizendo que você trava nos jogos grandes.']],
+        { se: C => ja(C, 'semi', 2), f: [['imp', 'Rede Praia! {eu} para na semifinal mais uma vez. O que tá faltando pra decidir?'], ['imp', 'Tem gente dizendo que você trava nos jogos grandes.']],
           esc: [E('Quem diz isso nunca jogou uma semi.', { fama: 1, conf: 1 }, [['imp', 'Resposta afiada! Vai dar o que falar.']]), E('Talvez eles tenham razão. Vou trabalhar isso.', { rel: { imp: 2, trein: 1 } }, [['imp', 'Honestidade rara. Admiro.']])] },
-        { f: [['riv', 'Semi, {eu}? Eu cheguei na final. Mas quem tá contando, né?'], ['riv', 'Eu. Eu tô contando.']],
-          esc: [E('Conta bem, que a próxima conta é minha.', { conf: 1, flag: 'riv:provoca' }, [['riv', 'Vamos ver. Final é outro planeta.']]), E('Boa sorte na final. Sério.', { rel: { riv: 2 } }, [['riv', '...valeu. Vou precisar.']])] },
+        { se: (C, d, X) => X.rc === 'campeao' || X.rc === 'vice', f: [['riv', 'Semi, {eu}? Eu cheguei na final. Mas quem tá contando, né?'], ['riv', 'Eu. Eu tô contando.']],
+          esc: [E('Conta bem, que a próxima conta é minha.', { conf: 1, flag: 'riv:provoca' }, [['riv', 'Vamos ver. Final é outro planeta.']]), E('Parabéns pela final. Sério.', { rel: { riv: 2 } }, [['riv', '...valeu. Foi suada.']])] },
       ] },
-    { id: 'cic_quartas', lugar: 'noite', ev: 'etapa', emb: true, chave: (C, d) => 'cicqua:' + C.ano + ':' + d.e, se: (C, d) => d.col === 'quartas' && C.ano >= 2 && vez(C, 'q' + C.ano + d.e, 35),
+    { id: 'cic_quartas', jogou: true, lugar: 'noite', ev: 'etapa', emb: true, chave: (C, d) => 'cicqua:' + C.ano + ':' + d.e, se: (C, d) => d.col === 'quartas' && C.ano >= 2 && vez(C, 'q' + C.ano + d.e, 35),
       var: [
-        { f: [['trein', 'Quartas, {eu}. Não foi o que a gente queria.'], ['trein', 'Vamos fazer o seguinte: hoje ninguém fala de vôlei. Amanhã a gente revê o jogo inteiro.']],
+        { f: [['trein', 'Quartas, {eu}. Não foi o que a gente queria.'], ['trein', 'Vamos fazer o seguinte: hoje ninguém fala de futevôlei. Amanhã a gente revê o jogo inteiro.']],
           esc: [E('Combinado. Hoje é cabeça vazia.', { conf: 1, rel: { trein: 1 } }, [['trein', 'Isso. Cabeça descansada aprende mais.']]), E('Quero rever agora, enquanto tá fresco.', { rel: { trein: 1 } }, [['trein', 'Teimoso. Tá bom, pega o tablet.']])] },
-        { f: [['par', 'Foi mal, {eu}. Errei aquelas duas recepções no final.'], ['par', 'Tô me sentindo péssimo.']],
-          esc: [E('A gente ganha junto e perde junto.', { quim: 4, rel: { par: 2 } }, [['par', 'Valeu, parceiro. Sério mesmo.']]), E('Acontece. Semana que vem a gente treina isso.', { quim: 2 }, [['par', 'Treino extra de recepção. Eu levo o café.']])] },
-        { f: [['fam', 'Filho, vi que não passou das quartas. Tá chateado?'], ['fam', 'Sua mãe mandou dizer que a lasanha de domingo continua garantida.']],
+        { f: [['par', 'Foi mal, {eu}. Minha recepção não tava boa hoje.'], ['par', 'Tô me sentindo péssimo.']],
+          esc: [E('A gente ganha junto e perde junto.', { quim: 4, rel: { par: 2 } }, [['par', 'Valeu, parceiro. Sério mesmo.']]), E('Acontece. No próximo treino a gente acerta isso.', { quim: 2 }, [['par', 'Treino extra de recepção. Eu levo o café.']])] },
+        { tel: 'fam', f: [['fam', 'Filho, vi que não passou das quartas. Tá chateado?'], ['fam', 'Sua mãe mandou dizer que a lasanha de domingo continua garantida.']],
           esc: [E('Com lasanha fica mais fácil, pai.', { rel: { fam: 2 } }, [['fam', 'Ha! Ela sabia que ia funcionar.']]), E('Tô chateado, mas passa.', { rel: { fam: 1 }, conf: 1 }, [['fam', 'Passa sim. Sempre passa.']])] },
         { f: [['didi', 'Ô {eu}, senta aqui no quiosque. Água de coco resolve quase tudo.'], ['didi', 'Já vi muito atleta passar por essa praia. Os bons são os que voltam no dia seguinte.']],
           esc: [E('Amanhã cedo eu tô aqui treinando.', { conf: 1 }, [['didi', 'Seis horas o quiosque já tá aberto. Te espero.']]), E('Valeu, Didi. Precisava desse coco.', { rel: { fam: 1 } }, [['didi', 'Esse é por conta da casa. O próximo também.']])] },
-        { f: [['riv', 'Caiu nas quartas, {eu}? Pensei que você ia me dar trabalho na final.'], ['riv', 'Fica pra próxima. Se você chegar.']],
+        { se: (C, d, X) => !!X.rc && X.rc !== 'quartas', f: [['riv', 'Caiu nas quartas, {eu}? Pensei que você ia me dar trabalho na final.'], ['riv', 'Fica pra próxima. Se você chegar.']],
           esc: [E('Pode esperar. Eu chego.', { conf: 1, flag: 'riv:provoca' }, [['riv', 'Vou guardar lugar pra você. Na arquibancada.']]), E('Ignorar e ir embora.', { conf: 1 }, [['riv', '...nem responde mais, é?']])] },
-        { f: [['imp', 'Rede Praia. {eu}, fase difícil? O público começa a perguntar.'], ['imp', 'O que você diz pra quem acha que você parou de evoluir?']],
+        { se: C => ja(C, 'quartas', 2), f: [['imp', 'Rede Praia. {eu}, fase difícil? O público começa a perguntar.'], ['imp', 'O que você diz pra quem acha que você parou de evoluir?']],
           esc: [E('Que me esperem na próxima etapa.', { fama: 1, conf: 1, rel: { imp: 1 } }, [['imp', 'Resposta curta e grossa. Gostei.']]), E('Que eles têm razão de cobrar. Vou melhorar.', { rel: { imp: 2 } }, [['imp', 'Pouca gente admite. Respeito.']])] },
         { f: [['tor', 'Ô {eu}, o fã-clube tá comentando que você tá cansado.'], ['tor', 'Não é crítica não! É preocupação. A gente te ama.']],
           esc: [E('Fala pro pessoal que eu volto melhor.', { fama: 1, conf: 1 }, [['tor', 'Já mandei no grupo. Vinte corações em dois minutos!']]), E('Tô cansado mesmo. Preciso de uns dias.', { rel: { fam: 1 } }, [['tor', 'Descansa! O fã-clube espera.']])] },
-        { f: [['fisio', '{eu}, quartas de final com esse tornozelo foi milagre.'], ['fisio', 'Eu quero você aqui todo dia essa semana. Sem desculpa.']],
-          esc: [E('Combinado, doutor. Todo dia.', { conf: 1 }, [['fisio', 'Ótimo. Traz o {par} também, ele tá mancando.']]), E('Não tava doendo tanto assim...', {}, [['fisio', 'Tava sim. Eu vi a tua cara no segundo set.']])] },
+        { f: [['fisio', '{eu}, não tô gostando do jeito que você tá pisando.'], ['fisio', 'Quero você aqui todo dia até a próxima etapa. Sem desculpa.']],
+          esc: [E('Combinado, doutor. Todo dia.', { conf: 1 }, [['fisio', 'Ótimo. Traz o {par} também, ele tá mancando.']]), E('Não tava doendo tanto assim...', {}, [['fisio', 'Tava sim. Eu vi a tua cara no fim do jogo.']])] },
         { f: [['emp', 'Resultado ruim, {eu}. Uma marca pediu pra adiar a campanha.'], ['emp', 'Não esquenta. Marca vai e volta. Atleta bom fica.']],
           esc: [E('Deixa eles irem. Eu foco no jogo.', { conf: 2 }, [['emp', 'Essa é a atitude. Quando você voltar a ganhar, eles voltam correndo.']]), E('Poxa... fiquei chateado com isso.', { rel: { trein: 1 } }, [['emp', 'Normal. Mas não deixa isso entrar na quadra.']])] },
         { f: [['bira', '{eu}, posso dar um conselho de quem já viu muita coisa?'], ['bira', 'Quando o resultado não vem, volta pro básico. Recepção, levantamento, ataque. Só isso.']],
@@ -7352,42 +7370,42 @@ const HIST = (() => {
       ] },
     { id: 'cic_temporada', lugar: 'ct', ev: 'temporada', emb: true, chave: C => 'cictemp:' + C.ano, se: C => C.ano >= 2,
       var: [
-        { f: [['trein', 'Temporada {ano}, {eu}. Mais uma no {cat}.'], ['trein', 'Esse ano eu quero ver uma coisa nova no teu jogo. Pode ser pequena, mas nova.']],
+        { f: (C, d, X) => [['trein', X.mesma ? 'Temporada {anoCal}, {eu}. Mais uma no {cat}.' : 'Temporada {anoCal}, {eu}. Agora é {cat}.'], ['trein', 'Esse ano eu quero ver uma coisa nova no seu jogo. Pode ser pequena, mas nova.']],
           esc: [E('Vou trabalhar o pé fraco.', { conf: 1, rel: { trein: 1 } }, [['trein', 'Gostei. Ninguém espera bola do pé fraco.']]), E('Quero um ataque mais rápido.', { conf: 1 }, [['trein', 'Ataque rápido é ataque que pega o bloqueio desmontado. Bora.']]), E('Quero ser mais líder na quadra.', { quim: 2 }, [['trein', 'Liderança se treina também. Começa falando mais com o {par}.']])] },
-        { f: [['fam', 'Filho, começou a temporada de novo! Já marquei no calendário da cozinha todas as etapas.'], ['fam', 'Esse ano eu vou te ver ao vivo pelo menos uma vez. Prometo.']],
+        { tel: 'fam', f: [['fam', 'Filho, começou a temporada de novo! Já marquei no calendário da cozinha todas as etapas.'], ['fam', 'Esse ano eu vou te ver ao vivo pelo menos uma vez. Prometo.']],
           esc: [E('Vou guardar o melhor lugar pra você, pai.', { rel: { fam: 2 }, conf: 1 }, [['fam', 'Bem na frente. Quero ver o suor.']]), E('Não precisa gastar com viagem, pai.', { rel: { fam: 1 } }, [['fam', 'Já guardei o dinheiro. Agora é tarde, filho!']])] },
         { f: [['par', 'Bora, {eu}! Ano novo, areia nova. Fiz uma lista de metas pra gente.'], ['par', 'Item um: parar de discutir quem pega a bola do meio.']],
           esc: [E('A do meio é minha, já resolvi.', { quim: 1, conf: 1 }, [['par', 'Ha! Viu? Já começou a discussão.']]), E('A do meio é de quem chamar primeiro.', { quim: 3 }, [['par', 'Justo. Anotado no item um.']])] },
         { f: [['emp', '{eu}, planejamento do ano. Tenho proposta de clínica, de foto e de evento beneficente.'], ['emp', 'Não dá pra fazer tudo. Qual é a sua prioridade?']],
           esc: [E('Evento beneficente. Quero ajudar a molecada.', { fama: 2, rel: { fam: 1 } }, [['emp', 'Ótima escolha. A imagem agradece e a molecada mais ainda.']]), E('Nenhum. Esse ano é só treino.', { conf: 2, rel: { trein: 1 } }, [['emp', 'Respeito. Mas ano que vem eu volto a insistir.']])] },
-        { f: [['trein', '{eu}, olha a tabela: {ano}ª temporada. Tem atleta que nem chega na terceira.'], ['trein', 'O que te faz levantar às seis da manhã ainda?']],
+        { se: C => C.ano >= 3, f: [['trein', '{eu}, olha a tabela: {ano}ª temporada. Tem atleta que nem chega na terceira.'], ['trein', 'O que te faz levantar às seis da manhã ainda?']],
           esc: [E('O gosto de ganhar.', { conf: 1 }, [['trein', 'Simples e honesto. Funciona.']]), E('A minha família.', { rel: { fam: 2 } }, [['trein', 'Esse é o motivo que não acaba nunca.']]), E('Provar que eu sou o melhor.', { conf: 1, fama: 1 }, [['trein', 'Cuidado com essa. Ela cansa rápido se não vier junto com prazer.']])] },
-        { f: [['didi', 'Voltou, {eu}! Primeiro coco da temporada é tradição, né?'], ['didi', 'Ano passado eu apostei com o pessoal que você ia longe. Ganhei uma caixa de manga.']],
+        { f: (C, d, X) => [['didi', 'Voltou, {eu}! Primeiro coco da temporada é tradição, né?'], ['didi', X.posAnt && X.posAnt <= 3 ? 'Ano passado eu apostei com o pessoal que você ia longe. Ganhei uma caixa de manga.' : 'Toda temporada eu aposto com o pessoal que você vai longe. Já valeu até caixa de manga.']],
           esc: [E('Esse ano aposta de novo, Didi.', { conf: 1 }, [['didi', 'Já apostei! Dessa vez é uma caixa de abacaxi.']]), E('Para de apostar em mim, que dá azar!', { rel: { fam: 1 } }, [['didi', 'Azar nada! Eu sou pé quente, todo mundo sabe.']])] },
         { f: [['fisio', 'Avaliação de início de temporada, {eu}. Senta aí.'], ['fisio', 'Teu corpo tá bem. Mas eu queria incluir alongamento antes de dormir. Todo dia.']],
-          esc: [E('Fechado, doutor. Todo dia.', { conf: 1 }, [['fisio', 'Vou pedir pro {par} fiscalizar.']]), E('Antes de dormir eu só quero dormir...', {}, [['fisio', 'Dez minutos. Teu joelho de 35 anos vai te agradecer.']])] },
-        { f: [['tor', '{eu}! Zeca aqui. Montei um fã-clube lá em {cidade}! Já tem 40 pessoas.'], ['tor', 'A gente fez até uma faixa. Tá meio torta, mas é com amor.']],
-          esc: [E('Manda foto da faixa! Quero ver.', { fama: 1, rel: { fam: 1 } }, [['tor', 'Já mandei. Teu nome tá escrito com dois L, mas é com amor.']]), E('Quarenta? Vou mandar camisa pra todo mundo.', { fama: 2 }, [['tor', 'Agora o fã-clube vai ter cem pessoas até sexta!']])] },
-        { f: [['emp', 'Temporada {ano}, {eu}! Tenho uma notícia: a Rede Praia quer fazer um documentário sobre você.'], ['emp', 'Câmera no treino, na casa da família, na viagem. O ano inteiro.']],
+          esc: [E('Fechado, doutor. Todo dia.', { conf: 1 }, [['fisio', 'Vou pedir pro {par} fiscalizar.']]), E('Antes de dormir eu só quero dormir...', {}, [['fisio', 'Dez minutos. Teu joelho do futuro vai te agradecer.']])] },
+        { tel: 'tor', f: C => [['tor', st(C).fc ? '{eu}! Zeca aqui. O fã-clube lá em {cidade} não para de crescer: mais 40 pessoas!' : '{eu}! Zeca aqui. Montei um fã-clube lá em {cidade}! Já tem 40 pessoas.'], ['tor', st(C).fc ? 'A gente fez até uma faixa nova. Tá meio torta, mas é com amor.' : 'A gente fez até uma faixa. Tá meio torta, mas é com amor.']],
+          esc: [E('Manda foto da faixa! Quero ver.', { fama: 1, rel: { fam: 1 } }, [['tor', 'Já mandei. Teu nome tá escrito com dois L, mas é com amor.']]), E('Quarenta? Vou mandar camisa pra todo mundo.', { fama: 2 }, [['tor', 'Agora o fã-clube dobra até sexta!']])] },
+        { f: [['emp', 'Temporada {anoCal}, {eu}! Tenho uma notícia: a Rede Praia quer fazer um documentário sobre você.'], ['emp', 'Câmera no treino, na casa da família, na viagem. O ano inteiro.']],
           esc: [E('Topo! Quero mostrar a vida real do atleta.', { fama: 3 }, [['emp', 'Vai ser incrível. Vou avisar o Marcão.']]), E('Câmera o ano todo? Melhor não.', { conf: 1 }, [['emp', 'Entendo. Privacidade também é investimento.']])] },
-        { f: [['par', '{eu}, preciso te contar uma coisa antes da temporada começar.'], ['par', 'Fiz tatuagem com o nosso placar daquela final. Não ri.']],
+        { se: C => parDe(C, 'fin', 1), f: [['par', '{eu}, preciso te contar uma coisa antes da temporada começar.'], ['par', 'Fiz tatuagem com o nosso placar daquela final. Não ri.']],
           esc: [E('Mostra! Eu vou rir, mas mostra.', { quim: 3, rel: { par: 1 } }, [['par', 'Tá no braço. Ficou meio torto, mas é eterno.']]), E('Agora a gente tem que ganhar mais finais.', { quim: 2, conf: 1 }, [['par', 'Senão eu fico com tatuagem de derrota! Bora ganhar.']])] },
         { f: [['trein', '{eu}, mudei o treino desse ano. Menos repetição, mais situação de jogo.'], ['trein', 'Toda segunda tem jogo-treino contra a dupla que eu escolher. Sem aviso.']],
           esc: [E('Pode escolher a mais forte.', { conf: 2 }, [['trein', 'Vou escolher. E você vai sofrer.']]), E('E se a gente perder todos?', { rel: { trein: 1 } }, [['trein', 'Aí a gente aprende todos. É pra isso que serve o treino.']])] },
-        { f: [['tor', '{eu}! Ano {ano} da tua carreira e o fã-clube fez um bolo. Tem teu rosto em cima.'], ['tor', 'O rosto ficou meio parecido com o do Didi, mas a intenção valeu.']],
+        { tel: 'tor', f: [['tor', '{eu}! Ano {ano} da tua carreira e o fã-clube fez um bolo. Tem teu rosto em cima.'], ['tor', 'O rosto ficou meio parecido com o do Didi, mas a intenção valeu.']],
           esc: [E('Guarda um pedaço pra mim!', { fama: 1, rel: { fam: 1 } }, [['tor', 'Guardei a parte do nariz. É a melhor.']]), E('Manda foto pro Didi, ele vai amar.', { rel: { fam: 1 } }, [['tor', 'Ele já viu. Disse que ficou a cara dele mesmo.']])] },
-        { f: [['fam', 'Filho, começou mais um ano. Seu pai tá aprendendo a mexer no celular pra ver os jogos ao vivo.'], ['fam', 'Já consegui abrir o aplicativo. Ainda não achei onde tem som.']],
+        { tel: 'fam', f: [['fam', 'Filho, começou mais um ano. O pai tá aprendendo a mexer no celular pra ver os jogos ao vivo.'], ['fam', 'Já consegui abrir o aplicativo. Ainda não achei onde tem som.']],
           esc: [E('Te ensino por vídeo hoje à noite, pai.', { rel: { fam: 3 } }, [['fam', 'Combinado! Vou anotar num papel tudo que você falar.']]), E('Pede ajuda pro Zeca, ele entende disso.', { rel: { fam: 1 } }, [['fam', 'Aquele menino da rua? Vou chamar ele pro café.']])] },
-        { f: [['imp', 'Rede Praia! Começo de temporada e todo mundo quer saber: qual a meta de {eu} para o ano {ano}?'], ['imp', 'Fala sem medo, o Brasil tá ouvindo.']],
+        { f: [['imp', 'Rede Praia! Começo de temporada e todo mundo quer saber: qual a meta de {eu} para {anoCal}?'], ['imp', 'Fala sem medo, o Brasil tá ouvindo.']],
           esc: [E('Ser o melhor do {cat}.', { fama: 2, conf: 1 }, [['imp', 'Meta ousada! A gente vai acompanhar.']]), E('Jogar bem e não me machucar.', { rel: { imp: 1 } }, [['imp', 'Pé no chão. O treinador deve gostar.']]), E('Fazer o meu pai sorrir.', { rel: { fam: 2, imp: 1 } }, [['imp', 'Essa me pegou. Vai pro ar assim mesmo.']])] },
       ] },
     { id: 'cic_fim_temp', lugar: 'por', ev: 'fimTemporada', emb: true, chave: (C, d) => 'cicfim:' + d.ano, se: (C, d) => !d.subiu && !d.desceu && d.ano >= 2,
       var: [
-        { f: [['trein', 'Fim da temporada {ano}, {eu}. Terminamos em {pos}º no {cat}.'], ['trein', 'Não subimos, não caímos. O que você tira desse ano?']],
-          esc: [E('Que deu pra evoluir sem pressa.', { conf: 1, rel: { trein: 1 } }, [['trein', 'Ano de base. Os grandes anos vêm depois desses.']]), E('Que eu quero mais. Ano que vem é pra subir.', { conf: 2 }, [['trein', 'Então a pré-temporada começa amanhã.']])] },
+        { f: (C, d, X) => [['trein', 'Fim da temporada {anoCal}, {eu}. Terminamos em {pos}º no {cat}.'], ['trein', !pro(X) ? 'Não subimos, não caímos. O que você tira desse ano?' : X.pos <= 2 ? 'No topo da elite. O que você tira desse ano?' : 'Mais um ano na elite, e não é pouca coisa. O que você tira dele?']],
+          esc: [E('Que deu pra evoluir sem pressa.', { conf: 1, rel: { trein: 1 } }, [['trein', 'Ano de base. Os grandes anos vêm depois desses.']]), E('Que eu quero mais. Ano que vem é pra subir.', { conf: 2 }, [['trein', 'Então a pré-temporada começa amanhã.']], (C, d, X) => !pro(X)), E('Que eu quero mais. Ano que vem é pra ir ao Mundial.', { conf: 2 }, [['trein', 'Então a pré-temporada começa amanhã.']], (C, d, X) => pro(X) && X.pos > 2), E('Que eu quero mais. Quero ficar lá em cima.', { conf: 2 }, [['trein', 'Então a preparação começa amanhã.']], (C, d, X) => pro(X) && X.pos <= 2)] },
         { f: [['par', 'Acabou mais uma, {eu}. {pos}º lugar no ranking.'], ['par', 'Vou ser sincero: eu quero continuar com você no ano que vem.']],
           esc: [E('Eu também, {par}. Dupla fechada.', { quim: 4, rel: { par: 2 } }, [['par', 'Então já pode me ligar na segunda pra treinar.']]), E('Vamos ver como fica no ano que vem.', { quim: -1 }, [['par', '...tá bom. Fica a proposta.']])] },
-        { f: [['fam', 'Filho, terminou o ano! Vem passar o fim de ano em {cidade}?'], ['fam', 'Sua mãe já tá falando da ceia desde agosto.']],
+        { tel: 'fam', f: [['fam', 'Filho, terminou o ano! Vem passar o fim de ano em {cidade}?'], ['fam', 'Sua mãe já tá falando da ceia desde agosto.']],
           esc: [E('Vou sim, pai. Tô com saudade.', { rel: { fam: 3 }, conf: 1 }, [['fam', 'Vou contar pra ela agora. Ela vai chorar.']]), E('Esse ano não dá, tenho treino.', { rel: { fam: -1 } }, [['fam', 'Tudo bem... a gente guarda um prato pra você.']])] },
         { f: [['didi', 'Última etapa do ano, {eu}! O quiosque vai fechar umas semanas pra reforma.'], ['didi', 'Mas antes eu quero saber: esse ano foi bom pra você?']],
           esc: [E('Foi, Didi. Aprendi muito.', { conf: 1 }, [['didi', 'Ano de aprender é o ano mais importante. Eu sei disso.']]), E('Podia ser melhor.', { rel: { fam: 1 } }, [['didi', 'Sempre pode. Por isso existe o ano que vem.']])] },
@@ -7397,16 +7415,16 @@ const HIST = (() => {
           esc: [E('Topo, mas sem atrapalhar o treino.', { fama: 1, rel: { trein: 1 } }, [['emp', 'Combinado. Treino primeiro, sempre.']]), E('Prefiro ficar como está.', { conf: 1 }, [['emp', 'Tranquilo. Atleta feliz rende mais.']])] },
         { f: [['tor', '{eu}, o fã-clube fez a votação do ano: melhor jogo, melhor ponto, melhor dancinha.'], ['tor', 'Você ganhou "melhor dancinha". Ninguém sabe que dancinha foi aquela.']],
           esc: [E('Eu também não sei. Mas aceito o prêmio!', { fama: 1 }, [['tor', 'O troféu é uma havaiana dourada. Vou levar aí.']]), E('Que vergonha, Zeca...', { rel: { fam: 1 } }, [['tor', 'Vergonha nada, viralizou!']])] },
-        { f: [['fisio', 'Avaliação de fim de ano, {eu}. O corpo aguentou bem a temporada.'], ['fisio', 'Agora: duas semanas sem areia. É ordem médica.']],
+        { f: (C, d, X) => [['fisio', X.les ? 'Avaliação de fim de ano, {eu}. O corpo sentiu a temporada, mas tá respondendo.' : 'Avaliação de fim de ano, {eu}. O corpo aguentou bem a temporada.'], ['fisio', 'Agora: duas semanas sem areia. É ordem médica.']],
           esc: [E('Duas semanas de sofá, pode deixar.', { conf: 1 }, [['fisio', 'Sofá com alongamento, combinado?']]), E('Duas semanas é muito, doutor...', {}, [['fisio', 'É pouco pro que você jogou. Obedece.']])] },
-        { f: [['par', '{eu}, sabe qual foi o melhor momento do ano pra mim?'], ['par', 'Não foi ponto nenhum. Foi a gente rindo no aeroporto depois de perder o voo.']],
-          esc: [E('Aquele dia foi histórico!', { quim: 3, rel: { par: 2 } }, [['par', 'Correndo de chinelo pelo aeroporto. Nunca vou esquecer.']]), E('Pra mim foi o último ponto da etapa {pos}.', { quim: 2 }, [['par', 'Sempre o competitivo, né? Tá bom, esse também.']])] },
+        { f: [['par', '{eu}, sabe qual foi o melhor momento do ano pra mim?'], ['par', 'Não foi ponto nenhum. Foi a gente rindo na viagem, cansado, falando besteira.']],
+          esc: [E('Aquilo foi histórico!', { quim: 3, rel: { par: 2 } }, [['par', 'Você roncando com a boca aberta. Nunca vou esquecer.']]), E('Pra mim foi a nossa melhor etapa do ano.', { quim: 2 }, [['par', 'Sempre o competitivo, né? Tá bom, esse também.']])] },
         { f: [['bira', 'Fim de ano, {eu}. Te vi evoluir essa temporada. Não falo isso pra qualquer um.'], ['bira', 'Se um dia o Silvano te liberar, minha equipe tem lugar pra você.']],
           esc: [E('Meu lugar é com o Silvano.', { rel: { trein: 3 } }, [['bira', 'Lealdade. Era a resposta que eu esperava. Respeito.']]), E('Vou pensar, professor.', { flag: 'int:tentado' }, [['bira', 'Pensa com calma. A porta fica aberta.']])] },
         { f: [['didi', '{eu}, o ano acabou e eu fiz as contas: você tomou 214 cocos aqui no quiosque.'], ['didi', 'Recorde da praia! Vai ganhar uma plaquinha na parede.']],
           esc: [E('Quero a plaquinha bem grande!', { fama: 1 }, [['didi', 'Vai ser do tamanho de uma prancha!']]), E('Ano que vem eu bato 300.', { conf: 1 }, [['didi', 'Aí eu vou ter que plantar mais coqueiro.']])] },
         { f: [['trein', 'Último treino do ano, {eu}. Sem bola, sem cobrança.'], ['trein', 'Só quero te dizer uma coisa: eu gosto de te ver jogar. Desde o primeiro dia.']],
-          esc: [E('Obrigado por tudo, professor.', { rel: { trein: 3 } }, [['trein', 'Agradece jogando. Ano que vem tem mais.']]), E('Para que vou acabar chorando aqui na areia.', { rel: { trein: 2 } }, [['trein', 'Chora não, que eu choro junto.']])] },
+          esc: [E('Obrigado por tudo, professor.', { rel: { trein: 3 } }, [['trein', 'Agradece jogando. Ano que vem tem mais.']]), E('Para, que eu vou acabar chorando aqui na areia.', { rel: { trein: 2 } }, [['trein', 'Chora não, que eu choro junto.']])] },
       ] },
     { id: 'cic_semana', lugar: 'praia', ev: 'semana', emb: true, chave: C => 'cicsem:' + C.ano + ':' + (C.temp ? C.temp.etapa : 0), se: C => (C.ano >= 2 || (C.temp && C.temp.etapa >= 3)) && vez(C, 'w' + C.ano + (C.temp ? C.temp.etapa : 0), 60),
       var: [
@@ -7420,13 +7438,13 @@ const HIST = (() => {
           esc: [E('Topo. Bora ver vídeo.', { conf: 1, rel: { trein: 1 } }, [['trein', 'Atleta que lê o jogo chega meio segundo antes. Na areia isso é uma eternidade.']]), E('Treino sem bola, professor? Sério?', {}, [['trein', 'Sério. E amanhã tem treino sem chinelo também. Areia quente.']])] },
         { f: [['emp', '{eu}, uma escola de {cidade} quer que você dê uma palestra pra criançada.'], ['emp', 'Não paga nada. Mas eu acho que você ia gostar.']],
           esc: [E('Vou com certeza. Eu já fui uma daquelas crianças.', { fama: 2, rel: { fam: 1 } }, [['emp', 'Vou marcar. Leva uma bola autografada.']]), E('Agora não dá, mas no fim do ano sim.', {}, [['emp', 'Anotado. Eles vão esperar.']])] },
-        { f: [['fam', 'Filho, consertei o portão lá de casa. Sozinho! Com 60 anos!'], ['fam', 'Só caiu o martelo no meu pé duas vezes.']],
+        { tel: 'fam', f: [['fam', 'Filho, consertei o portão lá de casa. Sozinho! Na minha idade!'], ['fam', 'Só caiu o martelo no meu pé duas vezes.']],
           esc: [E('Pai, chama alguém da próxima vez!', { rel: { fam: 2 } }, [['fam', 'Chamar pra quê? Eu tenho você... ah, você tá longe. Tá bom, tá bom.']]), E('Ha! Herdei a teimosia de você.', { rel: { fam: 2 }, conf: 1 }, [['fam', 'E o talento também. Pelo menos metade.']])] },
         { f: [['fisio', '{eu}, tô vendo teus números de sono. Média de cinco horas?'], ['fisio', 'Quem dorme pouco erra no terceiro set. Pesquisa séria, não sou eu que tô inventando.']],
           esc: [E('Vou dormir mais cedo, prometo.', { conf: 1 }, [['fisio', 'Celular fora do quarto. Esse é o segredo.']]), E('É a ansiedade antes das etapas, doutor.', { rel: { trein: 1 } }, [['fisio', 'Então a gente trabalha isso também. Respiração antes de dormir.']])] },
         { f: [['riv', 'Te vi treinando cedo hoje, {eu}. Sozinho na praia.'], ['riv', 'Eu também treino cedo. Na outra ponta. Só que ninguém vê.']],
           esc: [E('Então amanhã a gente treina junto. Rivalidade saudável.', { rel: { riv: 2 }, flag: 'riv:respeito' }, [['riv', '...amanhã às seis. Não atrasa.']]), E('Treina, treina. Não vai adiantar.', { conf: 1, flag: 'riv:provoca' }, [['riv', 'A gente vê na quadra.']])] },
-        { f: [['didi', 'Choveu a semana inteira, {eu}. Quiosque vazio.'], ['didi', 'Aí apareceu um senhor dizendo que foi campeão de futevôlei em 1985. Ficou três horas contando história.']],
+        { f: [['didi', 'Choveu dias seguidos, {eu}. Quiosque vazio.'], ['didi', 'Aí apareceu um senhor dizendo que foi campeão de futevôlei em 1985. Ficou três horas contando história.']],
           esc: [E('Quero conhecer esse senhor!', { conf: 1 }, [['didi', 'Ele volta toda quinta. Leva tempo, porque a história é longa.']]), E('Toda praia tem um campeão de 1985.', { rel: { fam: 1 } }, [['didi', 'Ha! Essa tem uns quatro.']])] },
         { f: [['tor', '{eu}, teu nome virou grito na arquibancada! O pessoal canta quando você saca.'], ['tor', 'A letra ainda tá ruim, mas a gente melhora até a próxima etapa.']],
           esc: [E('Pode cantar alto que eu escuto!', { fama: 2 }, [['tor', 'Vamos ensaiar no ônibus. Doze horas de ensaio!']]), E('Cantem pro {par} também!', { quim: 2, fama: 1 }, [['tor', 'Já tem música pra ele também. Rima com "areia".']])] },
@@ -7436,18 +7454,18 @@ const HIST = (() => {
           esc: [E('Bora. Gosto de vento.', { conf: 1 }, [['trein', 'Mentira, ninguém gosta. Mas é bom que você finja.']]), E('Vento é sorte, professor.', {}, [['trein', 'Vento é treino. Sorte é outra coisa.']])] },
         { f: [['emp', '{eu}, uma marca de chinelo quer um modelo com o teu nome.'], ['emp', 'Eles querem saber a cor. Tem que ser a sua cara.']],
           esc: [E('Azul e amarelo, as cores da praia.', { fama: 2 }, [['emp', 'Combinou com o teu jogo. Vou mandar.']]), E('Preto básico. Sem frescura.', { fama: 1 }, [['emp', 'Discreto e elegante. Eles vão gostar.']])] },
-        { f: [['fam', 'Filho, sua mãe começou a fazer aula de futevôlei na praia aqui de {cidade}.'], ['fam', 'Ela diz que vai te desafiar no Natal. Eu não me meto.']],
+        { tel: 'fam', f: [['fam', 'Filho, sua mãe começou a fazer aula de futevôlei aqui em {cidade}.'], ['fam', 'Ela diz que vai te desafiar no Natal. Eu não me meto.']],
           esc: [E('Pode marcar! Vou pegar leve.', { rel: { fam: 2 } }, [['fam', 'Ela disse que não precisa. Tá confiante.']]), E('Ha! Diz pra ela treinar o shark.', { rel: { fam: 2 }, conf: 1 }, [['fam', 'Ela tá treinando. Já caiu três vezes.']])] },
-        { f: [['tor', '{eu}, uma criança do fã-clube fez uma redação na escola sobre você.'], ['tor', 'O título era "O meu herói da areia". Tirou dez.']],
+        { tel: 'tor', f: [['tor', '{eu}, uma criança do fã-clube fez uma redação na escola sobre você.'], ['tor', 'O título era "O meu herói da areia". Tirou dez.']],
           esc: [E('Manda a redação pra mim, quero ler!', { fama: 1, conf: 1 }, [['tor', 'Mando hoje! Ela vai ficar doida quando souber.']]), E('Herói é quem acorda cedo pra trabalhar. Mas fico feliz.', { rel: { fam: 1 } }, [['tor', 'Vou contar isso pra ela. Ela vai amar ainda mais.']])] },
         { f: [['fisio', '{eu}, sabe aquele exercício de equilíbrio na prancha?'], ['fisio', 'O {par} fez e caiu na piscina. De roupa. Na frente de todo mundo.']],
           esc: [E('Tem vídeo? Por favor, diz que tem vídeo.', { quim: 1 }, [['fisio', 'Tem. Mas eu não te mandei, combinado?']]), E('Coitado... vou ligar pra ele.', { quim: 2, rel: { par: 1 } }, [['fisio', 'Liga, que ele tá morrendo de vergonha.']])] },
         { f: [['didi', '{eu}, um gringo passou aqui no quiosque perguntando por você.'], ['didi', 'Disse que viu um jogo teu na internet lá na Europa. Eu falei que você é cliente da casa.']],
           esc: [E('Da Europa? Que doideira!', { fama: 2 }, [['didi', 'Ele tirou foto com o teu coco preferido. Vai viralizar lá.']]), E('Fala que eu dou autógrafo amanhã.', { fama: 1 }, [['didi', 'Ele vai voltar com a família inteira, já te aviso.']])] },
-        { f: [['trein', '{eu}, me diz uma coisa sem pensar: qual o ponto que você mais lembra da carreira?'], ['trein', 'Pergunto porque é ali que tá o teu jeito de jogar.']],
+        { f: [['trein', '{eu}, me diz uma coisa sem pensar: qual o ponto que você mais lembra da carreira?'], ['trein', 'Pergunto porque é ali que tá o seu jeito de jogar.']],
           esc: [E('Um ponto de defesa impossível.', { conf: 1 }, [['trein', 'Então você é defensor de coração. Vamos usar isso.']]), E('Um ataque decisivo no ponto final.', { conf: 1 }, [['trein', 'Atleta de decisão. Vamos treinar o final de set.']]), E('Um ponto que perdi.', { rel: { trein: 2 } }, [['trein', 'Esse é o mais sincero de todos. E o que mais ensina.']])] },
-        { f: [['riv', '{eu}, minha dupla se machucou. Vou ficar duas etapas fora.'], ['riv', 'Não tô pedindo pena. Só não quero que digam que você ganhou porque eu não tava.']],
-          esc: [E('Melhoras pro teu parceiro. Volta logo.', { rel: { riv: 2 }, flag: 'riv:respeito' }, [['riv', '...valeu. Vou voltar mais forte.']]), E('Então volta logo, que sem você é fácil.', { conf: 1, flag: 'riv:provoca' }, [['riv', 'Ha! Me aguarde.']])] },
+        { f: [['riv', '{eu}, meu parceiro tá jogando com dor. A gente não vai parar.'], ['riv', 'Não tô pedindo pena. Só não quero desculpa depois, nem minha nem sua.']],
+          esc: [E('Melhoras pro teu parceiro. De verdade.', { rel: { riv: 2 }, flag: 'riv:respeito' }, [['riv', '...valeu. Vou falar pra ele.']]), E('Então melhora logo, que assim é fácil.', { conf: 1, flag: 'riv:provoca' }, [['riv', 'Ha! Me aguarde.']])] },
         { f: [['emp', '{eu}, recebi um convite pra um evento à noite. Festa de patrocinador.'], ['emp', 'É na véspera da etapa. Eu acho que não, mas a decisão é sua.']],
           esc: [E('Não vou. Véspera é dormir cedo.', { conf: 1, rel: { trein: 1 } }, [['emp', 'Sabia. Mando um vídeo seu agradecendo.']]), E('Vou só uma hora, pra marcar presença.', { fama: 2, conf: -1 }, [['emp', 'Uma hora. Eu fico de olho no relógio.']])] },
       ] },
@@ -7455,95 +7473,193 @@ const HIST = (() => {
   const byId = id => CENAS.find(s => s.id === id) || null;
   const chaveDe = (s, C, d) => (s.chave ? s.chave(C, d) : s.id);
   const FILA_MAX = 3;
+
+  /* ---------- 3.4a: identidade de parceiros e rivais, memória e migração ----------
+     H.pes[id] = ficha de cada parceiro/rival desta carreira: { n nome, t 'par'|'riv', de, ate (temporadas), fim, rel, fl marcas dele, contagens do que viveram juntos }.
+     A escala de relação não mudou: H.rel.par / H.rel.riv são sempre a relação com a pessoa ATUAL; ao trocar, a ficha antiga é guardada e a nova começa do zero (ou volta de onde parou). */
+  const MARCA = { par: /^(par:|culpou_par$|foco:dupla$|dupla:|qua:)/, riv: /^riv:/ };
+  const FILA_FATOS = 48; // últimos acontecimentos com local, categoria, colocação e pessoas (base para a 3.4b)
+  const atl = (C, id) => (C.mundo || []).find(a => a.id === id) || null;
+  const COLS = ['quartas', 'semi', 'vice', 'campeao'];
+  // versões que uma carreira antiga já viu (a ordem é fixa pelo nome): permite saber quem ela já conhece
+  const jaVistas = (C, s) => { const n = ((st(C).vc || {})[s.id]) || 0, o = []; for (let k = Math.max(0, n - s.var.length * 2); k < n; k++) o.push(embaralha(s.var.length, (C.eu.nome || '') + s.id + Math.floor(k / s.var.length))[k % s.var.length]); return o; };
+  const vozes = L => (Array.isArray(L) ? L : []).map(f => f[0]).filter(q => q !== 'eu');
+  function migra(C) { // save anterior à v191: completa o que dá para provar; o que não dá, fica guardado e não é afirmado
+    const H = st(C); if (H.cv === 1) return H; const novo = C.ano === 1 && !H.vistas.length && !H.fila.length, F = H.flags || [];
+    H.cv = 1; H.pes = H.pes || {}; H.fatos = H.fatos || [];
+    H.voo = novo ? 0 : null; // null = não se sabe se já voou
+    H.cl = H.cl || {}; for (const h of C.hist || []) if (h.t === 'etapa' && COLS.includes(h.col)) H.cl[h.col] = (H.cl[h.col] || 0) + 1;
+    H.dq = { n: H.vistas.filter(k => String(k).startsWith('desceu:')).length, volta: false };
+    H.con = {}; for (const k of H.vistas) { const s = byId(k); if (s && Array.isArray(s.falas)) vozes(s.falas).forEach(q => (H.con[q] = 1)); }
+    if (H.vistas.some(k => k === 'int_proposta')) H.con.bira = 1;
+    for (const s of CENAS) if (s.emb) for (const v of jaVistas(C, s)) { const f = s.var[v].f, L = typeof f === 'function' ? (() => { try { return f(C, {}, { cat: C.cat }); } catch (_) { return []; } })() : f; vozes(L).forEach(q => (H.con[q] = 1)); if (JSON.stringify(L).includes('fã-clube')) H.fc = 1; }
+    // marcas de pessoa: na 1ª temporada o parceiro é o mesmo; o primeiro rival só pode ter saído (aposentado) no fim da 3ª. Depois disso não há prova de quem era
+    const parOk = C.ano === 1, rivOk = C.ano <= 3 && !(H.vistas.includes('rival_vitoria') && C.rival && !C.rival.v), solta = F.filter(f => (MARCA.par.test(f) && !parOk) || (MARCA.riv.test(f) && !rivOk));
+    if (solta.length) { H.semDono = solta; H.flags = F.filter(f => !solta.includes(f)); }
+    H.pid = C.par || null; H.rid = (C.rival && C.rival.id) || null; fichaDe(C, 'par', H.pid); fichaDe(C, 'riv', H.rid);
+    return H;
+  }
+  function fichaDe(C, t, id) { if (!id) return null; const H = st(C), a = atl(C, id), k = t === 'riv' ? 'r:' + id : id; H.pes = H.pes || {}; const p = H.pes[k] = H.pes[k] || { n: a ? a.nome : '', t, de: C.ano }; if (a) p.n = a.nome; p.ate = C.ano; return p; }
+  const EXC = { par: C => C.par || null, riv: C => (C.rival && C.rival.id) || null };
+  function sinc(C, porque) { // trocou de parceiro ou de rival? guarda a ficha antiga e abre a certa
+    const H = migra(C);
+    for (const [t, campo] of [['par', 'pid'], ['riv', 'rid']]) { const id = EXC[t](C), k = x => (t === 'riv' ? 'r:' + x : x); if (H[campo] === id) continue;
+      const velho = H[campo] && fichaDe(C, t, H[campo]), F = H.flags || [];
+      if (velho) { velho.rel = H.rel[t] || 0; velho.fl = F.filter(f => MARCA[t].test(f)); velho.fim = (porque && porque[t]) || 'troca'; }
+      if (H[campo]) { H.flags = F.filter(f => !MARCA[t].test(f)); H.rel[t] = 0; } // sem pessoa anterior: o que foi dito antes de a dupla existir continua valendo
+      if (id) { const era = (H.pes || {})[k(id)], p = fichaDe(C, t, id); if (era) { H.rel[t] = p.rel || 0; H.flags = (H.flags || []).concat((p.fl || []).filter(f => !(H.flags || []).includes(f))); delete p.fim; } }
+      H[campo] = id; }
+    return H;
+  }
+  // o que aconteceu na SUA etapa, lido da chave antes de ela ser fechada (quem chama passa junto no aviso 'etapa')
+  function fatosEtapa(C) {
+    const CC = typeof CIRC !== 'undefined' ? CIRC : null, T = C && (C.mund || C.temp); if (!CC || !T || !T.cur) return {};
+    const meus = T.cur.jogos.filter(j => (j.a === 'eu' || j.b === 'eu') && j.w), ult = meus[meus.length - 1], o = { jog: meus.filter(j => !j.wo).length, wo: !!(ult && ult.wo) };
+    const lado = j => (j.placar || []).map(p => (j.a === 'eu' ? p : [p[1], p[0]]));
+    if (ult && !ult.wo) { const L = lado(ult); o.pl = L.map(p => p.join('x')).join(' '); if (ult.r === 2) { o.p1 = L.length > 1 && L[0][0] < L[0][1]; o.sets = L.length; } }
+    const rid = C.rival && C.rival.id, d = rid && (T.duplas || []).find(x => x.a === rid || x.b === rid); if (d) o.rc = { 1: 'campeao', 2: 'vice', 3: 'semi', 5: 'quartas' }[CC.colocacao(T, d.id)] || null;
+    return o;
+  }
+  // "foto" do acontecimento: só dados simples, vai para a fila e para o save
+  function foto(C, tipo, d, ant) {
+    const CC = typeof CIRC !== 'undefined' ? CIRC : null, H = st(C), T = C.temp, M = C.mund || tipo === 'mundial', E0 = CC ? (T && CC.etapasDe ? CC.etapasDe(T) : CC.ETAPAS) : [];
+    const n = E0.length, i = tipo === 'etapa' && d.e != null ? d.e : T ? Math.min(T.etapa, n - 1) : tipo === 'fimTemporada' || tipo === 'escola' ? n - 1 : 0, E = !M && E0[i];
+    const loc = M ? (CARX.MUND && CARX.MUND.sede) || '' : E ? E.local || E.praia : '', p = C.par && atl(C, C.par), v = C.rival && atl(C, C.rival.id), ficou = tipo !== 'fimTemporada' || !ant || !ant.id || ant.id === C.par, via = C.via && C.via.ano === C.ano && (!T || C.via.e === (tipo === 'etapa' ? i : T.etapa)) ? C.via.tipo : null;
+    const ult = (C.hist || []).filter(h => h.t === 'temporada').pop(), X = { ano: d.ano != null ? d.ano : C.ano, id: C.eu.idade, cat: tipo === 'fimTemporada' && d.catAntes ? d.catAntes : C.cat, et: M ? (CARX.MUND && CARX.MUND.nome) || '' : E ? E.nome : '', loc, cid: E ? E.cidade || '' : '', art: E ? E.tipo || '' : '', via, tit: (C.leg && C.leg.titulos) || 0, seq: H.seq || 0, pos: d.pos != null ? d.pos : null,
+      par: p && ficou ? { id: p.id, n: p.nome } : null, riv: v ? { id: v.id, n: v.nome } : null };
+    if (tipo === 'fimTemporada') { if ((!p || !ficou) && ant && ant.id) X.ex = { id: ant.id, n: ant.n || d.parceiroAntes || '', pq: d.parceiroStatus || 'troca' }; X.voltou = !!ant.voltou; X.les = (C.hist || []).some(h => h.t === 'lesao' && h.ano === X.ano); }
+    if (tipo === 'temporada') { X.mesma = !!(ult && ult.ano === C.ano - 1 && ult.cat === C.cat); X.posAnt = ult && ult.ano === C.ano - 1 ? ult.pos : null; }
+    for (const k of ['rc', 'p1', 'wo', 'jog', 'pl']) if (d[k] != null) X[k] = d[k];
+    if (d.col) X.col = d.col;
+    return X;
+  }
+  // cena que ficou na fila de uma versão anterior: monta a foto com o que o save ainda tem
+  const fotoTardia = (C, f) => foto(C, (byId(f.id) || {}).ev || '', f.d || {}, { id: null });
+
+  const linhas = (s, v, C, d, X) => { const b = v ? s.var[v - 1] : null, vo = b && !Array.isArray(b) && typeof b === 'object' ? b : null, base = vo ? vo.f : b || s.falas; return { vo, L: typeof base === 'function' ? base(C, d, X) : base, E: (vo && vo.esc) || s.esc }; };
+  const presente = (q, X) => (q === 'par' ? !!X.par : q === 'riv' ? !!X.riv : q === 'ex' ? !!X.ex : true);
+  const citaOk = (t, X) => !(/\{par\}/.test(t) && !X.par) && !(/\{rival\}/.test(t) && !X.riv) && !(/\{ex\}/.test(t) && !X.ex);
+  const escOk = (e, C, d, X) => (!e.se || !!e.se(C, d, X)) && citaOk(e.t, X) && (e.r || []).every(([q, t]) => presente(q, X) && citaOk(t, X));
+  // a versão v pode ser dita agora? (todos presentes, nada citado que não exista, condição da versão, ao menos uma resposta)
+  function serve(s, v, C, d, X) {
+    try { if (s.vse && s.vse[v] && !s.vse[v](C, d, X)) return false; const b = v && s.var ? s.var[v - 1] : null; if (b && !Array.isArray(b) && typeof b === 'object' && b.se && !b.se(C, d, X)) return false;
+      const o = linhas(s, v, C, d, X); return o.L.every(([q, t]) => presente(q, X) && citaOk(t, X)) && o.E.some(e => escOk(e, C, d, X)); } catch (_) { return false; }
+  }
+  // próxima versão: a mesma ordem de antes, pulando as que não são verdade agora; só repete depois de usar todas as possíveis
+  function escolheV(s, C, d, X) {
+    const H = st(C), n0 = (H.vc || {})[s.id] || 0;
+    if (!s.emb) { const nv = 1 + (s.var ? s.var.length : 0); for (let k = 0; k < nv; k++) { const v = (n0 + k) % nv; if (serve(s, v, C, d, X)) return v; } return null; }
+    const N = s.var.length, vu = (H.vu = H.vu || {}); let u = vu[s.id];
+    if (!u || u.n !== n0) { const o = embaralha(N, (C.eu.nome || '') + s.id + Math.floor(n0 / N)); u = { n: n0, r: Math.floor(n0 / N), L: o.slice(0, n0 % N) }; } // save antigo, ou jogado de novo na v190
+    const boas = []; for (let v = 0; v < N; v++) if (serve(s, v + 1, C, d, X)) boas.push(v); if (!boas.length) return null;
+    let livres = boas.filter(v => !u.L.includes(v)); if (!livres.length) { u = { n: n0, r: u.r + 1, L: u.L.filter(v => !boas.includes(v)).concat(boas.length > 1 ? [u.L.filter(v => boas.includes(v)).pop()] : []) }; livres = boas.filter(v => !u.L.includes(v)); }
+    const o = embaralha(N, (C.eu.nome || '') + s.id + u.r), v = o.find(x => livres.includes(x)); vu[s.id] = { n: n0 + 1, r: u.r, L: u.L.concat([v]) }; return v + 1;
+  }
+  function anota(C, tipo, d, X) { // memória do que aconteceu, com quem e onde (contagens por pessoa e lista curta)
+    const H = st(C), p = H.pes[C.par], rr = X.riv && H.pes['r:' + X.riv.id], soma = (o, k) => { if (o) o[k] = (o[k] || 0) + 1; };
+    if (tipo === 'jogo') { if (p) { soma(p, d.venceu ? 'vit' : 'der'); p.ate = C.ano; } if (rr && d.rival) { soma(rr, d.venceu ? 'v' : 'd'); rr.ate = C.ano; } }
+    if (tipo === 'etapa' && COLS.includes(d.col)) { if (!d.wo) soma(H.cl, d.col); if (p) { soma(p, 'et'); if (!d.wo) soma(p, d.col === 'campeao' ? 'tit' : d.col); if (d.col === 'campeao' || d.col === 'vice') soma(p, 'fin'); } }
+    if (tipo === 'fimTemporada') { if (d.desceu) H.dq = { n: (H.dq ? H.dq.n : 0) + 1, volta: false }; else if (d.subiu && H.dq && H.dq.n) H.dq.volta = true; }
+    if (['etapa', 'fimTemporada', 'mundial', 'lesao'].includes(tipo)) { const o = { t: tipo, a: X.ano, i: X.id, c: X.cat }; if (tipo === 'etapa') Object.assign(o, { e: d.e, l: X.loc, r: d.col, v: X.via, pl: X.pl }); if (X.pos != null) o.p = X.pos; if (tipo === 'mundial') o.r = d.col; if (tipo === 'lesao') o.r = d.tipo; if (tipo === 'fimTemporada') o.r = d.subiu ? 'subiu' : d.desceu ? 'desceu' : 'ficou'; if (X.par) o.par = X.par.id; if (X.riv) o.riv = X.riv.id; for (const k in o) if (o[k] == null) delete o[k]; H.fatos = (H.fatos || []).concat([o]).slice(-FILA_FATOS); }
+  }
+
   // registra um acontecimento da carreira; enfileira no máximo 1 cena (a primeira da lista que se aplica)
-  function ev(C, tipo, d = {}, interno) {
+  function ev(C, tipo, d = {}) {
     if (!C || !C.eu || (C.fim && tipo !== 'aposentadoria' && tipo !== 'fimTemporada')) return null;
     if (typeof window !== 'undefined' && window.__FTV_SEM_HIST) return null; // testes antigos do navegador (anteriores à história)
-    if (interno) return evUm(C, tipo, d);
-    const H = st(C);
+    const H = migra(C), ant = { id: H.pid, n: ((H.pes || {})[H.pid] || {}).n, voltou: !!(H.dq && H.dq.n && H.dq.volta) };
+    sinc(C, tipo === 'fimTemporada' ? { par: { saiu: 'saiu', aposentou: 'aposentou' }[d.parceiroStatus], riv: 'aposentou' } : null);
     if (tipo === 'jogo' && !d.mund) { H.jv = (H.jv || 0) + (d.venceu ? 1 : 0); H.jd = (H.jd || 0) + (d.venceu || d.wo ? 0 : 1); } // v123: contagem real p/ as cenas de "primeira vez"
     if (tipo === 'jogo' && !d.wo) H.seq = d.venceu ? Math.max(0, H.seq || 0) + 1 : Math.min(0, H.seq || 0) - 1; // sequência de vitórias (+) ou derrotas (−)
-    const pega = ev(C, tipo, d, true); if (pega || tipo !== 'viagem') return pega;
-    H.nv = (H.nv || 0) + 1; if (H.nv - (H.up || -9) < 2) return null; // conversa da semana: no máximo 1 a cada 2 etapas
-    const id = ev(C, 'semana', d, true); if (id) H.up = H.nv; return id;
+    const X = foto(C, tipo, d, ant); anota(C, tipo, d, X);
+    let pega = evUm(C, tipo, d, X);
+    if (tipo === 'viagem') { if (!pega) { H.nv = (H.nv || 0) + 1; if (H.nv - (H.up || -9) >= 2) { pega = evUm(C, 'semana', d, X); if (pega) H.up = H.nv; } } // conversa entre etapas: no máximo 1 a cada 2
+      if (X.via === 'conforto') H.voo = (H.voo || 0) + 1; }
+    return pega;
   }
   // v123: cenas que só fazem sentido no exato momento ("primeira vez") têm prioridade sobre as que podem esperar
   const URG = ['prim_vitoria', 'prim_derrota', 'prim_titulo', 'rival_vitoria', 'rival_1', 'final_perdida', 'subiu', 'desceu', 'pro_coletiva'];
-  let ORDEM = null; const ordem = () => ORDEM || (ORDEM = [...CENAS.filter(s => URG.includes(s.id)), ...CENAS.filter(s => !URG.includes(s.id))]);
-  function evUm(C, tipo, d) {
+  const HORA = ['meio_temp_1']; // 3.4a: só pode ser dita em UMA etapa; a entrevista e a ligação do pai podem esperar a próxima
+  let ORDEM = null; const ordem = () => ORDEM || (ORDEM = [...CENAS.filter(s => URG.includes(s.id)), ...CENAS.filter(s => HORA.includes(s.id)), ...CENAS.filter(s => !URG.includes(s.id) && !HORA.includes(s.id))]);
+  function evUm(C, tipo, d, X) {
     const H = st(C);
     for (const s of ordem()) {
-      if (s.ev !== tipo) continue; let ok = false; try { ok = !!s.se(C, d); } catch (_) { ok = false; }
-      if (!ok) continue; const k = chaveDe(s, C, d); if (visto(C, k) || H.fila.some(f => f.k === k)) continue;
+      if (s.ev !== tipo) continue; let ok = false; try { ok = !!s.se(C, d, X); } catch (_) { ok = false; }
+      if (!ok || (s.jogou && X.wo)) continue; const k = chaveDe(s, C, d); if (visto(C, k) || H.fila.some(f => f.k === k)) continue;
       if (H.fila.length >= FILA_MAX) return null;
+      const v = escolheV(s, C, d, X); if (v == null) continue; // nada verdadeiro para dizer: a próxima da lista tem a vez
       const dd = {}; for (const [a, b] of Object.entries(d)) if (b == null || ['string', 'number', 'boolean'].includes(typeof b)) dd[a] = b; // só dados simples (vai para o save)
-      H.vc = H.vc || {}; const n0 = H.vc[s.id] || 0; H.vc[s.id] = n0 + 1;
-      let v; if (s.emb) v = 1 + embaralha(s.var.length, (C.eu.nome || '') + s.id + Math.floor(n0 / s.var.length))[n0 % s.var.length]; // v128: banco embaralhado por carreira; só repete depois de usar todas
-      else { const nv = 1 + (s.var ? s.var.length : 0); v = n0 % nv; } // v118: cenas que repetem alternam as falas
-      H.fila.push({ id: s.id, k, d: dd, v }); return s.id;
+      H.vc = H.vc || {}; H.vc[s.id] = (H.vc[s.id] || 0) + 1;
+      const txt = linhas(s, v, C, d, X).L, f = { id: s.id, k, d: dd, v, x: X };
+      if (typeof (v && s.var ? (s.var[v - 1].f || s.var[v - 1]) : s.falas) === 'function') f.f = txt; // texto que dependia do momento: guarda o que foi decidido
+      H.fila.push(f);
+      vozes(txt).forEach(q => (H.con[q] = 1)); if (JSON.stringify(txt).includes('fã-clube')) H.fc = 1;
+      if (s.id === 'crise') H.cri = H.jv || 0; if (s.id === 'par_tensao' || s.id === 'embalado') { const p = H.pes[C.par]; if (p) p[s.id === 'embalado' ? 'emb' : 'ten'] = (p[s.id === 'embalado' ? 'emb' : 'ten'] || 0) + 1; }
+      return s.id;
     }
     return null;
   }
   // ordem embaralhada e fixa (mesma semente = mesma ordem): evita sempre começar pela mesma versão
   function embaralha(n, sem) { let h = 2166136261; for (const c of String(sem)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
     const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; const j = h % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-  const variante = (s, f) => { const b = f && f.v && s.var ? s.var[f.v - 1] : null; return b && !Array.isArray(b) && typeof b === 'object' ? b : null; };
-  // nomes usados nas falas
-  function ctx(C, d) {
-    const mundo = C.mundo || [], par = mundo.find(a => a.id === C.par), riv = C.rival && mundo.find(a => a.id === C.rival.id);
-    const CC = typeof CIRC !== 'undefined' ? CIRC : null, T = C.temp, E = CC && T ? CC.ETAPAS[Math.min(T.etapa, CC.ETAPAS.length - 1)] : null;
-    return { eu: prim(C), cidade: C.eu.cidade, ano: C.ano, titulos: (C.leg && C.leg.titulos) || 0, pos: d && d.pos != null ? d.pos : '-', par: par ? par.nome.split(' ')[0] : 'seu parceiro', rival: riv ? riv.nome.split(' ')[0] : 'o rival', etapa: E ? E.nome : 'a etapa', praia: E ? E.praia : 'praia', cat: NOME_CAT[C.cat] };
-  }
-  const sub = (t, X) => String(t).replace(/\{(\w+)\}/g, (m, k) => (X[k] != null ? X[k] : m));
-  // cena da vez, pronta para a tela: { id, falas:[{quem,nome,papel,txt}], esc:[{t}] }
+  // palavras usadas nas falas: sempre as do momento em que a cena foi gerada
+  const pnome = p => (p && p.n ? p.n.split(' ')[0] : '');
+  function palavras(C, X) { const q = Math.abs(X.seq || 0), n = NUM[q] || String(q);
+    return { eu: prim(C), cidade: C.eu.cidade, ano: X.ano, anoCal: 2025 + X.ano, titulos: X.tit, pos: X.pos != null ? X.pos : '-', par: pnome(X.par) || 'seu parceiro', rival: pnome(X.riv) || 'o rival', ex: pnome(X.ex) || 'seu parceiro', etapa: X.et || 'a etapa', praia: X.loc || 'praia', noLocal: X.loc ? noLocal(X.loc) : 'aqui', cat: NOME_CAT[X.cat], seq: n, Seq: maiu(n) }; }
+  const sub = (t, W) => String(t).replace(/\{(\w+)\}/g, (m, k) => (W[k] != null ? W[k] : m));
+  const DIST = /^\((mensagem|no telefone|nas redes)/; // fala de longe: a pessoa não está na cena
+  // cena da vez, pronta para a tela: { id, falas:[{quem,nome,papel,txt,tel}], esc:[{i (posição na tela), o (número original), t}] }
   function atual(C) {
-    const H = C && C.hst; if (!H || !H.fila.length) return null;
+    const H = C && C.hst; if (!H || !H.fila.length) return null; sinc(C);
     const f = H.fila[0], s = byId(f.id); if (!s) { H.fila.shift(); return atual(C); }
-    const X = ctx(C, f.d), quem = q => quemDe(C, q);
-    const vo = variante(s, f), base = vo ? vo.f : (f.v && s.var && s.var[f.v - 1] ? s.var[f.v - 1] : s.falas), escs = (vo && vo.esc) || s.esc;
-    const fl = (typeof base === 'function' ? base(C, f.d) : base).map(([q, t]) => ({ q, ...quem(q), txt: sub(t, X) }));
-    /* v143: nos bancos de conversa (cic_*), o cenário acompanha quem fala primeiro (Seu Didi no quiosque, empresário no escritório...) */
+    if (!f.x || typeof f.x !== 'object') { f.x = fotoTardia(C, f); f.v = Number.isInteger(f.v) && f.v >= 0 && f.v <= (s.var ? s.var.length : 0) ? f.v : 0; // fila gravada por versão anterior
+      if (!serve(s, s.emb && !f.v ? 1 : f.v, C, f.d, f.x)) { const v = escolheV(s, C, f.d, f.x); if (v == null) { H.fila.shift(); H.vistas = H.vistas.concat([f.k]).slice(-2000); return atual(C); } f.v = v; } }
+    const X = f.x, o = linhas(s, f.v || 0, C, f.d, X), vo = o.vo, W = palavras(C, X), longe = (vo && vo.tel) || s.tel;
+    const fala = ([q, t]) => { const tel = q === longe || DIST.test(t), b = quemDe(C, q, X); return { q, ...b, ...(tel ? { tel: true, papel: `${b.papel} · ${/^\(mensagem/.test(t) ? 'mensagem' : 'ao telefone'}` } : {}), txt: sub(t, W) }; };
+    const fl = (Array.isArray(f.f) ? f.f : o.L).map(fala);
+    /* v143: nos bancos de conversa (cic_*), o cenário acompanha quem fala primeiro (Seu Didi no quiosque, empresário no escritório...); por telefone, você está no quarto do hotel */
     const q0 = fl[0] && fl[0].q, LQ = { didi: 'quiosque', tor: 'quiosque', emp: 'escritorio', fisio: 'consultorio', imp: 'zona', fam: 'restaurante', bira: 'hotel' };
-    const lugar = (vo && vo.lugar) || (s.var && s.id.startsWith('cic_') && LQ[q0]) || s.lugar || 'praia';
-    return { id: s.id, lugar, falas: fl, esc: escs.map((e, i) => ({ i, t: sub(e.t, X), r: (e.r || []).map(([q, t]) => ({ q, ...quem(q), txt: sub(t, X) })), ef: e.ef })) };
+    const lugar = (vo && vo.lugar) || (vo && vo.tel && 'hotel') || (s.var && s.id.startsWith('cic_') && LQ[q0]) || (s.lugarDe && s.lugarDe(X)) || s.lugar || 'praia';
+    return { id: s.id, lugar, x: X, falas: fl, esc: o.E.map((e, i) => (escOk(e, C, f.d, X) ? { o: i, t: sub(e.t, W), r: (e.r || []).map(fala), ef: e.ef } : null)).filter(Boolean).map((e, i) => ({ i, ...e })) };
   }
-  function quemDe(C, q) {
+  function quemDe(C, q, X) {
     if (PERS[q]) return { nome: PERS[q].n, papel: PERS[q].papel };
-    const mundo = C.mundo || [];
-    if (q === 'par') { const a = mundo.find(x => x.id === C.par); return { nome: a ? a.nome : 'Parceiro', papel: 'seu parceiro', aid: a ? a.id : null }; }
-    if (q === 'riv') { const a = C.rival && mundo.find(x => x.id === C.rival.id); return { nome: a ? a.nome : 'Rival', papel: 'seu rival', aid: a ? a.id : null }; }
+    const p = q === 'par' ? (X ? X.par : C.par && { id: C.par, n: (atl(C, C.par) || {}).nome }) : q === 'riv' ? (X ? X.riv : C.rival && { id: C.rival.id, n: (atl(C, C.rival.id) || {}).nome }) : q === 'ex' ? X && X.ex : null;
+    if (q === 'par' || q === 'riv' || q === 'ex') return { nome: (p && p.n) || { par: 'Parceiro', riv: 'Rival', ex: 'Ex-parceiro' }[q], papel: { par: 'seu parceiro', riv: 'seu rival', ex: 'seu ex-parceiro' }[q], aid: p ? p.id : null };
     return { nome: CARX.overall ? (C.eu.apelido ? `${C.eu.nome} "${C.eu.apelido}"` : C.eu.nome) : 'Você', papel: 'você', aid: 'eu' };
   }
-  // aplica a escolha k da cena atual; devolve os efeitos em texto curto
+  // aplica a escolha k (posição na tela) da cena atual; devolve os efeitos em texto curto
   function escolher(C, k) {
     const H = C && C.hst; if (!H || !H.fila.length) return { ok: false, err: 'Nenhuma cena pendente.' };
-    const f = H.fila[0], s = byId(f.id); if (!s) { H.fila.shift(); return { ok: false, err: 'Cena desconhecida.' }; }
-    const vo = variante(s, f), e = ((vo && vo.esc) || s.esc)[k]; if (!e) return { ok: false, err: 'Escolha inválida.' };
-    const ef = e.ef || {}, txt = [];
+    if (!byId(H.fila[0].id)) { H.fila.shift(); return { ok: false, err: 'Cena desconhecida.' }; }
+    const a = atual(C), f = H.fila[0], s = f && byId(f.id), op = a && a.esc[k]; if (!op) return { ok: false, err: 'Escolha inválida.' };
+    const ef = op.ef || {}, txt = [];
     if (ef.quim && C.quim && C.par && C.quim.id === C.par) { const a = C.quim.v; C.quim.v = Math.max(0, Math.min(CARX.QUIM.max, C.quim.v + ef.quim)); if (C.quim.v !== a) txt.push(`Química ${ef.quim > 0 ? '+' : ''}${C.quim.v - a}`); }
     if (ef.fama) { CARX.ganhaFama(C, ef.fama); txt.push(`Fama +${ef.fama}`); }
     if (ef.conf) { const v = CARX.mudarConf(C, ef.conf); txt.push(`Confiança ${ef.conf > 0 ? '+' : ''}${ef.conf} (agora ${v > 0 ? '+' : ''}${v} na próxima etapa)`); }
     if (ef.flag) H.flags = (H.flags || []).filter(x => x !== ef.flag).concat([ef.flag]).slice(-60);
     if (ef.unflag) H.flags = (H.flags || []).filter(x => x !== ef.unflag);
-    if (ef.rel) for (const [q, v] of Object.entries(ef.rel)) H.rel[q] = Math.max(-5, Math.min(5, (H.rel[q] || 0) + v));
+    if (ef.rel) for (const [q, v] of Object.entries(ef.rel)) if ((q !== 'par' || C.par) && (q !== 'riv' || C.rival)) H.rel[q] = Math.max(-5, Math.min(5, (H.rel[q] || 0) + v));
     H.fila.shift(); H.vistas = H.vistas.concat([f.k]).slice(-2000);
-    C.hist = (C.hist || []).concat([{ t: 'cena', id: s.id, k, ano: C.ano }]).slice(-60);
+    C.hist = (C.hist || []).concat([{ t: 'cena', id: s.id, k: op.o, ano: C.ano }]).slice(-60);
     return { ok: true, efeitos: txt, id: s.id };
   }
   function pular(C) { const H = C && C.hst; if (!H || !H.fila.length) return false; const f = H.fila.shift(); H.vistas = H.vistas.concat([f.k]).slice(-2000); return true; } // sem efeito
   // save importado/antigo: remove o que não existe mais (nunca trava a carreira)
   function limpa(C) {
-    if (!C || C.hst == null) return true; const H = C.hst;
+    if (!C || C.hst == null) return true; const H = C.hst, obj = o => o && typeof o === 'object' && !Array.isArray(o);
     if (typeof H !== 'object' || !Array.isArray(H.vistas) || !Array.isArray(H.fila) || !H.rel || typeof H.rel !== 'object') { delete C.hst; return false; }
     H.fila = H.fila.filter(f => f && byId(f.id) && typeof f.k === 'string' && f.d && typeof f.d === 'object').slice(0, FILA_MAX);
-    H.vistas = H.vistas.filter(v => typeof v === 'string').slice(-300);
+    for (const f of H.fila) { if (f.x != null && !(obj(f.x) && f.x.cat)) delete f.x; if (f.f != null && !(Array.isArray(f.f) && f.f.every(l => Array.isArray(l) && typeof l[0] === 'string' && typeof l[1] === 'string'))) delete f.f; }
+    H.vistas = H.vistas.filter(v => typeof v === 'string').slice(-2000);
     for (const k of Object.keys(H.rel)) if (!Number.isInteger(H.rel[k])) H.rel[k] = 0;
     if (H.flags != null && !Array.isArray(H.flags)) delete H.flags; if (H.flags) H.flags = H.flags.filter(x => typeof x === 'string');
-    for (const k of ['seq', 'nv', 'up']) if (H[k] != null && !Number.isInteger(H[k])) delete H[k];
+    for (const k of ['seq', 'nv', 'up', 'cri']) if (H[k] != null && !Number.isInteger(H[k])) delete H[k];
+    if (H.cv != null) { for (const k of ['pes', 'cl', 'con']) if (!obj(H[k])) H[k] = {}; for (const k of Object.keys(H.pes)) if (!obj(H.pes[k])) delete H.pes[k]; if (H.vu != null && !obj(H.vu)) delete H.vu; if (H.vu) for (const k of Object.keys(H.vu)) if (!obj(H.vu[k]) || !Array.isArray(H.vu[k].L)) delete H.vu[k]; if (!Array.isArray(H.fatos)) H.fatos = []; if (!obj(H.dq)) H.dq = { n: 0, volta: false }; }
     return true;
   }
   const pendentes = C => (C && C.hst ? C.hst.fila.length : 0);
-  return { tem, PERS, CENAS, byId, ev, atual, escolher, pular, limpa, pendentes, quemDe };
+  return { tem, PERS, CENAS, byId, ev, atual, escolher, pular, limpa, pendentes, quemDe, fatosEtapa, foto, serve, noLocal, linhas };
 })();
 
 </script>
@@ -16306,7 +16422,7 @@ function carIntro() { /* v157 (M5): Over inicial calculado pelo estilo (antes di
   carPvStop();
   $('carBody').innerHTML = `<div class="carIntro"><h3>Sua história começa na areia</h3>
     <p>Crie o seu atleta do zero: rosto, cabelo, físico, estilo de jogo. Ele começa desconhecido no <b>Aprendiz</b> e vive a carreira pelo celular: mensagens, convites, agenda e ranking.</p>
-    <ul><li>${(() => { const L = CAR.ESTILOS.map(e => ({ n: e.nome, o: CAR.overall(CAR.inicial(e.id)) })), mn = Math.min(...L.map(x => x.o)), mx = Math.max(...L.map(x => x.o)); return mn === mx ? `Você começa com Over ${mn}` : `Você começa com Over ${mn} a ${mx}, conforme o estilo (${L.map(x => `${esc(x.n)} ${x.o}`).join(', ')})`; })()}, abaixo dos adversários do Aprendiz (50 a 56). Over máximo: <b>90</b>, por volta dos 30 anos.</li><li>Shark e Bloqueio: você aprende na <b>Escola do Shark</b>, a partir do <b>Amador</b>.</li><li>96 atletas no circuito, de 6 categorias, com 2 duplas subindo e 2 descendo por temporada.</li><li>Cada temporada é 1 ano: auge, veteranice e aposentadoria rumo ao Hall da Fama.</li><li>O atleta da carreira é só da carreira; os prêmios em FuteCoins valem na loja.</li></ul>
+    <ul><li>${(() => { const L = CAR.ESTILOS.map(e => ({ n: e.nome, o: CAR.overall(CAR.inicial(e.id)) })), mn = Math.min(...L.map(x => x.o)), mx = Math.max(...L.map(x => x.o)); return mn === mx ? `Você começa com Over ${mn}` : `Você começa com Over ${mn} a ${mx}, conforme o estilo (${L.map(x => `${esc(x.n)} ${x.o}`).join(', ')})`; })()}, na faixa dos adversários do Aprendiz: no cadastro eles têm de 50 a 56, mas em quadra rendem cerca de 40 a 50. Over máximo: <b>90</b>, por volta dos 30 anos.</li><li>Shark e Bloqueio: você aprende na <b>Escola do Shark</b>, a partir do <b>Amador</b>.</li><li>96 atletas no circuito, de 6 categorias, com 2 duplas subindo e 2 descendo por temporada.</li><li>Cada temporada é 1 ano: auge, veteranice e aposentadoria rumo ao Hall da Fama.</li><li>O atleta da carreira é só da carreira; os prêmios em FuteCoins valem na loja.</li></ul>
     <div><button class="go" id="carNew">Criar meu atleta</button></div></div>`;
   $('carNew').onclick = () => { carDraft = CAR.rascunho(); carStep = 0; carEdit = false; carErr = []; carView = 'corpo'; carAba = 'rosto'; carAjConf = false; renderCar(); };
 }
@@ -16361,7 +16477,7 @@ function carEditor() {
     const s0 = CAR.inicial(D.estilo), p0 = CAR.potencial(D.estilo);
     body = `<div class="carF">
       <div><label class="l">Estilo de jogo (define seu ponto forte e o limite de cada atributo)</label><div class="estG">${CAR.ESTILOS.map(e => `<button class="est ${D.estilo === e.id ? 'on' : ''}" data-est="${e.id}"><b>${esc(e.nome)}</b><span>${esc(e.desc)} <em style="font-style:normal;opacity:.75">· Over inicial ${CAR.overall(CAR.inicial(e.id))}</em></span></button>`).join('')}</div></div>
-      <div><label class="l">Pé dominante</label>${seg([{ id: 'D', n: 'Destro' }, { id: 'E', n: 'Canhoto' }], D.pe, 'pe')}<p class="note"><b>Pé dominante:</b> é a perna do saque e do shark. <b>Pé fraco:</b> é o outro. Quando a bola vem aberta para o lado dele e você toca de chapa ou carrinho, o toque sai pior e às vezes espirra. Todos começam com <b style="color:#ffd23f">★☆☆☆☆</b> e melhoram junto com a <b>Recepção</b>, até 5 estrelas. Destro ou canhoto não muda atributos.</p></div>
+      <div><label class="l">Pé dominante</label>${seg([{ id: 'D', n: 'Destro' }, { id: 'E', n: 'Canhoto' }], D.pe, 'pe')}<p class="note"><b>Pé dominante:</b> é a perna do saque e do shark. <b>Pé fraco:</b> é o outro. Quando a bola vem aberta para o lado dele e você toca de chapa ou carrinho, o toque sai pior e às vezes espirra. Todos começam com <b style="color:#ffd23f">★☆☆☆☆</b> e melhoram no treino de <b>Pé não dominante</b>, até 5 estrelas. Destro ou canhoto não muda atributos.</p></div>
       <div><label class="l">Lado da quadra</label>${seg([{ id: 'D', n: 'Direito' }, { id: 'E', n: 'Esquerdo' }], D.lado, 'lado')}</div>
       <div><label class="l">Atributos iniciais e limite (potencial)</label>${carBars(s0, p0, true)}
       <p class="note">Over inicial <b>${CAR.overall(s0)}</b> · Over máximo possível <b>${CAR.overall(p0)}</b>. A barra clara é até onde você pode chegar. 🔒 Shark e Bloqueio você aprende na Escola do Shark, no app Treino, a partir do Amador.</p></div></div>`;
@@ -16429,9 +16545,9 @@ function carEditor() {
 /* v177 — o que é do treino e o que é do corpo, em palavras simples (mesma conta do protótipo) */
 function carModsHtml(kit, bt) {
   const alt = carMetros(kit.altura || 0), M = CAR.modsCorpo(alt, kit), on = carCorpoOn(), lin = (n, v, u, t) => `<div class="modL"><span>${n}</span><b class="${v > 0 ? 'mais' : v < 0 ? 'menos' : ''}">${v ? sinal(v, u) : '0'}</b><small>${t}</small></div>`;
-  return `<b>Efeito do corpo na quadra</b> <span class="modS ${on ? 'on' : ''}">${on ? 'experimental: ligado' : 'experimental: desligado'}</span>
+  return `<b>Efeito do corpo na quadra</b> <span class="modS ${on ? 'on' : ''}">${on ? 'ligado' : 'desligado'}</span>
     ${lin('Alcance', Math.round((alt - 1.9) * 100), ' cm', 'altura do corpo em relação a 1,90 m (vale sempre)')}${lin('Salto', M.salto, ' cm', 'mais baixo ou mais leve salta mais')}${lin('Força', M.forca, '', 'músculo, peso e altura batem mais forte')}${lin('Arranque', M.acel, '%', 'mais baixo ou mais leve sai mais rápido')}${lin('Velocidade', M.vel, '', 'mais leve corre um pouco mais')}${lin('Resistência', M.res, '', 'mais peso e músculo cansam mais')}
-    <small class="modT">É só uma tendência do corpo: o <b>treino pesa mais</b>. Não muda seus atributos, o Over nem o shark. Vale para você, o parceiro e os adversários da carreira${on ? '.' : ', e só com a opção experimental ligada.'}</small>${bt ? `<button class="go ghost" id="carProto" aria-pressed="${on}" style="width:100%;margin:6px 0 0;font-size:16px">${on ? 'Desligar para comparar' : 'Ligar para comparar'}</button>` : ''}`;
+    <small class="modT">É só uma tendência do corpo: o <b>treino pesa mais</b>. Não muda seus atributos, o Over nem o shark. Vale para você, o parceiro e os adversários da carreira${on ? '.' : ', e só com o equilíbrio físico ligado.'}</small>${bt ? `<button class="go ghost" id="carProto" aria-pressed="${on}" style="width:100%;margin:6px 0 0;font-size:16px">${on ? 'Desligar para comparar' : 'Ligar para comparar'}</button>` : ''}`;
 }
 function carAleatorio(D, abas) { // só escolhe entre opções liberadas; corpo travado não muda
   const L = D.look, R = Math.random, um = a => a[Math.floor(R() * a.length)], v = o => (typeof o === 'object' ? (o.id != null ? o.id : o.c) : o), f = x => Math.round((R() * 2 - 1) * x * 20) / 20;
@@ -16469,7 +16585,7 @@ const carIc = a => CAR_SVG[a.id] ? `<svg viewBox="0 0 24 24" aria-hidden="true">
 const TOUR = [
   { t: 'E aí! Sou o Prof. Silvano, seu treinador. Este é o seu celular de atleta: vou te mostrar rapidinho cada app.' },
   { app: 'agenda', t: 'Agenda: o calendário da temporada. É aqui que você joga as etapas, viaja e vê o que vem pela frente.' },
-  { app: 'treino', t: 'Treino: use os treinos da semana para subir seus atributos. Também tem torneio aberto, Rei da Praia e clínica.' },
+  { app: 'treino', t: 'Treino: use as ações entre as etapas para subir seus atributos. Também tem torneio aberto, Rei da Praia e clínica.' },
   { app: 'msgs', t: 'Mensagens: convites, recados e conversas. O número vermelho mostra quantas são novas.' },
   { app: 'perfil', t: 'Perfil: seus atributos, seu Over, o XP e como você está evoluindo.' },
   { app: 'ranking', t: 'Atletas: quem joga na sua categoria e nas outras, com o Over de cada um.' },
@@ -16711,7 +16827,7 @@ function carPhone() {
     else if (carApp === 'agenda') inner = carAgendaHtml(C);
     else if (carApp === 'rede') inner = carRedeHtml(C);
     else if (carApp === 'hall') inner = carHallHtml(C);
-    else if (carApp === 'ajustes') inner = `<button class="go" id="carSairAj" style="width:100%;margin:2px 0 6px;font-size:18px">Sair do modo carreira</button><p class="phS" style="display:block">Sair só volta para as telas do jogo. A carreira fica salva e continua de onde parou.</p><button class="go ghost" id="carProto" aria-pressed="${carCorpoOn()}" style="width:100%;margin:2px 0 6px;font-size:17px">Equilíbrio físico (experimental): ${carCorpoOn() ? 'LIGADO' : 'DESLIGADO'}</button><p class="phS">Ligado por padrão, só na carreira e ainda em avaliação. Com ele, altura, peso e musculatura mudam um pouco salto, força, arranque, velocidade e resistência de todos na partida e nos seus treinos. Dá para ligar e desligar quando quiser: atributos e resultados salvos não mudam.</p><p>Carreira criada em ${new Date(C.criado).toLocaleDateString('pt-BR')}.</p><button class="go ghost" id="carTourBtn" style="width:100%;margin:4px 0 8px;font-size:17px">Ver a explicação do celular de novo</button>${!C.fim && e.idade >= CAR.APOSENTA.opcional ? `<button class="go ghost" id="carApo" style="width:100%;margin-top:8px;font-size:18px">${carApo ? 'Toque de novo para se APOSENTAR' : 'Aposentar-se (opcional)'}</button><p class="phS">A aposentadoria é obrigatória aos ${CAR.APOSENTA.obrigatoria} anos.</p>` : ''}<button class="go ghost" id="carDel" style="width:100%;margin-top:8px;font-size:18px">${carDel ? 'Tem certeza? Toque de novo para ENCERRAR de vez' : 'Encerrar carreira'}</button><p class="phS" style="display:block">Encerrar apaga este atleta e o mundo da carreira, para você começar outra do zero. Moedas, atletas comprados e o resto do perfil não mudam.</p>`;
+    else if (carApp === 'ajustes') inner = `<button class="go" id="carSairAj" style="width:100%;margin:2px 0 6px;font-size:18px">Sair do modo carreira</button><p class="phS" style="display:block">Sair só volta para as telas do jogo. A carreira fica salva e continua de onde parou.</p><button class="go ghost" id="carProto" aria-pressed="${carCorpoOn()}" style="width:100%;margin:2px 0 6px;font-size:17px">Equilíbrio físico: ${carCorpoOn() ? 'LIGADO' : 'DESLIGADO'}</button><p class="phS">Faz parte da carreira e vem ligado. Com ele, altura, peso e musculatura mudam um pouco salto, força, arranque, velocidade e resistência de todos na partida e nos seus treinos. Dá para ligar e desligar quando quiser: atributos e resultados salvos não mudam.</p><p>Carreira criada em ${new Date(C.criado).toLocaleDateString('pt-BR')}.</p><button class="go ghost" id="carTourBtn" style="width:100%;margin:4px 0 8px;font-size:17px">Ver a explicação do celular de novo</button>${!C.fim && e.idade >= CAR.APOSENTA.opcional ? `<button class="go ghost" id="carApo" style="width:100%;margin-top:8px;font-size:18px">${carApo ? 'Toque de novo para se APOSENTAR' : 'Aposentar-se (opcional)'}</button><p class="phS">A aposentadoria é obrigatória aos ${CAR.APOSENTA.obrigatoria} anos.</p>` : ''}<button class="go ghost" id="carDel" style="width:100%;margin-top:8px;font-size:18px">${carDel ? 'Tem certeza? Toque de novo para ENCERRAR de vez' : 'Encerrar carreira'}</button><p class="phS" style="display:block">Encerrar apaga este atleta e o mundo da carreira, para você começar outra do zero. Moedas, atletas comprados e o resto do perfil não mudam.</p>`;
     scr = `<div class="phH"><button id="carHome">‹ Início</button><b>${esc(A ? A.n : '')}</b></div><div class="phB">${inner}</div>`;
   }
   if (!carApp) scr = `<div class="phB">${scr}</div>`; // v103: corpo do celular em páginas (arrasta para o lado), sem rolar
@@ -16983,9 +17099,9 @@ function carAcao() { // botão da chave: joga o próximo jogo ou fecha a etapa
   carJogar();
 }
 function carFecharEtapa() {
-  const lesAntes = !!(PROFILE.car && PROFILE.car.les), C2 = JSON.parse(JSON.stringify(PROFILE.car)), T = C2.temp, E = CIRC.etapasDe(T)[T.cur.e], c = S.catById(C2.cat), r = CAR.fecharEtapa(C2); if (!r) return;
+  const lesAntes = !!(PROFILE.car && PROFILE.car.les), C2 = JSON.parse(JSON.stringify(PROFILE.car)), T = C2.temp, E = CIRC.etapasDe(T)[T.cur.e], c = S.catById(C2.cat), FT = HIST.fatosEtapa(C2), r = CAR.fecharEtapa(C2); if (!r) return; // 3.4a: os fatos são lidos antes de o calendário andar
   const h = r.h, me = T.fim ? CIRC.ranking(T).find(x => x.eu) : null; let res = null, P = JSON.parse(JSON.stringify(PROFILE));
-  { const rk = CIRC.ranking(T).find(x => x.eu); HIST.ev(C2, 'etapa', { col: h.minha, e: h.e, pos: rk ? rk.pos : null }); }
+  { const rk = CIRC.ranking(T).find(x => x.eu); HIST.ev(C2, 'etapa', { ...FT, col: h.minha, e: h.e, pos: rk ? rk.pos : null }); }
   if (progAllowed()) { res = PROG.onCirc(PROFILE, { key: `car${C2.seed}-${C2.ano}`, num: C2.ano, cat: C2.cat, e: h.e, etapa: E.nome, minha: h.minha, dobro: !!E.dobro, temp: me ? { pos: me.pos } : null, carreira: true }); P = JSON.parse(JSON.stringify(res.P)); }
   P.car = C2; if (!commitProfile(P)) return;
   const tit = C2.via && C2.via.tipo === 'fora' && C2.via.e === h.e ? 'Fora da etapa 🩺' : h.minha === 'campeao' ? 'Campeões! 🏆' : COL_NOME[h.minha];
@@ -17111,11 +17227,11 @@ function carEventosHtml(C) {
     return `<div class="ptsBox" style="border-color:#ffd23f"><b>🏆 ${esc(nome)} em andamento</b><br>Próximo: ${esc(g.rodada)} · ${esc(dNomeIds(g.ids))}${tab}</div><button class="go cPlay" data-tr="evjogar" style="width:100%;margin:4px 0">Jogar ${esc(g.rodada.split(' · ').pop().toLowerCase())}</button><button class="go ghost" data-tr="evdesist" style="width:100%;margin:0 0 8px;font-size:14px">${carEvDes ? 'Toque de novo para desistir' : 'Desistir do evento'}</button>`; }
   const btn = (k, ic, tit, sub) => { const p = CAR.podeEvento(C, k), pr = CAR.precoEv(C, k), dis = !p.ok || (sal != null && sal < pr);
     return `<button class="msgI wr" data-tr="${k}" ${dis ? 'disabled' : ''}><span class="av">${ic}</span><span><b>${esc(tit)} · ${fcTxt(pr)}</b><span>${esc(sub)}${!p.ok ? ` · ${esc(p.err)}` : sal != null && sal < pr ? ' · saldo insuficiente' : ''}</span></span></button>`; };
-  const op = btn('open', '🎟️', 'Torneio aberto', `Semifinal em set único de 12 e final em melhor de 3 (12/12/10), sempre com 2 pontos de diferença, com seu parceiro; a final pode ser contra uma dupla da categoria de cima. Campeão ${fcTxt(CAR.premioEv(C, 'open', 'campeao'))} e +${CAR.EV.open.fama.campeao} fama; vice ${fcTxt(CAR.premioEv(C, 'open', 'vice'))} · um a cada 2 semanas · gasta 1 ação`);
+  const op = btn('open', '🎟️', 'Torneio aberto', `Semifinal em set único de 12 e final em melhor de 3 (12/12/10), sempre com 2 pontos de diferença, com seu parceiro; a final pode ser contra uma dupla da categoria de cima. Campeão ${fcTxt(CAR.premioEv(C, 'open', 'campeao'))} e +${CAR.EV.open.fama.campeao} fama; vice ${fcTxt(CAR.premioEv(C, 'open', 'vice'))} · no máximo um a cada 2 etapas · gasta 1 ação`);
   const rei = btn('rei', '👑', 'Desafio Rei da Praia', `Você e 3 dos melhores da categoria: 3 jogos até ${CAR.EV.rei.alvo}, trocando de parceiro a cada jogo; ganha quem somar mais vitórias (desempate pelo saldo). Rei ${fcTxt(CAR.premioEv(C, 'rei', 1))} e +${CAR.EV.rei.fama[1]} fama; 2º ${fcTxt(CAR.premioEv(C, 'rei', 2))} · 1 vez por temporada`);
   const cb = CAR.clinBonus(C), pc = CAR.podeEvento(C, 'clin'), prc = CAR.precoEv(C, 'clin');
   const cl = CAR.lendasLiberadas(C).map(l => `<button class="msgI wr" data-tr="clin:${l.id}" ${!pc.ok || (sal != null && sal < prc) ? 'disabled' : ''}><span class="av">🎓</span><span><b>${esc(l.n)} · ${esc(l.tema)}</b><span>${fcTxt(prc)} · +${CAR.EV.clin.xp} XP e +${CAR.EV.clin.bonus} em ${esc(CAR.ATTRS.find(a => a.k === l.attr).n)} só na próxima etapa · gasta 1 ação</span></span></button>`).join('');
-  return `<div class="pgGrupo"><b class="pgT">🎟️ Eventos da semana</b><div class="msgL">${op}${rei}</div></div><div class="pgGrupo"><b class="pgT">🎓 Clínicas com lendas</b><p class="phS">${cb ? `Dica ativa: +${CAR.EV.clin.bonus} em ${esc(CAR.ATTRS.find(a => a.k === cb.attr).n)} nos jogos da próxima etapa.` : 'Uma por semana. A dica vale só na próxima etapa: não muda o atributo.'}</p><div class="msgL">${cl}</div></div>`;
+  return `<div class="pgGrupo"><b class="pgT">🎟️ Eventos antes da etapa</b><div class="msgL">${op}${rei}</div></div><div class="pgGrupo"><b class="pgT">🎓 Clínicas com lendas</b><p class="phS">${cb ? `Dica ativa: +${CAR.EV.clin.bonus} em ${esc(CAR.ATTRS.find(a => a.k === cb.attr).n)} nos jogos da próxima etapa.` : 'Uma antes de cada etapa. A dica vale só na próxima etapa: não muda o atributo.'}</p><div class="msgL">${cl}</div></div>`;
 }
 function dNomeIds(ids) { const nm = id => { const a = PROFILE.car.mundo.find(x => x.id === id); return a ? a.nome.split(' ')[0] : id === 'eu' ? 'você' : id; }; return `${nm(ids[0])} & ${nm(ids[1])} × ${nm(ids[2])} & ${nm(ids[3])}`; }
 function carInscrever(k) {
@@ -17368,7 +17484,7 @@ function cnModelo(A) {
   return m;
 }
 // monta/atualiza a cena: eu (esquerda) × outro (direita); quem = 'eu' | 'out' (quem está falando)
-function cnCena3D(cv, Aeu, Aout, quem, qOut, lugar) {
+function cnCena3D(cv, Aeu, Aout, quem, qOut, lugar, vazio) {
   if (!cv) return;
   try {
     if (CN_PV.cv !== cv) { cnStop(); CN_PV.cv = cv; }
@@ -17395,6 +17511,7 @@ function cnCena3D(cv, Aeu, Aout, quem, qOut, lugar) {
         hd.position.y = -0.1; tag.position.y = -0.05; g.add(b, hd, tag); /* v122: cabeça do microfone para cima (estava de ponta-cabeça) */ g.position.set(0, -0.06, 0.03); g.rotation.x = -1.2; m.rw.add(g); CN_PV.mic = g; }
       cnVeste(m, Aout.nid || qOut || 'x'); }
     { const quer = lugar === 'casa' && CN_PV.conqC ? 'casa:' + JSON.stringify((() => { try { return CAR.leg(CN_PV.conqC); } catch (_) { return 0; } })()) : ''; if (CN_PV.conqK !== quer) { if (CN_PV.conq) { CN_PV.sc.remove(CN_PV.conq); CN_PV.conq = null; } if (quer) { CN_PV.conq = cnConquistas(CN_PV.conqC); CN_PV.sc.add(CN_PV.conq); CN_PV.w = 0; cnTam(); } CN_PV.conqK = quer; } }
+    CN_PV.out.root.visible = !vazio; CN_PV.eu.root.rotation.y = vazio ? 0.3 : 0.8; if (CN_PV.blobs && CN_PV.blobs[1]) CN_PV.blobs[1].scale.setScalar(vazio ? 0.0001 : 1); /* 3.4a: ligação ou mensagem — só você na cena */
     if (CN_PV.quem !== quem) CN_PV.fala = performance.now(); CN_PV.quem = quem; CN_PV.qOut = qOut;
     if (!CN_PV.raf) CN_PV.raf = requestAnimationFrame(cnLoop);
   } catch (e) { /* sem WebGL: a conversa continua só com texto */ }
@@ -17445,12 +17562,12 @@ function cnTela(C, f, botoes, ef, outro, lugar) { // monta o HTML da cena e a pa
   $('carBody').innerHTML = `<div class="cena">${cnFundo(lugar, C)}<div class="cnPalco"><canvas id="cnCv" aria-label="Conversa"></canvas></div>
     <div class="cnBox"><div class="cnTag ${lado}"><b>${esc(f.nome)}</b><span>${esc(f.papel)}</span></div><div class="cnTxt" id="cnTxt">${f.q === 'eu' && f.txt === '...' ? '<i>(você respira fundo)</i>' : esc(f.txt)}</div>${ef}<div class="cnBts">${botoes}</div></div></div>`;
   CN_PV.luzArena = null; CN_PV.lugarAtual = lugar; CN_PV.conqC = lugar === 'casa' ? C : null; if (lugar === 'arena' || lugar === 'zona') cnFotoArena(C, lugar);
-  requestAnimationFrame(() => cnCena3D($('cnCv'), cnAparencia(C, 'eu', 'eu'), cnAparencia(C, outro.q, outro.aid), f.q === 'eu' ? 'eu' : 'out', outro.q, cnLuzDe(lugar, C)));
+  requestAnimationFrame(() => cnCena3D($('cnCv'), cnAparencia(C, 'eu', 'eu'), cnAparencia(C, outro.q, outro.aid), f.q === 'eu' ? 'eu' : f.tel ? 'longe' : 'out', outro.q, cnLuzDe(lugar, C), !!outro.vazio));
 }
 function cnLuzDe(lugar, C) { const n = cnNome3(lugar, C); return n && CN_LUZ_LUGAR[n] ? n : lugar; }
 function cnOutro(lista, i) { // interlocutor da fala i (se você estiver falando, o último que falou com você)
-  for (let k = i; k >= 0; k--) if (lista[k].q !== 'eu') return lista[k];
-  return lista.find(x => x.q !== 'eu') || { q: 'trein', aid: null };
+  for (let k = i; k >= 0; k--) if (lista[k].q !== 'eu' && !lista[k].tel) return lista[k];
+  return lista.find(x => x.q !== 'eu' && !x.tel) || { q: 'trein', aid: null, vazio: true }; // 3.4a: quem fala por telefone ou mensagem não aparece na cena
 }
 function carCena() {
   const C = PROFILE.car, cena = HIST.atual(C); if (!cena) { carCn = null; cnStop(); return carPhone(); }
@@ -17475,7 +17592,7 @@ function cnEscolher(k) {
 function cnMostrarResp() { // sua resposta e a reação (a cena já foi resolvida na cópia carCn.pend; salva no fim)
   const S0 = carCn, f = S0.resp[S0.i], ultima = S0.i >= S0.resp.length - 1;
   const ef = ultima && S0.efeitos && S0.efeitos.length ? `<p class="cnEf">${S0.efeitos.map(esc).join(' · ')}</p>` : '';
-  const outro = f.q !== 'eu' ? f : S0.outro;
+  const outro = f.q !== 'eu' && !f.tel ? f : S0.outro;
   cnTela(S0.pend, f, `<button class="go cnGo" id="cnGo">${ultima ? (HIST.pendentes(S0.pend) ? 'Próxima conversa ▸' : 'Voltar ao celular ▸') : 'Continuar ▸'}</button>`, ef, outro, S0.lugar);
   const go = () => { if (!ultima) { carCn.i++; cnMostrarResp(); } else cnFim(); };
   $('cnGo').onclick = go; $('cnTxt').onclick = go;

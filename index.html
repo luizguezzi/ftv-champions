@@ -1075,7 +1075,7 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
     <div class="cfgB"><button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none"></div></div>
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v194</p>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v195</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -7133,6 +7133,56 @@ const REL = (() => {
     'sil_aluno#1': [{ trein: 6 }, { trein: 3 }, {}],
     'subiu#8': [{ trein: 2 }, { par: 6 }],
     'desceu#6': [{ trein: 3 }, {}],
+    /* 3.4c, bloco 3 */
+    'par_troca': [{ ex: 7 }, {}, { ex: -6 }],
+    'par_adeus': [{ ex: 6 }, { ex: 5 }, {}],
+    'par_adeus#5': [{ ex: 9 }, { ex: 2 }, { ex: -8 }],
+    'par_aposenta': [{ ex: 9 }, { ex: 7 }, { ex: 8 }],
+    'riv_dupla': [{ par: 8 }, { par: 6 }, {}],
+    'par_reencontro': [{ par: 7 }, { par: 6 }, { par: 2 }],
+    'par_chegada': [{ par: 5 }, { par: 4 }, {}],
+    'par_chegada#1': [{ par: 5 }, { par: 3 }, {}],
+    'par_chegada#2': [{ par: 5 }, { par: 4 }, {}],
+    'par_chegada#3': [{ par: 5 }, { par: 4 }, {}],
+    'par_chegada#4': [{ par: 5 }, { par: 4 }, { par: 2 }],
+    'par_chegada#5': [{ par: 5 }, { par: 3 }],
+    'par_chegada#6': [{ par: 5 }, { par: 2 }],
+    'par_chegada#7': [{ par: 5 }, { par: 4 }],
+    'par_marco': [{ par: 7 }, { par: 9 }, { par: 3 }],
+    'par_marco#1': [{ par: 7 }, { par: 9 }, { par: 3 }],
+    'par_marco#2': [{ par: 7 }, { par: 9 }, { par: 3 }],
+    'par_marco#3': [{ par: 7 }, { par: 9 }, { par: 3 }],
+    'par_marco#4': [{ par: 7 }, { par: 9 }, { par: 3 }],
+    'par_marco#5': [{ par: 8 }, { par: 6 }, { par: 4 }],
+    'par_jeito': [{ par: 7 }, { par: 3 }, { par: -4 }],
+    'par_jeito#1': [{ par: 7 }, { par: 4 }, { par: 2 }],
+    'par_jeito#2': [{ par: 7 }, { par: 5 }, { par: -5 }],
+    'par_jeito#3': [{ par: 6 }, { par: 5 }, { par: -5 }],
+    'par_jeito#4': [{ par: 6 }, { par: 5 }, {}],
+    'par_adversario': [{ ex: 6 }, { ex: 4 }, {}],
+    'par_adversario#1': [{ ex: 4 }, { ex: 4 }, {}],
+    'par_adversario#2': [{ ex: 9 }, { ex: 2 }, {}],
+    'riv_adeus': [{ riv: 10 }, { riv: 7 }, { riv: 2 }],
+    'riv_visita': [{ riv: 9 }, { riv: 4 }, {}],
+    'riv_outra_cat': [{ riv: 5 }, { riv: 3 }, {}],
+    'riv_placar': [{ riv: 8 }, { riv: 2 }, {}],
+    'riv_chegada': [{ riv: 5 }, { riv: -3 }, {}],
+    'crise#3': [{ par: 6 }, {}],
+    'crise#4': [{ par: 6 }, { par: 5 }],
+    'crise#5': [{ par: 6 }, { par: 3 }],
+    'embalado#3': [{ par: 5 }, {}],
+    'embalado#4': [{ par: 5 }, { par: 3 }],
+    'embalado#5': [{ par: 5 }, {}],
+    'cic_vice#11': [{ par: 4 }, { par: 4 }],
+    'cic_vice#12': [{ par: 4 }, {}],
+    'cic_semi#11': [{ par: 5 }, { par: 2 }],
+    'cic_semi#12': [{ par: 2 }, { par: 4 }],
+    'cic_semana#21': [{ par: 5 }, { par: 4 }],
+    'cic_semana#22': [{ par: 5 }, { par: 3 }],
+    'cic_semana#23': [{ par: 5 }, { par: 4 }],
+    'cic_semana#24': [{ par: 5 }, { par: 4 }],
+    'cic_semana#25': [{ par: 4 }, { par: 4 }],
+    'cic_semana#26': [{ riv: 5 }, { riv: 3 }],
   };
   const RECUSA = { 'familia_1:2': 'fam', 'fam_magoado:1': 'fam', 'cic_fim_temp#3:1': 'fam', 'imprensa_1:2': 'imp', 'imp_reaproxima:1': 'imp' }; // recusou o contato que a pessoa ofereceu
 
@@ -7166,6 +7216,10 @@ const REL = (() => {
     spass: { t: () => 'Ele te contou por que parou de jogar', w: 9 }, smet: { t: m => (m.c === 'fez' ? 'Você confiou na mudança de treino dele' : 'Você discordou, e ele explicou na areia'), w: 7 }, sfer: { t: m => (m.c === 'passado' ? 'Você usou a história dele para feri-lo' : m.c === 'defesa' ? 'Você culpou o trabalho dele na imprensa' : 'Vocês discutiram, e você foi duro'), w: 9 }, slonge: { t: () => 'Passaram um tempo falando só de treino', w: 8 },
     spaz: { t: () => 'Vocês tiveram a conversa mais difícil', g: 1 }, sparc: { t: () => 'Voltaram a conversar, com calma', w: 9 }, sprof: { t: () => 'Ficaram só no trabalho, com respeito', w: 9 }, sdef: { t: () => 'Você o defendeu na imprensa', g: 1 }, saluno: { t: () => 'Ele pediu sua ajuda com os mais novos', w: 9 },
     bhist: { t: () => 'Ele te contou da final do Guarujá', g: 1 }, btre: { t: () => 'Ele podia te chamar, e mandou você falar com o Silvano', g: 1 }, bpaz: { t: m => (m.c === 'bira' ? 'Você viu ele e o Silvano voltarem a conversar' : 'Você viu ele e o Bira voltarem a conversar'), w: 9 },
+    /* 3.4c, bloco 3 */
+    avisar: { t: () => 'Você reconheceu que devia ter avisado da troca', w: 9 }, frio: { t: () => 'Na separação, você foi frio com ele', w: 7 }, bsorte: { t: () => 'Ele veio se despedir, e vocês ficaram bem', w: 8 }, ouviu: { t: () => 'Na despedida, você admitiu que devia ter escutado', g: 1 }, honra: { t: () => 'Na despedida dele, você disse que foi uma honra', g: 1 }, sumir: { t: () => 'Ele prometeu aparecer nos treinos depois de parar', w: 8 },
+    pjeito: { t: m => ['Você entendeu que a comemoração importa pra ele', 'Você ficou em silêncio com ele num dia ruim', 'Você fez as repetições que faltavam', 'Você descobriu que ele faz piada quando está nervoso', 'Ele admitiu que você tinha razão'][m.c] || 'Vocês se entenderam melhor', w: 7 }, rdupla: { t: () => 'De rivais, viraram dupla', g: 1 }, xpaz: { t: () => 'Anos depois, você pediu desculpa', g: 1 },
+    rvisita: { t: () => 'Ele foi te ver na lesão', g: 1 }, rmelhor: { t: () => 'Você disse que ele te fazia jogar melhor', w: 8 }, radeus: { t: () => 'Ele parou, e vocês se despediram com respeito', g: 1 },
     // da carreira
     estreia: { t: () => 'Primeiro jogo oficial', g: 1 }, cvit: { t: m => 'Primeira vitória' + onde(m), g: 1 }, ctit: { t: m => `Primeiro título no ${CATN[m.c]}${onde(m)}`, g: 1 }, csobe: { t: m => `Acesso ao ${CATN[m.c]}`, g: 1 }, ccai: { t: m => `Queda para o ${CATN[m.c]}`, w: 7 }, cles: { t: () => 'Lesão grave', w: 7 }, cmund: { t: () => 'Primeiro Mundial', g: 1 }, cmtit: { t: () => 'Campeão do mundo', g: 1 }, cfim: { t: () => 'Despedida das quadras', g: 1 },
   };
@@ -7186,6 +7240,9 @@ const REL = (() => {
     'cap_permanencia_6#1:*': [['didi', 'refer', '@x']], 'cap_permanencia_6#2:*': [['tor', 'prefeito', '@x']], 'cap_permanencia_6#3:*': [['imp', 'materia', '@x']], 'cap_retorno:2': [['trein', 'duvidou']], 'cap_retorno#2:0': [['par', 'recomeco', '@x']], 'cap_retorno#3:*': [['didi', 'copo']], 'cic_fim_temp#16:*': [['fam', 'felizFam']], 'subiu#6:0': [['fam', 'pro', 'fam']], 'subiu#6:1': [['trein', 'pro', 'trein']], 'subiu#6:2': [['par', 'pro', 'par']], 'qua_vespera:1': [['trein', 'vespera']], 'cic_titulo#11:*': [['riv', 'finalR']], 'cic_titulo#12:*': [['trein', 'volta1']],
     'sil_passado:*': [['trein', 'spass']], 'sil_metodo:0': [['trein', 'smet', 'fez']], 'sil_metodo:1': [['trein', 'smet', 'desc']], 'sil_defesa:0': [['trein', 'sdef']], 'sil_aluno:0': [['trein', 'saluno']], 'sil_aluno:1': [['trein', 'saluno']], 'sil_aluno#1:0': [['trein', 'saluno']], 'sil_aluno#1:1': [['trein', 'saluno']],
     'bira_historia:*': [['bira', 'bhist']], 'bira_treino:*': [['bira', 'btre']], 'bira_paz:*': [['bira', 'bpaz', 'bira'], ['trein', 'bpaz', 'trein']],
+    'par_troca:0': [['ex', 'avisar']], 'par_troca:2': [['ex', 'frio']], 'par_adeus:0': [['ex', 'bsorte']], 'par_adeus:1': [['ex', 'bsorte']], 'par_adeus#5:0': [['ex', 'ouviu']], 'par_adeus#5:2': [['ex', 'frio']], 'par_aposenta:0': [['ex', 'honra']], 'par_aposenta:2': [['ex', 'sumir']],
+    'par_jeito:0': [['par', 'pjeito', '0']], 'par_jeito#1:0': [['par', 'pjeito', '1']], 'par_jeito#2:0': [['par', 'pjeito', '2']], 'par_jeito#3:0': [['par', 'pjeito', '3']], 'par_jeito#4:0': [['par', 'pjeito', '4']], 'riv_dupla:*': [['par', 'rdupla']], 'par_adversario#2:0': [['ex', 'xpaz']],
+    'riv_visita:0': [['riv', 'rvisita']], 'riv_visita:1': [['riv', 'rvisita']], 'riv_placar:0': [['riv', 'rmelhor']], 'riv_adeus:0': [['riv', 'radeus']], 'riv_adeus:1': [['riv', 'radeus']], 'riv_chegada:0': [['riv', 'rresp']], 'riv_chegada:1': [['riv', 'rprov']],
     'cic_semana#5:0': [['emp', 'palestra']], 'cic_semana#7:1': [['fisio', 'sincero']], 'cic_semana#8:0': [['riv', 'rtreino']], 'cic_semana#8:1': [['riv', 'rprov']], 'cic_semana#19:0': [['riv', 'rresp']], 'cic_semana#19:1': [['riv', 'rprov']],
   };
   /* ---------- promessas: só o que o jogo consegue conferir ----------
@@ -7353,7 +7410,7 @@ const REL = (() => {
     L.car = memOk(L.car); L.prom = (Array.isArray(L.prom) ? L.prom : []).filter(p => obj(p) && PROM[p.k] && typeof p.q === 'string');
   }
   const memOk = L => (Array.isArray(L) ? L : []).filter(m => { try { return obj(m) && M[m.k] && !!M[m.k].t(m); } catch (_) { return false; } });
-  return { conflito, lembra: marcaMem, desdeOInicio, cumpriuAgora, recusouEm, voltouAgora, R, FIXOS, VAL, LEMB, PROM, PROMETE, M, SIT, nivel, conv, espelho, abre, evento, resposta, tratou, lista, detalhe, situacao, limpa, muda, ficha, chaveA, marcantes, vinculo };
+  return { pre191, conflito, lembra: marcaMem, desdeOInicio, cumpriuAgora, recusouEm, voltouAgora, R, FIXOS, VAL, LEMB, PROM, PROMETE, M, SIT, nivel, conv, espelho, abre, evento, resposta, tratou, lista, detalhe, situacao, limpa, muda, ficha, chaveA, marcantes, vinculo };
 })();
 
 /* ===== FTV HISTÓRIA — cenas de conversa da Carreira (H1 motor · H2 primeiro ano · H3 arcos) — 07/12/2026 =====
@@ -7425,7 +7482,71 @@ const HIST = (() => {
   const PRESS = [S('Eu tô aqui por causa dele.', { fama: 1, sil: 'defende' }, [['imp', 'Isso vai pro ar do jeito que você falou.'], ['trein', '(mais tarde) Eu ouvi. Não precisava. Obrigado.']]),
     S('Quem perdeu fui eu. A gente perdeu junto.', { fama: 1 }, [['imp', 'Resposta de gente grande.']]), S('Não vou falar disso.', {}, [['imp', 'Respeito. Fica pra próxima.']]),
     S('Talvez o problema seja ele mesmo.', { sil: 'conf:defesa' }, [['imp', 'Posso publicar isso?'], ['trein', '(mais tarde) Eu ouvi. No rádio do ônibus.']])];
+  /* ---------- 3.4c, bloco 3 (v195): parceiros e rivais ----------
+     Cada atleta que vira seu parceiro ganha um jeito de falar, fixo e guardado em H.jei = { id: 0..4 }. Só muda as falas: atributo, química e jogo não leem isto.
+     X.j = jeito do parceiro na conversa; X.ex = parceiro que saiu (pq: 'troca' | 'saiu' | 'aposentou' | 'lado'); X.novo = nunca jogaram juntos; X.fora = temporadas separados antes da volta. */
+  const JEITO = ['Vibrante', 'Calado', 'Perfeccionista', 'Brincalhão', 'Veterano de alma'];
+  const relA = (C, id) => ((st(C).rl || {}).p || {})['a:' + id] || null, memA = (C, id, k) => ((relA(C, id) || {}).mem || []).filter(m => m.k === k).pop() || null, sente = (C, id) => (relA(C, id) || {}).v || 0;
+  function jeito(C, id) { // escolhido na primeira vez: o menos usado até aqui, em ordem embaralhada por carreira (dois parceiros seguidos nunca têm o mesmo)
+    const H = st(C), J = H.jei = H.jei || {}; if (Number.isInteger(J[id])) return J[id]; const n = [0, 0, 0, 0, 0]; for (const k in J) n[J[k]]++; const m = Math.min(...n);
+    return (J[id] = embaralha(5, (C.eu.nome || '') + 'jeito').find(j => n[j] === m)); }
+  const J = n => (C, d, X) => X.j === n, JX = n => (C, d, X) => !!X.ex && X.ex.j === n;
+  const temps = n => (n === 1 ? 'Uma temporada' : n <= 10 ? maiu(NUM[n]) + ' temporadas' : 'Muitas temporadas');
+  const jogou = p => !!p && !!(p.et || p.vit || p.der); // escolher e desistir antes da temporada não faz de ninguém um ex-parceiro
+  const placarR = (C, id) => { const p = pes(C, 'r:' + id), m = memA(C, id, 'rival'), t = p ? (p.v || 0) + (p.d || 0) : 0; return p && m && m.a && t >= 3 ? [p.v || 0, p.d || 0] : null; }; // só quando a conta é inteira (rivalidade começou com a história já registrando)
+  // o que não combina com o jeito do parceiro fica para outro
+  const JNAO = { 0: ['cic_fim_temp#14'], 1: ['cic_titulo#1', 'cic_titulo#16', 'cic_temporada#3', 'cic_temporada#10', 'cic_temporada#15', 'cic_semana#3', 'embalado#0', 'embalado#2', 'cic_fim_temp#9'], 2: ['cic_temporada#10'], 4: ['cic_temporada#10', 'cic_titulo#16'] };
+  const ladoDela = C => { const T = C.temp, F = st(C).pes || {}; if (!T || !Array.isArray(T.duplas)) return null; const L = []; // ex-parceiro na mesma categoria, em outra dupla
+    for (const u of T.duplas) for (const [id, o] of [[u.a, u.b], [u.b, u.a]]) if (id !== 'eu' && u.id !== 'eu' && id !== C.par && !(C.rival && C.rival.id === id) && F[id] && F[id].t === 'par' && jogou(F[id])) L.push([id, o]);
+    if (!L.length) return null; const [id, o] = L.sort((x, y) => Math.abs(sente(C, y[0])) - Math.abs(sente(C, x[0])) || (x[0] < y[0] ? -1 : 1))[0]; return { ex: { id, n: F[id].n, j: jeito(C, id), pq: 'lado' }, exp: pnome(atl(C, o) ? { n: atl(C, o).nome } : null) }; };
+  const MARCO_R = [['Mais cinco, {eu}! Eu já vou encomendar a camiseta!', 'NEM EU SEM VOCÊ! Vem cá!', 'Passou voando! A gente comemorou demais!'], ['Bora.', '...Nem eu.', 'Passou.'], ['Já montei o plano. Tem uma aba só pra você.', 'Isso não tava na minha lista. Vou colocar em primeiro.', 'Mil e tantos dias. Eu contei.'], ['Mais cinco? Tem que ver com o meu advogado.', 'Para, que eu não sei brincar com isso.', 'Pra você. Eu envelheci dez.'], ['Um de cada vez, que é mais gostoso.', 'Nem eu sem você. Foi assim que funcionou.', 'O que é bom passa. O que é muito bom fica.']];
+  const marcoEsc = j => [S('Bora pros próximos cinco.', { quim: 1 }, [['par', MARCO_R[j][0]]]), S('Eu não chegaria aqui sem você.', { conf: 1 }, [['par', MARCO_R[j][1]]]), S('Passou rápido.', {}, [['par', MARCO_R[j][2]]])];
+  const TROCA_ESC = [S('Podia. Errei nisso. Você merecia ouvir de mim.', { fama: 1 }, [['ex', 'Merecia. Obrigado por vir falar agora.']]), S('Eu precisava mudar. Foi decisão de jogo.', { conf: 1 }, [['ex', 'Entendi. Pelo menos é direto.']]), S('É assim que funciona.', {}, [['ex', 'É. Pra uns é.']])];
+  const ADEUS_ESC = [S('Obrigado por ter vindo. Boa sorte, de verdade.', { fama: 1 }, [['ex', 'A gente se vê na rede. Em lados opostos, mas se vê.']]), S('Eu queria ter feito mais pela dupla.', { conf: 1 }, [['ex', 'Você fez. Eu também. Só não deu.']]), S('Já foi. Cada um no seu caminho.', {}, [['ex', 'Tá certo. Se cuida.']])];
+  const APOS_ESC = [S('Jogar com você foi uma honra.', { fama: 1 }, [['ex', 'Foi minha também. Pode ter certeza.']]), S('Quem vai me aguentar agora?', { conf: 1 }, [['ex', 'O próximo. Coitado dele.']]), S('Não some, hein? Aparece no treino.', {}, [['ex', 'Apareço. De chinelo, mas apareço.']])];
+  const ADEUS_R = [S('Foi bom ter você do outro lado.', { fama: 2 }, [['riv', 'Foi. Agora pode dizer que tinha medo do meu saque.']]), S('Quem vai me irritar agora?', { conf: 1 }, [['riv', 'Sempre aparece um. Mas eu fui o melhor.']]), S('Boa vida, {rival}.', {}, [['riv', 'Boa sorte, {eu}. Joga por nós dois.']])];
   const CENAS = [
+    /* ---------- 3.4c, bloco 3: quem chega, quem sai, quem volta ---------- */
+    { id: 'par_troca', imp: true, uma: true, lugar: 'praia', ev: 'temporada', chave: (C, d, X) => 'partroca:' + X.ex.id + ':' + X.ano, se: (C, d, X) => !!X.ex && X.ex.pq === 'troca' && !!atl(C, X.ex.id), pri: [5], vse: [JX(0), JX(1), JX(2), JX(3), JX(4), (C, d, X) => { const m = memA(C, X.ex.id, 'quebrou'); return !!m && m.c === 'dupla' && m.a === X.ano; }],
+      falas: [['ex', 'Eu já tava com a camisa da temporada nova, {eu}! Com o seu nome do lado do meu!'], ['ex', 'Fiquei sabendo pela lista. Você podia ter me falado.']], esc: TROCA_ESC,
+      var: [[['ex', 'Vi a lista.'], ['ex', 'Preferia ter ouvido de você.']], [['ex', 'O plano da temporada tava pronto, {eu}. Trinta páginas.'], ['ex', 'Fiquei sabendo pela lista. Você podia ter me falado.']], [['ex', 'Fui trocado! Igual pilha de controle.'], ['ex', 'Tô brincando. ...Um pouco. Você podia ter me falado, {eu}.']], [['ex', 'Dupla acaba, {eu}. Eu sei como é.'], ['ex', 'Só não precisava ser pela lista.']], [['ex', 'Você falou “dupla fechada”, {eu}. Eu acreditei.'], ['ex', 'Aí eu fiquei sabendo pela lista. Você podia ter me falado.']]] },
+    { id: 'par_adeus', imp: true, uma: true, lugar: 'ct', ev: 'temporada', chave: (C, d, X) => 'paradeus:' + X.ex.id + ':' + X.ano, se: (C, d, X) => !!X.ex && X.ex.pq === 'saiu' && !!atl(C, X.ex.id), pri: [5], vse: [JX(0), JX(1), JX(2), JX(3), JX(4), (C, d, X) => sente(C, X.ex.id) <= -10].map((f, i) => (i === 5 ? f : (C, d, X) => f(C, d, X) && sente(C, X.ex.id) > -10)),
+      falas: [['ex', 'Vim me despedir direito, {eu}! Por mensagem não dá!'], ['ex', 'Eu precisava mudar pra voltar a acreditar. Carinho nunca faltou.']], esc: ADEUS_ESC,
+      var: [[['ex', 'Vim buscar minha toalha.'], ['ex', '...Mentira. Vim dizer que você foi um bom parceiro.']], [['ex', 'Eu refiz as contas da nossa temporada, {eu}. Os erros foram meio a meio.'], ['ex', 'Queria que você soubesse que eu sei disso.']], [['ex', 'Vim devolver a sua bomba de encher bola. E confessar que eu levei o seu boné.'], ['ex', 'O boné eu não devolvo. É lembrança.']], [['ex', 'Às vezes a dupla acaba antes da amizade, {eu}.'], ['ex', 'Melhor assim do que o contrário. Se cuida, e dorme cedo.']],
+        { f: [['ex', 'Só vim buscar minhas coisas.'], ['ex', 'Boa sorte com o próximo. Escuta ele mais do que você me escutou.']], esc: [S('Você tem razão. Eu devia ter escutado.', {}, [['ex', '...Eu não esperava ouvir isso. Obrigado.']]), S('Boa sorte pra você também.', {}, [['ex', 'Valeu.']]), S('Já vai tarde.', {}, [['ex', 'É. Agora eu tenho certeza.']])] }] },
+    { id: 'riv_dupla', imp: true, uma: true, lugar: 'praia', ev: 'temporada', chave: C => 'rivdupla:' + C.par, se: C => !!C.par && !!pes(C, 'r:' + C.par) && pes(C, 'r:' + C.par).de <= C.ano && !!(relA(C, C.par) || {}).tj === false, vse: [C => !memA(C, C.par, 'rresp') && !memA(C, C.par, 'rtreino'), C => !!memA(C, C.par, 'rresp') || !!memA(C, C.par, 'rtreino')],
+      falas: C => { const p = placarR(C, C.par); return [['par', 'Se me contassem que a gente ia ser dupla, {eu}, eu ria na cara da pessoa.'], ['par', p ? `O placar parou em ${p[0]} a ${p[1]}. Agora vai tudo pra mesma conta.` : 'Todas aquelas vezes de lados opostos. Agora vai tudo pra mesma conta.']]; },
+      esc: [S('Imagina os dois do mesmo lado.', { quim: 1 }, [['par', 'Coitados dos outros.']]), S('Eu cansei de apanhar de você.', { conf: 1 }, [['par', 'Ha! Eu também cansei de você. Juntou a fome com a vontade.']]), S('Aqui é trabalho.', {}, [['par', 'Trabalho eu sei fazer.']])],
+      var: [C => { const p = placarR(C, C.par); return [['par', 'Sabe quando eu soube que ia dar certo, {eu}? Quando você me respeitou do outro lado da rede.'], ['par', p ? `E olha que foram ${p[0] + p[1]} jogos tentando ganhar de você.` : 'E olha que eu fiz de tudo pra ganhar de você.']]; }] },
+    { id: 'par_reencontro', imp: true, uma: true, lugar: 'praia', ev: 'temporada', chave: C => 'parvolta:' + C.par + ':' + C.ano, se: (C, d, X) => !!X.par && X.fora >= 1, pri: [2, 1, 3], vse: [null, (C, d, X) => !!X.tl, (C, d, X) => { const m = memA(C, X.par.id, 'sep'); return !!m && m.c === 'troca'; }, (C, d, X) => RELX.desdeOInicio(C, X.par.id) && !((pes(C, X.par.id) || {}).tit)],
+      falas: (C, d, X) => [['par', temps(X.fora) + ' separados, {eu}. Eu ainda sei pra onde você corre.'], ['par', 'Vamos ver se você ainda sabe pra onde eu corro.']],
+      esc: [S('Senti falta desse jogo.', { quim: 1 }, [['par', 'Eu também. Não conta pra ninguém.']]), S('Dessa vez a gente vai até o fim.', { quim: 1, conf: 1 }, [['par', 'Então amarra o boné. Vamos.']]), S('Vamos ver se ainda encaixa.', { conf: 1 }, [['par', 'Justo. Joga a primeira.']])],
+      var: [(C, d, X) => [['par', temps(X.fora) + ' separados, {eu}. Eu ainda sei pra onde você corre.'], ['par', `Da primeira vez a gente ganhou ${noLocal(X.tl)}. Agora eu quero ver a segunda.`]], (C, d, X) => [['par', 'Da outra vez eu fiquei sabendo pela lista. Dessa vez você me ligou.'], ['par', 'Já é uma evolução, {eu}.']], (C, d, X) => [['par', temps(X.fora) + ' separados, {eu}. E a gente nunca levantou uma taça juntos.'], ['par', 'Ficou faltando. Foi por isso que eu aceitei.']]] },
+    { id: 'par_chegada', imp: true, uma: true, lugar: 'ct', ev: 'temporada', chave: C => 'parcheg:' + C.par, se: (C, d, X) => C.ano >= 2 && !!X.par && !!X.novo && !pes(C, 'r:' + C.par), vse: [J(0), J(1), J(2), J(3), J(4), (C, d, X) => !!X.ex && X.ex.pq === 'aposentou', (C, d, X) => !!X.ex && X.ex.pq === 'saiu', (C, d, X) => !!X.ex && X.ex.pq === 'troca'],
+      falas: [['par', 'PARCEIRO NOVO, {eu}! Eu nem dormi!'], ['par', 'Me diz uma coisa: quando a gente faz ponto, você abraça ou só bate a mão?']],
+      esc: [S('Abraço, pô!', { quim: 1 }, [['par', 'SABIA! Vai dar certo!']]), S('Bato a mão. Mas bato forte.', { conf: 1 }, [['par', 'Serve! Minha mão que aguente!']]), S('Eu comemoro por dentro.', {}, [['par', 'Por dentro. Tá. Então eu comemoro por nós dois!']])],
+      var: [
+        { f: [['par', 'Oi. Eu não falo muito.'], ['par', 'Mas eu chego na bola.']], esc: [S('Pra mim já basta.', { quim: 1 }, [['par', '(ele quase sorri)']]), S('Então eu falo pelos dois.', { conf: 1 }, [['par', 'Pode ser.']]), S('Dupla precisa conversar.', {}, [['par', 'Em quadra eu falo. Fora, eu penso.']])] },
+        { f: [['par', 'Vi os seus últimos jogos, {eu}. Duas vezes cada um.'], ['par', 'Anotei quarenta e três coisas. Quer por ordem alfabética ou de urgência?']], esc: [S('Urgência. Começa agora.', { quim: 1 }, [['par', 'Número um: o seu passo pra trás. ...Gostei de você.']]), S('Me dá três por semana.', { conf: 1 }, [['par', 'Três. Com prova na sexta.']]), S('Quarenta e três?!', {}, [['par', 'Quarenta e quatro. Você acabou de franzir a testa.']])] },
+        { f: [['par', 'Então é você o famoso {eu}! Achei que era mais alto.'], ['par', 'Relaxa. Eu também achava que eu era melhor.']], esc: [S('Se a gente ganhar, eu cresço.', { quim: 1 }, [['par', 'Ha! Já gostei. Essa eu vou roubar.']]), S('Um de nós sabe jogar, pelo menos.', { conf: 1 }, [['par', 'Tá falando de mim, né? ...Né?']]), S('Eu levo isso a sério, viu?', {}, [['par', 'Eu também. Só não conto pra ninguém.']])] },
+        { f: [['par', 'Muito prazer, {eu}. Eu não tenho pressa. E você?'], ['par', 'Dupla nova é igual rede nova: primeiro a gente estica, depois joga.']], esc: [S('Então vamos esticar com calma.', { quim: 1 }, [['par', 'Isso. Pressa arrebenta a corda.']]), S('E se a corda arrebentar?', { conf: 1 }, [['par', 'A gente dá um nó e continua. Eu sei dar nó.']]), S('Eu aprendo rápido.', { conf: 1 }, [['par', 'Que bom. Eu aprendo devagar e não esqueço.']])] },
+        { f: [['par', 'O {ex} me ligou antes de eu vir, {eu}.'], ['par', 'Falou de você meia hora. E no fim disse: cuida dele.']], esc: [S('E você vai cuidar?', { quim: 1 }, [['par', 'Vou. Mas você corre atrás das bolas curtas.']]), S('Ele exagera.', { conf: 1 }, [['par', 'Ele disse que você ia falar isso.']])] },
+        { f: [['par', 'Eu sei que o {ex} saiu, {eu}.'], ['par', 'Eu não vim ocupar o lugar de ninguém. Eu vim jogar.']], esc: [S('Então vamos jogar.', { quim: 1 }, [['par', 'Era isso que eu queria ouvir.']]), S('Me dá um tempo pra acostumar.', { conf: 1 }, [['par', 'O tempo que precisar. A gente treina enquanto isso.']])] },
+        { f: [['par', 'Você me escolheu no lugar do {ex}. Isso pesa, {eu}.'], ['par', 'Mas é um peso bom. Vou fazer valer.']], esc: [S('Eu sei que vai.', { quim: 1 }, [['par', 'Então me passa a primeira bola.']]), S('Sem peso. Só joga.', { conf: 1 }, [['par', 'Melhor ainda.']])] },
+      ] },
+    /* ---------- 3.4c, bloco 3: as fases da rivalidade ---------- */
+    { id: 'riv_visita', lugar: 'casa', ev: 'etapa', chave: C => 'rivvisita:' + C.ano, uma: true, se: (C, d, X) => !!d.wo && !!X.riv && !!(st(C).les && st(C).les.g && st(C).les.a === X.ano), pri: [1], vse: [null, C => ['riv:provoca', 'riv:guerra'].includes(ultimaDe(C, ['riv:provoca', 'riv:guerra', 'riv:respeito', 'riv:amigo']))],
+      falas: [['riv', 'Trouxe uma revista. É de palavra cruzada, foi o que tinha.'], ['riv', 'Volta logo, {eu}. Sem você não tem graça.']],
+      esc: [S('Senta aí. Me conta quem ganhou.', { conf: 1 }, [['riv', '(ele puxa a cadeira e fica a tarde inteira)']]), S('Quando eu voltar, você vai sentir falta dessa paz.', { conf: 1 }, [['riv', 'É disso que eu tô falando.']]), S('Prefiro ficar sozinho hoje.', {}, [['riv', 'Justo. A revista fica.']])],
+      var: [[['riv', 'Não vim ter pena. Vim ver se era verdade.'], ['riv', '...O circuito tá sem graça.']]] },
+    { id: 'riv_outra_cat', uma: true, tel: 'riv', lugar: 'por', ev: 'temporada', chave: C => 'rivcat:' + Math.floor(C.ano / 3), se: (C, d, X) => !!X.riv && !!X.rcat && X.rcat !== C.cat && !!X.rjun, vse: [(C, d, X) => idxCat(X.rcat) > idxCat(C.cat), (C, d, X) => idxCat(X.rcat) < idxCat(C.cat)],
+      falas: (C, d, X) => [['riv', `(mensagem) Esse ano eu tô no ${NOME_CAT[X.rcat]} e você não, {eu}. Estranho, né?`], ['riv', '(mensagem) Vê se não demora. Aqui ninguém reclama do meu saque.']],
+      esc: [S('Guarda um lugar pra mim.', { fama: 1 }, [['riv', '(mensagem) Do outro lado da rede. Tá guardado.']]), S('Aproveita a folga.', { conf: 1 }, [['riv', '(mensagem) Folga nada. Vou treinar pra quando a gente se cruzar.']]), S('Boa temporada.', {}, [['riv', '(mensagem) Pra você também.']])],
+      var: [[['riv', '(mensagem) Você tá aí em cima e eu não, {eu}. Fala a verdade: já tá com saudade?'], ['riv', '(mensagem) Não se acostuma com a paz. Eu chego aí.']]] },
+    { id: 'riv_placar', uma: true, lugar: 'arena', ev: 'jogo', chave: C => 'rivplacar:' + C.rival.id, se: (C, d, X) => !!d.rival && !d.wo && !!X.riv && !!C.rival && (C.rival.v || 0) + (C.rival.d || 0) >= 4, vse: [C => C.rival.d > C.rival.v, C => C.rival.v > C.rival.d, C => C.rival.v === C.rival.d],
+      falas: C => [['riv', `${maiu(NUM[C.rival.v + C.rival.d] || String(C.rival.v + C.rival.d)).replace('Zero', '')} partidas entre a gente, {eu}. ${C.rival.d} a ${C.rival.v} pra mim.`], ['riv', 'Eu não conto por maldade. Conto porque são os meus melhores jogos do ano.']],
+      esc: [S('Você me faz jogar melhor.', { fama: 2 }, [['riv', '...Você também. Agora some da minha frente.']]), S('A próxima é minha.', { conf: 1 }, [['riv', 'Vem buscar.']]), S('Eu não fico contando.', {}, [['riv', 'Conta sim. Todo mundo conta.']])],
+      var: [C => [['riv', `${C.rival.v} a ${C.rival.d} pra você. Eu fiz a conta no ônibus.`], ['riv', 'Não se acostuma, {eu}.']], C => [['riv', `${C.rival.v} a ${C.rival.d}, {eu}. Empatado. Nem a gente consegue decidir isso.`], ['riv', 'A próxima desempata.']]] },
     /* ---------- H2: o primeiro ano ---------- */
     { id: 'boas_vindas', abre: true, lugar: 'praia', ev: 'criada', se: () => true,
       falas: [['trein', 'E aí, {eu}! Prof. Silvano, prazer. Vi você batendo bola em {cidade} e falei: esse aí tem pé.'], ['trein', 'Mas pé bom sem cabeça não ganha nada na areia. A gente começa no Aprendiz, lá embaixo. Ninguém te conhece ainda.'], ['trein', 'Antes de tudo eu preciso saber: o que você quer do futevôlei?']],
@@ -7433,7 +7554,7 @@ const HIST = (() => {
         { t: 'Aprender com calma e evoluir de verdade.', ef: { flag: 'meta:calma' }, r: [['trein', 'Resposta de quem vai longe. Treino bem feito vale mais que vitória sorteada.']] },
         { t: 'Ser campeão do mundo. Simples assim.', ef: { fama: 2, conf: 1, flag: 'meta:mundo' }, r: [['trein', 'Ha! Sonhar grande é de graça. Agora vamos pagar o preço: treino amanhã às seis.']] }] },
     { id: 'parceiro_1', lugar: 'praia', ev: 'temporada', se: C => C.ano === 1 && !!C.par,
-      falas: [['par', 'Fala, {eu}! Sou o {par}. O professor disse que a gente combina.'], ['par', 'Eu prefiro saber antes: como você gosta de jogar em dupla?']],
+      falas: (C, d, X) => [['par', ['Fala, {eu}! Sou o {par}. O professor disse que a gente combina.', '{par}. Prazer. O professor disse que a gente combina.', 'Sou o {par}. Perguntei pro professor por que a gente combina. Ele demorou pra responder.', 'Sou o {par}. O professor disse que a gente combina. Eu perguntei: com o quê?', 'Prazer, {eu}. Sou o {par}. Dupla boa começa devagar.'][X && X.j || 0]], ['par', 'Eu prefiro saber antes: como você gosta de jogar em dupla?']],
       esc: [{ t: 'Vamos combinar sinais e conversar em todo ponto.', ef: { quim: 4, flag: 'par:sinais' }, r: [['par', 'Fechado! Dupla que conversa não se perde na areia.']] },
         { t: 'Você levanta, eu finalizo.', ef: { quim: 2, conf: 1 }, r: [['par', 'Gosto de quem sabe o que quer. Bola no alto pra você.']] },
         { t: 'Cada um cuida do seu lado e pronto.', ef: { quim: -2, flag: 'par:sozinho' }, r: [['par', 'Hum... beleza. A gente vê como vai.']] }] },
@@ -7466,6 +7587,10 @@ const HIST = (() => {
       esc: [{ t: '"Na próxima a gente conversa dentro da quadra."', ef: { conf: 1, flag: 'riv:provoca' }, r: [['riv', 'Vou estar esperando.']] },
         { t: 'Ignorar e ir embora.', ef: {}, r: [['trein', 'Boa. Quem fala muito joga pouco. Guarda isso pro jogo.']] },
         { t: '"Jogou muito hoje. Respeito."', ef: { fama: 1, flag: 'riv:respeito' }, r: [['riv', '...valeu. Mas não vai ficar fácil não.']] }] },
+    { id: 'riv_chegada', imp: true, uma: true, lugar: 'arena', ev: 'jogo', chave: C => 'rivcheg:' + (C.rival && C.rival.id), se: (C, d, X) => !!d.novoRival && !!X.riv && visto(C, 'rival_1'),
+      falas: [['riv', 'Hoje foi minha, {eu}. Mas eu suei.'], ['riv', 'Soube que o seu rival parou. Vim ocupar a vaga.']],
+      esc: [S('A vaga é sua. Respeito.', { fama: 1, flag: 'riv:respeito' }, [['riv', 'Olha... eu tinha ensaiado uma resposta pra outra coisa. Valeu.']]), S('A vaga tem teste. Volta na próxima.', { conf: 1, flag: 'riv:provoca' }, [['riv', 'Eu volto. E trago o currículo.']]), S('Só cumprimentar e ir embora.', {}, [['riv', 'Tá bom. A gente se fala na rede.']])],
+      var: [[['riv', 'Eu assistia você quando tava lá embaixo, {eu}. Tinha até o seu nome no meu caderno.'], ['riv', 'Hoje eu risquei.']], [['riv', 'Bom jogo. Estudei você a semana inteira.'], ['riv', 'Sabe o que é pior? Agora eu vou ter que estudar de novo.']]] },
     { id: 'meio_temp_1', lugar: 'por', ev: 'etapa', se: (C, d) => C.ano === 1 && d.e === 2,
       falas: (C, d) => [['trein', `Metade da temporada, {eu}. Vocês estão em ${d.pos || '?'}º no ranking.`], d.pos && d.pos <= 2 ? ['trein', 'Zona de acesso! Mas é agora que todo mundo começa a jogar contra vocês de verdade.'] : d.pos && d.pos >= 7 ? ['trein', 'Zona de perigo. Não é hora de desespero, é hora de corrigir o básico.'] : ['trein', 'No meio da tabela. Dá pra sonhar, mas precisa ganhar as próximas.'], ['trein', 'Qual vai ser o foco daqui pra frente?']],
       esc: [{ t: 'Defesa e recepção. Errar menos.', ef: { conf: 1 }, r: [['trein', 'Campeonato se ganha errando menos. Gostei.']] },
@@ -7688,6 +7813,16 @@ const HIST = (() => {
       falas: (C, d) => [['trein', `O ${d.parceiroAntes || 'seu parceiro'} pediu pra sair da dupla. Quer tentar outro caminho.`], ['trein', 'Isso faz parte. Dupla é casamento: às vezes não dá certo.']],
       esc: [{ t: 'Desejar boa sorte a ele.', ef: { fama: 1 }, r: [['trein', 'Classe. No circuito todo mundo se encontra de novo.']] },
         { t: 'Ficar chateado. Eu dei tudo pela dupla.', ef: { conf: 1 }, r: [['trein', 'Usa isso como gasolina. Escolhe bem o próximo parceiro na Agenda.']] }] },
+    { id: 'par_aposenta', imp: true, uma: true, lugar: 'por', ev: 'fimTemporada', ev2: 'temporada', chave: (C, d, X) => 'parapos:' + X.ex.id, se: (C, d, X) => !!X.ex && X.ex.pq === 'aposentou', vse: [JX(0), JX(1), JX(2), JX(3), JX(4)],
+      falas: [['ex', 'Acabou, {eu}! Nunca mais eu grito do seu lado numa quadra.'], ['ex', 'Eu ia falar mais. Mas eu vou chorar.']], esc: APOS_ESC,
+      var: [[['ex', 'Parei.'], ['ex', 'Queria que fosse você do meu lado no último. E foi.']], (C, d, X) => { const p = pes(C, X.ex.id) || {}, t = (p.vit || 0) + (p.der || 0); return [['ex', t >= 4 && RELX.desdeOInicio(C, X.ex.id) ? `Parei, {eu}. Eu anotei todos os nossos jogos: ${p.vit || 0} ${p.vit === 1 ? 'vitória' : 'vitórias'} e ${p.der || 0} ${p.der === 1 ? 'derrota' : 'derrotas'}.` : 'Parei, {eu}. Eu anotei todos os nossos jogos neste caderno.'], ['ex', 'Fica com o caderno. Eu não preciso mais dele.']]; }, [['ex', 'Me aposentei. Meu joelho fez uma votação e ganhou de lavada.'], ['ex', 'Se você chorar, eu te zoo. ...Eu também tô chorando. Me zoa depois.']], [['ex', 'Chegou a minha hora, {eu}. E eu tô em paz.'], ['ex', 'Um dia chega a sua. Não corre pra ela, mas também não foge.']]] },
+    { id: 'par_marco', imp: true, lugar: 'por', ev: 'fimTemporada', ev2: 'temporada', chave: C => 'parmarco:' + C.par + ':' + (((relA(C, C.par) || {}).tj || 0) >= 10 ? 10 : 5), se: (C, d, X) => { const x = X.par && relA(C, X.par.id); return !!x && !x.old && (x.tj === 5 || x.tj === 10); }, vse: [...[0, 1, 2, 3, 4].map(n => (C, d, X) => X.j === n && relA(C, X.par.id).tj === 5), (C, d, X) => relA(C, X.par.id).tj === 10],
+      falas: [['par', 'CINCO TEMPORADAS, {eu}! Eu mandei fazer até camiseta!'], ['par', 'Ficou pequena. Mas eu mandei fazer!']], esc: marcoEsc(0),
+      var: [{ f: [['par', 'Cinco temporadas.'], ['par', '(ele te entrega uma bola gasta) É a do primeiro treino. Guardei.']], esc: marcoEsc(1) }, { f: C => [['par', `Cinco temporadas, {eu}. ${(pes(C, C.par) || {}).et || 'Muitas'} etapas juntos. Eu conferi.`], ['par', 'Se eu pudesse refazer, mudaria umas doze coisas. Você não é nenhuma delas.']], esc: marcoEsc(2) }, { f: [['par', 'Cinco temporadas comigo. Você devia ganhar desconto na farmácia.'], ['par', 'Agora sério, que eu só faço isso uma vez por ano: obrigado, {eu}.']], esc: marcoEsc(3) }, { f: [['par', 'Cinco temporadas. Tem casamento que dura menos, {eu}.'], ['par', 'Com você eu aprendi que ficar também é jogar bem.']], esc: marcoEsc(4) },
+        { f: [['par', 'Dez temporadas, {eu}. Tem gente estreando hoje que era criança quando a gente começou.'], ['par', 'Eles falam o nosso nome como se fosse um só.']], esc: [S('E é.', { quim: 1 }, [['par', 'É. Já faz tempo.']]), S('Só falta combinar quem vem primeiro.', { conf: 1 }, [['par', 'Ordem alfabética. Ou par ou ímpar.']]), S('A gente tá ficando velho.', { conf: 1 }, [['par', 'Você. Eu tô ficando clássico.']])] }] },
+    { id: 'riv_adeus', imp: true, uma: true, lugar: 'por', ev: 'fimTemporada', ev2: 'temporada', pre: C => { const z = st(C).radeus; return z && C.ano - z.a <= 1 && !(C.rival && C.rival.id === z.id) ? { riv: { id: z.id, n: z.n } } : null; }, chave: (C, d, X) => 'rivadeus:' + X.riv.id, se: (C, d, X) => !!X.riv && !C.rival, pri: [1, 2], vse: [null, (C, d, X) => !!memA(C, X.riv.id, 'rvisita'), (C, d, X) => (!!memA(C, X.riv.id, 'rguerra') || !!memA(C, X.riv.id, 'rprov')) && !memA(C, X.riv.id, 'rpaz')],
+      falas: (C, d, X) => { const p = placarR(C, X.riv.id); return [['riv', 'Parei, {eu}. O joelho ganhou de mim, e não foi de virada.'], ['riv', p ? `Fechou em ${Math.max(p[0], p[1])} a ${Math.min(p[0], p[1])}${p[0] > p[1] ? ' pra você. Eu ia buscar' : p[0] < p[1] ? ' pra mim. Isso ninguém muda mais' : ', empatado. Vai ficar assim pra sempre'}.` : 'A gente nunca vai saber quem ia ganhar a próxima.']]; }, esc: ADEUS_R,
+      var: [[['riv', 'Parei, {eu}. Lembra quando eu fui te ver na lesão?'], ['riv', 'Eu fui porque sem você o circuito não tinha graça. Agora é você que vai descobrir.']], [['riv', 'Parei. Pode comemorar.'], ['riv', '...Eu treinei muito dia ruim só de raiva de você, {eu}. Acho que eu te devo uma.']]] },
     { id: 'rei_praia', lugar: 'zona', ev: 'evento', se: (C, d) => d.tipo === 'rei' && d.col === 1,
       falas: [['imp', 'REI DA PRAIA! {eu} levou o desafio contra os melhores da categoria!'], ['imp', 'Como é ganhar trocando de parceiro a cada jogo?']],
       esc: [{ t: 'Prova que eu me adapto a qualquer um.', ef: { fama: 3, conf: 1 }, r: [['imp', 'Coroa merecida!']] },
@@ -7737,7 +7872,7 @@ const HIST = (() => {
         { t: 'Hoje também não.', ef: { flag: 'imp:fechado' }, r: [['imp', 'Entendi. A imprensa vai lembrar disso.']] }] },
     { id: 'par_tensao', lugar: 'praia', ev: 'semana', chave: C => 'partensao:' + C.ano, se: C => !!C.par && (tem(C, 'culpou_par') || r(C, 'par') <= -2) && !tem(C, 'par:paz'), vse: [C => tem(C, 'culpou_par'), C => parDe(C, 'ten', 1), null],
       var: [[['par', 'Ô {eu}, de novo aquele clima estranho entre a gente.'], ['par', 'Eu prefiro falar do que ficar remoendo. Tá tudo bem mesmo?']], [['trein', 'Vocês dois mal se olharam no treino hoje.'], ['par', 'É verdade, {eu}. A gente precisa acertar isso.']]],
-      falas: [['par', '{eu}, precisamos conversar.'], ['par', 'Desde aquele dia que você me culpou, o clima não é o mesmo. Dentro da quadra eu sinto.']],
+      falas: (C, d, X) => [['par', ['{eu}, precisamos conversar.', 'Eu não sou de falar, {eu}. Mas isso eu preciso.', 'Eu tentei não anotar isso, {eu}. Anotei.', 'Hoje é sem piada, {eu}.', 'Senta aqui, {eu}. Melhor falar cedo do que tarde.'][X && X.j || 0]], ['par', 'Desde aquele dia que você me culpou, o clima não é o mesmo. Dentro da quadra eu sinto.']],
       esc: [{ t: 'Você tem razão. Me desculpa, de verdade.', ef: { quim: 6, flag: 'par:paz', unflag: 'culpou_par' }, r: [['par', 'Valeu, irmão. Era só isso que eu precisava ouvir.']] },
         { t: 'Eu só falei a verdade.', ef: { quim: -4, flag: 'par:tenso' }, r: [['par', 'Beleza. Cada um sabe o que fala.']] }] },
     { id: 'par_amizade', lugar: 'restaurante', ev: 'semana', se: C => !!C.par && r(C, 'par') >= 3,
@@ -7821,8 +7956,11 @@ const HIST = (() => {
     { id: 'bira_paz', sil: true, lugar: 'quiosque', ev: 'semana', se: C => { const z = SIL(C); return z.his != null && C.ano > z.his && !z.st && (!!z.his1 || z.rec === 'ok' || z.rec === 'parc'); },
       falas: [['trein', 'Senta aí, {eu}. Esse aqui você já conhece.'], ['bira', 'Vinte minutos falando de vento. Aí eu pedi desculpa.'], ['trein', 'E eu disse que fui eu que não quis sair do jogo. A gente discorda até nisso.']],
       esc: [S('Vou deixar vocês conversarem.', { sil: 'paz' }, [['bira', 'Trinta anos de assunto. Vai demorar.']]), S('A conta de hoje é minha.', { fama: 1, sil: 'paz' }, [['trein', 'Deixa. Essa eu tô devendo pra ele faz tempo.']]), S('Vocês iam ganhar aquela final?', { sil: 'paz' }, [['bira', 'Claro que ia.'], ['trein', 'De jeito nenhum.']])] },
-    { id: 'crise', lugar: 'hotel', ev: 'semana', chave: C => 'crise:' + Math.floor(C.ano / 3), se: C => (st(C).seq || 0) <= -3, vse: [null, C => st(C).cri != null && (st(C).jv || 0) > st(C).cri, null],
-      var: [[['trein', 'Fase ruim de novo, {eu}. Já passamos por isso, lembra?'], ['trein', 'Da outra vez você saiu dela. O que funcionou daquela vez?']], [['par', 'Não tá entrando nada, {eu}... {seq} seguidas.'], ['trein', 'Respira. Derrota em sequência é cansaço, cabeça ou detalhe. Qual é o nosso?']]],
+    { id: 'crise', lugar: 'hotel', ev: 'semana', chave: C => 'crise:' + Math.floor(C.ano / 3), se: C => (st(C).seq || 0) <= -3, v0: 2, pri: [3, 4, 5], vse: [null, C => st(C).cri != null && (st(C).jv || 0) > st(C).cri, null, J(1), J(3), J(4)],
+      var: [[['trein', 'Fase ruim de novo, {eu}. Já passamos por isso, lembra?'], ['trein', 'Da outra vez você saiu dela. O que funcionou daquela vez?']], [['par', 'Não tá entrando nada, {eu}... {seq} seguidas.'], ['trein', 'Respira. Derrota em sequência é cansaço, cabeça ou detalhe. Qual é o nosso?']],
+        { f: [['par', '{Seq} seguidas.'], ['par', 'Eu não sei o que falar. Amanhã eu chego uma hora antes. Vem se quiser.']], esc: [S('Eu vou.', { quim: 3 }, [['par', 'Eu levo o café.']]), S('Amanhã eu preciso dormir.', { conf: 1 }, [['par', 'Dorme. Eu abro a quadra.']])] },
+        { f: [['par', '{Seq} derrotas seguidas, {eu}. E eu tô sem piada. Isso nunca aconteceu.'], ['par', 'Me ajuda aqui, que eu tô com medo de mim.']], esc: [S('A gente sai dessa. E a piada volta.', { quim: 3 }, [['par', 'Volta pior, mas volta.']]), S('Conta uma ruim mesmo.', { conf: 1 }, [['par', 'O que o vento falou pra bola? ...Nada. Levou. Igual a gente.']])] },
+        { f: [['par', '{Seq} seguidas. Já vi dupla boa passar por isso e sair melhor, {eu}.'], ['par', 'O segredo é não brigar. Quem perde junto e não briga, volta.']], esc: [S('Então a gente não briga.', { quim: 3 }, [['par', 'Fechado. Reclamar do vento pode.']]), S('Eu tô com raiva é de mim.', { conf: 1 }, [['par', 'Essa pode. Só não leva pra casa.']])] }],
       falas: [['trein', '{Seq} derrotas seguidas, {eu}.'], ['trein', 'Não vou te passar a mão na cabeça. Mas também não vou deixar você afundar.'], ['trein', 'O que você acha que tá faltando?']],
       esc: [{ t: 'Cabeça. Tô jogando com medo de errar.', ef: { conf: 2 }, r: [['trein', 'Então vamos treinar o erro. Errar e seguir.']] },
         { t: 'Entrosamento com o {par}.', ef: { quim: 5 }, r: [['par', 'Bora resolver isso juntos.']] },
@@ -7830,11 +7968,31 @@ const HIST = (() => {
     { id: 'sil_defesa', sil: true, uma: true, lugar: 'coletiva', ev: 'semana', chave: C => 'sildef:' + Math.floor(C.ano / 4), se: C => C.ano >= 2 && conhece(C, 'imp') && ((st(C).seq || 0) <= -3 || !!(st(C).qd && st(C).qd.a === C.ano - 1)), vse: [C => (st(C).seq || 0) <= -3, C => !!(st(C).qd && st(C).qd.a === C.ano - 1)],
       falas: [['imp', 'Rede Praia! {Seq} derrotas seguidas, {eu}. Tem gente dizendo que o problema é o treinador.'], ['imp', 'O microfone é seu.']], esc: PRESS,
       var: [[['imp', 'Rede Praia! Depois da queda, tem gente dizendo que você precisa de outro treinador, {eu}.'], ['imp', 'Quer responder?']]] },
-    { id: 'embalado', lugar: 'arena', ev: 'semana', chave: C => 'embalado:' + Math.floor(C.ano / 3), se: C => (st(C).seq || 0) >= 4, vse: [null, null, C => parDe(C, 'emb', 1)],
-      var: [[['imp', 'Rede Praia! {Seq} seguidas da dupla do {eu}! Tá voando, hein?'], ['trein', 'Aproveita, mas não se ilude: na areia a fase muda rápido.']], [['par', 'Mais uma sequência, {eu}! Tá virando costume!'], ['trein', 'Costume bom. Só não deixa virar preguiça.']]],
+    { id: 'embalado', lugar: 'arena', ev: 'semana', chave: C => 'embalado:' + Math.floor(C.ano / 3), se: C => (st(C).seq || 0) >= 4, v0: 2, pri: [3, 4, 5], vse: [null, null, C => parDe(C, 'emb', 1), J(0), J(2), J(1)],
+      var: [[['imp', 'Rede Praia! {Seq} seguidas da dupla do {eu}! Tá voando, hein?'], ['trein', 'Aproveita, mas não se ilude: na areia a fase muda rápido.']], [['par', 'Mais uma sequência, {eu}! Tá virando costume!'], ['trein', 'Costume bom. Só não deixa virar preguiça.']],
+        { f: [['par', '{Seq} SEGUIDAS, {eu}! Eu não aguento! Olha a minha mão tremendo!'], ['par', 'Eu preciso abraçar alguém. Serve o árbitro!']], esc: [S('Vem, eu aguento o abraço!', { quim: 1, fama: 1 }, [['par', 'AGORA SÃO DUAS PESSOAS TREMENDO!']]), S('Deixa o árbitro em paz.', { conf: 1 }, [['par', 'Tarde demais! Ele até gostou!']])] },
+        { f: [['par', 'Ganhamos {seq} seguidas, {eu}. E eu ainda anotei nove erros.'], ['par', 'Não me olha assim. É assim que eu fico feliz.']], esc: [S('Então me mostra os nove.', { quim: 1, conf: 1 }, [['par', 'Eu sabia que você ia pedir. Já imprimi.']]), S('Hoje não. Hoje a gente comemora.', { conf: 1, quim: 1 }, [['par', '...Tá. Quinze minutos.']])] },
+        { f: [['par', 'Tá bom isso aqui, {eu}.'], ['trein', '{Seq} vitórias, e ele falou uma frase inteira. Tá emocionado.']], esc: [S('Também tô gostando, {par}.', { quim: 1, fama: 1 }, [['par', '(ele faz que sim com a cabeça)']]), S('Pé no chão. Um jogo de cada vez.', { conf: 1 }, [['trein', 'Isso.']])] }],
       falas: C => [['par', '{eu}, {seq} vitórias seguidas! ' + ({ 'dupla:defesa': 'Ninguém mais passa pela nossa defesa!', 'dupla:ataque': 'Pressão o tempo todo, do jeito que a gente combinou!', 'dupla:variar': 'Ninguém consegue ler a gente!' }[ultimaDe(C, ['dupla:defesa', 'dupla:ataque', 'dupla:variar'])] || 'A gente tá voando!')], ['trein', 'Cuidado com o salto alto. É assim que se perde para quem não deveria.']],
       esc: [{ t: 'Pé no chão. Um jogo de cada vez.', ef: { conf: 1 }, r: [['trein', 'Isso.']] },
         { t: 'Ninguém para a gente!', ef: { conf: 2, fama: 1 }, r: [['par', 'NINGUÉM!']] }] },
+    { id: 'par_jeito', uma: true, lugar: 'praia', ev: 'semana', chave: C => 'parjeito:' + C.par, se: (C, d, X) => !!X.par && ((relA(C, X.par.id) || {}).tj || 0) >= 1, vse: [J(0), J(1), J(2), J(3), J(4)],
+      falas: [['par', 'Ontem no treino eu fui te abraçar e você já tava olhando pra rede, {eu}.'], ['par', 'Eu sei que é besteira. Mas eu senti.']],
+      esc: [S('Não é besteira. Foi mal.', { quim: 1 }, [['par', 'ENTÃO VEM CÁ!']]), S('Eu fico concentrado. Não é com você.', { conf: 1 }, [['par', 'Tá bom! Vou lembrar disso quando você fizer cara de pedra.']]), S('É besteira mesmo.', {}, [['par', '...Beleza.']])],
+      var: [
+        { f: [['par', 'Faltei no café hoje. Não foi com você.'], ['par', 'Quando eu tô mal, eu fico quieto. Mais quieto.']], esc: [S('Quer que eu fique quieto junto?', { quim: 1 }, [['par', '(vocês olham o mar por uns vinte minutos) Valeu.']]), S('Se quiser falar, eu tô aqui.', { conf: 1 }, [['par', 'Eu sei.']]), S('Da próxima vez, avisa. Eu fiquei esperando.', {}, [['par', 'Justo. Eu aviso.']])] },
+        { f: [['par', 'A gente repetiu aquele toque sessenta vezes ontem. Faltaram quarenta.'], ['par', 'Eu sei que eu canso as pessoas, {eu}. Já me falaram.']], esc: [S('Vamos fazer as quarenta.', { quim: 1 }, [['par', 'Sério? ...Sério. Pega a bola.']]), S('Eu topo vinte. Depois a gente come.', { conf: 1 }, [['par', 'Vinte bem feitas. Fechado.']]), S('Quem te falou tinha razão.', {}, [['par', 'É. Falaram no mesmo tom.']])] },
+        { f: [['par', 'Eu fiz piada na hora errada ontem, né? Vi na sua cara.'], ['par', 'Quando eu fico nervoso, a piada sai antes de eu ver.']], esc: [S('Na próxima, me avisa que tá nervoso.', { quim: 1 }, [['par', 'Combinado. Piada ruim quer dizer socorro.']]), S('A piada era boa. A hora é que não.', { conf: 1 }, [['par', 'Então guarda ela. A gente usa depois de um título.']]), S('Leva o jogo a sério uma vez na vida.', {}, [['par', 'Eu levo, {eu}. É por isso que eu fico nervoso.']])] },
+        { f: [['par', 'Você tava certo na jogada de ontem, {eu}. Eu falei que não ia dar, e deu.'], ['par', 'Às vezes eu acho que já vi tudo. É um defeito.']], esc: [S('Eu também preciso te ouvir mais.', { quim: 1 }, [['par', 'Então estamos empatados. Bom placar.']]), S('Posso te lembrar disso de vez em quando?', { conf: 1 }, [['par', 'Pode. Com moderação.']]), S('Já tava na hora de admitir.', {}, [['par', 'Tava mesmo.']])] },
+      ] },
+    { id: 'par_adversario', uma: true, lugar: 'arena', ev: 'semana', pre: ladoDela, chave: (C, d, X) => 'paradv:' + X.ex.id, se: (C, d, X) => !!X.ex && X.ex.pq === 'lado', pri: [3, 2], vse: [(C, d, X) => sente(C, X.ex.id) >= 15, (C, d, X) => sente(C, X.ex.id) > -10 && !!X.exp, (C, d, X) => sente(C, X.ex.id) <= -10, (C, d, X) => sente(C, X.ex.id) > -10 && !!memA(C, X.ex.id, 'avisar')],
+      falas: [['ex', 'Estranho te ver do outro lado da rede, {eu}.'], ['ex', 'No aquecimento eu virei pra te passar a bola. Ninguém viu.']],
+      esc: [S('Eu também ainda viro pro seu lado.', { conf: 1 }, [['ex', 'Então a gente tá empatado. Por enquanto.']]), S('Boa sorte. Menos contra mim.', { fama: 1 }, [['ex', 'Mesma coisa pra você.']]), S('Na quadra não tem ex.', { conf: 1 }, [['ex', 'Concordo. Então prepara a perna.']])],
+      var: [
+        { f: (C, d, X) => [['ex', `Tô com o ${X.exp} agora, {eu}. Tá encaixando.`], ['ex', 'Mas eu conheço as suas manias. Vou usar todas.']] , esc: [S('Eu também conheço as suas.', { conf: 1 }, [['ex', 'Então vai ser um jogo de dois espiões.']]), S('Boa sorte. Menos contra mim.', { fama: 1 }, [['ex', 'Mesma coisa pra você.']]), S('Na quadra não tem ex.', { conf: 1 }, [['ex', 'Concordo. Então prepara a perna.']])] },
+        { f: [['ex', 'Não precisa fingir que não me viu, {eu}.'], ['ex', 'A gente foi dupla. Eu não esqueço, nem pro bem nem pro mal.']], esc: [S('Eu podia ter feito diferente. Desculpa.', {}, [['ex', '...Demorou. Mas chegou. Obrigado.']]), S('Eu também não esqueço.', {}, [['ex', 'Então a gente se entende em alguma coisa.']]), S('Bom jogo pra você.', {}, [['ex', 'Bom jogo.']])] },
+        { f: [['ex', 'Quando eu saí da dupla, você olhou no meu olho e admitiu que errou.'], ['ex', 'Pouca gente faz isso, {eu}. Eu torço por você. Menos quando é contra mim.']] },
+      ] },
     { id: 'dupla_firme', lugar: 'por', ev: 'semana', se: C => tem(C, 'foco:dupla') && C.quim && C.quim.v >= 40,
       falas: [['par', 'Lembra quando você pediu pra gente treinar o entrosamento?'], ['par', 'Hoje eu já sei onde você vai estar antes de você chegar lá.']],
       esc: [{ t: 'É isso que faz uma dupla campeã.', ef: { quim: 4 }, r: [['par', 'Bora buscar esse título.']] }] },
@@ -7892,7 +8050,7 @@ const HIST = (() => {
         { se: C => !!st(C).fc, f: [['tor', 'O fã-clube fez um samba do título, {eu}. Tem três acordes, e dois tão errados.'], ['tor', 'Mas a parte do seu nome ficou boa.']],
           esc: [E('Canta aí!', { fama: 1 }, [['tor', 'Agora? Aqui? ...Tá bom, mas bate palma.']]), E('Melhor eu ouvir a gravação...', { conf: 1 }, [['tor', 'Covarde! Mando hoje à noite.']])] },
       ] },
-    { id: 'cic_vice', jogou: true, lugar: 'noite', ev: 'etapa', emb: true, chave: (C, d) => 'cicvice:' + C.ano + ':' + d.e, se: (C, d) => d.col === 'vice' && vez(C, 'v' + C.ano + d.e, 60),
+    { id: 'cic_vice', n5: true, jogou: true, lugar: 'noite', ev: 'etapa', emb: true, v0: 10, chave: (C, d) => 'cicvice:' + C.ano + ':' + d.e, se: (C, d) => d.col === 'vice' && vez(C, 'v' + C.ano + d.e, 60),
       var: [
         { f: [['par', 'Chegamos na final, {eu}. Não deu, mas chegamos.'], ['par', 'Tô com raiva, mas é raiva boa. Daquelas que fazem treinar mais.']],
           esc: [E('Guarda essa raiva pra próxima final.', { conf: 1, quim: 1 }, [['par', 'Guardada. Com juros.']]), E('Final perdida ensina mais que título.', {}, [['trein', 'Ouvi isso. Esse é meu atleta.']])] },
@@ -7914,8 +8072,13 @@ const HIST = (() => {
           esc: [E('Sem você a gente nem chegava na final.', { quim: 4 }, [['par', '...valeu. De verdade.']]), E('Amanhã a gente treina cem saques juntos.', { quim: 2, conf: 1 }, [['par', 'Cem? Faz duzentos. Eu mereço.']])] },
         { f: C => [['bira', (conhece(C, 'bira') ? '' : 'Prof. Bira, da equipe Maré Alta. ') + 'Final bonita, {eu}. Vocês perderam no detalhe tático, não no físico.'], ['bira', 'Achei teu parceiro preso demais na diagonal.']],
           esc: [E('Vou conversar com ele sobre isso.', { quim: 1, conf: 1 }, [['bira', 'Conversa. Dupla que ajusta junto vai longe.']]), E('Isso é assunto nosso, professor.', {}, [['bira', 'Tá certo. Mas a dica tá dada.']])] },
+        /* 3.4c, bloco 3 */
+        { se: C => parDe(C, 'vice', 2), f: [['par', 'Outra final, {eu}. Eu pensei na anterior o jogo inteiro.'], ['par', 'Acho que foi esse o problema.']],
+          esc: [E('Na próxima a gente entra sem mala.', { quim: 2 }, [['par', 'Sem mala. Gostei. Vou escrever isso no tênis.']]), E('Eu também pensei nela.', { conf: 1 }, [['par', 'Então pelo menos a gente perdeu junto.']])] },
+        { se: C => parDe(C, 'tit', 1), f: [['par', 'A gente já ganhou uma dessas juntos, {eu}. Por isso dói mais.'], ['par', 'Quem nunca subiu lá não sabe o que tá perdendo.']],
+          esc: [E('A gente sabe o caminho.', { conf: 1, quim: 1 }, [['par', 'Sabe. É voltar por ele.']]), E('Hoje eles foram melhores.', { fama: 1 }, [['par', 'Foram. Dói, mas foram.']])] },
       ] },
-    { id: 'cic_semi', jogou: true, lugar: 'praia', ev: 'etapa', emb: true, chave: (C, d) => 'cicsemi:' + C.ano + ':' + d.e, se: (C, d) => d.col === 'semi' && C.ano >= 2 && vez(C, 's' + C.ano + d.e, 40),
+    { id: 'cic_semi', n5: true, jogou: true, lugar: 'praia', ev: 'etapa', emb: true, v0: 10, chave: (C, d) => 'cicsemi:' + C.ano + ':' + d.e, se: (C, d) => d.col === 'semi' && C.ano >= 2 && vez(C, 's' + C.ano + d.e, 40),
       var: [
         { f: C => (ja(C, 'semi', 3) ? [['trein', 'Semifinal, {eu}. Bate na porta e não entra. Isso tá virando hábito?'], ['trein', 'Não é cobrança. É pergunta mesmo.']] : [['trein', 'Semifinal, {eu}. Bateu na porta e não entrou.'], ['trein', 'O que faltou? Não é cobrança. É pergunta mesmo.']]),
           esc: [E('Falta pegada no fim do jogo.', { conf: 1 }, [['trein', 'Então vamos treinar fim de jogo: 11 a 11, todo dia.']]), E('Falta sorte. Só isso.', {}, [['trein', 'Sorte é quando o preparo encontra a chance. Prepara mais.']])] },
@@ -7937,6 +8100,11 @@ const HIST = (() => {
           esc: [E('Quem diz isso nunca jogou uma semi.', { fama: 1, conf: 1 }, [['imp', 'Resposta afiada! Vai dar o que falar.']]), E('Talvez eles tenham razão. Vou trabalhar isso.', {}, [['imp', 'Honestidade rara. Admiro.']])] },
         { se: (C, d, X) => (X.rc === 'campeao' || X.rc === 'vice') && !tem(C, 'riv:amigo'), f: [['riv', 'Semi, {eu}? Eu cheguei na final. Mas quem tá contando, né?'], ['riv', 'Eu. Eu tô contando.']],
           esc: [E('Conta bem, que a próxima conta é minha.', { conf: 1, flag: 'riv:provoca' }, [['riv', 'Vamos ver. Final é outro planeta.']]), E('Parabéns pela final. Sério.', {}, [['riv', '...valeu. Foi suada.']])] },
+        /* 3.4c, bloco 3 */
+        { se: (C, d, X) => !!X.par && RELX.desdeOInicio(C, X.par.id) && (pes(C, X.par.id) || {}).semi === 1, f: [['par', 'Nossa primeira semi juntos, {eu}. Doeu.'], ['par', 'Mas ontem à noite eu nem sabia como era o nosso jogo num dia desses. Agora eu sei.']],
+          esc: [E('E eu gostei do que vi.', { quim: 2 }, [['par', 'Eu também. Falta pouco.']]), E('Falta aprender a fechar.', { conf: 1 }, [['par', 'Então é isso que a gente treina.']])] },
+        { se: C => parDe(C, 'semi', 2), f: [['par', 'A gente jogou melhor que na última semi, {eu}. E perdeu do mesmo jeito.'], ['par', 'Eu prefiro perder jogando assim.']],
+          esc: [E('Eu prefiro não perder.', { conf: 1 }, [['par', 'Também serve. Vamos tentar esse.']]), E('Você tem razão. A gente cresceu.', { quim: 2 }, [['par', 'Cresceu. Só falta o placar perceber.']])] },
       ] },
     { id: 'cic_quartas', jogou: true, lugar: 'noite', ev: 'etapa', emb: true, chave: (C, d) => 'cicqua:' + C.ano + ':' + d.e, v0: 10, se: (C, d) => d.col === 'quartas' && C.ano >= 2 && vez(C, 'q' + C.ano + d.e, ja(C, 'quartas', 9) ? 25 : 35), // 3.4c: depois da 8ª eliminação nas quartas, menos conversas
       var: [
@@ -8047,7 +8215,7 @@ const HIST = (() => {
         { tel: 'fam', se: (C, d, X) => fica(X, 5) && !pro(X), f: [['fam', 'Filho, percebi uma coisa: faz tempo que eu não pergunto quando você vai subir.'], ['fam', 'Eu pergunto se você tá feliz. É outra pergunta.']],
           esc: [E('Tô, pai. De verdade.', { conf: 1 }, [['fam', 'Então eu já ganhei o meu campeonato.']]), E('Nem sempre. Mas mais que antes.', {}, [['fam', 'Isso é bastante coisa, filho.']]), E('Ainda quero subir, pai.', { conf: 1 }, [['fam', 'Então eu torço pelas duas coisas.']])] },
       ] },
-    { id: 'cic_semana', lugar: 'praia', ev: 'semana', emb: true, chave: C => 'cicsem:' + C.ano + ':' + (C.temp ? C.temp.etapa : 0), se: C => (C.ano >= 2 || (C.temp && C.temp.etapa >= 3)) && vez(C, 'w' + C.ano + (C.temp ? C.temp.etapa : 0), 60),
+    { id: 'cic_semana', n5: true, lugar: 'praia', ev: 'semana', emb: true, v0: 20, chave: C => 'cicsem:' + C.ano + ':' + (C.temp ? C.temp.etapa : 0), se: C => (C.ano >= 2 || (C.temp && C.temp.etapa >= 3)) && vez(C, 'w' + C.ano + (C.temp ? C.temp.etapa : 0), 60),
       var: [
         { f: [['didi', '{eu}, sabe aquele moleque que vende picolé aqui na areia? Ele treina as tuas jogadas escondido.'], ['didi', 'Cai de cara na areia toda vez. Mas levanta rindo.']],
           esc: [E('Chama ele pro treino de amanhã.', { fama: 1 }, [['didi', 'Vai ser o dia mais feliz da vida dele!']]), E('Fala pra ele dobrar o joelho antes do salto.', { conf: 1 }, [['didi', 'Vou passar o recado. Com sotaque de treinador!']])] },
@@ -8089,11 +8257,24 @@ const HIST = (() => {
           esc: [E('Melhoras pro teu parceiro. De verdade.', { flag: 'riv:respeito' }, [['riv', '...valeu. Vou falar pra ele.']]), E('Então melhora logo, que assim é fácil.', { conf: 1, flag: 'riv:provoca' }, [['riv', 'Ha! Me aguarde.']])] },
         { f: [['emp', '{eu}, recebi um convite pra um evento à noite. Festa de patrocinador.'], ['emp', 'É na véspera da etapa. Eu acho que não, mas a decisão é sua.']],
           esc: [E('Não vou. Véspera é dormir cedo.', { conf: 1 }, [['emp', 'Sabia. Mando um vídeo seu agradecendo.']]), E('Vou só uma hora, pra marcar presença.', { fama: 2, conf: -1 }, [['emp', 'Uma hora. Eu fico de olho no relógio.']])] },
+        /* 3.4c, bloco 3: a dupla no dia a dia, no jeito de cada um, e o rival fora da quadra */
+        { se: J(1), f: [['par', 'Fiz café.'], ['par', '(já tá do jeito que você gosta)']],
+          esc: [E('Você lembrou.', { quim: 1 }, [['par', 'Lembro.']]), E('Isso é quase um discurso, {par}.', { conf: 1 }, [['par', 'Não abusa.']])] },
+        { se: J(2), f: [['par', 'Medi a quadra do CT, {eu}. Tá quatro centímetros torta.'], ['par', 'Quatro. Isso explica muita coisa.']],
+          esc: [E('Explica a minha recepção!', { quim: 1 }, [['par', 'Explica dez por cento. O resto a gente treina.']]), E('Você acordou cedo pra medir a quadra?', { quim: 1, conf: 1 }, [['par', 'Cedo não. Eu nem dormi.']])] },
+        { se: J(3), f: [['par', 'Fiz a reserva do restaurante no seu nome: O Rei da Areia.'], ['par', 'Eles chamaram no microfone, {eu}. Todo mundo olhou.']],
+          esc: [E('Eu levantei e agradeci.', { quim: 1 }, [['par', 'Eu vi! Teve gente que bateu palma!']]), E('Na próxima vai no seu nome.', { conf: 1 }, [['par', 'Já foi. O Bobo da Corte, mesa pra dois.']])] },
+        { se: J(0), f: [['par', 'Inventei uma dancinha pro nosso próximo ponto!'], ['par', 'São só onze passos, {eu}! Treina comigo!']],
+          esc: [E('Me mostra o primeiro.', { quim: 1 }, [['par', 'O PRIMEIRO É PULAR! O resto também!']]), E('Dois passos. É o meu limite.', { conf: 1 }, [['par', 'Aceito! Os outros nove eu faço sozinho!']])] },
+        { se: (C, d, X) => X.j === 4 && ((relA(C, X.par.id) || {}).tj || 0) >= 1, f: [['par', 'Você reparou que a gente não reclama mais do árbitro, {eu}?'], ['par', 'Ou a gente amadureceu, ou cansou.']],
+          esc: [E('Amadureceu.', { quim: 1, conf: 1 }, [['par', 'Vou contar essa pra minha mãe.']]), E('Fala por você. Eu reclamo por dentro.', { quim: 1 }, [['par', 'Por dentro todo mundo reclama. É de graça.']])] },
+        { se: (C, d, X) => !!X.riv && sente(C, X.riv.id) > -15, f: [['riv', 'Meu sobrinho torce pra você, {eu}. Tem até desenho seu na geladeira.'], ['riv', 'Eu finjo que não vejo. Toda manhã.']],
+          esc: [E('Leva uma camisa autografada pra ele.', { fama: 1 }, [['riv', 'Você quer acabar comigo, né? ...Tamanho oito anos.']]), E('O menino entende de futevôlei.', { conf: 1 }, [['riv', 'Entende nada. Tem oito anos.']])] },
       ] },
   ];
-  const byId = id => { const k = String(id).replace(/\+$/, ''); return CENAS.find(s => s.id === k) || null; }; // 'cic_x+' = versão que só existe da v193 em diante: a v192 não reconhece o nome e tira a conversa da fila, sem travar
+  const byId = id => { const k = String(id).replace(/[+~]$/, ''); return CENAS.find(s => s.id === k) || null; }; // 'cic_x+' = versão que só existe da v193 em diante: a v192 não reconhece o nome e tira a conversa da fila, sem travar
   const chaveDeX = (s, C, d, X) => (s.chave ? s.chave(C, d, X || {}) : s.id);
-  const FILA_MAX = 3, FILA_MARCO = 6, MARCO = ['prim_titulo', 'final_perdida', 'meio_temp_1', 'subiu', 'desceu', 'lesao', 'parceiro_sai', 'pro_estreia', 'convite_mundial', 'mundial_fim', 'rei_praia', 'open_campeao', 'aposentadoria']; // v193: marcos entram mesmo com a fila cheia (3 conversas podem se juntar numa etapa, antes de voltar ao celular)
+  const FILA_MAX = 3, FILA_MARCO = 6, MARCO = ['prim_titulo', 'final_perdida', 'meio_temp_1', 'subiu', 'desceu', 'lesao', 'parceiro_sai', 'pro_estreia', 'convite_mundial', 'mundial_fim', 'rei_praia', 'open_campeao', 'aposentadoria', 'par_aposenta', 'par_troca', 'par_adeus', 'riv_adeus']; // v193: marcos entram mesmo com a fila cheia (3 conversas podem se juntar numa etapa, antes de voltar ao celular)
 
   /* ---------- 3.4a: identidade de parceiros e rivais, memória e migração ----------
      H.pes[id] = ficha de cada parceiro/rival desta carreira: { n nome, t 'par'|'riv', de, ate (temporadas), fim, rel, fl marcas dele, contagens do que viveram juntos }.
@@ -8148,8 +8329,14 @@ const HIST = (() => {
     const n = E0.length, i = tipo === 'etapa' && d.e != null ? d.e : T ? Math.min(T.etapa, n - 1) : tipo === 'fimTemporada' || tipo === 'escola' ? n - 1 : 0, E = !M && E0[i];
     const loc = M ? (CARX.MUND && CARX.MUND.sede) || '' : E ? E.local || E.praia : '', p = C.par && atl(C, C.par), v = C.rival && atl(C, C.rival.id), ficou = tipo !== 'fimTemporada' || !ant || !ant.id || ant.id === C.par, via = C.via && C.via.ano === C.ano && (!T || C.via.e === (tipo === 'etapa' ? i : T.etapa)) ? C.via.tipo : null;
     const ult = (C.hist || []).filter(h => h.t === 'temporada').pop(), X = { ano: d.ano != null ? d.ano : C.ano, id: C.eu.idade, cat: tipo === 'fimTemporada' && d.catAntes ? d.catAntes : C.cat, et: M ? (CARX.MUND && CARX.MUND.nome) || '' : E ? E.nome : '', loc, cid: E ? E.cidade || '' : '', art: E ? E.tipo || '' : '', via, tit: (C.leg && C.leg.titulos) || 0, seq: H.seq || 0, pos: d.pos != null ? d.pos : null,
-      par: p && ficou ? { id: p.id, n: p.nome } : null, riv: v ? { id: v.id, n: v.nome } : null };
+      par: p && ficou ? { id: p.id, n: p.nome } : null, riv: v && v.id !== C.par ? { id: v.id, n: v.nome } : null }; // v195: o rival que virou seu parceiro não fala mais como rival
+    if (X.par) X.j = jeito(C, X.par.id);
     if (tipo === 'fimTemporada') { if ((!p || !ficou) && ant && ant.id) X.ex = { id: ant.id, n: ant.n || d.parceiroAntes || '', pq: d.parceiroStatus || 'troca' }; X.voltou = !!ant.voltou; X.les = (C.hist || []).some(h => h.t === 'lesao' && h.ano === X.ano); }
+    if (X.ex) X.ex.j = jeito(C, X.ex.id);
+    if (tipo === 'temporada') { const L = H.rl || {}, u = L.up, k = X.par && relA(C, X.par.id), pp = X.par && pes(C, X.par.id); // 3.4c, bloco 3: quem saiu, quem chegou e quem voltou
+      if (u && u !== C.par && C.ano > 1) X.ex = { id: u, n: (atl(C, u) || {}).nome || (pes(C, u) || {}).n || (relA(C, u) || {}).n || '', pq: L.upq || 'troca', j: jeito(C, u) };
+      if (k && k.sep != null) { X.fora = Math.max(1, C.ano - k.sep - 1); const m = memA(C, X.par.id, 'tit1'); if (m && m.l) X.tl = m.l; } else if (pp && (pp.de === C.ano || !jogou(pp)) && C.ano > 1 && !(k && k.old) && !RELX.pre191(C)) X.novo = 1;
+      if (X.riv) { X.rcat = v.cat; X.rjun = H.rjun === v.id; H.rjun = v.cat === C.cat ? v.id : null; } else H.rjun = null; guardaVis(C); }
     if (tipo === 'temporada') { X.mesma = !!(ult && ult.ano === C.ano - 1 && ult.cat === C.cat); X.posAnt = ult && ult.ano === C.ano - 1 ? ult.pos : null; }
     if (H.cap && !M) { X.perm = H.cap.n + 1; X.pex = !!H.cap.ex; X.como = H.cap.como || null; }
     if (tipo === 'viagem' && T && CC && C.cat === 'qualify' && T.etapa === n - 1 && !T.fim) { const L = CC.ranking(T), p = L.findIndex(x => x.eu) + 1, max = (CC.PTS && CC.PTS.campeao) || 100, eu2 = L[p - 1]; if (eu2 && p <= 5 && (p <= 2 || (eu2.pts || 0) + max > (L[1].pts || 0))) X.ves = { p, d: p <= 2 }; }
@@ -8157,6 +8344,8 @@ const HIST = (() => {
     if (d.col) X.col = d.col;
     return X;
   }
+  // 3.4c, bloco 3: a aparência do parceiro e do rival de agora fica guardada, porque quem se aposenta some da lista de atletas e ainda vem se despedir
+  function guardaVis(C) { const H = st(C), o = {}, A = [C.par, C.rival && C.rival.id, H.radeus && H.radeus.id, ((H.rl || {}).up)]; for (const id of A) { if (!id) continue; const a = atl(C, id); if (a && a.look) o[id] = { look: a.look, cor: a.cor }; else if ((H.vis || {})[id]) o[id] = H.vis[id]; } H.vis = o; }
   /* ---------- 3.4c, bloco 1: há quanto tempo está na categoria e como chegou ----------
      H.cap = { cat, ano (temporada corrente), n (temporadas seguidas já completas), ex (conta exata), como, max (maior categoria já alcançada; null = não se sabe se já esteve nela antes) }.
      Refaz a conta pelo histórico quando o save vem de outra versão; o que o histórico não prova fica como "não sei". */
@@ -8195,7 +8384,7 @@ const HIST = (() => {
   const escOk = (e, C, d, X) => (!e.se || !!e.se(C, d, X)) && citaOk(e.t, X) && (e.r || []).every(([q, t]) => presente(q, X) && citaOk(t, X));
   // a versão v pode ser dita agora? (todos presentes, nada citado que não exista, condição da versão, ao menos uma resposta)
   function serve(s, v, C, d, X) {
-    try { if (silCala(s, v, C)) return false; if (s.vse && s.vse[v] && !s.vse[v](C, d, X)) return false; const b = v && s.var ? s.var[v - 1] : null; if (b && !Array.isArray(b) && typeof b === 'object' && b.se && !b.se(C, d, X)) return false;
+    try { if (silCala(s, v, C)) return false; if (X && X.par && (JNAO[X.j] || []).includes(s.id + '#' + v)) return false; if (s.vse && s.vse[v] && !s.vse[v](C, d, X)) return false; const b = v && s.var ? s.var[v - 1] : null; if (b && !Array.isArray(b) && typeof b === 'object' && b.se && !b.se(C, d, X)) return false;
       const o = linhas(s, v, C, d, X); return o.L.every(([q, t]) => presente(q, X) && citaOk(t, X)) && o.E.some(e => escOk(e, C, d, X)); } catch (_) { return false; }
   }
   // próxima versão: a mesma ordem de antes, pulando as que não são verdade agora; só repete depois de usar todas as possíveis
@@ -8220,7 +8409,7 @@ const HIST = (() => {
     const H = st(C), p = H.pes[C.par], rr = X.riv && H.pes['r:' + X.riv.id], soma = (o, k) => { if (o) o[k] = (o[k] || 0) + 1; };
     if (tipo === 'jogo') { if (p) { soma(p, d.venceu ? 'vit' : 'der'); p.ate = C.ano; } if (rr && d.rival) { soma(rr, d.venceu ? 'v' : 'd'); rr.ate = C.ano; } }
     if (tipo === 'etapa' && COLS.includes(d.col)) { if (!d.wo) soma(H.cl, d.col); if (p) { soma(p, 'et'); if (!d.wo) soma(p, d.col === 'campeao' ? 'tit' : d.col); if (d.col === 'campeao' || d.col === 'vice') soma(p, 'fin'); } }
-    if (tipo === 'etapa' && d.col === 'campeao' && !d.wo) tituloCtx(C, X); if (tipo === 'lesao' && (d.tipo === 'moderada' || d.tipo === 'grave')) H.les = { a: X.ano };
+    if (tipo === 'etapa' && d.col === 'campeao' && !d.wo) tituloCtx(C, X); if (tipo === 'lesao' && (d.tipo === 'moderada' || d.tipo === 'grave')) H.les = { a: X.ano, ...(d.tipo === 'grave' ? { g: 1 } : {}) };
     if (tipo === 'fimTemporada') { if (d.desceu) H.qd = { a: X.ano }; capFecha(C, d, X); }
     if (tipo === 'fimTemporada') { if (d.desceu) H.dq = { n: (H.dq ? H.dq.n : 0) + 1, volta: false }; else if (d.subiu && H.dq && H.dq.n) H.dq.volta = true; }
     if (['etapa', 'fimTemporada', 'mundial', 'lesao'].includes(tipo)) { const o = { t: tipo, a: X.ano, i: X.id, c: X.cat }; if (tipo === 'etapa') Object.assign(o, { e: d.e, l: X.loc, r: d.col, v: X.via, pl: X.pl, w: d.wo ? 1 : null }); if (X.pos != null) o.p = X.pos; if (tipo === 'mundial') o.r = d.col; if (tipo === 'lesao') o.r = d.tipo; if (tipo === 'fimTemporada') o.r = d.subiu ? 'subiu' : d.desceu ? 'desceu' : 'ficou'; if (X.par) o.par = X.par.id; if (X.riv) o.riv = X.riv.id; for (const k in o) if (o[k] == null) delete o[k]; H.fatos = (H.fatos || []).concat([o]).slice(-FILA_FATOS); }
@@ -8245,11 +8434,12 @@ const HIST = (() => {
   function ev(C, tipo, d = {}) {
     if (!C || !C.eu || (C.fim && tipo !== 'aposentadoria' && tipo !== 'fimTemporada')) return null;
     if (typeof window !== 'undefined' && window.__FTV_SEM_HIST) return null; // testes antigos do navegador (anteriores à história)
-    const H = migra(C), ant = { id: H.pid, n: ((H.pes || {})[H.pid] || {}).n, voltou: !!(H.dq && H.dq.n && H.dq.volta) };
+    const H = migra(C), ant = { id: H.pid, n: ((H.pes || {})[H.pid] || {}).n, voltou: !!(H.dq && H.dq.n && H.dq.volta) }, rAnt = H.rid;
     capAbre(C, tipo, d); if (tipo === 'temporada') H.pend = (H.pend || []).filter(p => p.x && p.x.ano === C.ano);
     sinc(C, tipo === 'fimTemporada' ? { par: { saiu: 'saiu', aposentou: 'aposentou' }[d.parceiroStatus], riv: 'aposentou' } : null);
     if (tipo === 'jogo' && !d.mund) { H.jv = (H.jv || 0) + (d.venceu ? 1 : 0); H.jd = (H.jd || 0) + (d.venceu || d.wo ? 0 : 1); } // v123: contagem real p/ as cenas de "primeira vez"
     if (tipo === 'jogo' && !d.wo) H.seq = d.venceu ? Math.max(0, H.seq || 0) + 1 : Math.min(0, H.seq || 0) - 1; // sequência de vitórias (+) ou derrotas (−)
+    if (tipo === 'fimTemporada' && rAnt && !C.rival && !atl(C, rAnt)) H.radeus = { id: rAnt, n: (pes(C, 'r:' + rAnt) || {}).n || '', a: d.ano != null ? d.ano : C.ano }; // o rival parou
     silAnda(C, tipo); const X = foto(C, tipo, d, ant); anota(C, tipo, d, X);
     RELX.evento(C, tipo, d, X, ant);
     let pega = evUm(C, tipo, d, X);
@@ -8264,17 +8454,17 @@ const HIST = (() => {
   const PEND_MAX = 3, simples = d => { const o = {}; for (const [a, b] of Object.entries(d)) if (b == null || ['string', 'number', 'boolean'].includes(typeof b)) o[a] = b; return o; }; // só dados simples (vai para o save)
   function poeFila(C, s, k, v, d, X) {
     const H = st(C); H.vc = H.vc || {}; H.vc[s.id] = (H.vc[s.id] || 0) + 1;
-    const txt = linhas(s, v, C, d, X).L, f = { id: s.id + (s.v0 && v > s.v0 ? '+' : ''), k, d, v, x: X };
+    const txt = linhas(s, v, C, d, X).L, f = { id: s.id + (s.v0 && v > s.v0 ? (s.n5 ? '~' : '+') : ''), k, d, v, x: X }; // '~' = versão que só existe da v195 em diante (a v193 e a v194 já entendem o '+')
     if (typeof (v && s.var ? (s.var[v - 1].f || s.var[v - 1]) : s.falas) === 'function') f.f = txt; // texto que dependia do momento: guarda o que foi decidido
     H.fila.push(f); if (s.id === 'cap_sonho_1') H.s1 = C.ano; if (s.id === 'cap_retorno') H.rt = C.ano; if (s.id === 'qua_vespera') H.nves = (H.nves || 0) + 1;
     vozes(txt).forEach(q => (H.con[q] = 1)); if (JSON.stringify(txt).includes('fã-clube')) H.fc = 1;
     if (s.id === 'crise') H.cri = H.jv || 0; if (s.id === 'sil_reconcilia') { const z = silGuarda(C); z.n = (z.n || 0) + 1; z.lr = silPassou(C, z.la, z.le); } if (s.id === 'par_tensao' || s.id === 'embalado') { const p = H.pes[C.par]; if (p) p[s.id === 'embalado' ? 'emb' : 'ten'] = (p[s.id === 'embalado' ? 'emb' : 'ten'] || 0) + 1; }
     return s.id;
   }
-  function evUm(C, tipo, d, X, so) { // so = filtro: durante o afastamento, as conversas do Silvano não esperam a vez
+  function evUm(C, tipo, d, X0, so) { // so = filtro: durante o afastamento, as conversas do Silvano não esperam a vez
     const H = st(C); let foi = null; const cheia = s => H.fila.length >= (MARCO.includes(s.id) ? FILA_MARCO : FILA_MAX);
     for (const s of ordem()) {
-      if (s.ev !== tipo || (so && !so(s)) || ((foi || cheia(s)) && !s.imp)) continue; let ok = false; try { ok = !!s.se(C, d, X); } catch (_) { ok = false; }
+      if ((s.ev !== tipo && s.ev2 !== tipo) || (so && !so(s)) || ((foi || cheia(s)) && !s.imp)) continue; let ok = false, X = X0; try { if (s.pre) { const z = s.pre(C, d, X0); if (!z) continue; X = { ...X0, ...z }; } ok = !!s.se(C, d, X); } catch (_) { ok = false; }
       if (!ok || (s.jogou && X.wo)) continue; const k = chaveDeX(s, C, d, X); if (visto(C, k) || H.fila.some(f => f.k === k) || (H.pend || []).some(p => p.k === k)) continue;
       if (foi || cheia(s)) { if (s.imp && (H.pend || []).length < PEND_MAX) H.pend = (H.pend || []).concat([{ id: s.id, k, d: simples(d), x: X }]); continue; } // importante: não se perde, espera a próxima conversa entre etapas
       const v = escolheV(s, C, d, X); if (v == null) continue; // nada verdadeiro para dizer: a próxima da lista tem a vez
@@ -8349,7 +8539,7 @@ const HIST = (() => {
     H.pend = (Array.isArray(H.pend) ? H.pend : []).filter(p => obj(p) && byId(p.id) && typeof p.k === 'string' && obj(p.d) && obj(p.x) && p.x.cat).slice(0, PEND_MAX); if (!H.pend.length) delete H.pend;
     if (H.sil != null) { if (!obj(H.sil)) delete H.sil; else { const z = H.sil, n = k => Number.isInteger(z[k]); if (z.st != null && !(z.st === 'prof' || (z.st === 'conf' && n('a') && n('e')) || (z.st === 'longe' && n('la') && n('le')))) delete z.st; for (const k of ['a', 'e', 'neg', 'la', 'le', 'n', 'lr', 'q', 'def', 'ult', 'pas', 'his', 'his1', 'paz']) if (z[k] != null && !n(k)) delete z[k]; for (const k of ['ca', 'rec']) if (z[k] != null && typeof z[k] !== 'string') delete z[k]; } }
     if (H.cap != null && !(obj(H.cap) && CAPT[H.cap.cat] && Number.isInteger(H.cap.n) && Number.isInteger(H.cap.ano))) delete H.cap; if (H.tt != null && !(obj(H.tt) && obj(H.tt.c) && Number.isInteger(H.tt.n))) delete H.tt;
-    for (const k of ['va', 'vn', 'les', 'qd']) if (H[k] != null && !obj(H[k])) delete H[k]; for (const k of ['s1', 'nves', 'rt']) if (H[k] != null && !Number.isInteger(H[k])) delete H[k]; if (H.t1 != null && typeof H.t1 !== 'string') delete H.t1; if (H.vn) for (const k of Object.keys(H.vn)) if (!Array.isArray(H.vn[k])) delete H.vn[k]; if (H.va) for (const k of Object.keys(H.va)) if (!obj(H.va[k])) delete H.va[k];
+    for (const k of ['va', 'vn', 'les', 'qd', 'jei', 'vis', 'radeus']) if (H[k] != null && !obj(H[k])) delete H[k]; for (const k of ['s1', 'nves', 'rt']) if (H[k] != null && !Number.isInteger(H[k])) delete H[k]; if (H.t1 != null && typeof H.t1 !== 'string') delete H.t1; if (H.jei) for (const k of Object.keys(H.jei)) if (!(Number.isInteger(H.jei[k]) && H.jei[k] >= 0 && H.jei[k] < 5)) delete H.jei[k]; if (H.vis) for (const k of Object.keys(H.vis)) if (!obj(H.vis[k]) || !obj(H.vis[k].look)) delete H.vis[k]; if (H.radeus && !(typeof H.radeus.id === 'string' && Number.isInteger(H.radeus.a))) delete H.radeus; if (H.rjun != null && typeof H.rjun !== 'string') delete H.rjun; if (H.vn) for (const k of Object.keys(H.vn)) if (!Array.isArray(H.vn[k])) delete H.vn[k]; if (H.va) for (const k of Object.keys(H.va)) if (!obj(H.va[k])) delete H.va[k];
     if (H.cv != null) { for (const k of ['pes', 'cl', 'con']) if (!obj(H[k])) H[k] = {}; for (const k of Object.keys(H.pes)) if (!obj(H.pes[k])) delete H.pes[k]; if (H.vu != null && !obj(H.vu)) delete H.vu; if (H.vu) for (const k of Object.keys(H.vu)) if (!obj(H.vu[k]) || !Array.isArray(H.vu[k].L)) delete H.vu[k]; if (!Array.isArray(H.fatos)) H.fatos = []; if (!obj(H.dq)) H.dq = { n: 0, volta: false }; }
     return true;
   }
@@ -8357,7 +8547,8 @@ const HIST = (() => {
   const copiaRel = C => { if (!C || !C.hst) return null; const D = { ...C, hst: JSON.parse(JSON.stringify(C.hst)) }; limpa(D); if (!D.hst) return null; sinc(D); RELX.abre(D); return D; };
   const pessoas = C => { const D = copiaRel(C); return D ? RELX.lista(D) : []; }, pessoa = (C, k) => { const D = copiaRel(C); return D ? RELX.detalhe(D, k) : null; };
   const pendentes = C => (C && C.hst ? C.hst.fila.length : 0);
-  return { pessoas, pessoa, tem, PERS, CENAS, byId, ev, atual, escolher, pular, limpa, pendentes, quemDe, fatosEtapa, foto, serve, noLocal, linhas };
+  const visDe = (C, id) => (((C && C.hst) || {}).vis || {})[id] || null, jeitoDe = (C, id) => { const j = (((C && C.hst) || {}).jei || {})[id]; return Number.isInteger(j) ? JEITO[j] : null; };
+  return { visDe, jeitoDe, JEITO, pessoas, pessoa, tem, PERS, CENAS, byId, ev, atual, escolher, pular, limpa, pendentes, quemDe, fatosEtapa, foto, serve, noLocal, linhas };
 })();
 
 </script>
@@ -17514,7 +17705,7 @@ function pesLista(C) { const L = pesDados(C); if (!L.length) return '<p class="p
   const it = p => `<button class="pesI" data-pes="${esc(p.k)}">${pesImg(p)}<span><b>${esc(p.nome)}</b><span class="s">${esc(p.papel)}</span><span class="e" style="color:${PES_COR[p.n]}">${esc(p.s)}</span></span></button>`;
   return `<div class="pesL">${L.map(it).join('')}</div>`; }
 function pesFicha(C, k) { const p = HIST.pessoa(C, k); if (!p) return '<p class="phS">Pessoa não encontrada.</p>';
-  return `<div class="pesD">${pesImg(p)}<div><b class="n">${esc(p.nome)}</b><div class="s">${esc(p.papel)}</div><b style="color:${PES_COR[p.n]}">${esc(p.s)}</b><div class="pesB" aria-hidden="true">${PES_COR.map((c, i) => `<i${i <= p.n ? ` style="background:${PES_COR[p.n]}"` : ''}></i>`).join('')}</div></div></div>`
+  return `<div class="pesD">${pesImg(p)}<div><b class="n">${esc(p.nome)}</b><div class="s">${esc(p.papel)}${p.id && HIST.jeitoDe(C, p.id) ? ' · ' + HIST.jeitoDe(C, p.id).toLowerCase() : ''}</div><b style="color:${PES_COR[p.n]}">${esc(p.s)}</b><div class="pesB" aria-hidden="true">${PES_COR.map((c, i) => `<i${i <= p.n ? ` style="background:${PES_COR[p.n]}"` : ''}></i>`).join('')}</div></div></div>`
     + (p.conflito ? '<p class="phS"><b>Conflito em aberto.</b> Ainda dá para conversar e resolver.</p>' : '')
     + (p.mot ? `<p class="phS"><b>${p.mot.s > 0 ? 'Melhorou' : 'Piorou'} em ${p.mot.a}.</b> ${esc(p.mot.t)}</p>` : '')
     + (p.quim != null ? `<p class="phS">Entrosamento em quadra (química): <b>${p.quim} de ${CAR.QUIM.max}</b>. É outra medida e cresce jogando juntos.</p>` : '')
@@ -18098,7 +18289,7 @@ function cnAparencia(C, q, aid) { // { look, vis, cor } do personagem
   if (HIST.PERS[q]) { const P = HIST.PERS[q], lu = CN_PV.lugarAtual || '', sol = ['praia', 'quiosque', 'por', 'ct'].includes(lu) && !(lu === 'ct' && cnTopo(C)), R = (CN_ROUPA[q] || (() => ({})))(lu, sol, C) || {};
     return { look: { ...P.look, num: null }, vis: { ...V0, modelo: q === 'fam' ? 'regata' : 'camiseta', ...R, acc: R.acc || {} }, cor: R.cor != null ? R.cor : P.cor, nid: 'h:' + q + (R.acc && R.acc.bone ? ':b' : '') + (R.cor != null ? ':' + R.cor : '') }; } /* v156: personagens da história sem número na camisa; roupa e acessórios conforme o lugar */
   if (aid === 'eu' || q === 'eu') return { look: C.eu.look, vis: C.eu.vis, cor: C.eu.cor };
-  const x = (CAR.extras(C) || []).find(a => a.id === aid), b = S.athById(aid) || {};
+  const x = (CAR.extras(C) || []).find(a => a.id === aid) || HIST.visDe(C, aid), b = S.athById(aid) || {}; // v195: quem se aposentou guarda a aparência para a despedida
   return { look: (x && x.look) || (typeof ATH_LOOK !== 'undefined' && ATH_LOOK[aid]) || C.eu.look, vis: V0, cor: (x && x.cor) || b.cor || 0x2c7be8, nid: aid || q };
 }
 /* cenários das conversas (pedido do Luiz: variar o lugar e a hora). Desenho vetorial leve atrás dos bonecos; a luz 3D acompanha. */

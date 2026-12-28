@@ -1074,8 +1074,8 @@ setTimeout(function(){window.__bootDone()},12000);})();</script>
     <div class="opt cfgP"><label>Progresso</label>
     <p><b class="saveState"></b></p><p class="note" id="cfgInfo"></p>
     <p class="note">Logado na conta Claude (com permissão de uso no jogo), o progresso fica na conta e acompanha você entre aparelhos. Sem login, fica neste navegador: use o backup para levar a outro aparelho. Os dados ficam no seu navegador ou na sua conta e não são um sistema de economia online protegido.</p>
-    <div class="cfgB"><button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none"></div></div>
-    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v198 (prévia 3.4d)</p>
+    <div class="cfgB"><button class="go" id="cfgExport">Exportar backup</button> <button class="go ghost" id="cfgImport">Importar backup</button> <button class="go ghost" id="cfgCop" style="display:none">Cópias guardadas</button><input type="file" id="cfgFile" accept="application/json,.json" style="display:none"></div></div>
+    <p class="note" id="verTag" style="text-align:center;opacity:.55;margin-top:22px;user-select:none;-webkit-user-select:none;cursor:default">FTV Champions · v198 (prévia final 3.4)</p>
   </div>
   <div id="secTut" style="display:none">
     <button class="back" data-back>← Menu</button>
@@ -5354,7 +5354,7 @@ const PROG = (() => {
     }
     if (P.circ != null) { const CI = typeof CIRC !== 'undefined' ? CIRC : require('./circ.js'); if (!CI.valida(S, P.circ)) delete P.circ; } // C6: temporada corrompida é descartada (o resto do perfil fica)
     if (P.circTrof != null && (typeof P.circTrof !== 'object' || Array.isArray(P.circTrof))) delete P.circTrof;
-    if (P.hall != null) { if (!Array.isArray(P.hall)) delete P.hall; else P.hall = P.hall.filter(h => h && typeof h === 'object' && typeof h.nome === 'string' && Number.isFinite(h.pts)).slice(-30); } // K7: Hall da Fama
+    if (P.hall != null) { if (!Array.isArray(P.hall)) delete P.hall; else P.hall = (typeof SALVA !== 'undefined' ? SALVA : require('./salva.js')).hallTop(P.hall); } // K7: Hall da Fama
     if (P.car != null) { const CA = typeof CAR !== 'undefined' ? CAR : require('./carreira.js'); P.car = CA.atualiza(S, P.car); if (!CA.valida(S, P.car)) delete P.car; } // K1: carreira corrompida é descartada (o resto do perfil fica)
     if (!isOwned(P, P.sel.me)) P.sel.me = 'nando';
     if (!isOwned(P, P.sel.par) || P.sel.par === P.sel.me) P.sel.par = FREE.find(i => i !== P.sel.me);
@@ -7454,9 +7454,11 @@ const REL = (() => {
     const L = x.mem.map((m, i) => ({ m, i })).sort((a, b) => (a.m.a || 0) - (b.m.a || 0) || a.i - b.i).map(({ m }) => ({ a: m.a ? String(anoCal(m.a)) : '', t: M[m.k].t(m), g: !!M[m.k].g }));
     return { ...e, mot: x.mt && MOT[x.mt.t] ? { s: x.mt.s, a: anoCal(x.mt.a), t: MOT[x.mt.t](x.mt) } : null, mem: L, prom: pr ? { t: PROM[pr.k].c, objetivo: !!PROM[pr.k].objetivo, a: anoCal(pr.a) } : null, quim: id && id === C.par && C.quim && C.quim.id === id ? C.quim.v : null, conflito: !!x.cf };
   }
+  const NUM = ['of', 'ga', 'g', 'e', 'epar', 'eriv', 'ja', 'nf', 'nt', 'sep', 'op', 'sr', 'fr', 'rn', 'cf', 'rec'];
   function limpa(H) { // save importado ou estragado: nunca trava a carreira
     if (H.rl == null) return; const L = H.rl; if (!obj(L) || !obj(L.p)) { delete H.rl; return; }
-    for (const k of Object.keys(L.p)) { const x = L.p[k]; if (!obj(x) || !(FIXOS.includes(k) || /^a:./.test(k)) || !Number.isFinite(x.v)) { delete L.p[k]; continue; } x.v = Math.max(-100, Math.min(100, x.v)); if (!Number.isFinite(x.max)) x.max = Math.max(0, x.v); x.mem = memOk(x.mem); if (x.mt && !(obj(x.mt) && MOT[x.mt.t] && (x.mt.c == null || PROM[x.mt.c]))) delete x.mt; }
+    for (const k of Object.keys(L.p)) { const x = L.p[k]; if (!obj(x) || !(FIXOS.includes(k) || /^a:./.test(k)) || !Number.isFinite(x.v)) { delete L.p[k]; continue; } x.v = Math.max(-100, Math.min(100, x.v)); if (!Number.isFinite(x.max)) x.max = Math.max(0, x.v); x.mem = memOk(x.mem); if (x.mt && !(obj(x.mt) && MOT[x.mt.t] && (x.mt.c == null ? !/^(cumpriu|quebrou)$/.test(x.mt.t) : PROM[x.mt.c]))) delete x.mt; }
+    for (const x of Object.values(L.p)) { for (const q of NUM) if (x[q] != null && !Number.isFinite(x[q])) delete x[q]; if (x.tj != null && !(Number.isInteger(x.tj) && x.tj >= 0)) delete x.tj; if (x.n != null && typeof x.n !== 'string') delete x.n; } // v198: contadores danificados
     L.car = memOk(L.car); L.prom = (Array.isArray(L.prom) ? L.prom : []).filter(p => obj(p) && PROM[p.k] && typeof p.q === 'string');
   }
   const memOk = L => (Array.isArray(L) ? L : []).filter(m => { try { return obj(m) && M[m.k] && !!M[m.k].t(m); } catch (_) { return false; } });
@@ -8782,7 +8784,9 @@ const HIST = (() => {
     if (H.sil != null) { if (!obj(H.sil)) delete H.sil; else { const z = H.sil, n = k => Number.isInteger(z[k]); if (z.st != null && !(z.st === 'prof' || (z.st === 'conf' && n('a') && n('e')) || (z.st === 'longe' && n('la') && n('le')))) delete z.st; for (const k of ['a', 'e', 'neg', 'la', 'le', 'n', 'lr', 'q', 'def', 'ult', 'pas', 'his', 'his1', 'paz']) if (z[k] != null && !n(k)) delete z[k]; for (const k of ['ca', 'rec']) if (z[k] != null && typeof z[k] !== 'string') delete z[k]; } }
     if (H.cap != null && !(obj(H.cap) && CAPT[H.cap.cat] && Number.isInteger(H.cap.n) && Number.isInteger(H.cap.ano))) delete H.cap; if (H.tt != null && !(obj(H.tt) && obj(H.tt.c) && Number.isInteger(H.tt.n))) delete H.tt;
     for (const k of ['va', 'vn', 'les', 'qd', 'jei', 'vis', 'radeus', 'epi', 'tc']) if (H[k] != null && !obj(H[k])) delete H[k]; if (H.tc) for (const k of Object.keys(H.tc)) if (!CAPT[k] || !Number.isInteger(H.tc[k])) delete H.tc[k]; if (H.epi && ((H.epi.k && !LEG9[H.epi.k]) || (H.epi.k2 && !LEG9[H.epi.k2]) || ['f', 'f2', 'd', 'dep', 'val'].some(k => H.epi[k] != null && typeof H.epi[k] !== 'string'))) delete H.epi; for (const k of ['s1', 'nves', 'rt']) if (H[k] != null && !Number.isInteger(H[k])) delete H[k]; if (H.t1 != null && typeof H.t1 !== 'string') delete H.t1; if (H.jei) for (const k of Object.keys(H.jei)) if (!(Number.isInteger(H.jei[k]) && H.jei[k] >= 0 && H.jei[k] < 5)) delete H.jei[k]; if (H.vis) for (const k of Object.keys(H.vis)) if (!obj(H.vis[k]) || !obj(H.vis[k].look)) delete H.vis[k]; if (H.radeus && !(typeof H.radeus.id === 'string' && Number.isInteger(H.radeus.a))) delete H.radeus; if (H.rjun != null && typeof H.rjun !== 'string') delete H.rjun; if (H.vn) for (const k of Object.keys(H.vn)) if (!Array.isArray(H.vn[k])) delete H.vn[k]; if (H.va) for (const k of Object.keys(H.va)) if (!obj(H.va[k])) delete H.va[k];
-    if (H.cv != null) { for (const k of ['pes', 'cl', 'con']) if (!obj(H[k])) H[k] = {}; for (const k of Object.keys(H.pes)) if (!obj(H.pes[k])) delete H.pes[k]; if (H.vu != null && !obj(H.vu)) delete H.vu; if (H.vu) for (const k of Object.keys(H.vu)) if (!obj(H.vu[k]) || !Array.isArray(H.vu[k].L)) delete H.vu[k]; if (!Array.isArray(H.fatos)) H.fatos = []; if (!obj(H.dq)) H.dq = { n: 0, volta: false }; }
+    if (H.vc != null) { if (!obj(H.vc)) delete H.vc; else for (const k of Object.keys(H.vc)) if (!Number.isInteger(H.vc[k]) || H.vc[k] < 0) delete H.vc[k]; } // v198: contador danificado
+    if (H.vn) for (const k of Object.keys(H.vn)) { const z = byId(k), m = z && z.var ? z.var.length : 0, bom = v => Number.isInteger(v) && v >= 0 && (!z || v <= m); if (!Array.isArray(H.vn[k])) delete H.vn[k]; else if (!H.vn[k].every(bom)) H.vn[k] = H.vn[k].filter(bom); } // v198: rodízio danificado
+    if (H.cv != null) { for (const k of ['pes', 'cl', 'con']) if (!obj(H[k])) H[k] = {}; for (const k of Object.keys(H.pes)) if (!obj(H.pes[k])) delete H.pes[k]; else if (H.pes[k].n != null && typeof H.pes[k].n !== 'string') { const a = atl(C, k.replace(/^r:/, '')); H.pes[k].n = a ? a.nome : ''; } if (H.vu != null && !obj(H.vu)) delete H.vu; if (H.vu) for (const k of Object.keys(H.vu)) if (!obj(H.vu[k]) || !Array.isArray(H.vu[k].L) || !Number.isInteger(H.vu[k].n) || !Number.isInteger(H.vu[k].r) || !H.vu[k].L.every(v => Number.isInteger(v) && v >= 0)) delete H.vu[k]; if (!Array.isArray(H.fatos)) H.fatos = []; else if (!H.fatos.every(obj)) H.fatos = H.fatos.filter(obj); if (!obj(H.dq)) H.dq = { n: 0, volta: false }; }
     return true;
   }
   // aba Pessoas (3.4b): lê sem mudar a carreira (um save antigo é preparado só na cópia)
@@ -8795,6 +8799,82 @@ const HIST = (() => {
 
 </script>
 <script>
+/* ===== v198 — guarda do save: abre o perfil, guarda uma cópia do original antes de qualquer reinício e recupera sem trocar o que está bom.
+   Regra 1: o texto original só pode ser substituído depois de existir uma cópia conferida. Sem espaço para a cópia, o jogo não grava (trava).
+   Regra 2: recuperar nunca troca uma carreira que existe; do que está quebrado voltam só a carreira e o Hall, nunca moedas ou atletas.
+   Não faz parte da simulação, da economia nem da história. */
+const SALVA = (() => {
+  const CH = 'ftv-perfil', IX = 'ftv-ilegivel', MAX = 5, HALL = 30;
+  const PG = () => (typeof PROG !== 'undefined' ? PROG : require('./prog.js')), CA = () => (typeof CAR !== 'undefined' ? CAR : require('./carreira.js')), SM = () => (typeof SIM !== 'undefined' ? SIM : require('./sim.js'));
+  const LS = () => localStorage, obj = o => !!o && typeof o === 'object' && !Array.isArray(o);
+  const E = { trava: '', aviso: null }; // trava: 'leitura' | 'copia' → nada é gravado neste aparelho
+
+  /* ---------- Hall da Fama: as 30 com mais pontos + a última encerrada, sem repetir ---------- */
+  const hallOk = h => obj(h) && typeof h.nome === 'string' && Number.isFinite(h.pts);
+  function hallTop(L) {
+    const M = new Map(); (Array.isArray(L) ? L : []).filter(hallOk).forEach((h, i) => M.set(h.id != null ? 'i' + h.id : 'n' + i, h)); // o mesmo atleta: vale o registro mais novo
+    const A = [...M.values()].map((h, i) => ({ h, i, t: Number.isFinite(h.t) ? h.t : 0 })); if (A.length <= HALL) return A.map(x => x.h);
+    const ult = A.reduce((a, b) => (b.t >= a.t ? b : a)), top = new Set([...A].sort((a, b) => b.h.pts - a.h.pts || b.t - a.t || b.i - a.i).slice(0, HALL)); top.add(ult);
+    return A.filter(x => top.has(x)).map(x => x.h);
+  }
+
+  /* ---------- Cópias do que não foi possível ler ---------- */
+  function lista() { try { const L = JSON.parse(LS().getItem(IX) || '[]'); return (Array.isArray(L) ? L : []).filter(x => obj(x) && typeof x.k === 'string'); } catch (_) { return []; } }
+  const texto = k => { try { return LS().getItem(k); } catch (_) { return null; } };
+  function guarda(txt, motivo) { // só devolve true quando a cópia existe e é igual ao original
+    if (typeof txt !== 'string' || !txt) return true;
+    try {
+      const L = lista(); if (L.some(x => texto(x.k) === txt)) return true;
+      let n = 1; while (texto(IX + '-' + n) != null) n++; const k = IX + '-' + n;
+      LS().setItem(k, txt); if (LS().getItem(k) !== txt) return false;
+      L.push({ k, t: Date.now(), m: motivo, n: txt.length }); const sai = L.length > MAX ? L.splice(0, L.length - MAX) : [];
+      try { LS().setItem(IX, JSON.stringify(L)); } catch (e) { LS().removeItem(k); return false; }
+      for (const x of sai) LS().removeItem(x.k); return true;
+    } catch (_) { return false; }
+  }
+  function perda(raw, P) { // o que a abertura descartou
+    const o = []; if (!obj(raw) || !P) return o;
+    if (raw.car != null && !P.car) o.push('carreira'); else if (raw.car && raw.car.hst != null && P.car && P.car.hst == null) o.push('história');
+    if (raw.hall != null && (!Array.isArray(raw.hall) || raw.hall.some(h => !hallOk(h)))) o.push('Hall da Fama');
+    if (raw.circ != null && !P.circ) o.push('circuito'); return o;
+  }
+  const protege = (txt, m) => { const ok = guarda(txt, m); if (!ok) E.trava = 'copia'; return ok; };
+  function abre(legado) { // devolve sempre um perfil utilizável
+    const PR = PG(); let txt = null; try { txt = LS().getItem(CH); } catch (_) { E.trava = 'leitura'; return PR.migrate(null, null); }
+    if (txt == null || txt === 'null') return PR.migrate(null, legado());
+    let raw = null, P = null; try { raw = JSON.parse(txt); } catch (_) {}
+    try { if (obj(raw) && !PR.validate(raw).length) P = PR.migrate(raw, null); } catch (_) { P = null; }
+    if (!P) { E.aviso = { m: ['progresso'], ok: protege(txt, 'progresso') }; return PR.migrate(null, raw ? null : legado()); }
+    const p = perda(raw, P); if (p.length) E.aviso = { m: p, ok: protege(txt, p.join(', ')) };
+    return P;
+  }
+
+  /* ---------- Recuperar ---------- */
+  function pedaco(txt, ch) { // tira "ch":{…} ou "ch":[…] inteiro de um texto cortado ou quebrado
+    for (let i = txt.indexOf(`"${ch}":`); i >= 0; i = txt.indexOf(`"${ch}":`, i + 1)) { const a = i + ch.length + 3; if (!'{['.includes(txt[a])) continue; let n = 0, s = false;
+      for (let j = a; j < txt.length; j++) { const c = txt[j]; if (s) { if (c === '\\') j++; else if (c === '"') s = false; } else if (c === '"') s = true; else if (c === '{' || c === '[') n++; else if (c === '}' || c === ']') { if (!--n) { try { return JSON.parse(txt.slice(a, j + 1)); } catch (_) { break; } } } } }
+    return null;
+  }
+  function analisa(txt, atual) { // { tipo: 'inteiro' | 'partes' | 'nada', P, car, hall, jaTem }
+    const PR = PG(); let raw = null; try { raw = JSON.parse(txt); } catch (_) {}
+    try { if (obj(raw) && !PR.validate(raw).length) { const P = PR.migrate(raw, null); if (!perda(raw, P).includes('carreira')) return { tipo: 'inteiro', P }; } } catch (_) {}
+    let car = obj(raw) ? raw.car : pedaco(String(txt), 'car'), hall = obj(raw) ? raw.hall : pedaco(String(txt), 'hall');
+    try { car = obj(car) ? CA().atualiza(SM(), JSON.parse(JSON.stringify(car))) : null; if (!car || !CA().valida(SM(), car)) car = null; } catch (_) { car = null; }
+    const tem = new Set((atual.hall || []).map(h => h.id)); hall = (Array.isArray(hall) ? hall : []).filter(h => hallOk(h) && !tem.has(h.id));
+    const jaTem = !!(car && atual.car); if (jaTem) car = null;
+    return car || hall.length ? { tipo: 'partes', car, hall, jaTem } : { tipo: 'nada', jaTem };
+  }
+  function junta(atual, R) { // só acrescenta: carreira onde não há nenhuma e registros que faltam no Hall
+    const P = JSON.parse(JSON.stringify(atual)); if (R.car && !P.car) P.car = R.car; if (R.hall && R.hall.length) P.hall = hallTop(R.hall.concat(P.hall || [])); return P;
+  }
+  function podeTrocar(atual) { // antes de recuperar: guarda o que está gravado agora e confere se outra aba não gravou algo mais novo
+    if (E.trava) return false; const txt = texto(CH); if (txt == null) return true; let r = null; try { r = JSON.parse(txt); } catch (_) {}
+    let bom = false; try { bom = obj(r) && !PG().validate(r).length; } catch (_) {}
+    if (bom && (r.rev || 0) > (atual.rev || 0)) return false; /* só um save VÁLIDO mais novo impede; o próprio ilegível, não */ return guarda(txt, 'antes de recuperar');
+  }
+  return { abre, guarda, protege, perda, lista, texto, analisa, junta, podeTrocar, hallTop, pedaco, get trava() { return E.trava; }, get aviso() { return E.aviso; }, _zera() { E.trava = ''; E.aviso = null; }, HALL, MAX };
+})();
+
 /* ===== KIT DO ATLETA (F1 · v125) — personalização do atleta Flagship (Meshy 7.5) =====
    Um esqueleto Mixamo e UMA geometria para todos os atletas; cada atleta é só um conjunto de parâmetros:
      corpo:  altura, musculo, peso, ombro            (−1 … 1)
@@ -9672,9 +9752,7 @@ try { const sv = JSON.parse(localStorage.getItem('ftv-opts') || 'null'); if (sv)
    Salvo neste aparelho (localStorage) e, para quem está logado com permissão, também na conta Claude (db do artefato). */
 const ld0 = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
 let PROFILE = (() => {
-  const raw = ld0('ftv-perfil');
-  const leg = raw ? null : { catStats: ld0('ftv-catstats'), records: ld0('ftv-rec'), tut: ld0('ftv-tut'), blk: ld0('ftv-blkstats'), pick: (ld0('ftv-opts') || {}).pick };
-  try { if (raw && PROG.validate(raw).length) throw 0; return PROG.migrate(raw, leg); } catch (e) { return PROG.migrate(null, leg); } // perfil corrompido: recomeça a partir dos dados soltos
+  return SALVA.abre(() => ({ catStats: ld0('ftv-catstats'), records: ld0('ftv-rec'), tut: ld0('ftv-tut'), blk: ld0('ftv-blkstats'), pick: (ld0('ftv-opts') || {}).pick })); // v198: o que não dá para ler é copiado antes de recomeçar (salva.js)
 })();
 opts.court = '16x8'; // v18: quadra única 16 × 8 (opção 18 × 9 retirada a pedido do Luiz)
 pick = [PROFILE.sel.me, PROFILE.sel.par];
@@ -16790,7 +16868,7 @@ function progAllowed() { // simulações automatizadas (navegador controlado por
   return !(navigator.webdriver && !window.__FTV_PROG_TEST);
 }
 function syncRefs() { catStats = PROFILE.stats.porCat; blkStats = PROFILE.stats.blk; tutState = PROFILE.tut; records = PROFILE.treino.rec; }
-function writeLocal(P) { localStorage.setItem('ftv-perfil', JSON.stringify(P)); }
+function writeLocal(P) { if (SALVA.trava) return; localStorage.setItem('ftv-perfil', JSON.stringify(P)); } // v198: sem cópia do original, nada é gravado por cima dele
 // troca o perfil SÓ depois de gravar: compra interrompida não desconta moeda nem entrega atleta
 function commitProfile(P) {
   P.rev = (PROFILE.rev || 0) + 1; P.atualizado = Date.now();
@@ -16817,10 +16895,12 @@ async function connectAccount() {
     const uid = await u.id(); if (!uid) return;
     const ref = db.doc('data/users/' + uid + '/ftv-perfil');
     const snap = await ref.get();
+    const rp = snap.exists ? (snap.data() || {}).perfil : null, rpOk = rp && !PROG.validate(rp).length;
+    if (rp && !rpOk && !SALVA.guarda(JSON.stringify(rp), 'progresso da conta')) return; // v198: o progresso ilegível da conta só é trocado depois de copiado
     STORE.remote = ref; STORE.uid = uid;
-    const rp = snap.exists ? (snap.data() || {}).perfil : null;
-    if (rp && !PROG.validate(rp).length && (rp.rev || 0) > (PROFILE.rev || 0)) { // a conta tem progresso mais novo: usa o da conta
-      PROFILE = PROG.migrate(rp); try { writeLocal(PROFILE); } catch (_) {} syncRefs(); pick = [PROFILE.sel.me, PROFILE.sel.par]; STORE.estado = 'conta';
+    if (rpOk && (rp.rev || 0) > (PROFILE.rev || 0)) { // a conta tem progresso mais novo: usa o da conta
+      const nv = PROG.migrate(rp), pd = SALVA.perda(rp, nv); if (pd.length && !SALVA.guarda(JSON.stringify(rp), pd.join(', '))) { STORE.remote = null; return; }
+      PROFILE = nv; try { writeLocal(PROFILE); } catch (_) {} syncRefs(); pick = [PROFILE.sel.me, PROFILE.sel.par]; STORE.estado = 'conta';
       if ($('menu').classList.contains('show')) openMenu(curSec);
     } else { STORE.fila = PROFILE; await flushRemote(); }
     updSaveState(); updCoins(); if ($('login').classList.contains('show')) showLogin(); renderHomeDupla();
@@ -16834,7 +16914,7 @@ const carCorpoOn = () => { try { return localStorage.getItem('ftv-corpo') !== '0
 const carCorpoSet = v => { try { localStorage.setItem('ftv-corpo', v ? '1' : '0'); } catch (_) {} };
 const sinal = (v, u = '') => `${v > 0 ? '+' : v < 0 ? '−' : ''}${String(Math.abs(v)).replace('.', ',')}${u}`;
 function updSaveState() {
-  const t = STORE.estado === 'conta' ? 'Progresso salvo na sua conta Claude' : 'Progresso salvo neste aparelho';
+  const t = SALVA.trava ? 'O progresso não está sendo salvo neste aparelho' : STORE.estado === 'conta' ? 'Progresso salvo na sua conta Claude' : 'Progresso salvo neste aparelho';
   document.querySelectorAll('.saveState').forEach(el => (el.textContent = t));
 }
 function updCoins() { document.querySelectorAll('.coinsNow').forEach(el => (el.textContent = `${PROFILE.coins} ${PROG.ECON.sigla}`)); }
@@ -17334,7 +17414,23 @@ addEventListener('resize', () => requestAnimationFrame(() => tbLargas($('stBody'
 
 /* ---------- Configurações e backup ---------- */
 let dlCap = null; try { if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { dlCap = d; }).catch(() => {}); } catch (_) {}
-function renderCfg() { updSaveState(); $('cfgInfo').textContent = `Perfil criado em ${new Date(PROFILE.criado).toLocaleDateString('pt-BR')} · ${Object.keys(PROFILE.owned).length} atletas · ${Object.keys(PROFILE.ach).length} conquistas · ${PROFILE.coins} ${PROG.ECON.sigla}`; }
+/* v198: cópias do que o jogo não conseguiu ler */
+const COP_O = { progresso: 'o seu progresso', carreira: 'a sua carreira', 'história': 'a história da carreira', 'Hall da Fama': 'uma parte do Hall da Fama', circuito: 'a temporada do Circuito' };
+function baixaTxt(txt, fn) { try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain' })); a.download = fn; document.body.appendChild(a); a.click(); a.remove(); mtoast('Cópia baixada', fn); } catch (_) { mtoast('Não foi possível baixar', ''); } }
+function cfgAviso() { const A = SALVA.aviso; if (!A || (PROFILE.rev || 0) > 0 && A.m[0] === 'progresso') return; const q = A.m.map(m => COP_O[m] || m).join(' e '), L = SALVA.lista(), u = L[L.length - 1];
+  if (!A.ok) { const o = SALVA.texto('ftv-perfil'); return showCard(`<h1>Não consegui ler ${q}</h1><p>Também não havia espaço para guardar uma cópia. Para não perder o original, o jogo não vai salvar nada neste aparelho.</p><p>Baixe o original e libere espaço no navegador.</p>`, [{ t: 'Baixar o original', fn: () => { if (o) baixaTxt(o, 'ftv_save_original.json'); } }, { t: 'Continuar sem salvar', ghost: true, fn: () => {} }]); }
+  showCard(`<h1>Não consegui ler ${q}</h1><p>Guardei uma cópia do original antes de continuar. Nada foi perdido.</p><p class="lead">A cópia fica em Configurações, em “Cópias guardadas”.</p>`, [{ t: 'Tentar recuperar', fn: () => copRecupera(u.k) }, { t: 'Agora não', ghost: true, fn: () => {} }]); }
+function copTela(i = 0) { const L = SALVA.lista().reverse(), v = L[i]; if (!v) return;
+  showCard(`<p class="lead" style="margin:0">Cópia ${i + 1} de ${L.length}</p><h1>${esc(new Date(v.t).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }))}</h1><p>${v.m === 'antes de recuperar' ? 'O progresso que estava gravado antes de uma recuperação.' : `O jogo não conseguiu ler: ${esc(String(v.m))}.`} ${Math.max(1, Math.round(v.n / 1024))} KB.</p>`,
+    [{ t: 'Tentar recuperar', fn: () => copRecupera(v.k) }, { t: 'Baixar a cópia', ghost: true, fn: () => baixaTxt(SALVA.texto(v.k) || '', `ftv_copia_${new Date(v.t).toISOString().slice(0, 10)}.json`) }, ...(i + 1 < L.length ? [{ t: 'Cópia anterior', ghost: true, fn: () => copTela(i + 1) }] : []), { t: 'Fechar', ghost: true, fn: () => {} }]); }
+function copRecupera(k) { const txt = SALVA.texto(k), R = txt ? SALVA.analisa(txt, PROFILE) : { tipo: 'nada' }, fim = [{ t: 'Fechar', ghost: true, fn: () => {} }];
+  if (R.tipo === 'nada') return showCard(`<h1>${R.jaTem ? 'Nada a recuperar' : 'Não foi possível recuperar'}</h1><p>${R.jaTem ? 'Você já tem uma carreira, e o jogo não troca uma carreira que está boa.' : 'Não achei uma carreira nem registros do Hall inteiros nesta cópia.'} A cópia continua guardada.</p>`, fim);
+  const usa = P => { if (!SALVA.podeTrocar(PROFILE)) return mtoast('Nada foi trocado', 'Não consegui proteger o progresso atual.'); P.rev = Math.max(P.rev || 0, PROFILE.rev || 0); if (!commitProfile(P)) return; pick = [PROFILE.sel.me, PROFILE.sel.par]; mtoast('Progresso recuperado', 'A cópia continua guardada.'); if (PROFILE.nome) { $('login').classList.remove('show'); try { lgStop(); } catch (_) {} openMenu('home'); } else showLogin(); };
+  if (R.tipo === 'inteiro') return showCard(`<h1>Dá para recuperar tudo</h1><p>A cópia tem ${R.P.coins} ${PROG.ECON.sigla}${R.P.car ? ` e a carreira de ${esc(R.P.car.eu.nome)}` : ''}. O progresso atual será trocado por ela e também ficará guardado.</p>`, [{ t: 'Recuperar', fn: () => usa(R.P) }, ...fim]);
+  const it = [R.car ? `a carreira de ${esc(R.car.eu.nome)}` : '', R.hall.length ? `${R.hall.length} registro${R.hall.length > 1 ? 's' : ''} do Hall da Fama` : ''].filter(Boolean).join(' e ');
+  showCard(`<h1>Dá para recuperar uma parte</h1><p>Consigo trazer ${it}. Moedas e atletas da loja continuam como estão agora.${R.jaTem ? ' A sua carreira atual não muda.' : ''}</p>`, [{ t: 'Recuperar', fn: () => usa(SALVA.junta(PROFILE, R)) }, ...fim]); }
+$('cfgCop').onclick = () => copTela();
+function renderCfg() { updSaveState(); $('cfgCop').style.display = SALVA.lista().length ? '' : 'none'; $('cfgInfo').textContent = `Perfil criado em ${new Date(PROFILE.criado).toLocaleDateString('pt-BR')} · ${Object.keys(PROFILE.owned).length} atletas · ${Object.keys(PROFILE.ach).length} conquistas · ${PROFILE.coins} ${PROG.ECON.sigla}`; }
 $('cfgExport').onclick = async () => {
   const data = PROG.exportText(PROFILE), fn = `futevolei3d_perfil_${new Date().toISOString().slice(0, 10)}.json`;
   if (dlCap) { try { await dlCap.save({ filename: fn, data }); mtoast('Backup exportado', fn); return; } catch (_) {} }
@@ -17347,14 +17443,14 @@ $('cfgFile').onchange = async e => {
   const r = PROG.importText(await f.text());
   if (!r.ok) { showCard(`<h1>Backup recusado</h1><p>O arquivo não passou na verificação e nada foi alterado:</p><ul>${r.erros.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`, [{ t: 'Ok', fn: () => { paused = true; } }]); return; }
   showCard(`<h1>Substituir o progresso?</h1><p>O backup tem ${r.P.coins} ${PROG.ECON.sigla}, ${Object.keys(r.P.owned).length} atletas e ${Object.keys(r.P.ach).length} conquistas. O progresso atual (${PROFILE.coins} ${PROG.ECON.sigla}, ${Object.keys(PROFILE.owned).length} atletas) será substituído.</p>`,
-    [{ t: 'Substituir', fn: () => { r.P.rev = Math.max(r.P.rev || 0, PROFILE.rev || 0); if (commitProfile(r.P)) { pick = [PROFILE.sel.me, PROFILE.sel.par]; mtoast('Backup importado', ''); const fromLogin = $('login').classList.contains('show'); $('login').classList.remove('show'); openMenu(fromLogin ? 'home' : 'secCfg'); } } }, { t: 'Cancelar', ghost: true, fn: () => { paused = true; } }]);
+    [{ t: 'Substituir', fn: () => { SALVA.guarda(SALVA.texto('ftv-perfil'), 'antes de recuperar'); r.P.rev = Math.max(r.P.rev || 0, PROFILE.rev || 0); if (commitProfile(r.P)) { pick = [PROFILE.sel.me, PROFILE.sel.par]; mtoast('Backup importado', ''); const fromLogin = $('login').classList.contains('show'); $('login').classList.remove('show'); openMenu(fromLogin ? 'home' : 'secCfg'); } } }, { t: 'Cancelar', ghost: true, fn: () => { paused = true; } }]);
 };
 
 window.FTV.prog = () => ({ coins: PROFILE.coins, owned: Object.keys(PROFILE.owned), sel: { ...PROFILE.sel }, pick: [...pick], trPick: [...trPick], ach: Object.keys(PROFILE.ach), jogos: PROFILE.stats.jogos, ab: PROFILE.stats.ab, rev: PROFILE.rev, store: STORE.estado, treino: PROFILE.treino.sessoes, visual: JSON.parse(JSON.stringify(PROFILE.visual)) });
 window.FTV.progDebug = { give: n => { const P = JSON.parse(JSON.stringify(PROFILE)); P.coins += n; P.tx.push({ id: 'dbg' + Date.now(), t: Date.now(), tipo: 'teste', valor: n, motivo: 'teste automatizado', saldo: P.coins }); return window.__FTV_PROG_TEST ? commitProfile(P) : false; }, summary: ab => (G && MT ? matchSummary(ab) : null), buy: id => doBuy(id),
   // só em teste: avança a partida real (mesma física e mesmos eventos) sem esperar o relógio
   ff: sec => { if (!window.__FTV_PROG_TEST || !G) return null; for (let i = 0; i < sec * 120 && G && G.state !== 'end'; i++) { S.step(G); for (const e of G.events) evq.push(e); G.events.length = 0; if (i % 60 === 0 || G.state === 'end') handleEvents(); } handleEvents(); return G ? { state: G.state, score: [...G.rules.score], sets: [...G.rules.sets] } : null; } };
-setTimeout(connectAccount, 0);
+setTimeout(() => { let f = 0; const g = () => { if (!f++) cfgAviso(); }; connectAccount().then(g, g); setTimeout(g, 4000); }, 0);
 updCoins(); updSaveState(); renderHomeDupla();
 /* v83: o ícone da tela de início do iPhone volta onde estava (o app fica na memória). Se ficou mais de 20 min fora e está nos menus, mostra a entrada de novo */
 { let fora = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) { fora = Date.now(); return; }
@@ -18321,7 +18417,7 @@ function carFecharMundial() {
   showCard(`<p class="lead" style="margin:0">${esc(CAR.MUND.nome)}</p><h1>${r.col === 'campeao' ? 'CAMPEÕES DO MUNDO! 🏆' : COL_TXT[r.col]}</h1><p>+${r.xp} XP${r.niveis ? ` · nível ${C2.eu.nivel}!` : ''} · +${r.fama} fama${fc ? ` · +${fc} FC` : ''}</p><p class="note">Agora é começar a próxima temporada pela Agenda.</p>`, [{ t: 'Continuar', fn: () => { paused = false; carPhone(); } }]);
 }
 function carHallAdd(P, C) { // grava a ficha da carreira encerrada no Hall da Fama (fica mesmo se a carreira for apagada)
-  try { const h = CAR.legado(S, C), a = (Array.isArray(P.hall) ? P.hall : []).find(x => x && x.id === h.id), lg = HIST.legadoDe(C); if (lg) h.lg = lg; P.hall = (Array.isArray(P.hall) ? P.hall : []).filter(x => x && x.id !== h.id).concat([{ ...h, t: (a && a.t) || Date.now() }]).slice(-30); } catch (_) {}
+  try { const h = CAR.legado(S, C), a = (Array.isArray(P.hall) ? P.hall : []).find(x => x && x.id === h.id), lg = HIST.legadoDe(C); if (lg) h.lg = lg; P.hall = (Array.isArray(P.hall) ? P.hall : []).filter(x => x && x.id !== h.id).concat([{ ...h, t: (a && a.t) || Date.now() }]); P.hall = SALVA.hallTop(P.hall); } catch (_) {}
 }
 function carLegHtml(h, atual) {
   return `<div class="ptsBox"><b>${atual ? '⭐ ' : '🏛️ '}${esc(h.nome)}</b> · ${esc(h.estilo)} · ${h.pts} pts de legado<br>${h.lg && h.lg.n && h.lg.f ? `<i class="lgT">${esc(h.lg.n)}${h.lg.n2 ? ` · ${esc(h.lg.n2)}` : ''}</i><br><span class="lgF">${esc(h.lg.f)}${h.lg.d ? ` ${esc(h.lg.d)}` : ''}</span><br>` : ''}<small>${h.anos} temporada${h.anos === 1 ? '' : 's'} · melhor categoria: ${esc(carCatNome(h.melhorCat))} · ${h.titulos} etapa${h.titulos === 1 ? '' : 's'} vencida${h.titulos === 1 ? '' : 's'} ${h.reis ? ` · 👑 ${h.reis}× Rei da Praia` : ''}${h.casa ? ` · 🏠 ${esc(h.casa)}` : ''}${h.opens ? ` · ${h.opens} open${h.opens > 1 ? 's' : ''}` : ''} · ${h.finais} finais · ${h.subidas} acesso${h.subidas === 1 ? '' : 's'}<br>Mundial: ${h.mundPart ? `${h.mundPart} participaç${h.mundPart === 1 ? 'ão' : 'ões'} · ${h.mundTit} título${h.mundTit === 1 ? '' : 's'}${h.mundMelhor && !h.mundTit ? ` · melhor: ${COL_TXT[h.mundMelhor].toLowerCase()}` : ''}` : 'não disputou'} · fama máxima ${h.fama} · Over final ${h.over}</small></div>`;
@@ -18330,7 +18426,7 @@ function carLegadoHtml(C) { return `<b>Legado</b>${carLegHtml({ ...CAR.legado(S,
 function carHallHtml(C) {
   const L = (Array.isArray(PROFILE.hall) ? PROFILE.hall : []).slice().sort((a, b) => b.pts - a.pts);
   const cur = C && !C.fim ? `<b class="phT">Sua carreira até agora</b>${carLegHtml(CAR.legado(S, C), true)}` : '';
-  return `${cur}<b class="phT">Hall da Fama</b><p class="phS">As carreiras encerradas ficam aqui, mesmo se você apagar o atleta e começar outro. O Hall guarda as 30 mais recentes. Ordem: pontos de legado (títulos, acessos, categoria máxima, Mundiais e fama).</p>${L.length ? L.map(h => carLegHtml(h, false)).join('') : '<p class="phS">Ainda vazio: quando um atleta se aposentar, ele entra aqui.</p>'}`; // v197: o aviso vem dentro do assunto; antes, com três ou mais carreiras, ele ficava sozinho numa página vazia
+  return `${cur}<b class="phT">Hall da Fama</b><p class="phS">As carreiras encerradas ficam aqui, mesmo se você apagar o atleta e começar outro. O Hall guarda as 30 com mais pontos e a última encerrada. Ordem: pontos de legado (títulos, acessos, categoria máxima, Mundiais e fama).</p>${L.length ? L.map(h => carLegHtml(h, false)).join('') : '<p class="phS">Ainda vazio: quando um atleta se aposentar, ele entra aqui.</p>'}`; // v197: o aviso vem dentro do assunto; antes, com três ou mais carreiras, ele ficava sozinho numa página vazia
 }
 
 /* ===== FASE A (07/12/2026) — despesas de viagem, equipe do atleta e lesões (app Equipe e viagem na Agenda) ===== */
